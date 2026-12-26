@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { suite, test, type TestContext } from 'node:test'
 import * as station from '../../src/stations.ts'
 import { offersOf } from '../../src/actions/index.ts'
+import { customName } from '../../src/actions/result.ts'
 import { InventoryClient } from '../../src/client.ts'
 import { craft, takeCreative } from '../../src/crafting.ts'
 import { CURSOR, OFFHAND, own, type Place } from '../../src/inventory.ts'
@@ -164,6 +165,22 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.client.openInventory()
     await craft(w.client, 'honey_block')
     await w.check({ honey_block: 1, glass_bottle: 4 })
+  },
+  async 'crafting: a dyed shulker box keeps its name, in the grid and from the recipe book' (w) {
+    const { client } = w
+    const recipe = client.state.recipes.find(({ kind, results }) => kind === 'shulker_box' && results[0]?.name.endsWith('shulker_box'))
+    assert.ok(recipe)
+    for (const grid of [true, false]) {
+      await w.empty()
+      for (const ingredient of recipe.ingredients) if (ingredient.type === 'item') await w.give(ingredient.name, 1, ingredient.metadata)
+      await w.open('anvil')
+      await station.anvil(client, { item: ({ name }) => name.endsWith('shulker_box'), name: 'Mine' })
+      await w.open('crafting_table')
+      await craft(client, recipe, { grid })
+      const [box, ...others] = client.inventory.own()
+      assert.deepEqual([box?.item.name, box && customName(box.item), others.length], [recipe.results[0]?.name, 'Mine', 0])
+      await client.act('move', { from: box!.place, to: own(20) }) // the server knows it by the same id
+    }
   },
   async 'crafting: a cake, in the grid and from the recipe book' (w) {
     for (const grid of [true, false]) {

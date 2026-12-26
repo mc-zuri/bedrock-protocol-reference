@@ -1,6 +1,6 @@
 // Fails when a line, a branch or a function of packages/*/src is in no offline test: npm run coverage
 import { spawnSync } from 'node:child_process'
-import { globSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..'), report = join(root, 'out/coverage/lcov.info')
@@ -10,12 +10,14 @@ const SOURCES = 'packages/*/src/**/*.ts', TESTS = 'packages/*/src/**/*.test.ts'
 mkdirSync(join(root, 'out/coverage'), { recursive: true })
 rmSync(report, { force: true })
 
-const { status } = spawnSync(process.execPath, [
+const { status, stdout } = spawnSync(process.execPath, [
   '--test', '--experimental-test-coverage', `--test-coverage-include=${SOURCES}`, ...[TESTS, '**/*.d.ts', EXCEPT].map(files => `--test-coverage-exclude=${files}`),
   '--test-coverage-lines=100', '--test-coverage-branches=100', '--test-coverage-functions=100',
-  '--test-reporter=dot', '--test-reporter-destination=stdout', '--test-reporter=lcov', `--test-reporter-destination=${report}`,
+  '--test-reporter=./scripts/results.ts', '--test-reporter-destination=stdout', '--test-reporter=lcov', `--test-reporter-destination=${report}`,
   TESTS, 'packages/*/test/versions/*.test.ts'
-], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
+], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', maxBuffer: 2 ** 30 })
+for (const line of stdout.split('\n')) if (line.startsWith('{"passed":false')) console.log(`FAILS  ${(JSON.parse(line) as { name: string }).name}`)
+if (!existsSync(report)) throw new Error('The tests did not run')
 
 const missing: string[] = [], loaded = new Set<string>()
 let file = '', source: string[] = []

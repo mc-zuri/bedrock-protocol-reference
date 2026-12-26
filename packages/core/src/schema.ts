@@ -19,6 +19,10 @@ export function enumOf (type: Json | undefined): Record<string, string> {
   return Object.fromEntries(Object.entries(mappings).map(([number, name]) => [number, String(name)]))
 }
 
+/** Whether a type has another one in it, at any depth. */
+export const uses = (type: Json | undefined, name: string): boolean =>
+  type === name || (typeof type === 'object' && type !== null && Object.values(type).some(value => uses(value, name)))
+
 /** The type of the first field with a name, at any depth. */
 export function findField (type: Json | undefined, name: string): Json | undefined {
   if (typeof type !== 'object' || type === null) return undefined

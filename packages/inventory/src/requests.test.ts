@@ -78,6 +78,6 @@ test('responses: the status in every form, and what is in the slots', () => {
   const { version } = contextOf('1.21.42')
   const containers = [{ slot_type: { container_id: 'hotbar', dynamic_container_id: undefined }, slots: [{ slot: 3, count: 5, custom_name: 'Name' }] }]
   const read = (response: object) => readResponses({ responses: [{ request_id: -1, ...response }] } as unknown as PacketsIn['item_stack_response'], version)[0]
-  assert.deepEqual([{ status: 'ok' }, { status: 'error' }, { status: 49 }, { result: 7 }, {}].map(r => read(r)?.status), [0, 1, 49, 7, 0])
+  assert.deepEqual([{ status: 'ok' }, { status: 'error' }, { status: 'invalid_craft_request' }, { status: 49 }, { result: 7 }, {}].map(r => read(r)?.status), [0, 1, 1, 49, 7, 0])
   assert.deepEqual(read({ status: 'ok', containers })?.slots, [{ container: 'hotbar', slot: 3, count: 5, stackId: 0, name: 'Name', durability: 0 }])
 })

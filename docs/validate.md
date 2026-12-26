@@ -4,6 +4,8 @@
 npm run validate                                                       # its master, and deps/minecraft-data
 npm run validate -- PrismarineJS:master someone:their-branch           # two branches or commits on GitHub
 npm run validate -- PrismarineJS:master ../minecraft-data 1.21.93      # a folder, and one version only
+npm run validate -- PrismarineJS:master PrismarineJS#1372              # a pull request
+npm run validate -- HEAD~1 HEAD                                        # two commits of deps/minecraft-data
 ```
 
 It runs `packages/*/test/versions/*.test.ts` for every version against both, and prints what the second one fixes and breaks.

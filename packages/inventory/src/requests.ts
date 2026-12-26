@@ -30,7 +30,7 @@ export type Cause = 'anvil_text' | 'cartography_text'
 
 export interface Request { id: number, actions: Action[], names: string[], cause?: Cause | undefined }
 
-export interface ResponseSlot { container: ContainerName, dynamicId?: number, slot: number, count: number, stackId: number, name: string, durability: number }
+export interface ResponseSlot { container: ContainerName, dynamicId?: number, slot: number, count: number, stackId: number, name: string, /** the name as the server has filtered it: from 1.21.50 on */ filteredName?: string, durability: number }
 export interface Response { id: number, /** 0 is accepted */ status: number, slots: ResponseSlot[] }
 
 const NO_CAUSE = -1
@@ -141,13 +141,14 @@ function readContainer ({ slot_type: type, container_id: number }: ContainerIn, 
 export function readResponses (packet: PacketsIn['item_stack_response'], version: VersionInfo): Response[] {
   return packet.responses.map(({ request_id: id, status, result, containers }) => ({
     id,
-    status: status === 'ok' ? 0 : status === 'error' ? 1 : status ?? result ?? 0,
+    status: typeof status === 'string' ? Number(status !== 'ok') : status ?? result ?? 0, // every other name is an error
     slots: (containers ?? []).flatMap(container => container.slots.map(slot => ({
       ...readContainer(container, version),
       slot: slot.slot,
       count: slot.count,
       stackId: slot.item_stack_id ?? 0,
       name: slot.custom_name,
+      ...(slot.filtered_custom_name !== undefined && { filteredName: slot.filtered_custom_name }),
       durability: slot.durability_correction ?? 0
     })))
   }))

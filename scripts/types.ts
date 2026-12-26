@@ -14,7 +14,8 @@ try {
   mkdirSync(join(copy, 'bedrock'), { recursive: true })
   cpSync(join(data, 'dataPaths.json'), join(copy, 'dataPaths.json'))
   for (const folder of ['common', ...readdirSync(join(data, 'bedrock')).filter(name => VERSIONS.includes(name))]) {
-    cpSync(join(data, 'bedrock', folder), join(copy, 'bedrock', folder), { recursive: true })
+    mkdirSync(join(copy, 'bedrock', folder))
+    for (const file of folder === 'common' ? readdirSync(join(data, 'bedrock', folder)) : ['protocol.json', 'version.json']) cpSync(join(data, 'bedrock', folder, file), join(copy, 'bedrock', folder, file))
   }
   for (const version of VERSIONS) {
     const file = join(copy, 'bedrock', version, 'protocol.json')

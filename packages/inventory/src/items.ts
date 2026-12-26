@@ -63,7 +63,7 @@ export class ItemCodec {
   /** From start_game: the ids of the blocks, and until 1.21.60 of the items. */
   start (packet: Parameters<Registry['handleStartGame']>[0]): void {
     this.registry.handleStartGame(packet)
-    if (packet.itemstates) this.known = true
+    if (packet.itemstates?.length) this.known = true
   }
 
   /** The ids of the items: from 1.21.60 in item_registry. */
@@ -102,6 +102,7 @@ export class ItemCodec {
       return item && { ...item, stackId: packet.runtime_id ?? packet.stack_id ?? 0 }
     }
     const raw: RawItem = packet
+    if (raw.type === 'molang' || raw.type === 'item_tag') throw new Error(`An item cannot be a ${raw.type}`)
     const name = raw.type === 'name' ? shortName(raw.name ?? '') : raw.network_id ? this.nameOf(raw.network_id) : undefined
     if (name === undefined) return undefined
     const { auxiliary_value: auxiliary = 0, stack_id: stackId = 0, block_runtime_id: blockId } = raw

@@ -25,6 +25,16 @@ test('read: an empty slot, and an item that has no name', () => {
   assert.equal(items.read(raw({ network_id: 4000, count: 1 }))?.name, 'unknown:4000')
 })
 
+test('read: an item is no molang and no tag', () => {
+  for (const type of ['molang', 'item_tag']) assert.throws(() => contextOf('1.26.70').items.read({ type, count: 1 } as unknown as PacketItem), new RegExp(`cannot be a ${type}`))
+})
+
+test('start: a list without items is no list', () => {
+  const items = new ItemCodec(versionInfo('1.21.60'))
+  items.start({ itemstates: [] } as unknown as Parameters<ItemCodec['start']>[0])
+  assert.equal(items.has('stick'), false)
+})
+
 test('read: the stack id in every form', () => {
   const item = { network_id: ITEMS.stick, count: 2 }
   assert.deepEqual([{ ...item, stack_id: 5 }, { ...item, stack_id: { id: 5 } }, { item, runtime_id: 5 }, { item, stack_id: 5 }, item, { item }].map(i => items.read(raw(i))?.stackId), [5, 5, 5, 5, 0, 0])

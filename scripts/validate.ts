@@ -1,6 +1,7 @@
 // What a change of minecraft-data fixes and breaks: runs the tests of every version against two of them.
 //   npm run validate                                      PrismarineJS:master and deps/minecraft-data
-//   npm run validate -- <before> <after> [version...]     each is <owner>:<branch or commit> on GitHub, or a folder
+//   npm run validate -- <before> <after> [version...]     each is <owner>:<branch or commit> or <owner>#<pull request> on GitHub,
+//                                                         a commit of deps/minecraft-data, or a folder
 // The tests are packages/*/test/versions/*.test.ts. Everything that they print goes to out/validate.
 import { execFileSync, spawn } from 'node:child_process'
 import { appendFileSync, existsSync, globSync, mkdirSync, renameSync, rmSync } from 'node:fs'
@@ -18,11 +19,15 @@ if (!versions.length || !tests.length) throw new Error('No such versions, or no 
 /** The folder of a minecraft-data; one of GitHub is downloaded once for each commit. */
 function dataOf (source: string): string {
   if (existsSync(join(source, 'data/dataPaths.json'))) return resolve(source)
-  const [, owner, ref] = /^([\w-]+):([\w./-]+)$/.exec(source) ?? []
-  if (!owner || !ref) throw new Error(`Not a folder of minecraft-data, nor <owner>:<branch>: ${source}`)
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: own, maxBuffer: 2 ** 30 })
-  git('fetch', '--quiet', '--depth=1', `https://github.com/${owner}/minecraft-data.git`, ref)
-  const commit = git('rev-parse', 'FETCH_HEAD').toString().trim(), folder = join(out, 'data', commit)
+  const [, owner, kind, ref = ''] = /^([\w-]+)([:#])([\w./-]+)$/.exec(source) ?? []
+  // what is downloaded goes into a repository of its own
+  const cache = join(out, 'repo.git'), cwd = owner ? cache : own
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, maxBuffer: 2 ** 30 })
+  if (owner) {
+    if (!existsSync(cache)) execFileSync('git', ['init', '--quiet', '--bare', cache])
+    git('fetch', '--quiet', '--depth=1', `https://github.com/${owner}/minecraft-data.git`, kind === '#' ? `refs/pull/${ref}/head` : ref)
+  }
+  const commit = git('rev-parse', '--verify', '--end-of-options', `${owner ? 'FETCH_HEAD' : source}^{commit}`).toString().trim(), folder = join(out, 'data', commit)
   if (!existsSync(folder)) {
     const unfinished = `${folder}.part`
     rmSync(unfinished, { recursive: true, force: true })

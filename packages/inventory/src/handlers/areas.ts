@@ -1,4 +1,4 @@
-import type { Area } from '../inventory.ts'
+import type { Area } from '../containers.ts'
 import type { WindowId } from '@bedrock-reference/core'
 import type { State } from '../state.ts'
 

@@ -11,6 +11,14 @@ test('slotKey: several names of the same slot', () => {
   assert.deepEqual([OFFHAND, { container: 'armor', slot: 2 } as const, CURSOR, { container: 'barrel', slot: 7 } as const, { container: 'furnace_fuel', slot: 1 } as const].map(slotKey), ['offhand 0', 'armor 2', 'ui 0', 'open 7', 'open 1'])
 })
 
+test('a bundle has slots of its own: they are not the cursor, nor those of another bundle', () => {
+  const places = [CURSOR, { container: 'dynamic', slot: 0 }, { container: 'dynamic', slot: 0, dynamicId: 7 }] as const
+  assert.deepEqual(places.map(slotKey), ['ui 0', 'bundle 0 0', 'bundle 7 0'])
+  const inventory = new Inventory(places.map(place => [slotKey(place), { name: 'stick', count: 1, metadata: 0, stackId: -1 }]))
+  inventory.confirm({ id: -1, status: 0, slots: [{ container: 'dynamic', slot: 0, dynamicId: 7, count: 1, stackId: 9, name: '', durability: 0 }] })
+  assert.deepEqual(places.map(place => inventory.at(place)?.stackId), [-1, -1, 9])
+})
+
 test('what the player has, by name or by a function; the cursor is not looked at', () => {
   const has = inventory()
   assert.deepEqual([has.count('minecraft:stick'), has.count(i => i.count === 1), has.count('egg'), has.own().length], [32, 1, 0, 3])

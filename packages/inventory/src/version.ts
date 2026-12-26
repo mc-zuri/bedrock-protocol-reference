@@ -1,6 +1,6 @@
 // What differs between protocol versions, read from the version's own schema in minecraft-data.
 import type { Action } from './requests.ts'
-import { enumOf, findField, isObject, schemaOf, type ContainerName, type Json } from '@bedrock-reference/core'
+import { enumOf, findField, isObject, schemaOf, uses, type ContainerName, type Json } from '@bedrock-reference/core'
 
 /** The action types of 1.18.11 to 1.26.30: from 1.26.40 an action also has its number in this list. */
 const LEGACY_ACTIONS = ['take', 'place', 'swap', 'drop', 'destroy', 'consume', 'create', 'place_in_container', 'take_out_container', 'lab_table_combine',
@@ -48,11 +48,10 @@ export function versionInfo (version: string): VersionInfo {
   if (known) return known
   const { protocol, types } = schemaOf(version)
   const requestType = types['ItemStackRequest'] ?? types['ItemStackRequests']
-  const text = (name: string) => JSON.stringify(types[name])
-  const request = JSON.stringify(requestType)
   const actions = new Set(Object.values(enumOf(findField(requestType, 'type_id'))))
   const legacy = LEGACY_ACTIONS.flatMap(name => name === 'non_implemented' ? [...[...actions].filter(a => !LEGACY_ACTIONS.includes(a)), name] : name) // where newer ones went in
-  const slot = text('StackRequestSlotInfo')
+  const slot = findField(types['StackRequestSlotInfo'], 'slot_type')
+  const [asDescriptor, asLegacy] = ['ItemStackRequestInstanceDescriptor', 'ItemLegacy'].map(name => uses(requestType, name))
   const playerAction = findField(types['packet_player_action'], 'action')
   const playerActions = Object.values(enumOf(playerAction === 'Action' ? types['Action'] : playerAction))
   const transactions = types['TransactionActions']
@@ -61,18 +60,18 @@ export function versionInfo (version: string): VersionInfo {
     version,
     protocol,
     actions,
-    repeats: new Set(Object.entries(actionFields(requestType)).filter(([, fields]) => JSON.stringify(fields).includes('times_crafted')).map(([name]) => name)),
-    legacyActionId: request.includes('"legacy_type_id"') ? action => legacy.indexOf(action) : () => undefined,
-    containerForm: !slot.includes('slot_type') ? 'number' : !slot.includes('FullContainerName') ? 'name' : text('FullContainerName').includes('"option"') ? 'full' : 'full, id always',
-    resultForm: request.includes('ItemStackRequestInstanceDescriptor') ? 'descriptor' : request.includes('ItemLegacy') ? 'legacy' : text('Item').includes('auxiliary_value') ? 'auxiliary' : 'legacy',
-    ingredientForm: request.includes('RecipeIngredient2') ? 'name' : request.includes('RecipeIngredient') ? 'network' : 'none',
+    repeats: new Set(Object.entries(actionFields(requestType)).filter(([, fields]) => findField(fields, 'times_crafted') !== undefined).map(([name]) => name)),
+    legacyActionId: findField(requestType, 'legacy_type_id') ? action => legacy.indexOf(action) : () => undefined,
+    containerForm: !slot ? 'number' : slot !== 'FullContainerName' ? 'name' : uses(types['FullContainerName'], 'option') ? 'full' : 'full, id always',
+    resultForm: asDescriptor ? 'descriptor' : !asLegacy && findField(types['Item'], 'auxiliary_value') ? 'auxiliary' : 'legacy',
+    ingredientForm: uses(requestType, 'RecipeIngredient2') ? 'name' : uses(requestType, 'RecipeIngredient') ? 'network' : 'none',
     stackIdVariant: types['ItemV4NetIdVariant'] !== undefined,
     heldNumber: { click: findField(types['TransactionUseItem'], 'held_item') === 'Item', select: findField(types['packet_mob_equipment'], 'item') === 'Item' },
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
     inputForm: types['InputData'] ? 'list' : 'flags',
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
     interactBlock: !playerActions.includes('start_item_use_on'),
-    ...(!slot.includes('slot_type') && { containerNumbers: containerNumbers() })
+    ...(!slot && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)
   return info

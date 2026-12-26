@@ -1,10 +1,11 @@
 // What is in each slot.
+import { AREA_OF, type Area } from './containers.ts'
 import { shortName, type Item } from './items.ts'
 import { compound, compoundIn, int, root, string } from '@bedrock-reference/core/nbt'
 import type { ContainerName } from '@bedrock-reference/core'
 import type { Response } from './requests.ts'
 
-export interface Place { container: ContainerName, slot: number }
+export interface Place { container: ContainerName, slot: number, /** a bundle's id */ dynamicId?: number }
 
 /** The slot the server creates results in. */
 export const CREATED: Place = { container: 'creative_output', slot: 50 }
@@ -13,19 +14,16 @@ export const OFFHAND: Place = { container: 'offhand', slot: 1 }
 /** A slot of the player's own 36: 0 to 8 are the hotbar. */
 export const own = (slot: number): Place => ({ container: slot < 9 ? 'hotbar' : 'inventory', slot })
 
+/** The names of the player's own slots. */
 export const OWN = /^(hotbar|inventory|hotbar_and_inventory)$/
-/** Containers of a block or an entity; the slots of all other screens belong to the player ("ui"). */
-const OPEN = /^(container|barrel|shulker|horse_equip|crafter|(furnace|brewing)_\w+|(blast_furnace|smoker)_ingredient)$/
 
-/** Several names can mean the same slot. */
-export function slotKey ({ container, slot }: Place): string {
-  if (OWN.test(container)) return `inventory ${slot}`
-  if (container === 'offhand') return 'offhand 0'
-  if (container === 'armor') return `armor ${slot}`
-  return `${OPEN.test(container) ? 'open' : 'ui'} ${slot}`
+/** By what `Inventory` knows a slot. */
+export function slotKey ({ container, slot, dynamicId = 0 }: Place): string {
+  const area = AREA_OF[container]
+  if (area === 'offhand') return 'offhand 0' // some requests call it 1
+  return area === 'bundle' ? `bundle ${dynamicId} ${slot}` : `${area} ${slot}`
 }
 
-export type Area = 'inventory' | 'armor' | 'offhand' | 'ui' | 'open'
 export type Match = string | ((item: Item) => boolean)
 const test = (match: Match): (item: Item) => boolean => typeof match === 'string' ? (item: Item) => item.name === shortName(match) : match
 
@@ -87,8 +85,8 @@ export class Inventory {
 
   /** Takes over the counts, the stack ids, the damage and the names of the server's answer, except where a later request has changed the slot. */
   confirm ({ id, slots }: Response): void {
-    for (const { container, slot, count, stackId, name, durability } of slots) {
-      const at = slotKey({ container, slot })
+    for (const { count, stackId, name, durability, ...place } of slots) {
+      const at = slotKey(place)
       const item = this.slots.get(at)
       if (!item || (item.stackId < 0 && item.stackId !== id)) continue
       const tags = {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { enumOf, findField, schemaOf } from './schema.ts'
+import { enumOf, findField, schemaOf, uses } from './schema.ts'
 
 test('the schema of a version', () => {
   assert.equal(schemaOf('1.21.42').protocol, 748)
@@ -15,4 +15,10 @@ test('enumOf: the names of a mapper', () => {
 test('findField: the first field with the name, at any depth', () => {
   const type = ['container', [{ name: 'a', type: 'u8' }, { name: 'b', type: ['container', [{ name: 'c', type: 'li32' }]] }]]
   assert.deepEqual([findField(type, 'a'), findField(type, 'c'), findField(type, 'd'), findField(undefined, 'a')], ['u8', 'li32', undefined, undefined])
+})
+
+test('uses: a type in another one, by its whole name', () => {
+  const type = ['container', [{ name: 'a', type: ['option', 'RecipeIngredient2'] }]]
+  assert.deepEqual(['RecipeIngredient2', 'option', 'RecipeIngredient'].map(name => uses(type, name)), [true, true, false])
+  assert.equal(uses(undefined, 'option'), false)
 })

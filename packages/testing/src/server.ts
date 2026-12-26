@@ -1,7 +1,7 @@
 // Real dedicated servers. A server runs where it is installed, in a world of its own; its server.properties is put
 // back afterwards. BEDROCK_SERVERS is the folder that has a folder for each version.
 import { spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const { BEDROCK_SERVERS, VERSION } = process.env
@@ -32,7 +32,7 @@ export async function startServer (build: string, port: number, transport: 'rakn
   mkdirSync(BACKUPS, { recursive: true })
   const restore = () => {
     copyFileSync(backup, file)
-    renameSync(backup, backup + '.restored')
+    rmSync(backup)
     rmSync(join(dir, 'worlds', WORLD), { recursive: true, force: true })
   }
   if (existsSync(backup)) restore() // the last run was interrupted
@@ -59,7 +59,7 @@ export async function startServer (build: string, port: number, transport: 'rakn
   const kept = readFileSync(file, 'utf8').split(/\r?\n/).filter(line => !Object.keys(set).some(key => line.startsWith(key + '=')))
   writeFileSync(file, [...kept, ...Object.entries(set).map(([key, value]) => `${key}=${value}`), ''].join('\n'))
 
-  const child = spawn(join(dir, 'bedrock_server.exe'), { cwd: dir, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
+  const child = spawn(join(dir, process.platform === 'win32' ? 'bedrock_server.exe' : 'bedrock_server'), { cwd: dir, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
   let log = ''
   const readers = new Set<() => void>()
   child.stdout.on('data', data => { log += data; for (const read of [...readers]) read() })

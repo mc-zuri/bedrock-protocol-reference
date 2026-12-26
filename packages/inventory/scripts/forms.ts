@@ -13,6 +13,7 @@ function * actionForms (action: Action): Generator<string> {
   if ('source' in action) yield `${action.type} from ${slot(action.source)}`
   if ('destination' in action) { yield `${action.type} to ${slot(action.destination)}`; yield `${action.type} ${action.source.container} to ${action.destination.container}` }
   if ('count' in action) yield `${action.type} ${size(action.count)}`
+  if ('recipe' in action) yield `${action.type} recipe ${sign(action.recipe)}`
   if ('times' in action) yield `${action.type} times ${size(action.times)}`
   if (action.type === 'results_deprecated') { yield `${action.items.length} results`; for (const i of action.items) yield `result ${item(i)}` }
   if (action.type === 'craft_recipe_auto') { yield `${action.ingredients.length} ingredients`; for (const i of action.ingredients) yield `ingredient ${ingredient(i)}` }
@@ -31,4 +32,4 @@ export function requestForms (requests: Request[]): string[] {
 }
 
 export const responseForms = (responses: Response[]): string[] => [`${size(responses.length)} responses`, ...responses.flatMap(r => [`status ${r.status}`,
-  ...r.slots.flatMap(s => [`${s.container} ${sign(s.stackId)} ${size(s.count)}`, `name ${s.name !== ''}`, `durability ${size(s.durability)}`])])]
+  ...r.slots.flatMap(s => [`${s.container}${s.dynamicId ? '+bundle' : ''} ${sign(s.stackId)} ${size(s.count)}`, `filtered ${s.filteredName === undefined ? 'no' : s.filteredName !== ''}`, `name ${s.name !== ''}`, `durability ${size(s.durability)}`])])]

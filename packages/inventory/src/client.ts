@@ -1,8 +1,9 @@
 // A player that stands still: it opens blocks and entities, and changes inventories with item stack requests.
 // The client only sends and waits. Handlers take what the server says into the state, and packets and actions are made
 // from the state: each of these can be used and tested without a client.
+import { SCREEN_AREA } from './containers.ts'
 import { draftOf, LENT, type ActionArgs, type ActionName } from './actions/index.ts'
-import { add, connect, middleOf, RealClock, rotationTo, type Clock, type Connection, type ConnectionOptions, type PacketsOut, type Vec3, type WindowType } from '@bedrock-reference/core'
+import { add, connect, middleOf, RealClock, rotationTo, type Clock, type Connection, type ConnectionOptions, type PacketsOut, type Vec3 } from '@bedrock-reference/core'
 import { accept, type Draft } from './draft.ts'
 import { handlePacket } from './handlers/index.ts'
 import type { Inventory, Match, Place } from './inventory.ts'
@@ -47,8 +48,6 @@ export interface ClientOptions {
   state?: State
 }
 
-/** Screens whose slots are the player's own: the server sends no contents when they open. */
-const UI_SCREENS: ReadonlySet<WindowType> = new Set<WindowType>(['inventory', 'workbench', 'anvil', 'enchantment', 'beacon', 'loom', 'grindstone', 'stonecutter', 'cartography', 'smithing_table', 'trading'])
 const typesOf = (draft: Draft) => draft.actions.map(a => a.type).join(', ')
 
 export class InventoryClient {
@@ -240,7 +239,7 @@ export class InventoryClient {
     await this.close()
     await click()
     const window = await this.until(() => this.window, `${what} to open`)
-    if (!UI_SCREENS.has(window.type)) await this.until(() => window.filled, `the contents of ${what}`)
+    if (SCREEN_AREA[window.type] === 'open') await this.until(() => window.filled, `the contents of ${what}`)
     return window
   }
 
