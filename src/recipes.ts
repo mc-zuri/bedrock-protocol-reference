@@ -1,11 +1,14 @@
 // The recipes the server knows (crafting_data).
 import { shortName, type Ingredient, type Item, type ItemCodec } from './items.ts'
+import type { Element, Merged, PacketsIn } from './protocol/index.ts'
+import type { State } from './state.ts'
 
 export interface Recipe {
   /** What a request calls the recipe. */
   id: number
   name: string
-  kind: 'shaped' | 'shapeless' | 'multi' | 'smithing_transform' | 'smithing_trim' | string
+  /** shaped, shapeless, multi, smithing_transform, smithing_trim... */
+  kind: string
   /** The block it is for: crafting_table, stonecutter, smithing_table, cartography_table... */
   station: string
   /** Row by row for a shaped recipe; template, base and addition for a smithing one that has a template. */
@@ -17,32 +20,59 @@ export interface Recipe {
   priority: number
 }
 
-export function readRecipes (params: any, items: ItemCodec): Recipe[] {
-  const read = (kind: string, raw: any): Recipe => {
+type CraftingData = PacketsIn['crafting_data']
+type RawRecipe = Merged<
+  | NonNullable<Element<NonNullable<CraftingData['recipes']>>['recipe']>
+  | Element<NonNullable<CraftingData['shaped_recipes'] | CraftingData['shapeless_recipes'] | CraftingData['multi_recipes'] | CraftingData['smithing_transform_recipes'] | CraftingData['smithing_trim_recipes']>>>
+
+const list = <T>(value: T | T[] | undefined): T[] => value === undefined ? [] : Array.isArray(value) ? value : [value]
+
+export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
+  const read = (kind: string, raw: RawRecipe | undefined): Recipe[] => {
+    if (raw?.network_id === undefined) return [] // a furnace's
     const smithing = kind.startsWith('smithing')
-    const ingredients = smithing ? [raw.template, raw.base ?? raw.input, raw.addition] : (raw.input ?? []).flat()
-    return {
+    // up to 1.19.70 a smithing recipe has no template, and in 1.19.80 an empty one
+    const ingredients = (smithing ? [raw.template, raw.base ?? raw.input, raw.addition] : [raw.input]).flat(2).filter(i => i !== undefined)
+    return [{
       id: raw.network_id,
       name: shortName(raw.recipe_id ?? kind),
       kind,
       station: smithing ? 'smithing_table' : raw.block ?? '',
-      ingredients: ingredients.map((i: any) => items.readIngredient(i)),
-      ...(raw.width && { width: raw.width, height: raw.height }),
-      results: (raw.output ?? (raw.result ? [raw.result] : [])).map((i: any) => items.read(i)).filter((i: Item | undefined) => i),
+      ingredients: ingredients.map(i => items.readIngredient(i)).filter(i => !smithing || i.type !== 'empty'),
+      ...(raw.width !== undefined && raw.height !== undefined && { width: raw.width, height: raw.height }),
+      results: [...list(raw.output), ...list(raw.result)].map(i => items.read(i)).filter((i): i is Item => i !== undefined),
       priority: raw.priority ?? 0
-    }
+    }]
   }
-  if (params.recipes) return params.recipes.filter((r: any) => r.recipe.network_id !== undefined).map((r: any) => read(r.type, r.recipe))
-  // from 1.26.40 there is a list for each kind: shaped_recipes, multi_recipes...
-  return Object.entries<any>(params).filter(([key]) => key.endsWith('_recipes') && !key.startsWith('potion_') && key !== 'clear_recipes')
-    .flatMap(([key, list]) => list.map((raw: any) => read(key.replace('_recipes', ''), raw)))
+  if (packet.recipes) return packet.recipes.flatMap(({ type, recipe }) => read(String(type), recipe))
+  // from 1.26.40 there is a list for each kind
+  const kinds = {
+    shaped: packet.shaped_recipes, shapeless: packet.shapeless_recipes, multi: packet.multi_recipes, shulker_box: packet.shulker_box_recipes,
+    shapeless_chemistry: packet.shapeless_chemistry_recipes, shaped_chemistry: packet.shaped_chemistry_recipes,
+    smithing_transform: packet.smithing_transform_recipes, smithing_trim: packet.smithing_trim_recipes
+  }
+  return Object.entries(kinds).flatMap(([kind, recipes]) => (recipes ?? []).flatMap((recipe: RawRecipe) => read(kind, recipe)))
 }
 
-export function matches (item: Pick<Item, 'name' | 'metadata'>, ingredient: Ingredient): boolean {
-  switch (ingredient.type) {
-    case 'item': return item.name === ingredient.name && (ingredient.metadata === undefined || item.metadata === ingredient.metadata)
-    case 'alias': return item.name === ingredient.name
-    case 'tag': return TAGS[shortName(ingredient.tag)]?.test(item.name) ?? false
+export function recipeOf (state: State, id: number): Recipe {
+  const recipe = state.recipes.find(r => r.id === id)
+  if (!recipe) throw new Error(`The server has no recipe ${id}`)
+  return recipe
+}
+
+/** The recipe of a workstation that takes these items, in this order. */
+export function recipeFor (state: State, station: string, used: Item[], result: (item: Item) => boolean = () => true): Recipe {
+  const recipe = state.recipes.find(({ station: s, ingredients, results: [first] }) => s === station && ingredients.length === used.length &&
+    used.every((item, i) => matches(item, ingredients[i])) && (!first || result(first)))
+  if (!recipe) throw new Error(`The server has no recipe of the ${station} for ${used.map(i => i.name).join(', ')}`)
+  return recipe
+}
+
+export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'name' | 'metadata' | 'variant'>, ingredient: Ingredient | undefined): boolean {
+  switch (ingredient?.type) {
+    case 'item': return name === ingredient.name && (ingredient.metadata === undefined || variant === ingredient.metadata)
+    case 'alias': return name === ingredient.name
+    case 'tag': return TAGS[shortName(ingredient.tag)]?.test(name) ?? false
     default: return false
   }
 }

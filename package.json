@@ -9,10 +9,11 @@
   "workspaces": ["deps/bedrock-protocol", "deps/node-minecraft-data", "deps/types-minecraft-data"],
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "test": "node --test \"test/*.test.ts\"",
+    "test": "node --test \"test/*.test.ts\" \"test/handlers/*.test.ts\"",
     "test:e2e": "node --test --test-concurrency=3 \"test/e2e/*.test.ts\"",
     "typecheck": "tsc",
     "fixtures": "node scripts/fixtures.ts",
+    "scenarios": "node scripts/scenarios.ts",
     "types": "node scripts/types.ts"
   },
   "dependencies": {

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "NodeNext", "moduleResolution": "NodeNext", "lib": ["ESNext"], "types": ["node"], "noEmit": true,
+    // the sources run as they are: node only strips the types
+    "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "isolatedModules": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "noPropertyAccessFromIndexSignature": true,
+    "noImplicitOverride": true, "noImplicitReturns": true, "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true, "noUnusedParameters": true, "allowUnreachableCode": false, "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true, "forceConsistentCasingInFileNames": true, "skipLibCheck": false,
+    // prismarine-nbt's types expect protodef to have none
+    "paths": { "protodef": ["./node_modules/protodef/src/index.js"] }
+  },
+  "include": ["src", "test", "scripts"]
+}

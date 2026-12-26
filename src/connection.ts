@@ -1,0 +1,20 @@
+// The part of bedrock-protocol's client that is used here: a test can take its place.
+import { createRequire } from 'node:module'
+import type { PacketsOut } from './protocol/index.ts'
+import type { PacketIn } from './wire.ts'
+
+export interface Connection {
+  on (event: 'packet', listener: (packet: { data: PacketIn }) => void): unknown
+  on (event: 'disconnect' | 'kick', listener: (packet: { reason?: string | number, message?: string }) => void): unknown
+  on (event: 'error', listener: (error: Error) => void): unknown
+  on (event: 'spawn' | 'close', listener: () => void): unknown
+  queue: <Name extends keyof PacketsOut>(name: Name, params: PacketsOut[Name]) => void
+  close: () => void
+}
+
+export interface ConnectionOptions { host: string, port: number, version: string, username?: string, offline?: boolean, [option: string]: unknown }
+
+export function connect (options: ConnectionOptions): Connection {
+  const { createClient }: { createClient: (options: ConnectionOptions) => Connection } = createRequire(import.meta.url)('bedrock-protocol')
+  return createClient({ offline: true, username: 'Inventory', skipPing: true, ...options })
+}

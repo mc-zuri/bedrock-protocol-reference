@@ -5,6 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import { join } from 'node:path'
 
 const { BEDROCK_SERVERS, VERSION } = process.env
+/** Servers that no version of minecraft-data fits: 1.19.63.01 calls a client of protocol 567 and of 568 outdated. */
+const UNKNOWN = new Set(['1.19.63.01'])
 const WORLD = 'inventory-client-test'
 const BACKUPS = join(import.meta.dirname, '../../out/server-properties')
 
@@ -12,10 +14,10 @@ const BACKUPS = join(import.meta.dirname, '../../out/server-properties')
 export function installed (known: string[]): Array<{ build: string, version: string }> {
   if (!BEDROCK_SERVERS) return []
   const numbers = (build: string) => build.split('.').map(Number)
-  return readdirSync(BEDROCK_SERVERS).filter(name => /^\d+(\.\d+){3}$/.test(name)).map(build => {
-    const [major, minor, patch] = numbers(build)
+  return readdirSync(BEDROCK_SERVERS).filter(name => /^\d+(\.\d+){3}$/.test(name) && !UNKNOWN.has(name)).map(build => {
+    const [major, minor, patch = 0] = numbers(build)
     // the protocol of a patch is that of the last release before it: 1.21.43 is 1.21.42
-    const version = known.filter(v => { const n = numbers(v); return n[0] === major && n[1] === minor && n[2] <= patch }).at(-1)
+    const version = known.filter(v => { const n = numbers(v); return n[0] === major && n[1] === minor && (n[2] ?? 0) <= patch }).at(-1)
       ?? (build.startsWith('1.19.0.') ? '1.19.1' : '')
     return { build, version }
   }).filter(({ version }) => version && (!VERSION || version === VERSION)).sort((a, b) => a.build.localeCompare(b.build, 'en', { numeric: true }))

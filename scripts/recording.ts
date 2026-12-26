@@ -9,7 +9,7 @@ export function * recording (file: string): Generator<Recorded> {
   const varint = (from: Buffer, start: number): [value: number, end: number] => {
     let value = 0
     for (let shift = 0, i = start; ; shift += 7) {
-      const byte = from[i++]
+      const byte = from.readUInt8(i++)
       value += (byte & 0x7f) * 2 ** shift
       if (byte < 0x80) return [value, i]
     }
@@ -17,7 +17,7 @@ export function * recording (file: string): Generator<Recorded> {
   const skip = () => { const [length, end] = varint(data, at); at = end + length }
   skip() // the version
   while (at < data.length) {
-    const kind = String.fromCharCode(data[at])
+    const kind = String.fromCharCode(data.readUInt8(at))
     at += 1 + 8 // and the time
     if (kind === 'L') { skip(); continue }
     const length = data.readUInt32LE(at)
