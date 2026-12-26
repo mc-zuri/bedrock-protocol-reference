@@ -1,0 +1,37 @@
+{
+  "version": "1.17.0",
+  "cases": [
+    {
+      "name": "drop in container",
+      "recording": "1.17.0.2 reduced_stations",
+      "items": {"planks":5,"shield":355},
+      "state": {"lastRequest":-1933,"window":{"id":21,"type":"container"},"slots":{"ui 0":{"name":"planks","count":10,"metadata":0,"stackId":1093,"blockId":5640,"request":-1933}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"cursor","slot":0},"count":10,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [{"request_id":-1935,"actions":[{"type_id":"drop","count":10,"source":{"slot_type":"cursor","slot":0,"stack_id":1093},"randomly":false}],"custom_names":[]}]
+          },
+          "hex": "9301019d1e01030a3a008a110000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1935,
+                "containers": [{"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "940101009d1e013a01000000000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":null}}
+    }
+  ]
+}

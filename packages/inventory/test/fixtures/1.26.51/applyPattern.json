@@ -1,0 +1,344 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "applyPattern in loom",
+      "recording": "1.26.50.4 reduced_stations",
+      "items": {"banner":577,"red_dye":399,"shield":358},
+      "state": {
+        "lastRequest": -113,
+        "window": {"id":9,"type":"loom"},
+        "slots": {
+          "ui 9": {"name":"banner","count":1,"metadata":15,"stackId":47,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-109},
+          "ui 10": {"name":"red_dye","count":1,"metadata":0,"stackId":49,"request":-113}
+        }
+      },
+      "actions": [{"action":"applyPattern","args":{"pattern":"bo","to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -115,
+                "actions": [
+                  {"type_id":"craft_loom_request","legacy_type_id":17,"pattern":"bo","times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 19,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:banner",
+                        "metadata": 15,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                                "Type": {"type":"int","value":0}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_input"},"slot":9,"stack_id":47}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_dye"},"slot":10,"stack_id":49}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-115},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e501050f1102626f011113010101106d696e6563726166743a62616e6e65721e01000045ffff010a00000908005061747465726e730a01000000030500436f6c6f72010000000807005061747465726e0200626f000304005479706500000000000000000000000000010505012900092f0000000505012a000a310000000000013c00328dffffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -115,
+                "containers": [
+                  {"slot_type":{"container_id":"loom_input"},"slots":[{"slot":9,"hotbar_slot":9,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"loom_dye"},"slots":[{"slot":10,"hotbar_slot":10,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":50,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e5010103290001090900000000002a00010a0a00000000003b00010000010164000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 15,
+            "name": "banner",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                "Type": {"type":"int","value":0}
+              }
+            },
+            "stackId": 50,
+            "request": -115
+          },
+          "ui 10": null,
+          "ui 9": null
+        }
+      }
+    },
+    {
+      "name": "applyPattern in loom",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"banner":577,"red_dye":399,"shield":358},
+      "state": {
+        "lastRequest": -4929,
+        "window": {"id":12,"type":"loom"},
+        "slots": {
+          "ui 9": {"name":"banner","count":1,"metadata":15,"stackId":1289,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-4925},
+          "ui 10": {"name":"red_dye","count":1,"metadata":0,"stackId":1290,"request":-4929}
+        }
+      },
+      "actions": [{"action":"applyPattern","args":{"pattern":"bo"}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4931,
+                "actions": [
+                  {"type_id":"craft_loom_request","legacy_type_id":17,"pattern":"bo","times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 19,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:banner",
+                        "metadata": 15,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                                "Type": {"type":"int","value":0}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_input"},"slot":9,"stack_id":1289}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_dye"},"slot":10,"stack_id":1290}},
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-4931},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101854d050f1102626f011113010101106d696e6563726166743a62616e6e65721e01000045ffff010a00000908005061747465726e730a01000000030500436f6c6f72010000000807005061747465726e0200626f00030400547970650000000000000000000000000001050501290009090500000505012a000a0a0500000101013c0032bdecffff0c00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4931,
+                "containers": [
+                  {"slot_type":{"container_id":"loom_input"},"slots":[{"slot":9,"hotbar_slot":9,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"loom_dye"},"slots":[{"slot":10,"hotbar_slot":10,"count":0,"custom_name":"","durability_correction":0}]},
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1291,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100854d0103290001090900000000002a00010a0a00000000000c0001000001019614000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {
+            "metadata": 15,
+            "name": "banner",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                "Type": {"type":"int","value":0}
+              }
+            },
+            "stackId": 1291,
+            "request": -4931
+          },
+          "ui 10": null,
+          "ui 9": null
+        }
+      }
+    },
+    {
+      "name": "applyPattern in loom",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"banner":577,"red_dye":399,"shield":358},
+      "state": {
+        "lastRequest": -6267,
+        "window": {"id":3,"type":"loom"},
+        "slots": {
+          "ui 9": {"name":"banner","count":1,"metadata":15,"stackId":1614,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-6263},
+          "ui 10": {"name":"red_dye","count":1,"metadata":0,"stackId":1615,"request":-6267}
+        }
+      },
+      "actions": [{"action":"applyPattern","args":{"pattern":"bo","to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6269,
+                "actions": [
+                  {"type_id":"craft_loom_request","legacy_type_id":17,"pattern":"bo","times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 19,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:banner",
+                        "metadata": 15,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                                "Type": {"type":"int","value":0}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_input"},"slot":9,"stack_id":1614}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"loom_dye"},"slot":10,"stack_id":1615}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-6269},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f961050f1102626f011113010101106d696e6563726166743a62616e6e65721e01000045ffff010a00000908005061747465726e730a01000000030500436f6c6f72010000000807005061747465726e0200626f000304005479706500000000000000000000000000010505012900094e0600000505012a000a4f0600000000013c003283e7ffff1c00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6269,
+                "containers": [
+                  {"slot_type":{"container_id":"loom_input"},"slots":[{"slot":9,"hotbar_slot":9,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"loom_dye"},"slots":[{"slot":10,"hotbar_slot":10,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1616,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f9610103290001090900000000002a00010a0a00000000001c000100000101a019000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {
+            "metadata": 15,
+            "name": "banner",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                "Type": {"type":"int","value":0}
+              }
+            },
+            "stackId": 1616,
+            "request": -6269
+          },
+          "ui 10": null,
+          "ui 9": null
+        }
+      }
+    }
+  ]
+}

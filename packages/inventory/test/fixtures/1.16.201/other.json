@@ -1,0 +1,94 @@
+{
+  "version": "1.16.201",
+  "cases": [
+    {
+      "name": "item_stack_request in dropper",
+      "recording": "1.16.201.2 reduced_stations",
+      "note": "dragging puts items back on the cursor",
+      "items": {"planks":5,"shield":355},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4091,
+                "actions": [{"type_id":"place","count":64,"source":{"container_id":7,"slot_id":0,"stack_id":3045},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}],
+                "custom_names": []
+              },
+              {
+                "request_id": -4093,
+                "actions": [{"type_id":"place","count":64,"source":{"container_id":58,"slot_id":0,"stack_id":-4091},"destination":{"container_id":7,"slot_id":0,"stack_id":-4091}}],
+                "custom_names": []
+              },
+              {
+                "request_id": -4095,
+                "actions": [{"type_id":"place","count":32,"source":{"container_id":7,"slot_id":0,"stack_id":-4093},"destination":{"container_id":7,"slot_id":1,"stack_id":0}}],
+                "custom_names": []
+              }
+            ]
+          },
+          "hex": "930103f53f0101400700ca2f3a000000f93f0101403a00f53f0700f53f00fd3f0101200700f93f07010000"
+        },
+        {"from":"server","name":"inventory_slot","params":{"window_id":20,"slot":0,"item":{"runtime_id":0,"item":{"network_id":0}}},"hex":"3214000000"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":20,"slot":0,"item":{"runtime_id":3045,"item":{"network_id":5,"auxiliary_value":64,"has_nbt":0,"can_place_on":[],"can_destroy":[]}}},
+          "hex": "321400ca2f0a800100000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":20,"slot":0,"item":{"runtime_id":3045,"item":{"network_id":5,"auxiliary_value":32,"has_nbt":0,"can_place_on":[],"can_destroy":[]}}},
+          "hex": "321400ca2f0a4000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":20,"slot":1,"item":{"runtime_id":3046,"item":{"network_id":5,"auxiliary_value":32,"has_nbt":0,"can_place_on":[],"can_destroy":[]}}},
+          "hex": "321401cc2f0a4000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "result": 0,
+                "request_id": -4091,
+                "containers": [
+                  {"container_id":7,"slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
+                ]
+              },
+              {
+                "result": 0,
+                "request_id": -4093,
+                "containers": [
+                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":7,"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
+                ]
+              },
+              {
+                "result": 0,
+                "request_id": -4095,
+                "containers": [
+                  {
+                    "container_id": 7,
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":32,"item_stack_id":3045,"custom_name":""},
+                      {"slot":1,"hotbar_slot":1,"count":32,"item_stack_id":3046,"custom_name":""}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010300f53f02070100000000003a01000040ca2f0000f93f023a0100000000000701000040ca2f0000fd3f010702000020ca2f00010120cc2f00"
+        }
+      ]
+    }
+  ]
+}

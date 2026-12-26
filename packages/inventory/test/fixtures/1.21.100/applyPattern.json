@@ -1,0 +1,122 @@
+{
+  "version": "1.21.100",
+  "cases": [
+    {
+      "name": "applyPattern in loom",
+      "recording": "1.21.101.1 reduced_loom",
+      "items": {"banner":600,"red_dye":422,"shield":380},
+      "state": {
+        "lastRequest": -2377,
+        "window": {"id":2,"type":"loom"},
+        "slots": {
+          "ui 9": {"name":"banner","count":1,"metadata":15,"stackId":2250,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-2373},
+          "ui 10": {"name":"red_dye","count":1,"metadata":0,"stackId":2252,"request":-2377}
+        }
+      },
+      "actions": [{"action":"applyPattern","args":{"pattern":"bo","to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2379,
+                "actions": [
+                  {"type_id":"craft_loom_request","pattern":"bo","times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 600,
+                        "count": 1,
+                        "metadata": 15,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                                "Type": {"type":"int","value":0}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"loom_input"},"slot":9,"stack_id":2250}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"loom_dye"},"slot":10,"stack_id":2252}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-2379},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019525051102626f011301b00901000f0045ffff010a00000908005061747465726e730a01000000030500436f6c6f72010000000807005061747465726e0200626f000304005479706500000000000000000000000000010501290009942305012a000a982300013c003295253b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2379,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"loom_input"},
+                    "slots": [{"slot":9,"hotbar_slot":9,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"loom_dye"},
+                    "slots": [{"slot":10,"hotbar_slot":10,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2253,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100952503290001090900000000002a00010a0a00000000003b00010000019a23000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 15,
+            "name": "banner",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}},
+                "Type": {"type":"int","value":0}
+              }
+            },
+            "stackId": 2253,
+            "request": -2379
+          },
+          "ui 10": null,
+          "ui 9": null
+        }
+      }
+    }
+  ]
+}

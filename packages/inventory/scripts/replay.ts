@@ -2,103 +2,167 @@
 import { offersOf } from '../src/actions/index.ts'
 import { ANVIL } from '../src/actions/slots.ts'
 import { handlePacket } from '../src/handlers/index.ts'
-import { slotKey, type Place } from '../src/inventory.ts'
+import { Inventory, slotKey, type Place } from '../src/inventory.ts'
 import { ItemCodec, type Item, type ItemLike } from '../src/items.ts'
 import { Wire, type PacketIn, type PacketsIn, type PacketsSent } from '@bedrock-reference/core'
-import { readRequests, readResponses, writeRequests, type Request, type Response, type SlotRef } from '../src/requests.ts'
+import { readRequests, readResponses, type Request, type Response, type SlotRef } from '../src/requests.ts'
 import { createState, type Context, type State } from '../src/state.ts'
 import { versionInfo } from '../src/version.ts'
-import type { Step } from '../test/scenario.ts'
+import { changesOf, type After, type Step } from '../test/case.ts'
 import { recording } from '@bedrock-reference/testing'
 
-/** Something the vanilla client did: the step that should make the same packet from the state before it. */
-export interface Moment { step: Step | undefined, name: string, bytes: Buffer, state: State, context: Context, wire: Wire, request?: Request }
+/** Something the vanilla client did, and what the server said to it. */
+export interface Exchange {
+  /** The state before it. */
+  state: State
+  /** An action of this client for each thing that it did; undefined is one that this client does not have. */
+  steps: Array<Step | undefined>
+  requests: Request[]
+  sent: Buffer
+  received: Buffer[]
+  /** The server has answered, and `after` is what has changed. */
+  answered: boolean
+  after: After
+}
+
+/** What ends an exchange: the answer to a request, or a packet. 'nothing' is an exchange that another one has mixed with. */
+type Awaited = number | 'container_open' | 'container_close' | 'nothing'
+
+/** All that a recording has said of the ids. */
+export interface Replay { context: Context, wire: Wire, exchanges: Generator<Exchange> }
 
 const HANDLED = new Set(['start_game', 'item_registry', 'crafting_data', 'creative_content', 'set_player_game_type', 'move_player', 'update_block', 'add_entity', 'remove_entity', 'inventory_content',
   'inventory_slot', 'inventory_transaction', 'item_stack_response', 'container_open', 'container_set_data', 'container_close', 'update_trade', 'update_equipment', 'player_enchant_options'])
-
+/** What a case keeps of the server's packets. */
+const KEPT = new Set(['inventory_content', 'inventory_slot', 'inventory_transaction', 'item_stack_response', 'container_open', 'container_set_data', 'container_close', 'player_enchant_options'])
 const CHANGES_ITEMS = new Set(['inventory_content', 'inventory_slot', 'inventory_transaction', 'container_open', 'container_close'])
 
-export function * replay (file: string, version: string): Generator<Moment> {
-  const wire = new Wire(version)
-  const info = versionInfo(version)
+const copyOf = (state: State): State => ({ ...state, inventory: new Inventory(state.inventory.slots), blocks: new Map(state.blocks), ...(state.window && { window: { ...state.window, data: { ...state.window.data } } }) })
+
+export function replay (file: string, version: string): Replay {
+  const wire = new Wire(version), info = versionInfo(version)
   const context: Context = { version: info, items: new ItemCodec(info) }
+  return { wire, context, exchanges: exchangesOf(file, wire, context) }
+}
+
+function * exchangesOf (file: string, wire: Wire, context: Context): Generator<Exchange> {
   const state = createState()
   /** Answers that the client takes in at its next tick: a request of the same tick still names a stack by the request. */
   let held: Response[] = []
   /** What a request has changed: it is put back when the server refuses. */
   const before = new Map<number, Array<[string, Item | undefined]>>()
-  const take = (response: Response) => {
+  const take = (response: Response, inventory: Inventory) => {
     // (the server of the containers_* recordings accepts without a slot: nothing has moved)
-    if (response.status === 0 && response.slots.length) state.inventory.confirm(response)
-    else state.inventory.apply((before.get(response.id) ?? []).filter(([at]) => (state.inventory.slots.get(at)?.stackId ?? response.id) === response.id))
-    before.delete(response.id)
+    if (response.status === 0 && response.slots.length) inventory.confirm(response)
+    else inventory.apply((before.get(response.id) ?? []).filter(([at]) => (inventory.slots.get(at)?.stackId ?? response.id) === response.id))
   }
-  const settle = () => { held.forEach(take); held = [] }
+  /** What has done nothing is put back from the last one on. */
+  const inOrder = (responses: Response[]) => { const done = (r: Response) => r.status === 0 && r.slots.length > 0; return [...responses.filter(done), ...responses.filter(r => !done(r)).reverse()] }
+  const settle = (ready: (response: Response) => boolean = () => true) => {
+    const [now, later] = [held.filter(ready), held.filter(response => !ready(response))]
+    for (const response of inOrder(now)) { take(response, state.inventory); before.delete(response.id) }
+    held = later
+  }
+
+  /** The state with the answers that the client has not taken in yet. */
+  const settled = () => {
+    const now = copyOf(state)
+    for (const response of inOrder(held)) take(response, now.inventory)
+    return now
+  }
+
+  /** The last recipe with a known result that was made in the grid. */
+  let lastCraft: number | undefined
+  let open: Exchange | undefined, waiting = new Set<Awaited>()
+  const start = (steps: Array<Step | undefined>, sent: Buffer, wait: Iterable<Awaited>, requests: Request[] = [], from = settled()) => {
+    open = { state: from, steps, requests, sent, received: [], answered: false, after: {} }
+    waiting = new Set(wait)
+  }
+  function * end (): Generator<Exchange> {
+    if (!open) return
+    yield { ...open, answered: waiting.size === 0, after: changesOf(open.state, settled()) }
+    open = undefined
+  }
 
   for (const { serverbound, bytes } of recording(file)) {
     let packet
     try { packet = wire.read(bytes) } catch { continue }
     if (!serverbound) {
       if (!HANDLED.has(packet.name)) continue
-      if (packet.name === 'item_stack_response') { held.push(...readResponses(packet.params as PacketsIn['item_stack_response'], info)); continue }
+      if (open && KEPT.has(packet.name)) open.received.push(bytes)
+      if (packet.name === 'container_open' || packet.name === 'container_close') waiting.delete(packet.name)
+      if (packet.name === 'item_stack_response') {
+        const responses = readResponses(packet.params as PacketsIn['item_stack_response'], context.version)
+        for (const { id } of responses) {
+          waiting.delete(id)
+          if (open && !open.requests.some(r => r.id === id)) waiting.add('nothing')
+        }
+        held.push(...responses)
+        continue
+      }
       if (CHANGES_ITEMS.has(packet.name)) settle()
       handlePacket(packet as PacketIn, state, context)
       if ((packet.name === 'start_game' || packet.name === 'item_registry') && context.items.has('shield')) wire.setShieldId(context.items.networkId('shield'))
       continue
     }
-    const moment = (step: Step | undefined): Moment => ({ step, name: packet.name, bytes, state, context, wire })
     switch (packet.name) {
       case 'player_auth_input': {
+        if (waiting.size === 0) yield * end()
         const { position, pitch, yaw } = packet.params
         state.position = position
         state.rotation = { pitch, yaw }
         break
       }
-      case 'interact': if (packet.params.action_id === 'open_inventory') yield moment({ packet: 'openInventory' }); break
-      case 'container_close': if ('server' in packet.params) { yield moment({ packet: 'containerClose' }) } break
+      case 'interact': if (packet.params.action_id === 'open_inventory') { yield * end(); start([{ action: 'openInventory', args: {} }], bytes, ['container_open']) } break
+      case 'container_close': if ('server' in packet.params) { yield * end(); start([{ action: 'closeScreen', args: {} }], bytes, ['container_close']) } break
       case 'mob_equipment': {
+        yield * end()
         const { selected_slot: slot, window_id: window, windows_id: before = window } = packet.params as PacketsSent['mob_equipment']
-        if (before !== 'inventory') { yield moment(undefined); break } // what the offhand holds
-        yield moment({ packet: 'selectSlot', slot })
+        if (before !== 'inventory') { start([undefined], bytes, []); break } // what the offhand holds
+        start([{ action: 'select', args: { slot } }], bytes, [])
         state.selected = slot
         break
       }
       case 'inventory_transaction': {
         const data = (packet.params as PacketsSent['inventory_transaction']).transaction.transaction_data
         if (data && 'block_position' in data && data.action_type === 'click_block') {
+          yield * end()
           state.position = data.player_pos
-          yield moment({ packet: 'clickBlock', position: data.block_position, face: data.face, at: data.click_pos })
+          start([{ action: 'clickBlock', args: { position: data.block_position, face: data.face, at: data.click_pos } }], bytes, ['container_open'])
         }
         break
       }
-      case 'item_stack_request':
-        for (const request of readRequests(packet.params as PacketsSent['item_stack_request'], context)) {
-          const named = new Set(request.actions.flatMap(slotsOf).map(s => s.stackId))
-          held = held.filter(response => {
-            if (named.has(response.id)) return true
-            take(response)
-            return false
-          })
-          state.lastRequest = request.id + 2
-          yield { ...moment(stepOf(request, state)), bytes: wire.write({ name: 'item_stack_request', params: writeRequests([request], context) }), request }
-          const slots = new Map(state.inventory.slots)
-          adopt(request, state)
+      case 'item_stack_request': {
+        yield * end()
+        const requests = readRequests(packet.params as PacketsSent['item_stack_request'], context)
+        const named = new Set(requests.flatMap(r => r.actions).flatMap(slotsOf).map(s => s.stackId))
+        settle(response => !named.has(response.id))
+        state.lastRequest = (requests[0]?.id ?? state.lastRequest) + 2
+        const from = copyOf(state)
+        const steps = requests.map(request => {
+          const step = stepOf(request, state, lastCraft), slots = new Map(state.inventory.slots)
+          if (step?.action === 'craftFromGrid' && step.args.like === undefined) lastCraft = step.args.recipe
+          adopt(request, state, context)
           before.set(request.id, [...new Set([...slots.keys(), ...state.inventory.slots.keys()])].filter(at => slots.get(at) !== state.inventory.slots.get(at)).map(at => [at, slots.get(at)]))
-        }
+          state.lastRequest = request.id
+          return step
+        })
+        start(steps, bytes, [...requests.map(r => r.id), ...(held.length ? ['nothing' as const] : [])], requests, from)
+      }
     }
   }
+  yield * end()
 }
 
 const slotsOf = (action: Request['actions'][number]): SlotRef[] => [...('source' in action ? [action.source] : []), ...('destination' in action ? [action.destination] : [])]
 const placeOf = ({ container, slot }: SlotRef): Place => ({ container, slot })
 
 /** The action of this client that a request is. */
-function stepOf ({ actions, names }: Request, state: State): Step | undefined {
+function stepOf ({ actions, names }: Request, state: State, lastCraft: number | undefined): Step | undefined {
   const [first] = actions
   const output = actions.find(a => (a.type === 'take' || a.type === 'place') && a.source.container === 'creative_output')
   // the client's own choice of the player's slots is left to the action
-  const to = output && 'destination' in output && output.destination.container !== 'hotbar_and_inventory' ? placeOf(output.destination) : undefined
+  const to = output && 'destination' in output && !/^(hotbar_and_inventory|offhand)$/.test(output.destination.container) ? placeOf(output.destination) : undefined
   const times = first && 'times' in first ? first.times : 1
   switch (first?.type) {
     case 'take': case 'place': return actions.length === 1 ? { action: 'move', args: { from: placeOf(first.source), to: placeOf(first.destination), count: first.count } } : undefined
@@ -141,7 +205,7 @@ function stepOf ({ actions, names }: Request, state: State): Step | undefined {
           return { action: 'enchantItem', args: { offer: (paid && 'count' in paid ? paid.count : 1) - 1 } }
         }
         case 'trading': return { action: 'buy', args: { offer: offersOf(state).findIndex(o => o.recipe === recipe), times, to } }
-        default: return recipe === undefined ? undefined : { action: 'craftFromGrid', args: { recipe, times, to } }
+        default: return recipe === undefined ? undefined : { action: 'craftFromGrid', args: { recipe, times, to, ...(lastCraft !== undefined && state.recipes.find(r => r.id === recipe)?.kind === 'multi' && { like: lastCraft }) } }
       }
     }
     default: return undefined
@@ -149,7 +213,7 @@ function stepOf ({ actions, names }: Request, state: State): Step | undefined {
 }
 
 /** Takes over what a recorded request does, without the actions that it is compared with. */
-function adopt ({ id, actions }: Request, { inventory, recipes, creative }: State): void {
+function adopt ({ id, actions }: Request, { inventory, recipes, creative }: State, { version }: Context): void {
   const set = (place: Place, item: Item | undefined) => inventory.apply([[slotKey(place), item && item.count > 0 ? { ...item, stackId: id } : undefined]])
   const remove = (from: SlotRef, count: number) => {
     const item = inventory.at(from)
@@ -166,7 +230,7 @@ function adopt ({ id, actions }: Request, { inventory, recipes, creative }: Stat
       case 'create': created = action.result; break
       case 'take': case 'place': {
         const made = results[created]
-        const item = action.source.container === 'creative_output' ? made && { metadata: 0, ...made, stackId: 0 } : remove(action.source, action.count)
+        const item = action.source.container === 'creative_output' ? made && { metadata: 0, ...made, ...(made.blockId && version.resultForm === 'descriptor' && { metadata: 0 }), stackId: 0 } : remove(action.source, action.count)
         if (item) set(action.destination, { ...item, count: (inventory.at(action.destination)?.count ?? 0) + action.count })
         break
       }

@@ -22,7 +22,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type LittleString = string;
 	export type LatinString = string;
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.20
+	 * Versions: 1.16.201 – 1.21.20
 	 */
 	export type BehaviourPackInfos = {
 		uuid: string;
@@ -59,20 +59,20 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type Experiments = Experiment[];
 	export type GameMode = "survival" | "creative" | "adventure" | "survival_spectator" | "creative_spectator" | "fallback" | number | "spectator";
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type GameRule = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		name: string;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		value?: boolean | number | undefined;
-		/** Versions: 1.17.0 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.17.0 – 1.21.100 */
 		editable?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type GameRules = GameRule[];
 	export type Blob = {
@@ -158,7 +158,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		type: number;
 		immediate: boolean;
 		rider_initiated: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		angular_velocity?: number | undefined;
 	};
 	export type Links = Link[];
@@ -632,7 +632,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		containers_presence?: boolean | undefined;
 	}[];
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50
+	 * Versions: 1.16.201 – 1.21.50
 	 */
 	export type ItemComponentList = {
 		name: string;
@@ -651,8 +651,8 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type WindowType = "container" | "workbench" | "furnace" | "enchantment" | "brewing_stand" | "anvil" | "dispenser" | "dropper" | "hopper" | "cauldron" | "minecart_chest" | "minecart_hopper" | "horse" | "beacon" | "structure_editor" | "trading" | "command_block" | "jukebox" | "armor" | "hand" | "compound_creator" | "element_constructor" | "material_reducer" | "lab_table" | "loom" | "lectern" | "grindstone" | "blast_furnace" | "smoker" | "stonecutter" | "cartography" | "hud" | "jigsaw_editor" | "smithing_table" | number | "none" | "inventory" | "chest_boat" | "decorated_pot" | "crafter" | "disc_press" | "virtual_container";
 	export type LegacyEntityType = "chicken" | "cow" | "pig" | "sheep" | "wolf" | "villager" | "mooshroom" | "squid" | "rabbit" | "bat" | "iron_golem" | "snow_golem" | "ocelot" | "horse" | "donkey" | "mule" | "skeleton_horse" | "zombie_horse" | "polar_bear" | "llama" | "parrot" | "dolphin" | "zombie" | "creeper" | "skeleton" | "spider" | "zombie_pigman" | "slime" | "enderman" | "silverfish" | "cave_spider" | "ghast" | "magma_cube" | "blaze" | "zombie_villager" | "witch" | "stray" | "husk" | "wither_skeleton" | "guardian" | "elder_guardian" | "npc" | "wither" | "ender_dragon" | "shulker" | "endermite" | "agent" | "vindicator" | "phantom" | "armor_stand" | "tripod_camera" | "player" | "item" | "tnt" | "falling_block" | "moving_block" | "xp_bottle" | "xp_orb" | "eye_of_ender_signal" | "ender_crystal" | "fireworks_rocket" | "thrown_trident" | "turtle" | "cat" | "shulker_bullet" | "fishing_hook" | "chalkboard" | "dragon_fireball" | "arrow" | "snowball" | "egg" | "painting" | "minecart" | "fireball" | "splash_potion" | "ender_pearl" | "leash_knot" | "wither_skull" | "boat" | "wither_skull_dangerous" | "lightning_bolt" | "small_fireball" | "area_effect_cloud" | "hopper_minecart" | "tnt_minecart" | "chest_minecart" | "command_block_minecart" | "lingering_potion" | "llama_spit" | "evocation_fang" | "evocation_illager" | "vex" | "ice_bomb" | "balloon" | "pufferfish" | "salmon" | "drowned" | "tropicalfish" | "cod" | "panda" | number;
 	export type mcpe_packet = {
-		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "item_registry" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
-		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_item_registry | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
+		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "item_registry" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
+		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_item_registry | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
 	};
 	export type packet_login = {
 		protocol_version: number;
@@ -674,35 +674,35 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		message?: string | undefined;
 		/** Versions: 1.20.40 – 1.26.70 */
 		reason?: DisconnectFailReason | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		filtered_message?: string | undefined;
 	};
 	export type packet_resource_packs_info = {
 		must_accept: boolean;
 		has_scripts: boolean;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.20 */
+		/** Versions: 1.16.201 – 1.21.20 */
 		behaviour_packs?: BehaviourPackInfos | undefined;
 		texture_packs: TexturePackInfos;
-		/** Versions: 1.17.10 – 1.21.0, 1.21.2 – 1.21.20 */
+		/** Versions: 1.17.10 – 1.21.20 */
 		force_server_packs?: boolean | undefined;
-		/** Versions: 1.20.30 – 1.21.0, 1.21.2 – 1.21.30 */
+		/** Versions: 1.20.30 – 1.21.30 */
 		resource_pack_links?: {
 			id: string;
 			url: string;
 		}[] | undefined;
 		/** Versions: 1.20.71 – 1.26.70 */
 		has_addons?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
-		disable_vibrant_visuals?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		world_template?: {
 			uuid: string;
 			version: string;
 		} | undefined;
+		/** Versions: 1.21.90 – 1.26.70 */
+		disable_vibrant_visuals?: boolean | undefined;
 	};
 	export type packet_resource_pack_stack = {
 		must_accept: boolean;
-		/** Versions: 1.16.201 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.124 */
 		behavior_packs?: ResourcePackIdVersions | undefined;
 		resource_packs: ResourcePackIdVersions;
 		game_version: string;
@@ -729,7 +729,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		platform_chat_id: string;
 		/** Versions: 1.21.0 – 1.26.70 */
 		filtered_message?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		category?: "message_only" | "authored" | "parameters" | number | undefined;
 		/** Versions: 1.21.130 */
 		raw?: string | undefined;
@@ -755,7 +755,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		popup?: string | undefined;
 		/** Versions: 1.21.130 */
 		jukebox_popup?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_filtered_message?: boolean | undefined;
 		/** Versions: 1.26.70 */
 		queue?: boolean | undefined;
@@ -815,13 +815,13 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		world_name: string;
 		premium_world_template_id: string;
 		is_trial: boolean;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.80 */
+		/** Versions: 1.16.201 – 1.21.80 */
 		movement_authority?: "client" | "server" | "server_v2_rewind" | number | "server_with_rewind" | undefined;
 		current_tick: Int64;
 		enchantment_seed: number;
 		/** Versions: 1.16.201 – 1.16.210 */
 		block_palette?: BlockPalette | undefined;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		itemstates?: Itemstates | undefined;
 		multiplayer_correlation_id: string;
 		server_authoritative_inventory: boolean;
@@ -877,7 +877,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		world_identifier?: string | undefined;
 		/** Versions: 1.21.0 – 1.26.70 */
 		scenario_identifier?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		owner_identifier?: string | undefined;
 		/** Versions: 1.21.100 – 1.21.124 */
 		tick_death_systems?: boolean | undefined;
@@ -1104,7 +1104,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		duration: number;
 		/** Versions: 1.20.71 – 1.26.70 */
 		tick?: Int64 | bigint | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		ambient?: boolean | undefined;
 	};
 	export type packet_update_attributes = {
@@ -1131,7 +1131,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		chestplate: Item | ItemV4;
 		leggings: Item | ItemV4;
 		boots: Item | ItemV4;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		body?: Item | ItemV4 | undefined;
 	};
 	export type packet_interact = {
@@ -1141,7 +1141,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		position?: vec3f | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		target_entity_id?: bigint | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_position?: boolean | undefined;
 	};
 	export type packet_block_pick_request = {
@@ -1159,7 +1159,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	};
 	export type packet_player_action = {
 		runtime_entity_id: number | bigint;
-		action: "start_break" | "abort_break" | "stop_break" | "get_updated_block" | "drop_item" | "start_sleeping" | "stop_sleeping" | "respawn" | "jump" | "start_sprint" | "stop_sprint" | "start_sneak" | "stop_sneak" | "creative_player_destroy_block" | "dimension_change_ack" | "start_glide" | "stop_glide" | "build_denied" | "continue_break" | "change_skin" | "set_enchatnment_seed" | "swimming" | "stop_swimming" | "start_spin_attack" | "stop_spin_attack" | "ineract_block" | number | Action;
+		action: "start_break" | "abort_break" | "stop_break" | "get_updated_block" | "drop_item" | "start_sleeping" | "stop_sleeping" | "respawn" | "jump" | "start_sprint" | "stop_sprint" | "start_sneak" | "stop_sneak" | "creative_player_destroy_block" | "dimension_change_ack" | "start_glide" | "stop_glide" | "build_denied" | "continue_break" | "change_skin" | "set_enchatnment_seed" | "swimming" | "stop_swimming" | "start_spin_attack" | "stop_spin_attack" | "interact_block" | number | Action;
 		position: BlockCoordinates;
 		face: number;
 		/** Versions: 1.19.1 – 1.26.70 */
@@ -1203,15 +1203,15 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_animate = {
 		action_id: "none" | "swing_arm" | "unknown" | "wake_up" | "critical_hit" | "magic_critical_hit" | "row_right" | "row_left" | number;
 		runtime_entity_id: bigint;
-		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111 */
 		boat_rowing_time?: number | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		data?: number | undefined;
 		/** Versions: 1.21.120 – 1.21.124 */
 		rowing_time?: number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_swing_source?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		swing_source?: string | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
 		hand?: "main_hand" | "off_hand" | number | undefined;
@@ -1251,27 +1251,27 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		input: ItemStacks | ItemV4s;
 		/** Versions: 1.16.210 – 1.26.70 */
 		window_id?: WindowIDVarint | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		container?: FullContainerName | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		storage_item?: Item | ItemV4 | undefined;
 		/** Versions: 1.21.20 */
 		dynamic_window_id?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		container?: FullContainerName | undefined;
 		/** Versions: 1.21.30 */
 		dynamic_container_size?: number | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		storage_item?: Item | ItemV4 | undefined;
 	};
 	export type packet_inventory_slot = {
 		window_id: WindowIDVarint;
 		slot: number;
 		item: ItemStack | Item | ItemV4;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		container?: FullContainerName | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		storage_item?: Item | ItemV4 | undefined;
 		/** Versions: 1.21.20 */
 		dynamic_window_id?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		container?: FullContainerName | undefined;
 		/** Versions: 1.21.30 */
 		dynamic_container_size?: number | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		storage_item?: Item | ItemV4 | undefined;
 	};
 	export type packet_container_set_data = {
 		window_id: WindowID;
@@ -1393,7 +1393,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		dimension: number;
 		position: vec3f;
 		respawn: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		loading_screen_id?: number | undefined;
 	};
 	export type packet_set_player_game_type = {
@@ -1507,7 +1507,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		progress?: number | undefined;
 		/** Versions: 1.16.220 – 1.26.20 */
 		screen_darkening?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_title?: string | undefined;
 		/** Versions: 1.26.30 – 1.26.70 */
 		target_entity_id?: bigint | undefined;
@@ -1518,7 +1518,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	};
 	export type packet_available_commands = {
 		values_len: number;
-		/** Versions: 1.16.201 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.124 */
 		_enum_type?: "byte" | "short" | "int" | undefined;
 		enum_values: string[];
 		suffixes: string[];
@@ -1595,7 +1595,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		should_track_output: boolean;
 		tick_delay: number;
 		execute_on_first_tick: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_name?: string | undefined;
 		/** Versions: 1.26.70 */
 		last_output_is_raw_message?: boolean | undefined;
@@ -1610,11 +1610,11 @@ export namespace MCProtocol.Bedrock.Read.Types {
 			parameters: string[];
 			raw_message?: string | undefined;
 		}[];
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		data_set?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: string | undefined;
 	};
 	export type packet_update_trade = {
@@ -1670,7 +1670,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_transfer = {
 		server_address: string;
 		port: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		reload_world?: boolean | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		gatherings_configuration?: GatheringJoinInfo | undefined;
@@ -1708,7 +1708,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_stop_sound = {
 		name: string;
 		stop_all: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		stop_music_legacy?: boolean | undefined;
 	};
 	export type packet_set_title = {
@@ -1721,7 +1721,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		xuid?: string | undefined;
 		/** Versions: 1.17.10 – 1.26.70 */
 		platform_online_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		filtered_message?: string | undefined;
 	};
 	export type packet_add_behavior_tree = {
@@ -1748,7 +1748,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		should_trigger?: boolean | undefined;
 		/** Versions: 1.19.30 – 1.26.70 */
 		water_logged?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_structure_name?: string | undefined;
 		/** Versions: 1.26.70 */
 		keep_structure_void?: boolean | undefined;
@@ -1758,13 +1758,13 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		unknown0?: string | undefined;
 		/** Versions: 1.16.201 – 1.16.210 */
 		unknown1?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.21.111, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.220 – 1.21.111 */
 		offer_id?: string | undefined;
 		/** Versions: 1.16.220 – 1.20.40 */
 		show_all?: boolean | undefined;
 		/** Versions: 1.20.50 – 1.26.70 */
 		redirect_type?: "marketplace" | "dressing_room" | "third_party_server_page" | number | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		offer_uuid?: string | undefined;
 	};
 	export type packet_purchase_receipt = {
@@ -1792,7 +1792,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	};
 	export type packet_book_edit = {
 		type: "replace_page" | "add_page" | "delete_page" | "swap_pages" | "sign" | number;
-		/** Versions: 1.16.201 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.130 */
 		slot?: number | undefined;
 		page_number?: number | undefined;
 		text?: string | undefined;
@@ -2029,11 +2029,11 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		}[] | undefined;
 	};
 	export type packet_biome_definition_list = {
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.70 */
+		/** Versions: 1.16.201 – 1.21.70 */
 		nbt?: NBT | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		biome_definitions?: BiomeDefinition[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		string_list?: string[] | undefined;
 	};
 	export type packet_level_sound_event = {
@@ -2046,7 +2046,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		is_global: boolean;
 		/** Versions: 1.16.220 – 1.26.70 */
 		extra_data?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		entity_unique_id?: Int64 | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		fire_at_position?: vec3f | undefined;
@@ -2167,7 +2167,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		xuid?: string | undefined;
 		/** Versions: 1.20.0 – 1.26.70 */
 		platform_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		emote_length_ticks?: number | undefined;
 	};
 	export type packet_multiplayer_settings = {
@@ -2208,7 +2208,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		input_data?: InputFlag | InputData[] | undefined;
 		input_mode: "mouse" | "touch" | "game_pad" | "motion_controller" | number | "unknown" | "game_pad_and_mouse";
 		play_mode: "normal" | "teaser" | "screen" | "viewer" | "reality" | "placement" | "living_room" | "exit_level" | "exit_level_living_room" | "num_modes" | number;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.30 */
+		/** Versions: 1.16.201 – 1.21.30 */
 		gaze_direction?: vec3f | undefined;
 		tick: bigint;
 		delta: vec3f;
@@ -2235,11 +2235,11 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		predicted_vehicle?: bigint | undefined;
 		/** Versions: 1.20.71 – 1.26.70 */
 		vehicle_rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		interact_rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		camera_orientation?: vec3f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		raw_move_vector?: vec2f | undefined;
 		/** Versions: 1.26.40 – 1.26.45 */
 		transaction_presence?: boolean | undefined;
@@ -2360,37 +2360,37 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		paddling_right?: boolean | undefined;
 		/** Versions: 1.21.0 – 1.26.30 */
 		block_breaking_delay_enabled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		horizontal_collision?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		vertical_collision?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		down_left?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		down_right?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
-		start_using_item?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		camera_relative_movement_enabled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		rot_controlled_by_move_direction?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		start_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		stop_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
+		start_using_item?: boolean | undefined;
+		/** Versions: 1.21.50 – 1.26.30 */
 		hotbar_only_touch?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_released_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_pressed_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_current_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_released_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_pressed_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_current_raw?: boolean | undefined;
 	};
 	export type packet_creative_content = {
@@ -2401,7 +2401,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 			entry_id?: number | undefined;
 			group_index?: number | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		groups?: {
 			category: "all" | "construction" | "nature" | "equipment" | "items" | "item_command_only" | number;
 			name: string;
@@ -2421,36 +2421,36 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		responses: ItemStackResponses;
 	};
 	export type packet_player_armor_damage = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		type?: ArmorDamageType | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		helmet_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		chestplate_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		leggings_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		boots_damage?: number | undefined;
-		/** Versions: 1.21.100, 1.21.20 – 1.21.93 */
+		/** Versions: 1.21.20 – 1.21.100 */
 		body_damage?: number | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		entries?: ArmorDamageEntry[] | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type ArmorDamageType = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		_value: number;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		head: boolean;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		chest: boolean;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		legs: boolean;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		feet: boolean;
-		/** Versions: 1.21.100, 1.21.20 – 1.21.93 */
+		/** Versions: 1.21.20 – 1.21.100 */
 		body?: boolean | undefined;
 	};
 	export type packet_code_builder = {
@@ -2518,21 +2518,21 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		tick: bigint;
 		/** Versions: 1.20.80 – 1.26.70 */
 		prediction_type?: "player" | "vehicle" | number | undefined;
-		/** Versions: 1.20.80 – 1.21.0, 1.21.2 – 1.21.93 */
+		/** Versions: 1.20.80 – 1.21.93 */
 		vehicle_rotation?: vec2f | {
 			rotation: vec2f;
 			angular_velocity?: number | undefined;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		angular_velocity?: number | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50
+	 * Versions: 1.16.201 – 1.21.50
 	 */
 	export type packet_item_component = {
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		entries: ItemComponentList;
 	};
 	export type packet_filter_text_packet = {
@@ -2790,21 +2790,21 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		timer_flag_3?: boolean | undefined;
 		/** Versions: 1.20.80 – 1.26.70 */
 		body_rotation_blocked?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		render_when_invisible?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		body_rotation_axis_aligned?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		collidable?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		wasd_air_controlled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		does_server_auth_only_dismount?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		body_rotation_always_follows_head?: boolean | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		can_use_vertical_movement_action?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		rotation_locked_to_vehicle?: boolean | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		uses_legacy_friction?: boolean | undefined;
@@ -2835,9 +2835,9 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		click_pos: vec3f;
 		/** Versions: 1.16.210 – 1.26.70 */
 		block_runtime_id: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		trigger_type?: "unknown" | "player_input" | "simulation_tick" | number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		client_prediction?: "failure" | "success" | number | undefined;
 		/** Versions: 1.26.10 – 1.26.70 */
 		client_cooldown_state?: "off" | "on" | number | undefined;
@@ -2968,23 +2968,23 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_debug_renderer = {
 		/** Versions: 1.16.210 – 1.26.10 */
 		type: "clear" | "add_cube" | number | string;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		text?: string | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		position?: vec3f | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		red?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		green?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		blue?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		alpha?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		duration?: Int64 | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.10 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.10 */
 		data?: DebugMarkerData | undefined;
 	};
 	/**
@@ -3138,7 +3138,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	/**
 	 * Versions: 1.16.220 – 1.26.70
 	 */
-	export type SoundType = "ItemUseOn" | "Hit" | "Step" | "Fly" | "Jump" | "Break" | "Place" | "HeavyStep" | "Gallop" | "Fall" | "Ambient" | "AmbientBaby" | "AmbientInWater" | "Breathe" | "Death" | "DeathInWater" | "DeathToZombie" | "Hurt" | "HurtInWater" | "Mad" | "Boost" | "Bow" | "SquishBig" | "SquishSmall" | "FallBig" | "FallSmall" | "Splash" | "Fizz" | "Flap" | "Swim" | "Drink" | "Eat" | "Takeoff" | "Shake" | "Plop" | "Land" | "Saddle" | "Armor" | "MobArmorStandPlace" | "AddChest" | "Throw" | "Attack" | "AttackNoDamage" | "AttackStrong" | "Warn" | "Shear" | "Milk" | "Thunder" | "Explode" | "Fire" | "Ignite" | "Fuse" | "Stare" | "Spawn" | "Shoot" | "BreakBlock" | "Launch" | "Blast" | "LargeBlast" | "Twinkle" | "Remedy" | "Infect" | "LevelUp" | "BowHit" | "BulletHit" | "ExtinguishFire" | "ItemFizz" | "ChestOpen" | "ChestClosed" | "ShulkerBoxOpen" | "ShulkerBoxClosed" | "EnderChestOpen" | "EnderChestClosed" | "PowerOn" | "PowerOff" | "Attach" | "Detach" | "Deny" | "Tripod" | "Pop" | "DropSlot" | "Note" | "Thorns" | "PistonIn" | "PistonOut" | "Portal" | "Water" | "LavaPop" | "Lava" | "Burp" | "BucketFillWater" | "BucketFillLava" | "BucketEmptyWater" | "BucketEmptyLava" | "ArmorEquipChain" | "ArmorEquipDiamond" | "ArmorEquipGeneric" | "ArmorEquipGold" | "ArmorEquipIron" | "ArmorEquipLeather" | "ArmorEquipElytra" | "Record13" | "RecordCat" | "RecordBlocks" | "RecordChirp" | "RecordFar" | "RecordMall" | "RecordMellohi" | "RecordStal" | "RecordStrad" | "RecordWard" | "Record11" | "RecordWait" | "unknown1" | "Flop" | "ElderGuardianCurse" | "MobWarning" | "MobWarningBaby" | "Teleport" | "ShulkerOpen" | "ShulkerClose" | "Haggle" | "HaggleYes" | "HaggleNo" | "HaggleIdle" | "ChorusGrow" | "ChorusDeath" | "Glass" | "PotionBrewed" | "CastSpell" | "PrepareAttack" | "PrepareSummon" | "PrepareWololo" | "Fang" | "Charge" | "CameraTakePicture" | "LeashKnotPlace" | "LeashKnotBreak" | "Growl" | "Whine" | "Pant" | "Purr" | "Purreow" | "DeathMinVolume" | "DeathMidVolume" | "unknown2" | "ImitateCaveSpider" | "ImitateCreeper" | "ImitateElderGuardian" | "ImitateEnderDragon" | "ImitateEnderman" | "unknown3" | "ImitateEvocationIllager" | "ImitateGhast" | "ImitateHusk" | "ImitateIllusionIllager" | "ImitateMagmaCube" | "ImitatePolarBear" | "ImitateShulker" | "ImitateSilverfish" | "ImitateSkeleton" | "ImitateSlime" | "ImitateSpider" | "ImitateStray" | "ImitateVex" | "ImitateVindicationIllager" | "ImitateWitch" | "ImitateWither" | "ImitateWitherSkeleton" | "ImitateWolf" | "ImitateZombie" | "ImitateZombiePigman" | "ImitateZombieVillager" | "BlockEndPortalFrameFill" | "BlockEndPortalSpawn" | "RandomAnvilUse" | "BottleDragonBreath" | "PortalTravel" | "ItemTridentHit" | "ItemTridentReturn" | "ItemTridentRiptide1" | "ItemTridentRiptide2" | "ItemTridentRiptide3" | "ItemTridentThrow" | "ItemTridentThunder" | "ItemTridentHitGround" | "Default" | "BlockFletchingTableUse" | "ElemConstructOpen" | "IceBombHit" | "BalloonPop" | "LtReactionIceBomb" | "LtReactionBleach" | "LtReactionEPaste" | "LtReactionEPaste2" | "LtReactionFertilizer" | "LtReactionFireball" | "LtReactionMgsalt" | "LtReactionMiscfire" | "LtReactionFire" | "LtReactionMiscexplosion" | "LtReactionMiscmystical" | "LtReactionMiscmystical2" | "LtReactionProduct" | "SparklerUse" | "GlowstickUse" | "SparklerActive" | "ConvertToDrowned" | "BucketFillFish" | "BucketEmptyFish" | "BubbleUp" | "BubbleDown" | "BubblePop" | "BubbleUpInside" | "BubbleDownInside" | "HurtBaby" | "DeathBaby" | "StepBaby" | "BabySpawn" | "Born" | "BlockTurtleEggBreak" | "BlockTurtleEggCrack" | "BlockTurtleEggHatch" | "TurtleLayEgg" | "BlockTurtleEggAttack" | "BeaconActivate" | "BeaconAmbient" | "BeaconDeactivate" | "BeaconPower" | "ConduitActivate" | "ConduitAmbient" | "ConduitAttack" | "ConduitDeactivate" | "ConduitShort" | "Swoop" | "BlockBambooSaplingPlace" | "PreSneeze" | "Sneeze" | "AmbientTame" | "Scared" | "BlockScaffoldingClimb" | "CrossbowLoadingStart" | "CrossbowLoadingMiddle" | "CrossbowLoadingEnd" | "CrossbowShoot" | "CrossbowQuickChargeStart" | "CrossbowQuickChargeMiddle" | "CrossbowQuickChargeEnd" | "AmbientAggressive" | "AmbientWorried" | "CantBreed" | "ItemShieldBlock" | "ItemBookPut" | "BlockGrindstoneUse" | "BlockBellHit" | "BlockCampfireCrackle" | "Roar" | "Stun" | "BlockSweetBerryBushHurt" | "BlockSweetBerryBushPick" | "UICartographyTableTakeResult" | "UIStoneCutterTakeResult" | "BlockComposterEmpty" | "BlockComposterFill" | "BlockComposterFillSuccess" | "BlockComposterReady" | "BlockBarrelOpen" | "BlockBarrelClose" | "RaidHorn" | "BlockLoomUse" | "AmbientRaid" | "UICartographyTableUse" | "UIStoneCutterUse" | "UILoomUse" | "SmokerUse" | "BlastFurnaceUse" | "SmithingTableUse" | "Screech" | "Sleep" | "FurnaceUse" | "MooshroomConvert" | "MilkSuspiciously" | "Celebrate" | "JumpPrevent" | "AmbientPollinate" | "BeeHiveDrip" | "BeeHiveEnter" | "BeeHiveExit" | "BeeHiveWork" | "BeeHiveShear" | "HoneyBottleDrink" | "AmbientCave" | "Retreat" | "ConvertToZombified" | "Admire" | "StepLava" | "Tempt" | "Panic" | "Angry" | "AmbientWarpedForest" | "AmbientSoulsandValley" | "AmbientNetherWastes" | "AmbientBasaltDeltas" | "AmbientCrimsonForest" | "RespawnAnchorCharge" | "RespawnAnchorDeplete" | "RespawnAnchorSetSpawn" | "RespawnAnchorAmbient" | "SoulEscapeQuiet" | "SoulEscapeLoud" | "RecordPigstep" | "LinkCompassToLodestone" | "BlockSmithingTableUse" | "EquipNetherite" | "AmbientLoopWarpedForest" | "AmbientLoopSoulsandValley" | "AmbientLoopNetherWastes" | "AmbientLoopBasaltDeltas" | "AmbientLoopCrimsonForest" | "AmbientAdditionWarpedForest" | "AmbientAdditionSoulsandValley" | "AmbientAdditionNetherWastes" | "AmbientAdditionBasaltDeltas" | "AmbientAdditionCrimsonForest" | "SculkSensorPowerOn" | "SculkSensorPowerOff" | "BucketFillPowderSnow" | "BucketEmptyPowderSnow" | "PointedDripstoneCauldronDripWater" | "PointedDripstoneCauldronDripLava" | "PointedDripstoneDripWater" | "PointedDripstoneDripLava" | "CaveVinesPickBerries" | "BigDripleafTiltDown" | "BigDripleafTiltUp" | "Undefined" | number | "unknown335" | "unknown336" | "unknown337" | "unknown338" | "copper_wax_on" | "copper_wax_off" | "scrape" | "player_hurt_drown" | "player_hurt_on_fire" | "player_hurt_freeze" | "use_spyglass" | "stop_using_spyglass" | "amethyst_block_chime" | "ambient_screamer" | "hurt_screamer" | "death_screamer" | "milk_screamer" | "jump_to_block" | "pre_ram" | "pre_ram_screamer" | "ram_impact" | "ram_impact_screamer" | "squid_ink_squirt" | "glow_squid_ink_squirt" | "convert_to_stray" | "extinguish_candle" | "ambient_candle" | "StopRecord" | "GuardianCurse" | "PrepareAttackSpell" | "AmbientGrowl" | "AmbientWhine" | "AmbientPant" | "AmbientPurr" | "AmbientPurreow" | "ImitateBlaze" | "ImitateEndermite" | "EnderEyePlaced" | "EndPortalCreated" | "AnvilUse" | "TridentHit" | "TridentReturn" | "TridentRiptide1" | "TridentRiptide2" | "TridentRiptide3" | "TridentThrow" | "TridentThunder" | "TridentHitGround" | "FletchingTableUse" | "LtReactionElephantToothpaste" | "LtReactionElephantToothpaste2" | "LtReactionGlowStick" | "LtReactionGlowStick2" | "LtReactionLuminol" | "LtReactionSalt" | "LtReactionMagnesiumSalt" | "LtReactionMiscFire" | "LtReactionMiscExplosion" | "LtReactionMiscMystical" | "LtReactionMiscMystical2" | "GlowStickUse" | "BubbleColumnUpwards" | "BubbleColumnDownwards" | "SpawnBaby" | "TurtleEggBreak" | "TurtleEggCrack" | "TurtleEggHatched" | "LayEgg" | "TurtleEggAttacked" | "BambooSaplingPlace" | "ScaffoldingClimb" | "ShieldBlock" | "LecternBookPlace" | "GrindstoneUse" | "Bell" | "CampfireCrackle" | "SweetBerryBushHurt" | "SweetBerryBushPick" | "CartographyTableUse" | "StonecutterUse" | "ComposterEmpty" | "ComposterFill" | "ComposterFillLayer" | "ComposterReady" | "BarrelOpen" | "BarrelClose" | "LoomUse" | "AmbientInRaid" | "UIStonecutterUse" | "BeehiveDrip" | "BeehiveEnter" | "BeehiveExit" | "BeehiveWork" | "BeehiveShear" | "HoneybottleDrink" | "AmbientMoodWarpedForest" | "AmbientMoodSoulsandValley" | "AmbientMoodNetherWastes" | "AmbientMoodBasaltDeltas" | "AmbientMoodCrimsonForest" | "UseSmithingTable" | "CopperWaxOn" | "CopperWaxOff" | "Scrape" | "PlayerHurtDrown" | "PlayerHurtOnFire" | "PlayerHurtFreeze" | "UseSpyglass" | "StopUsingSpyglass" | "AmethystBlockChime" | "AmbientScreamer" | "HurtScreamer" | "DeathScreamer" | "MilkScreamer" | "JumpToBlock" | "PreRam" | "PreRamScreamer" | "RamImpact" | "RamImpactScreamer" | "SquidInkSquirt" | "GlowSquidInkSquirt" | "ConvertToStray" | "CakeAddCandle" | "ExtinguishCandle" | "AmbientCandle" | "BlockClick" | "BlockClickFail" | "SculkCatalystBloom" | "SculkShriekerShriek" | "WardenNearbyClose" | "WardenNearbyCloser" | "WardenNearbyClosest" | "WardenSlightlyAngry" | "RecordOtherside" | "Tongue" | "CrackIronGolem" | "RepairIronGolem" | "UicartographyTableUse" | "UistonecutterUse" | "UiloomUse" | "Listening" | "Heartbeat" | "HornBreak" | "SculkPlace" | "SculkSpread" | "SculkCharge" | "SculkSensorPlace" | "SculkShriekerPlace" | "goat_call_0" | "goat_call_1" | "goat_call_2" | "goat_call_3" | "goat_call_4" | "goat_call_5" | "goat_call_6" | "goat_call_7" | "goat_call_8" | "goat_call_9" | "goat_harmony_0" | "goat_harmony_1" | "goat_harmony_2" | "goat_harmony_3" | "goat_harmony_4" | "goat_harmony_5" | "goat_harmony_6" | "goat_harmony_7" | "goat_harmony_8" | "goat_harmony_9" | "goat_melody_0" | "goat_melody_1" | "goat_melody_2" | "goat_melody_3" | "goat_melody_4" | "goat_melody_5" | "goat_melody_6" | "goat_melody_7" | "goat_melody_8" | "goat_melody_9" | "goat_bass_0" | "goat_bass_1" | "goat_bass_2" | "goat_bass_3" | "goat_bass_4" | "goat_bass_5" | "goat_bass_6" | "goat_bass_7" | "goat_bass_8" | "goat_bass_9" | "_" | "ImitateWarden" | "ListeningAngry" | "ItemGiven" | "ItemTaken" | "Disappeared" | "Reappeared" | "FrogspawnHatched" | "LaySpawn" | "FrogspawnBreak" | "SonicBoom" | "SonicCharge" | "SoundeventItemThrown" | "Record5" | "ConvertToFrog" | "DrinkMilk" | "RecordPlaying" | "EnchantingTableUse" | "BundleDropContents" | "BundleInsert" | "BundleRemoveOne" | "StepSand" | "DashReady" | "PressurePlateClickOff" | "PressurePlateClickOn" | "ButtonClickOff" | "ButtonClickOn" | "DoorOpen" | "DoorClose" | "TrapdoorOpen" | "TrapdoorClose" | "FenceGateOpen" | "FenceGateClose" | "Insert" | "Pickup" | "InsertEnchanted" | "PickupEnchanted" | "Brush" | "BrushCompleted" | "ShatterDecoratedPot" | "BreakDecoratedPot" | "SnifferEggCrack" | "SnifferEggHatched" | "WaxedSignInteractFail" | "RecordRelic" | "Bump" | "PumpkinCarve" | "ConvertHuskToZombie" | "PigDeath" | "HoglinZombified" | "AmbientUnderwaterEnter" | "AmbientUnderwaterExit" | "bottle_fill" | "bottle_empty" | "crafter_craft" | "crafter_fail" | "block_decorated_pot_insert" | "block_decorated_pot_insert_fail" | "crafter_disable_slot" | "block_copper_bulb_turn_on" | "block_copper_bulb_turn_off" | "trial_spawner_open_shutter" | "trial_spawner_eject_item" | "trial_spawner_detect_player" | "trial_spawner_spawn_mob" | "trial_spawner_close_shutter" | "trial_spawner_ambient" | "ambient_in_air" | "breeze_wind_charge_burst" | "imitate_breeze" | "mob_armadillo_brush" | "mob_armadillo_scute_drop" | "armor_equip_wolf" | "armor_unequip_wolf" | "reflect" | "vault_open_shutter" | "vault_close_shutter" | "vault_eject_item" | "vault_insert_item" | "vault_insert_item_fail" | "vault_ambient" | "vault_activate" | "vault_deactivate" | "hurt_reduced" | "wind_charge_burst" | "armor_crack_wolf" | "armor_break_wolf" | "armor_repair_wolf" | "mace_smash_air" | "mace_smash_ground" | "trail_spawner_charge_activate" | "trail_spawner_ambient_ominous" | "ominous_item_spawner_spawn_item" | "ominous_bottle_end_use" | "mace_smash_heavy_ground" | "ominous_item_spawner_spawn_item_begin" | "apply_effect_bad_omen" | "apply_effect_raid_omen" | "apply_effect_trial_omen" | "ominous_item_spawner_about_to_spawn_item" | "record_creator" | "record_creator_music_box" | "record_precipice" | "imitate_drowned" | "imitate_creaking" | "bundle_insert_failed" | "sponge_absorb" | "block_creaking_heart_trail" | "creaking_heart_spawn" | "activate" | "deactivate" | "freeze" | "unfreeze" | "open" | "open_long" | "close" | "close_long" | "imitate_phantom" | "imitate_zoglin" | "imitate_guardian" | "imitate_ravager" | "imitate_pillager" | "place_in_water" | "state_change" | "imitate_happy_ghast" | "unique_generic" | "record_tears" | "the_end_light_flash" | "lead_leash" | "lead_unleash" | "lead_break" | "unsaddle" | "equip_copper" | "ArmorStandPlace" | "Unfect" | "GoatCall0" | "GoatCall1" | "GoatCall2" | "GoatCall3" | "GoatCall4" | "GoatCall5" | "GoatCall6" | "GoatCall7" | "GoatCall8" | "GoatCall9" | "GoatHarmony0" | "GoatHarmony1" | "GoatHarmony2" | "GoatHarmony3" | "GoatHarmony4" | "GoatHarmony5" | "GoatHarmony6" | "GoatHarmony7" | "GoatHarmony8" | "GoatHarmony9" | "GoatMelody0" | "GoatMelody1" | "GoatMelody2" | "GoatMelody3" | "GoatMelody4" | "GoatMelody5" | "GoatMelody6" | "GoatMelody7" | "GoatMelody8" | "GoatMelody9" | "GoatBass0" | "GoatBass1" | "GoatBass2" | "GoatBass3" | "GoatBass4" | "GoatBass5" | "GoatBass6" | "GoatBass7" | "GoatBass8" | "GoatBass9" | "BottleFill" | "BottleEmpty" | "CrafterCraft" | "CrafterFail" | "DecoratedPotInsert" | "DecoratedPotInsertFail" | "CrafterDisableSlot" | "TrialSpawnerOpenShutter" | "TrialSpawnerEjectItem" | "TrialSpawnerDetectPlayer" | "TrialSpawnerSpawnMob" | "TrialSpawnerCloseShutter" | "TrialSpawnerAmbient" | "CopperBulbTurnOn" | "CopperBulbTurnOff" | "AmbientInAir" | "BreezeWindChargeBurst" | "ImitateBreeze" | "ArmadilloBrush" | "ArmadilloScuteDrop" | "EquipWolf" | "UnequipWolf" | "Reflect" | "VaultOpenShutter" | "VaultCloseShutter" | "VaultEjectItem" | "VaultInsertItem" | "VaultInsertItemFail" | "VaultAmbient" | "VaultActivate" | "VaultDeactive" | "HurtReduced" | "WindChargeBurst" | "ImitateBogged" | "WolfArmourCrack" | "WolfArmourBreak" | "WolfArmourRepair" | "MaceSmashAir" | "MaceSmashGround" | "TrialSpawnerChargeActivate" | "TrialSpawnerAmbientOminous" | "OminiousItemSpawnerSpawnItem" | "OminousBottleEndUse" | "MaceHeavySmashGround" | "OminousItemSpawnerSpawnItemBegin" | "ApplyEffectBadOmen" | "ApplyEffectRaidOmen" | "ApplyEffectTrialOmen" | "OminousItemSpawnerAboutToSpawnItem" | "RecordCreator" | "RecordCreatorMusicBox" | "RecordPrecipice" | "VaultRejectRewardedPlayer" | "ImitateDrowned" | "ImitateCreaking" | "BundleInsertFailed" | "SpongeAbsorb" | "BlockCreakingHeartTrail" | "CreakingHeartSpawn" | "Activate" | "Deactivate" | "Freeze" | "Unfreeze" | "Open" | "OpenLong" | "Close" | "CloseLong" | "ImitatePhantom" | "ImitateZoglin" | "ImitateGuardian" | "ImitateRavager" | "ImitatePillager" | "PlaceInWater" | "StateChange" | "ImitateHappyGhast" | "UniqueGeneric" | "RecordTears" | "TheEndLightFlash" | "LeadLeash" | "LeadUnleash" | "LeadBreak" | "Unsaddle" | "EquipCopper" | "RecordLavaChicken" | "PlaceItem" | "SingleItemSwap" | "MultiItemSwap" | "ItemEnchantLunge1" | "ItemEnchantLunge2" | "ItemEnchantLunge3" | "AttackCritical" | "ItemSpearAttackHit" | "ItemSpearAttackMiss" | "ItemWoodenSpearAttackHit" | "ItemWoodenSpearAttackMiss" | "ImitateParched" | "ImitateCamelHusk" | "ItemSpearUse" | "ItemWoodenSpearUse" | "SaddleInWater" | "ItemStoneSpearAttackHit" | "ItemIronSpearAttackHit" | "ItemCopperSpearAttackHit" | "ItemGoldenSpearAttackHit" | "ItemDiamondSpearAttackHit" | "ItemNetheriteSpearAttackHit" | "ItemStoneSpearAttackMiss" | "ItemIronSpearAttackMiss" | "ItemCopperSpearAttackMiss" | "ItemGoldenSpearAttackMiss" | "ItemDiamondSpearAttackMiss" | "ItemNetheriteSpearAttackMiss" | "ItemStoneSpearUse" | "ItemIronSpearUse" | "ItemCopperSpearUse" | "ItemGoldenSpearUse" | "ItemDiamondSpearUse" | "ItemNetheriteSpearUse" | "PauseGrowth" | "ResetGrowth" | "PushedByPlayer" | "Bounce" | "SlimeLanding" | "AbsorbBlock" | "EjectBlock" | "GeyserEruptionStart" | "GeyserEruptionActive" | "RecordBounce" | "BucketFillLandAnimal" | "BucketEmptyLandAnimal" | "GeyserContinuousEruptionStart" | "GeyserContinuousEruptionActive" | "Mount" | "Dismount" | "StrawBedBreakLeave" | "ConvertToFrostbite" | "ConvertToZombie" | "Crack" | "IceBallThrow" | "RecordFlurry" | "ImitateFrostbite";
+	export type SoundType = "ItemUseOn" | "Hit" | "Step" | "Fly" | "Jump" | "Break" | "Place" | "HeavyStep" | "Gallop" | "Fall" | "Ambient" | "AmbientBaby" | "AmbientInWater" | "Breathe" | "Death" | "DeathInWater" | "DeathToZombie" | "Hurt" | "HurtInWater" | "Mad" | "Boost" | "Bow" | "SquishBig" | "SquishSmall" | "FallBig" | "FallSmall" | "Splash" | "Fizz" | "Flap" | "Swim" | "Drink" | "Eat" | "Takeoff" | "Shake" | "Plop" | "Land" | "Saddle" | "Armor" | "MobArmorStandPlace" | "AddChest" | "Throw" | "Attack" | "AttackNoDamage" | "AttackStrong" | "Warn" | "Shear" | "Milk" | "Thunder" | "Explode" | "Fire" | "Ignite" | "Fuse" | "Stare" | "Spawn" | "Shoot" | "BreakBlock" | "Launch" | "Blast" | "LargeBlast" | "Twinkle" | "Remedy" | "Infect" | "LevelUp" | "BowHit" | "BulletHit" | "ExtinguishFire" | "ItemFizz" | "ChestOpen" | "ChestClosed" | "ShulkerBoxOpen" | "ShulkerBoxClosed" | "EnderChestOpen" | "EnderChestClosed" | "PowerOn" | "PowerOff" | "Attach" | "Detach" | "Deny" | "Tripod" | "Pop" | "DropSlot" | "Note" | "Thorns" | "PistonIn" | "PistonOut" | "Portal" | "Water" | "LavaPop" | "Lava" | "Burp" | "BucketFillWater" | "BucketFillLava" | "BucketEmptyWater" | "BucketEmptyLava" | "ArmorEquipChain" | "ArmorEquipDiamond" | "ArmorEquipGeneric" | "ArmorEquipGold" | "ArmorEquipIron" | "ArmorEquipLeather" | "ArmorEquipElytra" | "Record13" | "RecordCat" | "RecordBlocks" | "RecordChirp" | "RecordFar" | "RecordMall" | "RecordMellohi" | "RecordStal" | "RecordStrad" | "RecordWard" | "Record11" | "RecordWait" | "unknown1" | "Flop" | "ElderGuardianCurse" | "MobWarning" | "MobWarningBaby" | "Teleport" | "ShulkerOpen" | "ShulkerClose" | "Haggle" | "HaggleYes" | "HaggleNo" | "HaggleIdle" | "ChorusGrow" | "ChorusDeath" | "Glass" | "PotionBrewed" | "CastSpell" | "PrepareAttack" | "PrepareSummon" | "PrepareWololo" | "Fang" | "Charge" | "CameraTakePicture" | "LeashKnotPlace" | "LeashKnotBreak" | "Growl" | "Whine" | "Pant" | "Purr" | "Purreow" | "DeathMinVolume" | "DeathMidVolume" | "unknown2" | "ImitateCaveSpider" | "ImitateCreeper" | "ImitateElderGuardian" | "ImitateEnderDragon" | "ImitateEnderman" | "unknown3" | "ImitateEvocationIllager" | "ImitateGhast" | "ImitateHusk" | "ImitateIllusionIllager" | "ImitateMagmaCube" | "ImitatePolarBear" | "ImitateShulker" | "ImitateSilverfish" | "ImitateSkeleton" | "ImitateSlime" | "ImitateSpider" | "ImitateStray" | "ImitateVex" | "ImitateVindicationIllager" | "ImitateWitch" | "ImitateWither" | "ImitateWitherSkeleton" | "ImitateWolf" | "ImitateZombie" | "ImitateZombiePigman" | "ImitateZombieVillager" | "BlockEndPortalFrameFill" | "BlockEndPortalSpawn" | "RandomAnvilUse" | "BottleDragonBreath" | "PortalTravel" | "ItemTridentHit" | "ItemTridentReturn" | "ItemTridentRiptide1" | "ItemTridentRiptide2" | "ItemTridentRiptide3" | "ItemTridentThrow" | "ItemTridentThunder" | "ItemTridentHitGround" | "Default" | "BlockFletchingTableUse" | "ElemConstructOpen" | "IceBombHit" | "BalloonPop" | "LtReactionIceBomb" | "LtReactionBleach" | "LtReactionEPaste" | "LtReactionEPaste2" | "LtReactionFertilizer" | "LtReactionFireball" | "LtReactionMgsalt" | "LtReactionMiscfire" | "LtReactionFire" | "LtReactionMiscexplosion" | "LtReactionMiscmystical" | "LtReactionMiscmystical2" | "LtReactionProduct" | "SparklerUse" | "GlowstickUse" | "SparklerActive" | "ConvertToDrowned" | "BucketFillFish" | "BucketEmptyFish" | "BubbleUp" | "BubbleDown" | "BubblePop" | "BubbleUpInside" | "BubbleDownInside" | "HurtBaby" | "DeathBaby" | "StepBaby" | "BabySpawn" | "Born" | "BlockTurtleEggBreak" | "BlockTurtleEggCrack" | "BlockTurtleEggHatch" | "TurtleLayEgg" | "BlockTurtleEggAttack" | "BeaconActivate" | "BeaconAmbient" | "BeaconDeactivate" | "BeaconPower" | "ConduitActivate" | "ConduitAmbient" | "ConduitAttack" | "ConduitDeactivate" | "ConduitShort" | "Swoop" | "BlockBambooSaplingPlace" | "PreSneeze" | "Sneeze" | "AmbientTame" | "Scared" | "BlockScaffoldingClimb" | "CrossbowLoadingStart" | "CrossbowLoadingMiddle" | "CrossbowLoadingEnd" | "CrossbowShoot" | "CrossbowQuickChargeStart" | "CrossbowQuickChargeMiddle" | "CrossbowQuickChargeEnd" | "AmbientAggressive" | "AmbientWorried" | "CantBreed" | "ItemShieldBlock" | "ItemBookPut" | "BlockGrindstoneUse" | "BlockBellHit" | "BlockCampfireCrackle" | "Roar" | "Stun" | "BlockSweetBerryBushHurt" | "BlockSweetBerryBushPick" | "UICartographyTableTakeResult" | "UIStoneCutterTakeResult" | "BlockComposterEmpty" | "BlockComposterFill" | "BlockComposterFillSuccess" | "BlockComposterReady" | "BlockBarrelOpen" | "BlockBarrelClose" | "RaidHorn" | "BlockLoomUse" | "AmbientRaid" | "UICartographyTableUse" | "UIStoneCutterUse" | "UILoomUse" | "SmokerUse" | "BlastFurnaceUse" | "SmithingTableUse" | "Screech" | "Sleep" | "FurnaceUse" | "MooshroomConvert" | "MilkSuspiciously" | "Celebrate" | "JumpPrevent" | "AmbientPollinate" | "BeeHiveDrip" | "BeeHiveEnter" | "BeeHiveExit" | "BeeHiveWork" | "BeeHiveShear" | "HoneyBottleDrink" | "AmbientCave" | "Retreat" | "ConvertToZombified" | "Admire" | "StepLava" | "Tempt" | "Panic" | "Angry" | "AmbientWarpedForest" | "AmbientSoulsandValley" | "AmbientNetherWastes" | "AmbientBasaltDeltas" | "AmbientCrimsonForest" | "RespawnAnchorCharge" | "RespawnAnchorDeplete" | "RespawnAnchorSetSpawn" | "RespawnAnchorAmbient" | "SoulEscapeQuiet" | "SoulEscapeLoud" | "RecordPigstep" | "LinkCompassToLodestone" | "BlockSmithingTableUse" | "EquipNetherite" | "AmbientLoopWarpedForest" | "AmbientLoopSoulsandValley" | "AmbientLoopNetherWastes" | "AmbientLoopBasaltDeltas" | "AmbientLoopCrimsonForest" | "AmbientAdditionWarpedForest" | "AmbientAdditionSoulsandValley" | "AmbientAdditionNetherWastes" | "AmbientAdditionBasaltDeltas" | "AmbientAdditionCrimsonForest" | "SculkSensorPowerOn" | "SculkSensorPowerOff" | "BucketFillPowderSnow" | "BucketEmptyPowderSnow" | "PointedDripstoneCauldronDripWater" | "PointedDripstoneCauldronDripLava" | "PointedDripstoneDripWater" | "PointedDripstoneDripLava" | "CaveVinesPickBerries" | "BigDripleafTiltDown" | "BigDripleafTiltUp" | "Undefined" | number | "unknown335" | "unknown336" | "unknown337" | "unknown338" | "copper_wax_on" | "copper_wax_off" | "scrape" | "player_hurt_drown" | "player_hurt_on_fire" | "player_hurt_freeze" | "use_spyglass" | "stop_using_spyglass" | "amethyst_block_chime" | "ambient_screamer" | "hurt_screamer" | "death_screamer" | "milk_screamer" | "jump_to_block" | "pre_ram" | "pre_ram_screamer" | "ram_impact" | "ram_impact_screamer" | "squid_ink_squirt" | "glow_squid_ink_squirt" | "convert_to_stray" | "extinguish_candle" | "ambient_candle" | "StopRecord" | "GuardianCurse" | "PrepareAttackSpell" | "AmbientGrowl" | "AmbientWhine" | "AmbientPant" | "AmbientPurr" | "AmbientPurreow" | "ImitateBlaze" | "ImitateEndermite" | "EnderEyePlaced" | "EndPortalCreated" | "AnvilUse" | "TridentHit" | "TridentReturn" | "TridentRiptide1" | "TridentRiptide2" | "TridentRiptide3" | "TridentThrow" | "TridentThunder" | "TridentHitGround" | "FletchingTableUse" | "LtReactionElephantToothpaste" | "LtReactionElephantToothpaste2" | "LtReactionGlowStick" | "LtReactionGlowStick2" | "LtReactionLuminol" | "LtReactionSalt" | "LtReactionMagnesiumSalt" | "LtReactionMiscFire" | "LtReactionMiscExplosion" | "LtReactionMiscMystical" | "LtReactionMiscMystical2" | "GlowStickUse" | "BubbleColumnUpwards" | "BubbleColumnDownwards" | "SpawnBaby" | "TurtleEggBreak" | "TurtleEggCrack" | "TurtleEggHatched" | "LayEgg" | "TurtleEggAttacked" | "BambooSaplingPlace" | "ScaffoldingClimb" | "ShieldBlock" | "LecternBookPlace" | "GrindstoneUse" | "Bell" | "CampfireCrackle" | "SweetBerryBushHurt" | "SweetBerryBushPick" | "CartographyTableUse" | "StonecutterUse" | "ComposterEmpty" | "ComposterFill" | "ComposterFillLayer" | "ComposterReady" | "BarrelOpen" | "BarrelClose" | "LoomUse" | "AmbientInRaid" | "UIStonecutterUse" | "BeehiveDrip" | "BeehiveEnter" | "BeehiveExit" | "BeehiveWork" | "BeehiveShear" | "HoneybottleDrink" | "AmbientMoodWarpedForest" | "AmbientMoodSoulsandValley" | "AmbientMoodNetherWastes" | "AmbientMoodBasaltDeltas" | "AmbientMoodCrimsonForest" | "UseSmithingTable" | "CopperWaxOn" | "CopperWaxOff" | "Scrape" | "PlayerHurtDrown" | "PlayerHurtOnFire" | "PlayerHurtFreeze" | "UseSpyglass" | "StopUsingSpyglass" | "AmethystBlockChime" | "AmbientScreamer" | "HurtScreamer" | "DeathScreamer" | "MilkScreamer" | "JumpToBlock" | "PreRam" | "PreRamScreamer" | "RamImpact" | "RamImpactScreamer" | "SquidInkSquirt" | "GlowSquidInkSquirt" | "ConvertToStray" | "CakeAddCandle" | "ExtinguishCandle" | "AmbientCandle" | "BlockClick" | "BlockClickFail" | "SculkCatalystBloom" | "SculkShriekerShriek" | "WardenNearbyClose" | "WardenNearbyCloser" | "WardenNearbyClosest" | "WardenSlightlyAngry" | "RecordOtherside" | "Tongue" | "CrackIronGolem" | "RepairIronGolem" | "UicartographyTableUse" | "UistonecutterUse" | "UiloomUse" | "Listening" | "Heartbeat" | "HornBreak" | "SculkPlace" | "SculkSpread" | "SculkCharge" | "SculkSensorPlace" | "SculkShriekerPlace" | "goat_call_0" | "goat_call_1" | "goat_call_2" | "goat_call_3" | "goat_call_4" | "goat_call_5" | "goat_call_6" | "goat_call_7" | "goat_call_8" | "goat_call_9" | "goat_harmony_0" | "goat_harmony_1" | "goat_harmony_2" | "goat_harmony_3" | "goat_harmony_4" | "goat_harmony_5" | "goat_harmony_6" | "goat_harmony_7" | "goat_harmony_8" | "goat_harmony_9" | "goat_melody_0" | "goat_melody_1" | "goat_melody_2" | "goat_melody_3" | "goat_melody_4" | "goat_melody_5" | "goat_melody_6" | "goat_melody_7" | "goat_melody_8" | "goat_melody_9" | "goat_bass_0" | "goat_bass_1" | "goat_bass_2" | "goat_bass_3" | "goat_bass_4" | "goat_bass_5" | "goat_bass_6" | "goat_bass_7" | "goat_bass_8" | "goat_bass_9" | "_" | "ImitateWarden" | "ListeningAngry" | "ItemGiven" | "ItemTaken" | "Disappeared" | "Reappeared" | "FrogspawnHatched" | "LaySpawn" | "FrogspawnBreak" | "SonicBoom" | "SonicCharge" | "SoundeventItemThrown" | "Record5" | "ConvertToFrog" | "DrinkMilk" | "RecordPlaying" | "EnchantingTableUse" | "BundleDropContents" | "BundleInsert" | "BundleRemoveOne" | "StepSand" | "DashReady" | "PressurePlateClickOff" | "PressurePlateClickOn" | "ButtonClickOff" | "ButtonClickOn" | "DoorOpen" | "DoorClose" | "TrapdoorOpen" | "TrapdoorClose" | "FenceGateOpen" | "FenceGateClose" | "Insert" | "Pickup" | "InsertEnchanted" | "PickupEnchanted" | "Brush" | "BrushCompleted" | "ShatterDecoratedPot" | "BreakDecoratedPot" | "SnifferEggCrack" | "SnifferEggHatched" | "WaxedSignInteractFail" | "RecordRelic" | "Bump" | "PumpkinCarve" | "ConvertHuskToZombie" | "PigDeath" | "HoglinZombified" | "AmbientUnderwaterEnter" | "AmbientUnderwaterExit" | "bottle_fill" | "bottle_empty" | "crafter_craft" | "crafter_fail" | "block_decorated_pot_insert" | "block_decorated_pot_insert_fail" | "crafter_disable_slot" | "block_copper_bulb_turn_on" | "block_copper_bulb_turn_off" | "trial_spawner_open_shutter" | "trial_spawner_eject_item" | "trial_spawner_detect_player" | "trial_spawner_spawn_mob" | "trial_spawner_close_shutter" | "trial_spawner_ambient" | "ambient_in_air" | "breeze_wind_charge_burst" | "imitate_breeze" | "mob_armadillo_brush" | "mob_armadillo_scute_drop" | "armor_equip_wolf" | "armor_unequip_wolf" | "reflect" | "vault_open_shutter" | "vault_close_shutter" | "vault_eject_item" | "vault_insert_item" | "vault_insert_item_fail" | "vault_ambient" | "vault_activate" | "vault_deactivate" | "hurt_reduced" | "wind_charge_burst" | "armor_crack_wolf" | "armor_break_wolf" | "armor_repair_wolf" | "mace_smash_air" | "mace_smash_ground" | "trail_spawner_charge_activate" | "trail_spawner_ambient_ominous" | "ominous_item_spawner_spawn_item" | "ominous_bottle_end_use" | "mace_smash_heavy_ground" | "ominous_item_spawner_spawn_item_begin" | "apply_effect_bad_omen" | "apply_effect_raid_omen" | "apply_effect_trial_omen" | "ominous_item_spawner_about_to_spawn_item" | "record_creator" | "record_creator_music_box" | "record_precipice" | "imitate_drowned" | "bundle_insert_failed" | "imitate_creaking" | "sponge_absorb" | "block_creaking_heart_trail" | "creaking_heart_spawn" | "activate" | "deactivate" | "freeze" | "unfreeze" | "open" | "open_long" | "close" | "close_long" | "imitate_phantom" | "imitate_zoglin" | "imitate_guardian" | "imitate_ravager" | "imitate_pillager" | "place_in_water" | "state_change" | "imitate_happy_ghast" | "unique_generic" | "record_tears" | "the_end_light_flash" | "lead_leash" | "lead_unleash" | "lead_break" | "unsaddle" | "equip_copper" | "ArmorStandPlace" | "Unfect" | "GoatCall0" | "GoatCall1" | "GoatCall2" | "GoatCall3" | "GoatCall4" | "GoatCall5" | "GoatCall6" | "GoatCall7" | "GoatCall8" | "GoatCall9" | "GoatHarmony0" | "GoatHarmony1" | "GoatHarmony2" | "GoatHarmony3" | "GoatHarmony4" | "GoatHarmony5" | "GoatHarmony6" | "GoatHarmony7" | "GoatHarmony8" | "GoatHarmony9" | "GoatMelody0" | "GoatMelody1" | "GoatMelody2" | "GoatMelody3" | "GoatMelody4" | "GoatMelody5" | "GoatMelody6" | "GoatMelody7" | "GoatMelody8" | "GoatMelody9" | "GoatBass0" | "GoatBass1" | "GoatBass2" | "GoatBass3" | "GoatBass4" | "GoatBass5" | "GoatBass6" | "GoatBass7" | "GoatBass8" | "GoatBass9" | "BottleFill" | "BottleEmpty" | "CrafterCraft" | "CrafterFail" | "DecoratedPotInsert" | "DecoratedPotInsertFail" | "CrafterDisableSlot" | "TrialSpawnerOpenShutter" | "TrialSpawnerEjectItem" | "TrialSpawnerDetectPlayer" | "TrialSpawnerSpawnMob" | "TrialSpawnerCloseShutter" | "TrialSpawnerAmbient" | "CopperBulbTurnOn" | "CopperBulbTurnOff" | "AmbientInAir" | "BreezeWindChargeBurst" | "ImitateBreeze" | "ArmadilloBrush" | "ArmadilloScuteDrop" | "EquipWolf" | "UnequipWolf" | "Reflect" | "VaultOpenShutter" | "VaultCloseShutter" | "VaultEjectItem" | "VaultInsertItem" | "VaultInsertItemFail" | "VaultAmbient" | "VaultActivate" | "VaultDeactive" | "HurtReduced" | "WindChargeBurst" | "ImitateBogged" | "WolfArmourCrack" | "WolfArmourBreak" | "WolfArmourRepair" | "MaceSmashAir" | "MaceSmashGround" | "TrialSpawnerChargeActivate" | "TrialSpawnerAmbientOminous" | "OminiousItemSpawnerSpawnItem" | "OminousBottleEndUse" | "MaceHeavySmashGround" | "OminousItemSpawnerSpawnItemBegin" | "ApplyEffectBadOmen" | "ApplyEffectRaidOmen" | "ApplyEffectTrialOmen" | "OminousItemSpawnerAboutToSpawnItem" | "RecordCreator" | "RecordCreatorMusicBox" | "RecordPrecipice" | "VaultRejectRewardedPlayer" | "ImitateDrowned" | "ImitateCreaking" | "BundleInsertFailed" | "SpongeAbsorb" | "BlockCreakingHeartTrail" | "CreakingHeartSpawn" | "Activate" | "Deactivate" | "Freeze" | "Unfreeze" | "Open" | "OpenLong" | "Close" | "CloseLong" | "ImitatePhantom" | "ImitateZoglin" | "ImitateGuardian" | "ImitateRavager" | "ImitatePillager" | "PlaceInWater" | "StateChange" | "ImitateHappyGhast" | "UniqueGeneric" | "RecordTears" | "TheEndLightFlash" | "LeadLeash" | "LeadUnleash" | "LeadBreak" | "Unsaddle" | "EquipCopper" | "RecordLavaChicken" | "PlaceItem" | "SingleItemSwap" | "MultiItemSwap" | "ItemEnchantLunge1" | "ItemEnchantLunge2" | "ItemEnchantLunge3" | "AttackCritical" | "ItemSpearAttackHit" | "ItemSpearAttackMiss" | "ItemWoodenSpearAttackHit" | "ItemWoodenSpearAttackMiss" | "ImitateParched" | "ImitateCamelHusk" | "ItemSpearUse" | "ItemWoodenSpearUse" | "SaddleInWater" | "ItemStoneSpearAttackHit" | "ItemIronSpearAttackHit" | "ItemCopperSpearAttackHit" | "ItemGoldenSpearAttackHit" | "ItemDiamondSpearAttackHit" | "ItemNetheriteSpearAttackHit" | "ItemStoneSpearAttackMiss" | "ItemIronSpearAttackMiss" | "ItemCopperSpearAttackMiss" | "ItemGoldenSpearAttackMiss" | "ItemDiamondSpearAttackMiss" | "ItemNetheriteSpearAttackMiss" | "ItemStoneSpearUse" | "ItemIronSpearUse" | "ItemCopperSpearUse" | "ItemGoldenSpearUse" | "ItemDiamondSpearUse" | "ItemNetheriteSpearUse" | "PauseGrowth" | "ResetGrowth" | "PushedByPlayer" | "Bounce" | "SlimeLanding" | "AbsorbBlock" | "EjectBlock" | "GeyserEruptionStart" | "GeyserEruptionActive" | "RecordBounce" | "BucketFillLandAnimal" | "BucketEmptyLandAnimal" | "GeyserContinuousEruptionStart" | "GeyserContinuousEruptionActive" | "Mount" | "Dismount" | "StrawBedBreakLeave" | "ConvertToFrostbite" | "ConvertToZombie" | "Crack" | "IceBallThrow" | "RecordFlurry" | "ImitateFrostbite";
 	/**
 	 * Versions: 1.16.220 – 1.26.30
 	 */
@@ -3596,7 +3596,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		count: boolean;
 		/** Versions: 1.19.70 – 1.26.70 */
 		privileged_builder?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		vertical_fly_speed?: boolean | undefined;
 	};
 	/**
@@ -3613,7 +3613,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		fly_speed: number;
 		/** Versions: 1.19.10 – 1.26.70 */
 		walk_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		vertical_fly_speed?: number | undefined;
 	};
 	/**
@@ -3659,7 +3659,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_editor_network = {
 		/** Versions: 1.19.10 – 1.26.70 */
 		payload: NBT;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		route_to_manager?: boolean | undefined;
 	};
 	/**
@@ -3824,25 +3824,25 @@ export namespace MCProtocol.Bedrock.Read.Types {
 			fade_out_duration: number;
 			color_rgb: vec3f;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		target?: {
 			offset?: vec3f | undefined;
 			entity_unique_id: Int64;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		remove_target?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		fov?: {
 			field_of_view: number;
 			ease_time: number;
 			ease_type: EaseType;
 			clear: boolean;
 		} | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		spline?: CameraSplineInstruction | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		attach_to_entity?: Int64 | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		detach_from_entity?: boolean | undefined;
 	};
 	/**
@@ -3922,39 +3922,39 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		audio_listener?: number | undefined;
 		/** Versions: 1.20.30 – 1.26.70 */
 		player_effects?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		rotation_speed?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		snap_to_target?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		horizontal_rotation_limit?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		vertical_rotation_limit?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		continue_targeting?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
-		tracking_radius?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		offset?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		entity_offset?: vec3f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		radius?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		yaw_limit_min?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		yaw_limit_max?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
+		rotation_speed?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		snap_to_target?: boolean | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		entity_offset?: vec3f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		horizontal_rotation_limit?: vec2f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		vertical_rotation_limit?: vec2f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		continue_targeting?: boolean | undefined;
+		/** Versions: 1.21.42 – 1.21.80 */
+		align_target_and_camera_forward?: boolean | undefined;
+		/** Versions: 1.21.50 – 1.26.70 */
+		tracking_radius?: number | undefined;
+		/** Versions: 1.21.50 – 1.26.70 */
 		aim_assist?: {
 			preset_id?: string | undefined;
 			target_mode?: "angle" | "distance" | number | undefined;
 			angle?: vec2f | undefined;
 			distance?: number | undefined;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
+		yaw_limit_min?: number | undefined;
+		/** Versions: 1.21.60 – 1.26.70 */
+		yaw_limit_max?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
 		control_scheme?: "locked_player_relative_strafe" | "camera_relative" | "camera_relative_strafe" | "player_relative" | "player_relative_strafe" | number | undefined;
-		/** Versions: 1.21.42 – 1.21.80 */
-		align_target_and_camera_forward?: boolean | undefined;
 		/** Versions: 1.26.51 – 1.26.70 */
 		apply_inherited_starting_rotation?: boolean | undefined;
 		/** Versions: 1.26.51 – 1.26.70 */
@@ -4042,381 +4042,62 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		achievement_id: number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
-	 */
-	export type FullContainerName = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
-		container_id: ContainerSlotType;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
-		dynamic_container_id?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
-	 */
-	export type MovementEffectType = "GLIDE_BOOST" | "invalid" | number | "GEYSER_BOOST";
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeDefinition = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		name_index: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		biome_id?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		downfall: number;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		red_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		blue_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		ash_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		white_ash_density?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		depth: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		scale: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		map_water_colour: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		rain: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		tags?: number[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chunk_generation?: BiomeChunkGeneration | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
-		snow_foliage?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeChunkGeneration = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		climate?: BiomeClimate | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		consolidated_features?: BiomeConsolidatedFeature[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mountain_parameters?: BiomeMountainParameters | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		surface_material_adjustments?: BiomeElementData[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		surface_materials?: BiomeSurfaceMaterial | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_swamp_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_frozen_ocean_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_end_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		mesa_surface?: BiomeMesaSurface | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		capped_surface?: BiomeCappedSurface | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		overworld_rules?: BiomeOverworldRules | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		multi_noise_rules?: BiomeMultiNoiseRules | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		legacy_rules?: BiomeConditionalTransformation[] | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.10 */
-		has_default_overworld_surface?: boolean | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
-		replacements_data?: BiomeReplacementData[] | undefined;
-		/** Versions: 1.26.0 – 1.26.70 */
-		has_village_type?: boolean | undefined;
-		/** Versions: 1.26.0 – 1.26.70 */
-		village_type?: number | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		surface_builder_data?: BiomeSurfaceBuilder | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		sub_surface_builder_data?: BiomeSurfaceBuilder | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeClimate = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		downfall: number;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		red_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		blue_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		ash_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		white_ash_density?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		snow_accumulation_min: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		snow_accumulation_max: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMountainParameters = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		steep_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		north_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		south_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		west_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		east_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		top_slide_enabled: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeSurfaceMaterial = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		top_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mid_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_floor_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		foundation_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_floor_depth: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMesaSurface = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		clay_material: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		hard_clay_material: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		bryce_pillars: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		has_forest: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeCappedSurface = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		floor_blocks: number[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		ceiling_blocks: number[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_block?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		foundation_block?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		beach_block?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMultiNoiseRules = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		humidity: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		altitude: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weirdness: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeWeight = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		biome: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeTemperatureWeight = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeConsolidatedFeature = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		scatter: BiomeScatterParameter;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		feature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		identifier: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		pass: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		can_use_internal: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeScatterParameter = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		coordinates: BiomeCoordinate[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		evaluation_order: "xyz" | "xzy" | "yxz" | "yzx" | "zxy" | "zyx" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_percent_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_percent: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_numerator: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_denominator: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		iterations_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		iterations: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeCoordinate = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_value_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_value: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		max_value_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		max_value: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		grid_offset: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		grid_step_size: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		distribution: "single_valued" | "uniform" | "gaussian" | "inverse_gaussian" | "fixed_grid" | "jittered_grid" | "triangle" | number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeElementData = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_frequency_scale: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_lower_bound: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_upper_bound: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_min_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_min: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_max_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_max: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		adjusted_materials: BiomeSurfaceMaterial;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeOverworldRules = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		hills_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mutate_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		river_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		shore_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		pre_hills_edge_transformations: BiomeConditionalTransformation[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		post_shore_edge_transformations: BiomeConditionalTransformation[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		climate_transformations: BiomeTemperatureWeight[];
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeConditionalTransformation = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weighted_biomes: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		condition_json: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_passing_neighbours: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70
-	 */
-	export type EaseType = "Linear" | "Spring" | "InQuad" | "OutQuad" | "InOutQuad" | "InCubic" | "OutCubic" | "InOutCubic" | "InQuart" | "OutQuart" | "InOutQuart" | "InQuint" | "OutQuint" | "InOutQuint" | "InSine" | "OutSine" | "InOutSine" | "InExpo" | "OutExpo" | "InOutExpo" | "InCirc" | "OutCirc" | "InOutCirc" | "InBounce" | "OutBounce" | "InOutBounce" | "InBack" | "OutBack" | "InOutBack" | "InElastic" | "OutElastic" | "InOutElastic" | number | "InverseLerp";
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
-	 */
-	export type packet_item_registry = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		itemstates: Itemstates;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70
-	 */
-	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
-	/**
-	 * Versions: 1.21.100 – 1.26.70
+	 * Versions: 1.21.2 – 1.26.70
 	 */
 	export type packet_clientbound_close_form = Record<string, never>;
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
+	 */
+	export type FullContainerName = {
+		/** Versions: 1.21.20 – 1.26.70 */
+		container_id: ContainerSlotType;
+		/** Versions: 1.21.20 – 1.26.70 */
+		dynamic_container_id?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_serverbound_loading_screen = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		loading_screen_id?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_jigsaw_structure_data = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		structure_data: NBT;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_current_structure_feature = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_feature: string;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_serverbound_diagnostics = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_frames_per_second: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_server_sim_tick_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_client_sim_tick_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_begin_frame_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_input_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_render_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_end_frame_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_remainder_time_percent: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_unaccounted_time_percent: number;
 		/** Versions: 1.26.0 – 1.26.70 */
 		memory_category_values?: MemoryCategoryCounter[] | undefined;
@@ -4430,54 +4111,58 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		system_categories?: SystemCategory[] | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70
+	 * Versions: 1.21.30 – 1.26.70
 	 */
 	export type packet_camera_aim_assist = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
-		preset_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		view_angle: vec2f;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		distance: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		target_mode: "angle" | "distance" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		action: "set" | "clear" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
+		target_mode: number | "angle" | "distance";
+		/** Versions: 1.21.30 – 1.26.70 */
+		action: number | "set" | "clear";
+		/** Versions: 1.21.50 – 1.26.70 */
+		preset_id?: string | undefined;
+		/** Versions: 1.21.100 – 1.26.70 */
 		show_debug_render?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70
+	 * Versions: 1.21.30 – 1.26.70
 	 */
 	export type packet_container_registry_cleanup = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		removed_containers: FullContainerName[];
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
+	 * Versions: 1.21.42 – 1.26.70
+	 */
+	export type MovementEffectType = "GLIDE_BOOST" | "invalid" | number | "GEYSER_BOOST";
+	/**
+	 * Versions: 1.21.42 – 1.26.70
 	 */
 	export type packet_movement_effect = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		runtime_id: bigint;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		effect_type: MovementEffectType;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		effect_duration: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		tick: bigint;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
+	 * Versions: 1.21.42 – 1.26.70
 	 */
 	export type packet_set_movement_authority = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_authority: "client" | "server" | "server_with_rewind" | number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70
+	 * Versions: 1.21.50 – 1.26.70
 	 */
 	export type packet_camera_aim_assist_presets = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		categories: {
 			name: string;
 			entity_priorities: {
@@ -4496,7 +4181,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 				priority: number;
 			}[] | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		presets: {
 			id: string;
 			exclude_blocks?: string[] | undefined;
@@ -4514,47 +4199,54 @@ export namespace MCProtocol.Bedrock.Read.Types {
 				entity_type_families?: string[] | undefined;
 			} | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		operation?: "set" | "add_to_existing" | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
+	 * Versions: 1.21.60 – 1.26.70
+	 */
+	export type packet_item_registry = {
+		/** Versions: 1.21.60 – 1.26.70 */
+		itemstates: Itemstates;
+	};
+	/**
+	 * Versions: 1.21.60 – 1.26.70
 	 */
 	export type packet_client_camera_aim_assist = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		preset_id: string;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		action: "set_from_camera_preset" | "clear" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		allow_aim_assist: boolean;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
+	 * Versions: 1.21.60 – 1.26.70
 	 */
 	export type packet_client_movement_prediction_sync = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		data_flags: bigint;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		bounding_box: {
 			scale: number;
 			width: number;
 			height: number;
 		};
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		underwater_movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		lava_movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		jump_strength: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		health: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		hunger: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		entity_runtime_id: bigint;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		is_flying?: boolean | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		unknown_attribute_1?: number | undefined;
@@ -4564,65 +4256,369 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		unknown_attribute_3?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_update_client_options = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		graphics_mode?: "simple" | "fancy" | "advanced" | "ray_traced" | number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		filter_profanity?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_player_video_capture = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		action: "stop" | "start" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		frame_rate?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		file_prefix?: string | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_player_update_entity_overrides = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		runtime_id: bigint;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		property_index: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		type: "clear_all" | "remove" | "set_int" | "set_float" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		value?: number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		legacy_type?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeDefinition = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		name_index: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		biome_id?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		downfall: number;
+		/** Versions: 1.21.80 – 1.21.100 */
+		red_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		blue_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		white_ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		depth: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		scale: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		map_water_colour: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		rain: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		tags?: number[] | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chunk_generation?: BiomeChunkGeneration | undefined;
+		/** Versions: 1.21.111 – 1.26.70 */
+		snow_foliage?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeChunkGeneration = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		climate?: BiomeClimate | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		consolidated_features?: BiomeConsolidatedFeature[] | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		mountain_parameters?: BiomeMountainParameters | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		surface_material_adjustments?: BiomeElementData[] | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		surface_materials?: BiomeSurfaceMaterial | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_swamp_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_frozen_ocean_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_end_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		mesa_surface?: BiomeMesaSurface | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		capped_surface?: BiomeCappedSurface | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		overworld_rules?: BiomeOverworldRules | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		multi_noise_rules?: BiomeMultiNoiseRules | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		legacy_rules?: BiomeConditionalTransformation[] | undefined;
+		/** Versions: 1.21.111 – 1.26.10 */
+		has_default_overworld_surface?: boolean | undefined;
+		/** Versions: 1.21.120 – 1.26.70 */
+		replacements_data?: BiomeReplacementData[] | undefined;
+		/** Versions: 1.26.0 – 1.26.70 */
+		has_village_type?: boolean | undefined;
+		/** Versions: 1.26.0 – 1.26.70 */
+		village_type?: number | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		surface_builder_data?: BiomeSurfaceBuilder | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		sub_surface_builder_data?: BiomeSurfaceBuilder | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeClimate = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		downfall: number;
+		/** Versions: 1.21.80 – 1.21.100 */
+		red_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		blue_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		white_ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		snow_accumulation_min: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		snow_accumulation_max: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMountainParameters = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		steep_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		north_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		south_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		west_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		east_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		top_slide_enabled: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeSurfaceMaterial = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		top_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		mid_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_floor_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		foundation_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_floor_depth: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMesaSurface = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		clay_material: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		hard_clay_material: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		bryce_pillars: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		has_forest: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeCappedSurface = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		floor_blocks: number[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		ceiling_blocks: number[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_block?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		foundation_block?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		beach_block?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMultiNoiseRules = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		humidity: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		altitude: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weirdness: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeWeight = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		biome: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeTemperatureWeight = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeConsolidatedFeature = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		scatter: BiomeScatterParameter;
+		/** Versions: 1.21.80 – 1.26.70 */
+		feature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		identifier: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		pass: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		can_use_internal: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeScatterParameter = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		coordinates: BiomeCoordinate[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		evaluation_order: "xyz" | "xzy" | "yxz" | "yzx" | "zxy" | "zyx" | number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_percent_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_percent: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_numerator: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_denominator: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		iterations_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		iterations: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeCoordinate = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_value_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_value: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		max_value_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		max_value: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		grid_offset: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		grid_step_size: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		distribution: "single_valued" | "uniform" | "gaussian" | "inverse_gaussian" | "fixed_grid" | "jittered_grid" | "triangle" | number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeElementData = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_frequency_scale: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_lower_bound: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_upper_bound: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_min_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_min: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_max_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_max: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		adjusted_materials: BiomeSurfaceMaterial;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeOverworldRules = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		hills_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		mutate_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		river_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		shore_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		pre_hills_edge_transformations: BiomeConditionalTransformation[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		post_shore_edge_transformations: BiomeConditionalTransformation[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		climate_transformations: BiomeTemperatureWeight[];
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeConditionalTransformation = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		weighted_biomes: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		condition_json: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_passing_neighbours: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
 	 */
 	export type packet_player_location = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		type: "coordinates" | "type_hide" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		entity_unique_id: bigint;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		position?: vec3f | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		unused?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
+	 * Versions: 1.21.80 – 1.26.70
 	 */
 	export type packet_clientbound_controls_scheme = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		scheme: "locked_player_relative_strafe" | "camera_relative" | "camera_relative_strafe" | "player_relative" | "player_relative_strafe" | number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70
+	 * Versions: 1.21.90 – 1.26.70
+	 */
+	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
+	/**
+	 * Versions: 1.21.90 – 1.26.70
 	 */
 	export type packet_server_script_debug_drawer = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		shapes: {
 			network_id: bigint;
 			shape_type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
@@ -4640,47 +4636,51 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		}[];
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.100 – 1.26.70
+	 */
+	export type EaseType = "Linear" | "Spring" | "InQuad" | "OutQuad" | "InOutQuad" | "InCubic" | "OutCubic" | "InOutCubic" | "InQuart" | "OutQuart" | "InOutQuart" | "InQuint" | "OutQuint" | "InOutQuint" | "InSine" | "OutSine" | "InOutSine" | "InExpo" | "OutExpo" | "InOutExpo" | "InCirc" | "OutCirc" | "InOutCirc" | "InBounce" | "OutBounce" | "InOutBounce" | "InBack" | "OutBack" | "InOutBack" | "InElastic" | "OutElastic" | "InOutElastic" | number | "InverseLerp";
+	/**
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type GameRuleI32 = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		editable: boolean;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		value?: boolean | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type GameRuleVarint = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		editable: boolean;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		value?: boolean | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type ArmorDamageEntry = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		armor_slot: "helmet" | "chestplate" | "leggings" | "boots" | "body" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		damage: number;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type packet_serverbound_pack_setting_change = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		pack_id: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		pack_setting: {
 			name: string;
 			type: "float" | "bool" | "string" | number | "string_list";
@@ -4688,12 +4688,12 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		};
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type CameraRotationOption = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		value: vec3f;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		time: number;
 		/** Versions: 1.26.0 – 1.26.70 */
 		has_ease_type?: boolean | undefined;
@@ -4701,18 +4701,18 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		ease_type?: number | string | undefined;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type CameraSplineInstruction = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		total_time: number;
 		/** Versions: 1.21.120 – 1.21.130 */
 		ease_type?: CameraSplineEaseType | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		curve: vec3f[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		progress_key_frames: vec2f[] | CameraProgressOption[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		rotation_options: CameraRotationOption[];
 		/** Versions: 1.26.0 – 1.26.70 */
 		has_spline_type?: boolean | undefined;
@@ -4724,50 +4724,50 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		load_from_json?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type BiomeReplacementData = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		biome: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		dimension: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		target_biomes: number[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		amount: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		noise_frequency_scale: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		replacement_index: number;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0
+	 * Versions: 1.21.120 – 1.26.0
 	 */
 	export type CameraSplineEaseType = "catmull_rom" | "linear" | number;
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type ParameterKeyframeValue = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		time: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		value: vec3f;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type GraphicsOverrideParameterType = "sky_zenith_color" | number | "sky_horizon_color" | "horizon_blend_min" | "horizon_blend_max" | "horizon_blend_start" | "horizon_blend_mie_start" | "rayleigh_strength" | "sun_mie_strength" | "moon_mie_strength" | "sun_glare_shape" | "chlorophyll" | "cdom" | "suspended_sediment" | "waves_depth" | "waves_frequency" | "waves_frequency_scaling" | "waves_speed" | "waves_speed_scaling" | "waves_shape" | "waves_octaves" | "waves_mix" | "waves_pull" | "waves_direction_increment" | "midtones_contrast" | "highlights_contrast" | "shadows_contrast" | "highlights_gain" | "highlights_gamma" | "highlights_offset" | "highlights_saturation" | "midtones_gain" | "midtones_gamma" | "midtones_offset" | "midtones_saturation" | "shadows_gain" | "shadows_gamma" | "shadows_offset" | "shadows_saturation" | "highlights_min" | "shadows_max" | "temperature" | "sun_color" | "sun_illuminance" | "moon_color" | "moon_illuminance" | "flash_color" | "flash_illuminance" | "ambient_color" | "ambient_illuminance" | "emissive_desaturation" | "sky_intensity" | "orbital_offset_degrees";
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type packet_graphics_override_parameter = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		values: ParameterKeyframeValue[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		biome_identifier: string;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		parameter_type: GraphicsOverrideParameterType;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		reset: boolean;
 		/** Versions: 1.26.0 – 1.26.70 */
 		float_value?: number | undefined;
@@ -4777,23 +4777,23 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		player_id?: string | undefined;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type DebugMarkerData = {
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		text: string;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		position: vec3f;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		color: number;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		duration: Int64;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type packet_clientbound_data_store = {
-		/** Versions: 1.21.130, 1.26.0 */
+		/** Versions: 1.21.130 – 1.26.0 */
 		entries?: {
 			type: "update" | "change" | "removal" | number;
 			name?: string | undefined;
@@ -4808,20 +4808,20 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		updates?: DataStoreChangeEntry[] | undefined;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type packet_serverbound_data_store = {
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		property?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		path?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		data_type?: "double" | "bool" | "string" | number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: number | boolean | string | DataStorePropertyValue | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		update_count: number;
 		/** Versions: 1.26.0 – 1.26.60 */
 		path_update_count?: number | undefined;
@@ -6160,11 +6160,11 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		book_edit: MCProtocol.Bedrock.Read.Types.packet_book_edit;
 		boss_event: MCProtocol.Bedrock.Read.Types.packet_boss_event;
 		camera: MCProtocol.Bedrock.Read.Types.packet_camera;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		camera_aim_assist: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist;
 		/** Versions: 1.26.0 – 1.26.70 */
 		camera_aim_assist_actor_priority: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist_actor_priority;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		camera_aim_assist_presets: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist_presets;
 		/** Versions: 1.19.70 – 1.26.70 */
 		camera_instruction: MCProtocol.Bedrock.Read.Types.packet_camera_instruction;
@@ -6182,20 +6182,20 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		client_cache_blob_status: MCProtocol.Bedrock.Read.Types.packet_client_cache_blob_status;
 		client_cache_miss_response: MCProtocol.Bedrock.Read.Types.packet_client_cache_miss_response;
 		client_cache_status: MCProtocol.Bedrock.Read.Types.packet_client_cache_status;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_camera_aim_assist: MCProtocol.Bedrock.Read.Types.packet_client_camera_aim_assist;
 		/** Versions: 1.19.60 – 1.26.70 */
 		client_cheat_ability: MCProtocol.Bedrock.Read.Types.packet_client_cheat_ability;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_movement_prediction_sync: MCProtocol.Bedrock.Read.Types.packet_client_movement_prediction_sync;
 		/** Versions: 1.18.11 – 1.26.70 */
 		client_start_item_cooldown: MCProtocol.Bedrock.Read.Types.packet_client_start_item_cooldown;
 		client_to_server_handshake: MCProtocol.Bedrock.Read.Types.packet_client_to_server_handshake;
 		/** Versions: 1.26.10 – 1.26.70 */
 		clientbound_attribute_layer_sync: MCProtocol.Bedrock.Read.Types.packet_clientbound_attribute_layer_sync;
-		/** Versions: 1.21.100 – 1.26.70 */
+		/** Versions: 1.21.2 – 1.26.70 */
 		clientbound_close_form: MCProtocol.Bedrock.Read.Types.packet_clientbound_close_form;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		clientbound_controls_scheme: MCProtocol.Bedrock.Read.Types.packet_clientbound_controls_scheme;
 		/** Versions: 1.26.0 */
 		clientbound_data_driven_ui_close_all_screens: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_close_all_screens;
@@ -6205,7 +6205,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		clientbound_data_driven_ui_reload: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_reload;
 		/** Versions: 1.26.0 – 1.26.70 */
 		clientbound_data_driven_ui_show_screen: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_show_screen;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		clientbound_data_store: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_store;
 		clientbound_map_item_data: MCProtocol.Bedrock.Read.Types.packet_clientbound_map_item_data;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -6233,7 +6233,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		compressed_biome_definitions: MCProtocol.Bedrock.Read.Types.packet_compressed_biome_definitions;
 		container_close: MCProtocol.Bedrock.Read.Types.packet_container_close;
 		container_open: MCProtocol.Bedrock.Read.Types.packet_container_open;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		container_registry_cleanup: MCProtocol.Bedrock.Read.Types.packet_container_registry_cleanup;
 		container_set_data: MCProtocol.Bedrock.Read.Types.packet_container_set_data;
 		correct_player_move_prediction: MCProtocol.Bedrock.Read.Types.packet_correct_player_move_prediction;
@@ -6242,7 +6242,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		/** Versions: 1.17.30 – 1.26.70 */
 		create_photo: MCProtocol.Bedrock.Read.Types.packet_create_photo;
 		creative_content: MCProtocol.Bedrock.Read.Types.packet_creative_content;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_structure_feature: MCProtocol.Bedrock.Read.Types.packet_current_structure_feature;
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Read.Types.packet_death_info;
@@ -6270,7 +6270,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		game_test_request: MCProtocol.Bedrock.Read.Types.packet_game_test_request;
 		/** Versions: 1.19.30 – 1.26.70 */
 		game_test_results: MCProtocol.Bedrock.Read.Types.packet_game_test_results;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		graphics_override_parameter: MCProtocol.Bedrock.Read.Types.packet_graphics_override_parameter;
 		gui_data_pick_item: MCProtocol.Bedrock.Read.Types.packet_gui_data_pick_item;
 		hurt_armor: MCProtocol.Bedrock.Read.Types.packet_hurt_armor;
@@ -6279,15 +6279,15 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		inventory_content: MCProtocol.Bedrock.Read.Types.packet_inventory_content;
 		inventory_slot: MCProtocol.Bedrock.Read.Types.packet_inventory_slot;
 		inventory_transaction: MCProtocol.Bedrock.Read.Types.packet_inventory_transaction;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		item_component: MCProtocol.Bedrock.Read.Types.packet_item_component;
 		/** Versions: 1.16.201 – 1.20.61 */
 		item_frame_drop_item: MCProtocol.Bedrock.Read.Types.packet_item_frame_drop_item;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		item_registry: MCProtocol.Bedrock.Read.Types.packet_item_registry;
 		item_stack_request: MCProtocol.Bedrock.Read.Types.packet_item_stack_request;
 		item_stack_response: MCProtocol.Bedrock.Read.Types.packet_item_stack_response;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		jigsaw_structure_data: MCProtocol.Bedrock.Read.Types.packet_jigsaw_structure_data;
 		lab_table: MCProtocol.Bedrock.Read.Types.packet_lab_table;
 		lectern_update: MCProtocol.Bedrock.Read.Types.packet_lectern_update;
@@ -6313,7 +6313,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		move_entity: MCProtocol.Bedrock.Read.Types.packet_move_entity;
 		move_entity_delta: MCProtocol.Bedrock.Read.Types.packet_move_entity_delta;
 		move_player: MCProtocol.Bedrock.Read.Types.packet_move_player;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_effect: MCProtocol.Bedrock.Read.Types.packet_movement_effect;
 		multiplayer_settings: MCProtocol.Bedrock.Read.Types.packet_multiplayer_settings;
 		network_chunk_publisher_update: MCProtocol.Bedrock.Read.Types.packet_network_chunk_publisher_update;
@@ -6343,14 +6343,14 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		player_hotbar: MCProtocol.Bedrock.Read.Types.packet_player_hotbar;
 		player_input: MCProtocol.Bedrock.Read.Types.packet_player_input;
 		player_list: MCProtocol.Bedrock.Read.Types.packet_player_list;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		player_location: MCProtocol.Bedrock.Read.Types.packet_player_location;
 		player_skin: MCProtocol.Bedrock.Read.Types.packet_player_skin;
 		/** Versions: 1.26.70 */
 		player_toggle_armor_visibility_request: MCProtocol.Bedrock.Read.Types.packet_player_toggle_armor_visibility_request;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_update_entity_overrides: MCProtocol.Bedrock.Read.Types.packet_player_update_entity_overrides;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_video_capture: MCProtocol.Bedrock.Read.Types.packet_player_video_capture;
 		position_tracking_db_broadcast: MCProtocol.Bedrock.Read.Types.packet_position_tracking_db_broadcast;
 		position_tracking_db_request: MCProtocol.Bedrock.Read.Types.packet_position_tracking_db_request;
@@ -6393,7 +6393,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		server_post_move: MCProtocol.Bedrock.Read.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Read.Types.packet_server_presence_info;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Read.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Read.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Read.Types.packet_server_settings_response;
@@ -6406,15 +6406,15 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		serverbound_cursor_item_drag: MCProtocol.Bedrock.Read.Types.packet_serverbound_cursor_item_drag;
 		/** Versions: 1.26.10 – 1.26.70 */
 		serverbound_data_driven_screen_closed: MCProtocol.Bedrock.Read.Types.packet_serverbound_data_driven_screen_closed;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		serverbound_data_store: MCProtocol.Bedrock.Read.Types.packet_serverbound_data_store;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_diagnostics: MCProtocol.Bedrock.Read.Types.packet_serverbound_diagnostics;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_loading_screen: MCProtocol.Bedrock.Read.Types.packet_serverbound_loading_screen;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_matchmaking_cancel: MCProtocol.Bedrock.Read.Types.packet_serverbound_matchmaking_cancel;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		serverbound_pack_setting_change: MCProtocol.Bedrock.Read.Types.packet_serverbound_pack_setting_change;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_register_audio_content: MCProtocol.Bedrock.Read.Types.packet_serverbound_register_audio_content;
@@ -6434,7 +6434,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		set_hud: MCProtocol.Bedrock.Read.Types.packet_set_hud;
 		set_last_hurt_by: MCProtocol.Bedrock.Read.Types.packet_set_last_hurt_by;
 		set_local_player_as_initialized: MCProtocol.Bedrock.Read.Types.packet_set_local_player_as_initialized;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		set_movement_authority: MCProtocol.Bedrock.Read.Types.packet_set_movement_authority;
 		/** Versions: 1.26.60 – 1.26.70 */
 		set_passenger_of_block: MCProtocol.Bedrock.Read.Types.packet_set_passenger_of_block;
@@ -6495,7 +6495,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		update_block_synced: MCProtocol.Bedrock.Read.Types.packet_update_block_synced;
 		/** Versions: 1.19.50 – 1.26.70 */
 		update_client_input_locks: MCProtocol.Bedrock.Read.Types.packet_update_client_input_locks;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		update_client_options: MCProtocol.Bedrock.Read.Types.packet_update_client_options;
 		update_equipment: MCProtocol.Bedrock.Read.Types.packet_update_equipment;
 		update_player_game_type: MCProtocol.Bedrock.Read.Types.packet_update_player_game_type;
@@ -6543,11 +6543,11 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		book_edit: MCProtocol.Bedrock.Read.Types.packet_book_edit;
 		boss_event: MCProtocol.Bedrock.Read.Types.packet_boss_event;
 		camera: MCProtocol.Bedrock.Read.Types.packet_camera;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		camera_aim_assist: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist;
 		/** Versions: 1.26.0 – 1.26.70 */
 		camera_aim_assist_actor_priority: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist_actor_priority;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		camera_aim_assist_presets: MCProtocol.Bedrock.Read.Types.packet_camera_aim_assist_presets;
 		/** Versions: 1.19.70 – 1.26.70 */
 		camera_instruction: MCProtocol.Bedrock.Read.Types.packet_camera_instruction;
@@ -6565,20 +6565,20 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		client_cache_blob_status: MCProtocol.Bedrock.Read.Types.packet_client_cache_blob_status;
 		client_cache_miss_response: MCProtocol.Bedrock.Read.Types.packet_client_cache_miss_response;
 		client_cache_status: MCProtocol.Bedrock.Read.Types.packet_client_cache_status;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_camera_aim_assist: MCProtocol.Bedrock.Read.Types.packet_client_camera_aim_assist;
 		/** Versions: 1.19.60 – 1.26.70 */
 		client_cheat_ability: MCProtocol.Bedrock.Read.Types.packet_client_cheat_ability;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_movement_prediction_sync: MCProtocol.Bedrock.Read.Types.packet_client_movement_prediction_sync;
 		/** Versions: 1.18.11 – 1.26.70 */
 		client_start_item_cooldown: MCProtocol.Bedrock.Read.Types.packet_client_start_item_cooldown;
 		client_to_server_handshake: MCProtocol.Bedrock.Read.Types.packet_client_to_server_handshake;
 		/** Versions: 1.26.10 – 1.26.70 */
 		clientbound_attribute_layer_sync: MCProtocol.Bedrock.Read.Types.packet_clientbound_attribute_layer_sync;
-		/** Versions: 1.21.100 – 1.26.70 */
+		/** Versions: 1.21.2 – 1.26.70 */
 		clientbound_close_form: MCProtocol.Bedrock.Read.Types.packet_clientbound_close_form;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		clientbound_controls_scheme: MCProtocol.Bedrock.Read.Types.packet_clientbound_controls_scheme;
 		/** Versions: 1.26.0 */
 		clientbound_data_driven_ui_close_all_screens: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_close_all_screens;
@@ -6588,7 +6588,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		clientbound_data_driven_ui_reload: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_reload;
 		/** Versions: 1.26.0 – 1.26.70 */
 		clientbound_data_driven_ui_show_screen: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_driven_ui_show_screen;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		clientbound_data_store: MCProtocol.Bedrock.Read.Types.packet_clientbound_data_store;
 		clientbound_map_item_data: MCProtocol.Bedrock.Read.Types.packet_clientbound_map_item_data;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -6616,7 +6616,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		compressed_biome_definitions: MCProtocol.Bedrock.Read.Types.packet_compressed_biome_definitions;
 		container_close: MCProtocol.Bedrock.Read.Types.packet_container_close;
 		container_open: MCProtocol.Bedrock.Read.Types.packet_container_open;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		container_registry_cleanup: MCProtocol.Bedrock.Read.Types.packet_container_registry_cleanup;
 		container_set_data: MCProtocol.Bedrock.Read.Types.packet_container_set_data;
 		correct_player_move_prediction: MCProtocol.Bedrock.Read.Types.packet_correct_player_move_prediction;
@@ -6625,7 +6625,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		/** Versions: 1.17.30 – 1.26.70 */
 		create_photo: MCProtocol.Bedrock.Read.Types.packet_create_photo;
 		creative_content: MCProtocol.Bedrock.Read.Types.packet_creative_content;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_structure_feature: MCProtocol.Bedrock.Read.Types.packet_current_structure_feature;
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Read.Types.packet_death_info;
@@ -6653,7 +6653,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		game_test_request: MCProtocol.Bedrock.Read.Types.packet_game_test_request;
 		/** Versions: 1.19.30 – 1.26.70 */
 		game_test_results: MCProtocol.Bedrock.Read.Types.packet_game_test_results;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		graphics_override_parameter: MCProtocol.Bedrock.Read.Types.packet_graphics_override_parameter;
 		gui_data_pick_item: MCProtocol.Bedrock.Read.Types.packet_gui_data_pick_item;
 		hurt_armor: MCProtocol.Bedrock.Read.Types.packet_hurt_armor;
@@ -6662,15 +6662,15 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		inventory_content: MCProtocol.Bedrock.Read.Types.packet_inventory_content;
 		inventory_slot: MCProtocol.Bedrock.Read.Types.packet_inventory_slot;
 		inventory_transaction: MCProtocol.Bedrock.Read.Types.packet_inventory_transaction;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		item_component: MCProtocol.Bedrock.Read.Types.packet_item_component;
 		/** Versions: 1.16.201 – 1.20.61 */
 		item_frame_drop_item: MCProtocol.Bedrock.Read.Types.packet_item_frame_drop_item;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		item_registry: MCProtocol.Bedrock.Read.Types.packet_item_registry;
 		item_stack_request: MCProtocol.Bedrock.Read.Types.packet_item_stack_request;
 		item_stack_response: MCProtocol.Bedrock.Read.Types.packet_item_stack_response;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		jigsaw_structure_data: MCProtocol.Bedrock.Read.Types.packet_jigsaw_structure_data;
 		lab_table: MCProtocol.Bedrock.Read.Types.packet_lab_table;
 		lectern_update: MCProtocol.Bedrock.Read.Types.packet_lectern_update;
@@ -6696,7 +6696,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		move_entity: MCProtocol.Bedrock.Read.Types.packet_move_entity;
 		move_entity_delta: MCProtocol.Bedrock.Read.Types.packet_move_entity_delta;
 		move_player: MCProtocol.Bedrock.Read.Types.packet_move_player;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_effect: MCProtocol.Bedrock.Read.Types.packet_movement_effect;
 		multiplayer_settings: MCProtocol.Bedrock.Read.Types.packet_multiplayer_settings;
 		network_chunk_publisher_update: MCProtocol.Bedrock.Read.Types.packet_network_chunk_publisher_update;
@@ -6726,14 +6726,14 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		player_hotbar: MCProtocol.Bedrock.Read.Types.packet_player_hotbar;
 		player_input: MCProtocol.Bedrock.Read.Types.packet_player_input;
 		player_list: MCProtocol.Bedrock.Read.Types.packet_player_list;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		player_location: MCProtocol.Bedrock.Read.Types.packet_player_location;
 		player_skin: MCProtocol.Bedrock.Read.Types.packet_player_skin;
 		/** Versions: 1.26.70 */
 		player_toggle_armor_visibility_request: MCProtocol.Bedrock.Read.Types.packet_player_toggle_armor_visibility_request;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_update_entity_overrides: MCProtocol.Bedrock.Read.Types.packet_player_update_entity_overrides;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_video_capture: MCProtocol.Bedrock.Read.Types.packet_player_video_capture;
 		position_tracking_db_broadcast: MCProtocol.Bedrock.Read.Types.packet_position_tracking_db_broadcast;
 		position_tracking_db_request: MCProtocol.Bedrock.Read.Types.packet_position_tracking_db_request;
@@ -6776,7 +6776,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		server_post_move: MCProtocol.Bedrock.Read.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Read.Types.packet_server_presence_info;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Read.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Read.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Read.Types.packet_server_settings_response;
@@ -6789,15 +6789,15 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		serverbound_cursor_item_drag: MCProtocol.Bedrock.Read.Types.packet_serverbound_cursor_item_drag;
 		/** Versions: 1.26.10 – 1.26.70 */
 		serverbound_data_driven_screen_closed: MCProtocol.Bedrock.Read.Types.packet_serverbound_data_driven_screen_closed;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		serverbound_data_store: MCProtocol.Bedrock.Read.Types.packet_serverbound_data_store;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_diagnostics: MCProtocol.Bedrock.Read.Types.packet_serverbound_diagnostics;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_loading_screen: MCProtocol.Bedrock.Read.Types.packet_serverbound_loading_screen;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_matchmaking_cancel: MCProtocol.Bedrock.Read.Types.packet_serverbound_matchmaking_cancel;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		serverbound_pack_setting_change: MCProtocol.Bedrock.Read.Types.packet_serverbound_pack_setting_change;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_register_audio_content: MCProtocol.Bedrock.Read.Types.packet_serverbound_register_audio_content;
@@ -6817,7 +6817,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		set_hud: MCProtocol.Bedrock.Read.Types.packet_set_hud;
 		set_last_hurt_by: MCProtocol.Bedrock.Read.Types.packet_set_last_hurt_by;
 		set_local_player_as_initialized: MCProtocol.Bedrock.Read.Types.packet_set_local_player_as_initialized;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		set_movement_authority: MCProtocol.Bedrock.Read.Types.packet_set_movement_authority;
 		/** Versions: 1.26.60 – 1.26.70 */
 		set_passenger_of_block: MCProtocol.Bedrock.Read.Types.packet_set_passenger_of_block;
@@ -6878,7 +6878,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		update_block_synced: MCProtocol.Bedrock.Read.Types.packet_update_block_synced;
 		/** Versions: 1.19.50 – 1.26.70 */
 		update_client_input_locks: MCProtocol.Bedrock.Read.Types.packet_update_client_input_locks;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		update_client_options: MCProtocol.Bedrock.Read.Types.packet_update_client_options;
 		update_equipment: MCProtocol.Bedrock.Read.Types.packet_update_equipment;
 		update_player_game_type: MCProtocol.Bedrock.Read.Types.packet_update_player_game_type;
@@ -6902,7 +6902,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type LittleString = string;
 	export type LatinString = string;
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.20
+	 * Versions: 1.16.201 – 1.21.20
 	 */
 	export type BehaviourPackInfos = {
 		uuid: string;
@@ -6939,20 +6939,20 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type Experiments = Experiment[];
 	export type GameMode = "survival" | "creative" | "adventure" | "survival_spectator" | "creative_spectator" | "fallback" | number | "spectator";
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type GameRule = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		name: string;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		value?: boolean | number | undefined;
-		/** Versions: 1.17.0 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.17.0 – 1.21.100 */
 		editable?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type GameRules = GameRule[];
 	export type Blob = {
@@ -7038,7 +7038,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		type: number;
 		immediate: boolean;
 		rider_initiated: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		angular_velocity?: number | undefined;
 	};
 	export type Links = Link[];
@@ -7512,7 +7512,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		containers_presence?: boolean | undefined;
 	}[];
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50
+	 * Versions: 1.16.201 – 1.21.50
 	 */
 	export type ItemComponentList = {
 		name: string;
@@ -7531,8 +7531,8 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type WindowType = "container" | "workbench" | "furnace" | "enchantment" | "brewing_stand" | "anvil" | "dispenser" | "dropper" | "hopper" | "cauldron" | "minecart_chest" | "minecart_hopper" | "horse" | "beacon" | "structure_editor" | "trading" | "command_block" | "jukebox" | "armor" | "hand" | "compound_creator" | "element_constructor" | "material_reducer" | "lab_table" | "loom" | "lectern" | "grindstone" | "blast_furnace" | "smoker" | "stonecutter" | "cartography" | "hud" | "jigsaw_editor" | "smithing_table" | number | "none" | "inventory" | "chest_boat" | "decorated_pot" | "crafter" | "disc_press" | "virtual_container";
 	export type LegacyEntityType = "chicken" | "cow" | "pig" | "sheep" | "wolf" | "villager" | "mooshroom" | "squid" | "rabbit" | "bat" | "iron_golem" | "snow_golem" | "ocelot" | "horse" | "donkey" | "mule" | "skeleton_horse" | "zombie_horse" | "polar_bear" | "llama" | "parrot" | "dolphin" | "zombie" | "creeper" | "skeleton" | "spider" | "zombie_pigman" | "slime" | "enderman" | "silverfish" | "cave_spider" | "ghast" | "magma_cube" | "blaze" | "zombie_villager" | "witch" | "stray" | "husk" | "wither_skeleton" | "guardian" | "elder_guardian" | "npc" | "wither" | "ender_dragon" | "shulker" | "endermite" | "agent" | "vindicator" | "phantom" | "armor_stand" | "tripod_camera" | "player" | "item" | "tnt" | "falling_block" | "moving_block" | "xp_bottle" | "xp_orb" | "eye_of_ender_signal" | "ender_crystal" | "fireworks_rocket" | "thrown_trident" | "turtle" | "cat" | "shulker_bullet" | "fishing_hook" | "chalkboard" | "dragon_fireball" | "arrow" | "snowball" | "egg" | "painting" | "minecart" | "fireball" | "splash_potion" | "ender_pearl" | "leash_knot" | "wither_skull" | "boat" | "wither_skull_dangerous" | "lightning_bolt" | "small_fireball" | "area_effect_cloud" | "hopper_minecart" | "tnt_minecart" | "chest_minecart" | "command_block_minecart" | "lingering_potion" | "llama_spit" | "evocation_fang" | "evocation_illager" | "vex" | "ice_bomb" | "balloon" | "pufferfish" | "salmon" | "drowned" | "tropicalfish" | "cod" | "panda" | number;
 	export type mcpe_packet = {
-		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "item_registry" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
-		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_item_registry | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
+		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "item_registry" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
+		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_item_registry | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
 	};
 	export type packet_login = {
 		protocol_version: number;
@@ -7554,35 +7554,35 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		message?: string | undefined;
 		/** Versions: 1.20.40 – 1.26.70 */
 		reason?: DisconnectFailReason | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		filtered_message?: string | undefined;
 	};
 	export type packet_resource_packs_info = {
 		must_accept: boolean;
 		has_scripts: boolean;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.20 */
+		/** Versions: 1.16.201 – 1.21.20 */
 		behaviour_packs?: BehaviourPackInfos | undefined;
 		texture_packs: TexturePackInfos;
-		/** Versions: 1.17.10 – 1.21.0, 1.21.2 – 1.21.20 */
+		/** Versions: 1.17.10 – 1.21.20 */
 		force_server_packs?: boolean | undefined;
-		/** Versions: 1.20.30 – 1.21.0, 1.21.2 – 1.21.30 */
+		/** Versions: 1.20.30 – 1.21.30 */
 		resource_pack_links?: {
 			id: string;
 			url: string;
 		}[] | undefined;
 		/** Versions: 1.20.71 – 1.26.70 */
 		has_addons?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
-		disable_vibrant_visuals?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		world_template?: {
 			uuid: string;
 			version: string;
 		} | undefined;
+		/** Versions: 1.21.90 – 1.26.70 */
+		disable_vibrant_visuals?: boolean | undefined;
 	};
 	export type packet_resource_pack_stack = {
 		must_accept: boolean;
-		/** Versions: 1.16.201 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.124 */
 		behavior_packs?: ResourcePackIdVersions | undefined;
 		resource_packs: ResourcePackIdVersions;
 		game_version: string;
@@ -7609,7 +7609,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		platform_chat_id: string;
 		/** Versions: 1.21.0 – 1.26.70 */
 		filtered_message?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		category?: "message_only" | "authored" | "parameters" | number | undefined;
 		/** Versions: 1.21.130 */
 		raw?: string | undefined;
@@ -7635,7 +7635,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		popup?: string | undefined;
 		/** Versions: 1.21.130 */
 		jukebox_popup?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_filtered_message?: boolean | undefined;
 		/** Versions: 1.26.70 */
 		queue?: boolean | undefined;
@@ -7695,13 +7695,13 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		world_name: string;
 		premium_world_template_id: string;
 		is_trial: boolean;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.80 */
+		/** Versions: 1.16.201 – 1.21.80 */
 		movement_authority?: "client" | "server" | "server_v2_rewind" | number | "server_with_rewind" | undefined;
 		current_tick: Int64Write;
 		enchantment_seed: number;
 		/** Versions: 1.16.201 – 1.16.210 */
 		block_palette?: BlockPalette | undefined;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		itemstates?: Itemstates | undefined;
 		multiplayer_correlation_id: string;
 		server_authoritative_inventory: boolean;
@@ -7757,7 +7757,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		world_identifier?: string | undefined;
 		/** Versions: 1.21.0 – 1.26.70 */
 		scenario_identifier?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		owner_identifier?: string | undefined;
 		/** Versions: 1.21.100 – 1.21.124 */
 		tick_death_systems?: boolean | undefined;
@@ -7984,7 +7984,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		duration: number;
 		/** Versions: 1.20.71 – 1.26.70 */
 		tick?: Int64Write | bigint | number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		ambient?: boolean | undefined;
 	};
 	export type packet_update_attributes = {
@@ -8011,7 +8011,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		chestplate: Item | ItemV4;
 		leggings: Item | ItemV4;
 		boots: Item | ItemV4;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		body?: Item | ItemV4 | undefined;
 	};
 	export type packet_interact = {
@@ -8021,7 +8021,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		position?: vec3f | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		target_entity_id?: bigint | number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_position?: boolean | undefined;
 	};
 	export type packet_block_pick_request = {
@@ -8039,7 +8039,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	};
 	export type packet_player_action = {
 		runtime_entity_id: number | bigint | number;
-		action: "start_break" | "abort_break" | "stop_break" | "get_updated_block" | "drop_item" | "start_sleeping" | "stop_sleeping" | "respawn" | "jump" | "start_sprint" | "stop_sprint" | "start_sneak" | "stop_sneak" | "creative_player_destroy_block" | "dimension_change_ack" | "start_glide" | "stop_glide" | "build_denied" | "continue_break" | "change_skin" | "set_enchatnment_seed" | "swimming" | "stop_swimming" | "start_spin_attack" | "stop_spin_attack" | "ineract_block" | number | Action;
+		action: "start_break" | "abort_break" | "stop_break" | "get_updated_block" | "drop_item" | "start_sleeping" | "stop_sleeping" | "respawn" | "jump" | "start_sprint" | "stop_sprint" | "start_sneak" | "stop_sneak" | "creative_player_destroy_block" | "dimension_change_ack" | "start_glide" | "stop_glide" | "build_denied" | "continue_break" | "change_skin" | "set_enchatnment_seed" | "swimming" | "stop_swimming" | "start_spin_attack" | "stop_spin_attack" | "interact_block" | number | Action;
 		position: BlockCoordinates;
 		face: number;
 		/** Versions: 1.19.1 – 1.26.70 */
@@ -8083,15 +8083,15 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_animate = {
 		action_id: "none" | "swing_arm" | "unknown" | "wake_up" | "critical_hit" | "magic_critical_hit" | "row_right" | "row_left" | number;
 		runtime_entity_id: bigint | number;
-		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111 */
 		boat_rowing_time?: number | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		data?: number | undefined;
 		/** Versions: 1.21.120 – 1.21.124 */
 		rowing_time?: number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_swing_source?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		swing_source?: string | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
 		hand?: "main_hand" | "off_hand" | number | undefined;
@@ -8131,27 +8131,27 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		input: ItemStacks | ItemV4s;
 		/** Versions: 1.16.210 – 1.26.70 */
 		window_id?: WindowIDVarint | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		container?: FullContainerName | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		storage_item?: Item | ItemV4 | undefined;
 		/** Versions: 1.21.20 */
 		dynamic_window_id?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		container?: FullContainerName | undefined;
 		/** Versions: 1.21.30 */
 		dynamic_container_size?: number | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		storage_item?: Item | ItemV4 | undefined;
 	};
 	export type packet_inventory_slot = {
 		window_id: WindowIDVarint;
 		slot: number;
 		item: ItemStack | Item | ItemV4;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		container?: FullContainerName | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		storage_item?: Item | ItemV4 | undefined;
 		/** Versions: 1.21.20 */
 		dynamic_window_id?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		container?: FullContainerName | undefined;
 		/** Versions: 1.21.30 */
 		dynamic_container_size?: number | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		storage_item?: Item | ItemV4 | undefined;
 	};
 	export type packet_container_set_data = {
 		window_id: WindowID;
@@ -8273,7 +8273,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		dimension: number;
 		position: vec3f;
 		respawn: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		loading_screen_id?: number | undefined;
 	};
 	export type packet_set_player_game_type = {
@@ -8387,7 +8387,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		progress?: number | undefined;
 		/** Versions: 1.16.220 – 1.26.20 */
 		screen_darkening?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_title?: string | undefined;
 		/** Versions: 1.26.30 – 1.26.70 */
 		target_entity_id?: bigint | number | undefined;
@@ -8398,7 +8398,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	};
 	export type packet_available_commands = {
 		values_len: number;
-		/** Versions: 1.16.201 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.124 */
 		_enum_type?: "byte" | "short" | "int" | undefined;
 		enum_values: string[];
 		suffixes: string[];
@@ -8475,7 +8475,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		should_track_output: boolean;
 		tick_delay: number;
 		execute_on_first_tick: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_name?: string | undefined;
 		/** Versions: 1.26.70 */
 		last_output_is_raw_message?: boolean | undefined;
@@ -8490,11 +8490,11 @@ export namespace MCProtocol.Bedrock.Write.Types {
 			parameters: string[];
 			raw_message?: string | undefined;
 		}[];
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		data_set?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: string | undefined;
 	};
 	export type packet_update_trade = {
@@ -8550,7 +8550,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_transfer = {
 		server_address: string;
 		port: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		reload_world?: boolean | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		gatherings_configuration?: GatheringJoinInfo | undefined;
@@ -8588,7 +8588,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_stop_sound = {
 		name: string;
 		stop_all: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		stop_music_legacy?: boolean | undefined;
 	};
 	export type packet_set_title = {
@@ -8601,7 +8601,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		xuid?: string | undefined;
 		/** Versions: 1.17.10 – 1.26.70 */
 		platform_online_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		filtered_message?: string | undefined;
 	};
 	export type packet_add_behavior_tree = {
@@ -8628,7 +8628,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		should_trigger?: boolean | undefined;
 		/** Versions: 1.19.30 – 1.26.70 */
 		water_logged?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		filtered_structure_name?: string | undefined;
 		/** Versions: 1.26.70 */
 		keep_structure_void?: boolean | undefined;
@@ -8638,13 +8638,13 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		unknown0?: string | undefined;
 		/** Versions: 1.16.201 – 1.16.210 */
 		unknown1?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.21.111, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.220 – 1.21.111 */
 		offer_id?: string | undefined;
 		/** Versions: 1.16.220 – 1.20.40 */
 		show_all?: boolean | undefined;
 		/** Versions: 1.20.50 – 1.26.70 */
 		redirect_type?: "marketplace" | "dressing_room" | "third_party_server_page" | number | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		offer_uuid?: string | undefined;
 	};
 	export type packet_purchase_receipt = {
@@ -8672,7 +8672,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	};
 	export type packet_book_edit = {
 		type: "replace_page" | "add_page" | "delete_page" | "swap_pages" | "sign" | number;
-		/** Versions: 1.16.201 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.130 */
 		slot?: number | undefined;
 		page_number?: number | undefined;
 		text?: string | undefined;
@@ -8909,11 +8909,11 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		}[] | undefined;
 	};
 	export type packet_biome_definition_list = {
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.70 */
+		/** Versions: 1.16.201 – 1.21.70 */
 		nbt?: NBT | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		biome_definitions?: BiomeDefinition[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		string_list?: string[] | undefined;
 	};
 	export type packet_level_sound_event = {
@@ -8926,7 +8926,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		is_global: boolean;
 		/** Versions: 1.16.220 – 1.26.70 */
 		extra_data?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		entity_unique_id?: Int64Write | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		fire_at_position?: vec3f | undefined;
@@ -9047,7 +9047,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		xuid?: string | undefined;
 		/** Versions: 1.20.0 – 1.26.70 */
 		platform_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		emote_length_ticks?: number | undefined;
 	};
 	export type packet_multiplayer_settings = {
@@ -9088,7 +9088,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		input_data?: InputFlag | InputData[] | undefined;
 		input_mode: "mouse" | "touch" | "game_pad" | "motion_controller" | number | "unknown" | "game_pad_and_mouse";
 		play_mode: "normal" | "teaser" | "screen" | "viewer" | "reality" | "placement" | "living_room" | "exit_level" | "exit_level_living_room" | "num_modes" | number;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.30 */
+		/** Versions: 1.16.201 – 1.21.30 */
 		gaze_direction?: vec3f | undefined;
 		tick: bigint | number;
 		delta: vec3f;
@@ -9115,11 +9115,11 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		predicted_vehicle?: bigint | number | undefined;
 		/** Versions: 1.20.71 – 1.26.70 */
 		vehicle_rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		interact_rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		camera_orientation?: vec3f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		raw_move_vector?: vec2f | undefined;
 		/** Versions: 1.26.40 – 1.26.45 */
 		transaction_presence?: boolean | undefined;
@@ -9240,37 +9240,37 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		paddling_right?: boolean | undefined;
 		/** Versions: 1.21.0 – 1.26.30 */
 		block_breaking_delay_enabled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		horizontal_collision?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		vertical_collision?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		down_left?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.30 */
+		/** Versions: 1.21.30 – 1.26.30 */
 		down_right?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
-		start_using_item?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		camera_relative_movement_enabled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		rot_controlled_by_move_direction?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		start_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.30 */
+		/** Versions: 1.21.42 – 1.26.30 */
 		stop_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
+		start_using_item?: boolean | undefined;
+		/** Versions: 1.21.50 – 1.26.30 */
 		hotbar_only_touch?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_released_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_pressed_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		jump_current_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_released_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_pressed_raw?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.30 */
+		/** Versions: 1.21.50 – 1.26.30 */
 		sneak_current_raw?: boolean | undefined;
 	};
 	export type packet_creative_content = {
@@ -9281,7 +9281,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 			entry_id?: number | undefined;
 			group_index?: number | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		groups?: {
 			category: "all" | "construction" | "nature" | "equipment" | "items" | "item_command_only" | number;
 			name: string;
@@ -9301,36 +9301,36 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		responses: ItemStackResponses;
 	};
 	export type packet_player_armor_damage = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		type?: ArmorDamageType | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		helmet_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		chestplate_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		leggings_damage?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		boots_damage?: number | undefined;
-		/** Versions: 1.21.100, 1.21.20 – 1.21.93 */
+		/** Versions: 1.21.20 – 1.21.100 */
 		body_damage?: number | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		entries?: ArmorDamageEntry[] | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93
+	 * Versions: 1.16.201 – 1.21.100
 	 */
 	export type ArmorDamageType = {
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		_value?: number | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		head?: boolean | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		chest?: boolean | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		legs?: boolean | undefined;
-		/** Versions: 1.16.201 – 1.21.100, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.201 – 1.21.100 */
 		feet?: boolean | undefined;
-		/** Versions: 1.21.100, 1.21.20 – 1.21.93 */
+		/** Versions: 1.21.20 – 1.21.100 */
 		body?: boolean | undefined;
 	};
 	export type packet_code_builder = {
@@ -9398,21 +9398,21 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		tick: bigint | number;
 		/** Versions: 1.20.80 – 1.26.70 */
 		prediction_type?: "player" | "vehicle" | number | undefined;
-		/** Versions: 1.20.80 – 1.21.0, 1.21.2 – 1.21.93 */
+		/** Versions: 1.20.80 – 1.21.93 */
 		vehicle_rotation?: vec2f | {
 			rotation: vec2f;
 			angular_velocity?: number | undefined;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		rotation?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		angular_velocity?: number | undefined;
 	};
 	/**
-	 * Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50
+	 * Versions: 1.16.201 – 1.21.50
 	 */
 	export type packet_item_component = {
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		entries: ItemComponentList;
 	};
 	export type packet_filter_text_packet = {
@@ -9670,21 +9670,21 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		timer_flag_3?: boolean | undefined;
 		/** Versions: 1.20.80 – 1.26.70 */
 		body_rotation_blocked?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		render_when_invisible?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		body_rotation_axis_aligned?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		collidable?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		wasd_air_controlled?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		does_server_auth_only_dismount?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		body_rotation_always_follows_head?: boolean | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		can_use_vertical_movement_action?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		rotation_locked_to_vehicle?: boolean | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		uses_legacy_friction?: boolean | undefined;
@@ -9715,9 +9715,9 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		click_pos: vec3f;
 		/** Versions: 1.16.210 – 1.26.70 */
 		block_runtime_id: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		trigger_type?: "unknown" | "player_input" | "simulation_tick" | number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		client_prediction?: "failure" | "success" | number | undefined;
 		/** Versions: 1.26.10 – 1.26.70 */
 		client_cooldown_state?: "off" | "on" | number | undefined;
@@ -9848,23 +9848,23 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_debug_renderer = {
 		/** Versions: 1.16.210 – 1.26.10 */
 		type: "clear" | "add_cube" | number | string;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		text?: string | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		position?: vec3f | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		red?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		green?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		blue?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		alpha?: number | undefined;
-		/** Versions: 1.16.210 – 1.21.124, 1.21.2 – 1.21.93 */
+		/** Versions: 1.16.210 – 1.21.124 */
 		duration?: Int64Write | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.10 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.10 */
 		data?: DebugMarkerData | undefined;
 	};
 	/**
@@ -10018,7 +10018,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	/**
 	 * Versions: 1.16.220 – 1.26.70
 	 */
-	export type SoundType = "ItemUseOn" | "Hit" | "Step" | "Fly" | "Jump" | "Break" | "Place" | "HeavyStep" | "Gallop" | "Fall" | "Ambient" | "AmbientBaby" | "AmbientInWater" | "Breathe" | "Death" | "DeathInWater" | "DeathToZombie" | "Hurt" | "HurtInWater" | "Mad" | "Boost" | "Bow" | "SquishBig" | "SquishSmall" | "FallBig" | "FallSmall" | "Splash" | "Fizz" | "Flap" | "Swim" | "Drink" | "Eat" | "Takeoff" | "Shake" | "Plop" | "Land" | "Saddle" | "Armor" | "MobArmorStandPlace" | "AddChest" | "Throw" | "Attack" | "AttackNoDamage" | "AttackStrong" | "Warn" | "Shear" | "Milk" | "Thunder" | "Explode" | "Fire" | "Ignite" | "Fuse" | "Stare" | "Spawn" | "Shoot" | "BreakBlock" | "Launch" | "Blast" | "LargeBlast" | "Twinkle" | "Remedy" | "Infect" | "LevelUp" | "BowHit" | "BulletHit" | "ExtinguishFire" | "ItemFizz" | "ChestOpen" | "ChestClosed" | "ShulkerBoxOpen" | "ShulkerBoxClosed" | "EnderChestOpen" | "EnderChestClosed" | "PowerOn" | "PowerOff" | "Attach" | "Detach" | "Deny" | "Tripod" | "Pop" | "DropSlot" | "Note" | "Thorns" | "PistonIn" | "PistonOut" | "Portal" | "Water" | "LavaPop" | "Lava" | "Burp" | "BucketFillWater" | "BucketFillLava" | "BucketEmptyWater" | "BucketEmptyLava" | "ArmorEquipChain" | "ArmorEquipDiamond" | "ArmorEquipGeneric" | "ArmorEquipGold" | "ArmorEquipIron" | "ArmorEquipLeather" | "ArmorEquipElytra" | "Record13" | "RecordCat" | "RecordBlocks" | "RecordChirp" | "RecordFar" | "RecordMall" | "RecordMellohi" | "RecordStal" | "RecordStrad" | "RecordWard" | "Record11" | "RecordWait" | "unknown1" | "Flop" | "ElderGuardianCurse" | "MobWarning" | "MobWarningBaby" | "Teleport" | "ShulkerOpen" | "ShulkerClose" | "Haggle" | "HaggleYes" | "HaggleNo" | "HaggleIdle" | "ChorusGrow" | "ChorusDeath" | "Glass" | "PotionBrewed" | "CastSpell" | "PrepareAttack" | "PrepareSummon" | "PrepareWololo" | "Fang" | "Charge" | "CameraTakePicture" | "LeashKnotPlace" | "LeashKnotBreak" | "Growl" | "Whine" | "Pant" | "Purr" | "Purreow" | "DeathMinVolume" | "DeathMidVolume" | "unknown2" | "ImitateCaveSpider" | "ImitateCreeper" | "ImitateElderGuardian" | "ImitateEnderDragon" | "ImitateEnderman" | "unknown3" | "ImitateEvocationIllager" | "ImitateGhast" | "ImitateHusk" | "ImitateIllusionIllager" | "ImitateMagmaCube" | "ImitatePolarBear" | "ImitateShulker" | "ImitateSilverfish" | "ImitateSkeleton" | "ImitateSlime" | "ImitateSpider" | "ImitateStray" | "ImitateVex" | "ImitateVindicationIllager" | "ImitateWitch" | "ImitateWither" | "ImitateWitherSkeleton" | "ImitateWolf" | "ImitateZombie" | "ImitateZombiePigman" | "ImitateZombieVillager" | "BlockEndPortalFrameFill" | "BlockEndPortalSpawn" | "RandomAnvilUse" | "BottleDragonBreath" | "PortalTravel" | "ItemTridentHit" | "ItemTridentReturn" | "ItemTridentRiptide1" | "ItemTridentRiptide2" | "ItemTridentRiptide3" | "ItemTridentThrow" | "ItemTridentThunder" | "ItemTridentHitGround" | "Default" | "BlockFletchingTableUse" | "ElemConstructOpen" | "IceBombHit" | "BalloonPop" | "LtReactionIceBomb" | "LtReactionBleach" | "LtReactionEPaste" | "LtReactionEPaste2" | "LtReactionFertilizer" | "LtReactionFireball" | "LtReactionMgsalt" | "LtReactionMiscfire" | "LtReactionFire" | "LtReactionMiscexplosion" | "LtReactionMiscmystical" | "LtReactionMiscmystical2" | "LtReactionProduct" | "SparklerUse" | "GlowstickUse" | "SparklerActive" | "ConvertToDrowned" | "BucketFillFish" | "BucketEmptyFish" | "BubbleUp" | "BubbleDown" | "BubblePop" | "BubbleUpInside" | "BubbleDownInside" | "HurtBaby" | "DeathBaby" | "StepBaby" | "BabySpawn" | "Born" | "BlockTurtleEggBreak" | "BlockTurtleEggCrack" | "BlockTurtleEggHatch" | "TurtleLayEgg" | "BlockTurtleEggAttack" | "BeaconActivate" | "BeaconAmbient" | "BeaconDeactivate" | "BeaconPower" | "ConduitActivate" | "ConduitAmbient" | "ConduitAttack" | "ConduitDeactivate" | "ConduitShort" | "Swoop" | "BlockBambooSaplingPlace" | "PreSneeze" | "Sneeze" | "AmbientTame" | "Scared" | "BlockScaffoldingClimb" | "CrossbowLoadingStart" | "CrossbowLoadingMiddle" | "CrossbowLoadingEnd" | "CrossbowShoot" | "CrossbowQuickChargeStart" | "CrossbowQuickChargeMiddle" | "CrossbowQuickChargeEnd" | "AmbientAggressive" | "AmbientWorried" | "CantBreed" | "ItemShieldBlock" | "ItemBookPut" | "BlockGrindstoneUse" | "BlockBellHit" | "BlockCampfireCrackle" | "Roar" | "Stun" | "BlockSweetBerryBushHurt" | "BlockSweetBerryBushPick" | "UICartographyTableTakeResult" | "UIStoneCutterTakeResult" | "BlockComposterEmpty" | "BlockComposterFill" | "BlockComposterFillSuccess" | "BlockComposterReady" | "BlockBarrelOpen" | "BlockBarrelClose" | "RaidHorn" | "BlockLoomUse" | "AmbientRaid" | "UICartographyTableUse" | "UIStoneCutterUse" | "UILoomUse" | "SmokerUse" | "BlastFurnaceUse" | "SmithingTableUse" | "Screech" | "Sleep" | "FurnaceUse" | "MooshroomConvert" | "MilkSuspiciously" | "Celebrate" | "JumpPrevent" | "AmbientPollinate" | "BeeHiveDrip" | "BeeHiveEnter" | "BeeHiveExit" | "BeeHiveWork" | "BeeHiveShear" | "HoneyBottleDrink" | "AmbientCave" | "Retreat" | "ConvertToZombified" | "Admire" | "StepLava" | "Tempt" | "Panic" | "Angry" | "AmbientWarpedForest" | "AmbientSoulsandValley" | "AmbientNetherWastes" | "AmbientBasaltDeltas" | "AmbientCrimsonForest" | "RespawnAnchorCharge" | "RespawnAnchorDeplete" | "RespawnAnchorSetSpawn" | "RespawnAnchorAmbient" | "SoulEscapeQuiet" | "SoulEscapeLoud" | "RecordPigstep" | "LinkCompassToLodestone" | "BlockSmithingTableUse" | "EquipNetherite" | "AmbientLoopWarpedForest" | "AmbientLoopSoulsandValley" | "AmbientLoopNetherWastes" | "AmbientLoopBasaltDeltas" | "AmbientLoopCrimsonForest" | "AmbientAdditionWarpedForest" | "AmbientAdditionSoulsandValley" | "AmbientAdditionNetherWastes" | "AmbientAdditionBasaltDeltas" | "AmbientAdditionCrimsonForest" | "SculkSensorPowerOn" | "SculkSensorPowerOff" | "BucketFillPowderSnow" | "BucketEmptyPowderSnow" | "PointedDripstoneCauldronDripWater" | "PointedDripstoneCauldronDripLava" | "PointedDripstoneDripWater" | "PointedDripstoneDripLava" | "CaveVinesPickBerries" | "BigDripleafTiltDown" | "BigDripleafTiltUp" | "Undefined" | number | "unknown335" | "unknown336" | "unknown337" | "unknown338" | "copper_wax_on" | "copper_wax_off" | "scrape" | "player_hurt_drown" | "player_hurt_on_fire" | "player_hurt_freeze" | "use_spyglass" | "stop_using_spyglass" | "amethyst_block_chime" | "ambient_screamer" | "hurt_screamer" | "death_screamer" | "milk_screamer" | "jump_to_block" | "pre_ram" | "pre_ram_screamer" | "ram_impact" | "ram_impact_screamer" | "squid_ink_squirt" | "glow_squid_ink_squirt" | "convert_to_stray" | "extinguish_candle" | "ambient_candle" | "StopRecord" | "GuardianCurse" | "PrepareAttackSpell" | "AmbientGrowl" | "AmbientWhine" | "AmbientPant" | "AmbientPurr" | "AmbientPurreow" | "ImitateBlaze" | "ImitateEndermite" | "EnderEyePlaced" | "EndPortalCreated" | "AnvilUse" | "TridentHit" | "TridentReturn" | "TridentRiptide1" | "TridentRiptide2" | "TridentRiptide3" | "TridentThrow" | "TridentThunder" | "TridentHitGround" | "FletchingTableUse" | "LtReactionElephantToothpaste" | "LtReactionElephantToothpaste2" | "LtReactionGlowStick" | "LtReactionGlowStick2" | "LtReactionLuminol" | "LtReactionSalt" | "LtReactionMagnesiumSalt" | "LtReactionMiscFire" | "LtReactionMiscExplosion" | "LtReactionMiscMystical" | "LtReactionMiscMystical2" | "GlowStickUse" | "BubbleColumnUpwards" | "BubbleColumnDownwards" | "SpawnBaby" | "TurtleEggBreak" | "TurtleEggCrack" | "TurtleEggHatched" | "LayEgg" | "TurtleEggAttacked" | "BambooSaplingPlace" | "ScaffoldingClimb" | "ShieldBlock" | "LecternBookPlace" | "GrindstoneUse" | "Bell" | "CampfireCrackle" | "SweetBerryBushHurt" | "SweetBerryBushPick" | "CartographyTableUse" | "StonecutterUse" | "ComposterEmpty" | "ComposterFill" | "ComposterFillLayer" | "ComposterReady" | "BarrelOpen" | "BarrelClose" | "LoomUse" | "AmbientInRaid" | "UIStonecutterUse" | "BeehiveDrip" | "BeehiveEnter" | "BeehiveExit" | "BeehiveWork" | "BeehiveShear" | "HoneybottleDrink" | "AmbientMoodWarpedForest" | "AmbientMoodSoulsandValley" | "AmbientMoodNetherWastes" | "AmbientMoodBasaltDeltas" | "AmbientMoodCrimsonForest" | "UseSmithingTable" | "CopperWaxOn" | "CopperWaxOff" | "Scrape" | "PlayerHurtDrown" | "PlayerHurtOnFire" | "PlayerHurtFreeze" | "UseSpyglass" | "StopUsingSpyglass" | "AmethystBlockChime" | "AmbientScreamer" | "HurtScreamer" | "DeathScreamer" | "MilkScreamer" | "JumpToBlock" | "PreRam" | "PreRamScreamer" | "RamImpact" | "RamImpactScreamer" | "SquidInkSquirt" | "GlowSquidInkSquirt" | "ConvertToStray" | "CakeAddCandle" | "ExtinguishCandle" | "AmbientCandle" | "BlockClick" | "BlockClickFail" | "SculkCatalystBloom" | "SculkShriekerShriek" | "WardenNearbyClose" | "WardenNearbyCloser" | "WardenNearbyClosest" | "WardenSlightlyAngry" | "RecordOtherside" | "Tongue" | "CrackIronGolem" | "RepairIronGolem" | "UicartographyTableUse" | "UistonecutterUse" | "UiloomUse" | "Listening" | "Heartbeat" | "HornBreak" | "SculkPlace" | "SculkSpread" | "SculkCharge" | "SculkSensorPlace" | "SculkShriekerPlace" | "goat_call_0" | "goat_call_1" | "goat_call_2" | "goat_call_3" | "goat_call_4" | "goat_call_5" | "goat_call_6" | "goat_call_7" | "goat_call_8" | "goat_call_9" | "goat_harmony_0" | "goat_harmony_1" | "goat_harmony_2" | "goat_harmony_3" | "goat_harmony_4" | "goat_harmony_5" | "goat_harmony_6" | "goat_harmony_7" | "goat_harmony_8" | "goat_harmony_9" | "goat_melody_0" | "goat_melody_1" | "goat_melody_2" | "goat_melody_3" | "goat_melody_4" | "goat_melody_5" | "goat_melody_6" | "goat_melody_7" | "goat_melody_8" | "goat_melody_9" | "goat_bass_0" | "goat_bass_1" | "goat_bass_2" | "goat_bass_3" | "goat_bass_4" | "goat_bass_5" | "goat_bass_6" | "goat_bass_7" | "goat_bass_8" | "goat_bass_9" | "_" | "ImitateWarden" | "ListeningAngry" | "ItemGiven" | "ItemTaken" | "Disappeared" | "Reappeared" | "FrogspawnHatched" | "LaySpawn" | "FrogspawnBreak" | "SonicBoom" | "SonicCharge" | "SoundeventItemThrown" | "Record5" | "ConvertToFrog" | "DrinkMilk" | "RecordPlaying" | "EnchantingTableUse" | "BundleDropContents" | "BundleInsert" | "BundleRemoveOne" | "StepSand" | "DashReady" | "PressurePlateClickOff" | "PressurePlateClickOn" | "ButtonClickOff" | "ButtonClickOn" | "DoorOpen" | "DoorClose" | "TrapdoorOpen" | "TrapdoorClose" | "FenceGateOpen" | "FenceGateClose" | "Insert" | "Pickup" | "InsertEnchanted" | "PickupEnchanted" | "Brush" | "BrushCompleted" | "ShatterDecoratedPot" | "BreakDecoratedPot" | "SnifferEggCrack" | "SnifferEggHatched" | "WaxedSignInteractFail" | "RecordRelic" | "Bump" | "PumpkinCarve" | "ConvertHuskToZombie" | "PigDeath" | "HoglinZombified" | "AmbientUnderwaterEnter" | "AmbientUnderwaterExit" | "bottle_fill" | "bottle_empty" | "crafter_craft" | "crafter_fail" | "block_decorated_pot_insert" | "block_decorated_pot_insert_fail" | "crafter_disable_slot" | "block_copper_bulb_turn_on" | "block_copper_bulb_turn_off" | "trial_spawner_open_shutter" | "trial_spawner_eject_item" | "trial_spawner_detect_player" | "trial_spawner_spawn_mob" | "trial_spawner_close_shutter" | "trial_spawner_ambient" | "ambient_in_air" | "breeze_wind_charge_burst" | "imitate_breeze" | "mob_armadillo_brush" | "mob_armadillo_scute_drop" | "armor_equip_wolf" | "armor_unequip_wolf" | "reflect" | "vault_open_shutter" | "vault_close_shutter" | "vault_eject_item" | "vault_insert_item" | "vault_insert_item_fail" | "vault_ambient" | "vault_activate" | "vault_deactivate" | "hurt_reduced" | "wind_charge_burst" | "armor_crack_wolf" | "armor_break_wolf" | "armor_repair_wolf" | "mace_smash_air" | "mace_smash_ground" | "trail_spawner_charge_activate" | "trail_spawner_ambient_ominous" | "ominous_item_spawner_spawn_item" | "ominous_bottle_end_use" | "mace_smash_heavy_ground" | "ominous_item_spawner_spawn_item_begin" | "apply_effect_bad_omen" | "apply_effect_raid_omen" | "apply_effect_trial_omen" | "ominous_item_spawner_about_to_spawn_item" | "record_creator" | "record_creator_music_box" | "record_precipice" | "imitate_drowned" | "imitate_creaking" | "bundle_insert_failed" | "sponge_absorb" | "block_creaking_heart_trail" | "creaking_heart_spawn" | "activate" | "deactivate" | "freeze" | "unfreeze" | "open" | "open_long" | "close" | "close_long" | "imitate_phantom" | "imitate_zoglin" | "imitate_guardian" | "imitate_ravager" | "imitate_pillager" | "place_in_water" | "state_change" | "imitate_happy_ghast" | "unique_generic" | "record_tears" | "the_end_light_flash" | "lead_leash" | "lead_unleash" | "lead_break" | "unsaddle" | "equip_copper" | "ArmorStandPlace" | "Unfect" | "GoatCall0" | "GoatCall1" | "GoatCall2" | "GoatCall3" | "GoatCall4" | "GoatCall5" | "GoatCall6" | "GoatCall7" | "GoatCall8" | "GoatCall9" | "GoatHarmony0" | "GoatHarmony1" | "GoatHarmony2" | "GoatHarmony3" | "GoatHarmony4" | "GoatHarmony5" | "GoatHarmony6" | "GoatHarmony7" | "GoatHarmony8" | "GoatHarmony9" | "GoatMelody0" | "GoatMelody1" | "GoatMelody2" | "GoatMelody3" | "GoatMelody4" | "GoatMelody5" | "GoatMelody6" | "GoatMelody7" | "GoatMelody8" | "GoatMelody9" | "GoatBass0" | "GoatBass1" | "GoatBass2" | "GoatBass3" | "GoatBass4" | "GoatBass5" | "GoatBass6" | "GoatBass7" | "GoatBass8" | "GoatBass9" | "BottleFill" | "BottleEmpty" | "CrafterCraft" | "CrafterFail" | "DecoratedPotInsert" | "DecoratedPotInsertFail" | "CrafterDisableSlot" | "TrialSpawnerOpenShutter" | "TrialSpawnerEjectItem" | "TrialSpawnerDetectPlayer" | "TrialSpawnerSpawnMob" | "TrialSpawnerCloseShutter" | "TrialSpawnerAmbient" | "CopperBulbTurnOn" | "CopperBulbTurnOff" | "AmbientInAir" | "BreezeWindChargeBurst" | "ImitateBreeze" | "ArmadilloBrush" | "ArmadilloScuteDrop" | "EquipWolf" | "UnequipWolf" | "Reflect" | "VaultOpenShutter" | "VaultCloseShutter" | "VaultEjectItem" | "VaultInsertItem" | "VaultInsertItemFail" | "VaultAmbient" | "VaultActivate" | "VaultDeactive" | "HurtReduced" | "WindChargeBurst" | "ImitateBogged" | "WolfArmourCrack" | "WolfArmourBreak" | "WolfArmourRepair" | "MaceSmashAir" | "MaceSmashGround" | "TrialSpawnerChargeActivate" | "TrialSpawnerAmbientOminous" | "OminiousItemSpawnerSpawnItem" | "OminousBottleEndUse" | "MaceHeavySmashGround" | "OminousItemSpawnerSpawnItemBegin" | "ApplyEffectBadOmen" | "ApplyEffectRaidOmen" | "ApplyEffectTrialOmen" | "OminousItemSpawnerAboutToSpawnItem" | "RecordCreator" | "RecordCreatorMusicBox" | "RecordPrecipice" | "VaultRejectRewardedPlayer" | "ImitateDrowned" | "ImitateCreaking" | "BundleInsertFailed" | "SpongeAbsorb" | "BlockCreakingHeartTrail" | "CreakingHeartSpawn" | "Activate" | "Deactivate" | "Freeze" | "Unfreeze" | "Open" | "OpenLong" | "Close" | "CloseLong" | "ImitatePhantom" | "ImitateZoglin" | "ImitateGuardian" | "ImitateRavager" | "ImitatePillager" | "PlaceInWater" | "StateChange" | "ImitateHappyGhast" | "UniqueGeneric" | "RecordTears" | "TheEndLightFlash" | "LeadLeash" | "LeadUnleash" | "LeadBreak" | "Unsaddle" | "EquipCopper" | "RecordLavaChicken" | "PlaceItem" | "SingleItemSwap" | "MultiItemSwap" | "ItemEnchantLunge1" | "ItemEnchantLunge2" | "ItemEnchantLunge3" | "AttackCritical" | "ItemSpearAttackHit" | "ItemSpearAttackMiss" | "ItemWoodenSpearAttackHit" | "ItemWoodenSpearAttackMiss" | "ImitateParched" | "ImitateCamelHusk" | "ItemSpearUse" | "ItemWoodenSpearUse" | "SaddleInWater" | "ItemStoneSpearAttackHit" | "ItemIronSpearAttackHit" | "ItemCopperSpearAttackHit" | "ItemGoldenSpearAttackHit" | "ItemDiamondSpearAttackHit" | "ItemNetheriteSpearAttackHit" | "ItemStoneSpearAttackMiss" | "ItemIronSpearAttackMiss" | "ItemCopperSpearAttackMiss" | "ItemGoldenSpearAttackMiss" | "ItemDiamondSpearAttackMiss" | "ItemNetheriteSpearAttackMiss" | "ItemStoneSpearUse" | "ItemIronSpearUse" | "ItemCopperSpearUse" | "ItemGoldenSpearUse" | "ItemDiamondSpearUse" | "ItemNetheriteSpearUse" | "PauseGrowth" | "ResetGrowth" | "PushedByPlayer" | "Bounce" | "SlimeLanding" | "AbsorbBlock" | "EjectBlock" | "GeyserEruptionStart" | "GeyserEruptionActive" | "RecordBounce" | "BucketFillLandAnimal" | "BucketEmptyLandAnimal" | "GeyserContinuousEruptionStart" | "GeyserContinuousEruptionActive" | "Mount" | "Dismount" | "StrawBedBreakLeave" | "ConvertToFrostbite" | "ConvertToZombie" | "Crack" | "IceBallThrow" | "RecordFlurry" | "ImitateFrostbite";
+	export type SoundType = "ItemUseOn" | "Hit" | "Step" | "Fly" | "Jump" | "Break" | "Place" | "HeavyStep" | "Gallop" | "Fall" | "Ambient" | "AmbientBaby" | "AmbientInWater" | "Breathe" | "Death" | "DeathInWater" | "DeathToZombie" | "Hurt" | "HurtInWater" | "Mad" | "Boost" | "Bow" | "SquishBig" | "SquishSmall" | "FallBig" | "FallSmall" | "Splash" | "Fizz" | "Flap" | "Swim" | "Drink" | "Eat" | "Takeoff" | "Shake" | "Plop" | "Land" | "Saddle" | "Armor" | "MobArmorStandPlace" | "AddChest" | "Throw" | "Attack" | "AttackNoDamage" | "AttackStrong" | "Warn" | "Shear" | "Milk" | "Thunder" | "Explode" | "Fire" | "Ignite" | "Fuse" | "Stare" | "Spawn" | "Shoot" | "BreakBlock" | "Launch" | "Blast" | "LargeBlast" | "Twinkle" | "Remedy" | "Infect" | "LevelUp" | "BowHit" | "BulletHit" | "ExtinguishFire" | "ItemFizz" | "ChestOpen" | "ChestClosed" | "ShulkerBoxOpen" | "ShulkerBoxClosed" | "EnderChestOpen" | "EnderChestClosed" | "PowerOn" | "PowerOff" | "Attach" | "Detach" | "Deny" | "Tripod" | "Pop" | "DropSlot" | "Note" | "Thorns" | "PistonIn" | "PistonOut" | "Portal" | "Water" | "LavaPop" | "Lava" | "Burp" | "BucketFillWater" | "BucketFillLava" | "BucketEmptyWater" | "BucketEmptyLava" | "ArmorEquipChain" | "ArmorEquipDiamond" | "ArmorEquipGeneric" | "ArmorEquipGold" | "ArmorEquipIron" | "ArmorEquipLeather" | "ArmorEquipElytra" | "Record13" | "RecordCat" | "RecordBlocks" | "RecordChirp" | "RecordFar" | "RecordMall" | "RecordMellohi" | "RecordStal" | "RecordStrad" | "RecordWard" | "Record11" | "RecordWait" | "unknown1" | "Flop" | "ElderGuardianCurse" | "MobWarning" | "MobWarningBaby" | "Teleport" | "ShulkerOpen" | "ShulkerClose" | "Haggle" | "HaggleYes" | "HaggleNo" | "HaggleIdle" | "ChorusGrow" | "ChorusDeath" | "Glass" | "PotionBrewed" | "CastSpell" | "PrepareAttack" | "PrepareSummon" | "PrepareWololo" | "Fang" | "Charge" | "CameraTakePicture" | "LeashKnotPlace" | "LeashKnotBreak" | "Growl" | "Whine" | "Pant" | "Purr" | "Purreow" | "DeathMinVolume" | "DeathMidVolume" | "unknown2" | "ImitateCaveSpider" | "ImitateCreeper" | "ImitateElderGuardian" | "ImitateEnderDragon" | "ImitateEnderman" | "unknown3" | "ImitateEvocationIllager" | "ImitateGhast" | "ImitateHusk" | "ImitateIllusionIllager" | "ImitateMagmaCube" | "ImitatePolarBear" | "ImitateShulker" | "ImitateSilverfish" | "ImitateSkeleton" | "ImitateSlime" | "ImitateSpider" | "ImitateStray" | "ImitateVex" | "ImitateVindicationIllager" | "ImitateWitch" | "ImitateWither" | "ImitateWitherSkeleton" | "ImitateWolf" | "ImitateZombie" | "ImitateZombiePigman" | "ImitateZombieVillager" | "BlockEndPortalFrameFill" | "BlockEndPortalSpawn" | "RandomAnvilUse" | "BottleDragonBreath" | "PortalTravel" | "ItemTridentHit" | "ItemTridentReturn" | "ItemTridentRiptide1" | "ItemTridentRiptide2" | "ItemTridentRiptide3" | "ItemTridentThrow" | "ItemTridentThunder" | "ItemTridentHitGround" | "Default" | "BlockFletchingTableUse" | "ElemConstructOpen" | "IceBombHit" | "BalloonPop" | "LtReactionIceBomb" | "LtReactionBleach" | "LtReactionEPaste" | "LtReactionEPaste2" | "LtReactionFertilizer" | "LtReactionFireball" | "LtReactionMgsalt" | "LtReactionMiscfire" | "LtReactionFire" | "LtReactionMiscexplosion" | "LtReactionMiscmystical" | "LtReactionMiscmystical2" | "LtReactionProduct" | "SparklerUse" | "GlowstickUse" | "SparklerActive" | "ConvertToDrowned" | "BucketFillFish" | "BucketEmptyFish" | "BubbleUp" | "BubbleDown" | "BubblePop" | "BubbleUpInside" | "BubbleDownInside" | "HurtBaby" | "DeathBaby" | "StepBaby" | "BabySpawn" | "Born" | "BlockTurtleEggBreak" | "BlockTurtleEggCrack" | "BlockTurtleEggHatch" | "TurtleLayEgg" | "BlockTurtleEggAttack" | "BeaconActivate" | "BeaconAmbient" | "BeaconDeactivate" | "BeaconPower" | "ConduitActivate" | "ConduitAmbient" | "ConduitAttack" | "ConduitDeactivate" | "ConduitShort" | "Swoop" | "BlockBambooSaplingPlace" | "PreSneeze" | "Sneeze" | "AmbientTame" | "Scared" | "BlockScaffoldingClimb" | "CrossbowLoadingStart" | "CrossbowLoadingMiddle" | "CrossbowLoadingEnd" | "CrossbowShoot" | "CrossbowQuickChargeStart" | "CrossbowQuickChargeMiddle" | "CrossbowQuickChargeEnd" | "AmbientAggressive" | "AmbientWorried" | "CantBreed" | "ItemShieldBlock" | "ItemBookPut" | "BlockGrindstoneUse" | "BlockBellHit" | "BlockCampfireCrackle" | "Roar" | "Stun" | "BlockSweetBerryBushHurt" | "BlockSweetBerryBushPick" | "UICartographyTableTakeResult" | "UIStoneCutterTakeResult" | "BlockComposterEmpty" | "BlockComposterFill" | "BlockComposterFillSuccess" | "BlockComposterReady" | "BlockBarrelOpen" | "BlockBarrelClose" | "RaidHorn" | "BlockLoomUse" | "AmbientRaid" | "UICartographyTableUse" | "UIStoneCutterUse" | "UILoomUse" | "SmokerUse" | "BlastFurnaceUse" | "SmithingTableUse" | "Screech" | "Sleep" | "FurnaceUse" | "MooshroomConvert" | "MilkSuspiciously" | "Celebrate" | "JumpPrevent" | "AmbientPollinate" | "BeeHiveDrip" | "BeeHiveEnter" | "BeeHiveExit" | "BeeHiveWork" | "BeeHiveShear" | "HoneyBottleDrink" | "AmbientCave" | "Retreat" | "ConvertToZombified" | "Admire" | "StepLava" | "Tempt" | "Panic" | "Angry" | "AmbientWarpedForest" | "AmbientSoulsandValley" | "AmbientNetherWastes" | "AmbientBasaltDeltas" | "AmbientCrimsonForest" | "RespawnAnchorCharge" | "RespawnAnchorDeplete" | "RespawnAnchorSetSpawn" | "RespawnAnchorAmbient" | "SoulEscapeQuiet" | "SoulEscapeLoud" | "RecordPigstep" | "LinkCompassToLodestone" | "BlockSmithingTableUse" | "EquipNetherite" | "AmbientLoopWarpedForest" | "AmbientLoopSoulsandValley" | "AmbientLoopNetherWastes" | "AmbientLoopBasaltDeltas" | "AmbientLoopCrimsonForest" | "AmbientAdditionWarpedForest" | "AmbientAdditionSoulsandValley" | "AmbientAdditionNetherWastes" | "AmbientAdditionBasaltDeltas" | "AmbientAdditionCrimsonForest" | "SculkSensorPowerOn" | "SculkSensorPowerOff" | "BucketFillPowderSnow" | "BucketEmptyPowderSnow" | "PointedDripstoneCauldronDripWater" | "PointedDripstoneCauldronDripLava" | "PointedDripstoneDripWater" | "PointedDripstoneDripLava" | "CaveVinesPickBerries" | "BigDripleafTiltDown" | "BigDripleafTiltUp" | "Undefined" | number | "unknown335" | "unknown336" | "unknown337" | "unknown338" | "copper_wax_on" | "copper_wax_off" | "scrape" | "player_hurt_drown" | "player_hurt_on_fire" | "player_hurt_freeze" | "use_spyglass" | "stop_using_spyglass" | "amethyst_block_chime" | "ambient_screamer" | "hurt_screamer" | "death_screamer" | "milk_screamer" | "jump_to_block" | "pre_ram" | "pre_ram_screamer" | "ram_impact" | "ram_impact_screamer" | "squid_ink_squirt" | "glow_squid_ink_squirt" | "convert_to_stray" | "extinguish_candle" | "ambient_candle" | "StopRecord" | "GuardianCurse" | "PrepareAttackSpell" | "AmbientGrowl" | "AmbientWhine" | "AmbientPant" | "AmbientPurr" | "AmbientPurreow" | "ImitateBlaze" | "ImitateEndermite" | "EnderEyePlaced" | "EndPortalCreated" | "AnvilUse" | "TridentHit" | "TridentReturn" | "TridentRiptide1" | "TridentRiptide2" | "TridentRiptide3" | "TridentThrow" | "TridentThunder" | "TridentHitGround" | "FletchingTableUse" | "LtReactionElephantToothpaste" | "LtReactionElephantToothpaste2" | "LtReactionGlowStick" | "LtReactionGlowStick2" | "LtReactionLuminol" | "LtReactionSalt" | "LtReactionMagnesiumSalt" | "LtReactionMiscFire" | "LtReactionMiscExplosion" | "LtReactionMiscMystical" | "LtReactionMiscMystical2" | "GlowStickUse" | "BubbleColumnUpwards" | "BubbleColumnDownwards" | "SpawnBaby" | "TurtleEggBreak" | "TurtleEggCrack" | "TurtleEggHatched" | "LayEgg" | "TurtleEggAttacked" | "BambooSaplingPlace" | "ScaffoldingClimb" | "ShieldBlock" | "LecternBookPlace" | "GrindstoneUse" | "Bell" | "CampfireCrackle" | "SweetBerryBushHurt" | "SweetBerryBushPick" | "CartographyTableUse" | "StonecutterUse" | "ComposterEmpty" | "ComposterFill" | "ComposterFillLayer" | "ComposterReady" | "BarrelOpen" | "BarrelClose" | "LoomUse" | "AmbientInRaid" | "UIStonecutterUse" | "BeehiveDrip" | "BeehiveEnter" | "BeehiveExit" | "BeehiveWork" | "BeehiveShear" | "HoneybottleDrink" | "AmbientMoodWarpedForest" | "AmbientMoodSoulsandValley" | "AmbientMoodNetherWastes" | "AmbientMoodBasaltDeltas" | "AmbientMoodCrimsonForest" | "UseSmithingTable" | "CopperWaxOn" | "CopperWaxOff" | "Scrape" | "PlayerHurtDrown" | "PlayerHurtOnFire" | "PlayerHurtFreeze" | "UseSpyglass" | "StopUsingSpyglass" | "AmethystBlockChime" | "AmbientScreamer" | "HurtScreamer" | "DeathScreamer" | "MilkScreamer" | "JumpToBlock" | "PreRam" | "PreRamScreamer" | "RamImpact" | "RamImpactScreamer" | "SquidInkSquirt" | "GlowSquidInkSquirt" | "ConvertToStray" | "CakeAddCandle" | "ExtinguishCandle" | "AmbientCandle" | "BlockClick" | "BlockClickFail" | "SculkCatalystBloom" | "SculkShriekerShriek" | "WardenNearbyClose" | "WardenNearbyCloser" | "WardenNearbyClosest" | "WardenSlightlyAngry" | "RecordOtherside" | "Tongue" | "CrackIronGolem" | "RepairIronGolem" | "UicartographyTableUse" | "UistonecutterUse" | "UiloomUse" | "Listening" | "Heartbeat" | "HornBreak" | "SculkPlace" | "SculkSpread" | "SculkCharge" | "SculkSensorPlace" | "SculkShriekerPlace" | "goat_call_0" | "goat_call_1" | "goat_call_2" | "goat_call_3" | "goat_call_4" | "goat_call_5" | "goat_call_6" | "goat_call_7" | "goat_call_8" | "goat_call_9" | "goat_harmony_0" | "goat_harmony_1" | "goat_harmony_2" | "goat_harmony_3" | "goat_harmony_4" | "goat_harmony_5" | "goat_harmony_6" | "goat_harmony_7" | "goat_harmony_8" | "goat_harmony_9" | "goat_melody_0" | "goat_melody_1" | "goat_melody_2" | "goat_melody_3" | "goat_melody_4" | "goat_melody_5" | "goat_melody_6" | "goat_melody_7" | "goat_melody_8" | "goat_melody_9" | "goat_bass_0" | "goat_bass_1" | "goat_bass_2" | "goat_bass_3" | "goat_bass_4" | "goat_bass_5" | "goat_bass_6" | "goat_bass_7" | "goat_bass_8" | "goat_bass_9" | "_" | "ImitateWarden" | "ListeningAngry" | "ItemGiven" | "ItemTaken" | "Disappeared" | "Reappeared" | "FrogspawnHatched" | "LaySpawn" | "FrogspawnBreak" | "SonicBoom" | "SonicCharge" | "SoundeventItemThrown" | "Record5" | "ConvertToFrog" | "DrinkMilk" | "RecordPlaying" | "EnchantingTableUse" | "BundleDropContents" | "BundleInsert" | "BundleRemoveOne" | "StepSand" | "DashReady" | "PressurePlateClickOff" | "PressurePlateClickOn" | "ButtonClickOff" | "ButtonClickOn" | "DoorOpen" | "DoorClose" | "TrapdoorOpen" | "TrapdoorClose" | "FenceGateOpen" | "FenceGateClose" | "Insert" | "Pickup" | "InsertEnchanted" | "PickupEnchanted" | "Brush" | "BrushCompleted" | "ShatterDecoratedPot" | "BreakDecoratedPot" | "SnifferEggCrack" | "SnifferEggHatched" | "WaxedSignInteractFail" | "RecordRelic" | "Bump" | "PumpkinCarve" | "ConvertHuskToZombie" | "PigDeath" | "HoglinZombified" | "AmbientUnderwaterEnter" | "AmbientUnderwaterExit" | "bottle_fill" | "bottle_empty" | "crafter_craft" | "crafter_fail" | "block_decorated_pot_insert" | "block_decorated_pot_insert_fail" | "crafter_disable_slot" | "block_copper_bulb_turn_on" | "block_copper_bulb_turn_off" | "trial_spawner_open_shutter" | "trial_spawner_eject_item" | "trial_spawner_detect_player" | "trial_spawner_spawn_mob" | "trial_spawner_close_shutter" | "trial_spawner_ambient" | "ambient_in_air" | "breeze_wind_charge_burst" | "imitate_breeze" | "mob_armadillo_brush" | "mob_armadillo_scute_drop" | "armor_equip_wolf" | "armor_unequip_wolf" | "reflect" | "vault_open_shutter" | "vault_close_shutter" | "vault_eject_item" | "vault_insert_item" | "vault_insert_item_fail" | "vault_ambient" | "vault_activate" | "vault_deactivate" | "hurt_reduced" | "wind_charge_burst" | "armor_crack_wolf" | "armor_break_wolf" | "armor_repair_wolf" | "mace_smash_air" | "mace_smash_ground" | "trail_spawner_charge_activate" | "trail_spawner_ambient_ominous" | "ominous_item_spawner_spawn_item" | "ominous_bottle_end_use" | "mace_smash_heavy_ground" | "ominous_item_spawner_spawn_item_begin" | "apply_effect_bad_omen" | "apply_effect_raid_omen" | "apply_effect_trial_omen" | "ominous_item_spawner_about_to_spawn_item" | "record_creator" | "record_creator_music_box" | "record_precipice" | "imitate_drowned" | "bundle_insert_failed" | "imitate_creaking" | "sponge_absorb" | "block_creaking_heart_trail" | "creaking_heart_spawn" | "activate" | "deactivate" | "freeze" | "unfreeze" | "open" | "open_long" | "close" | "close_long" | "imitate_phantom" | "imitate_zoglin" | "imitate_guardian" | "imitate_ravager" | "imitate_pillager" | "place_in_water" | "state_change" | "imitate_happy_ghast" | "unique_generic" | "record_tears" | "the_end_light_flash" | "lead_leash" | "lead_unleash" | "lead_break" | "unsaddle" | "equip_copper" | "ArmorStandPlace" | "Unfect" | "GoatCall0" | "GoatCall1" | "GoatCall2" | "GoatCall3" | "GoatCall4" | "GoatCall5" | "GoatCall6" | "GoatCall7" | "GoatCall8" | "GoatCall9" | "GoatHarmony0" | "GoatHarmony1" | "GoatHarmony2" | "GoatHarmony3" | "GoatHarmony4" | "GoatHarmony5" | "GoatHarmony6" | "GoatHarmony7" | "GoatHarmony8" | "GoatHarmony9" | "GoatMelody0" | "GoatMelody1" | "GoatMelody2" | "GoatMelody3" | "GoatMelody4" | "GoatMelody5" | "GoatMelody6" | "GoatMelody7" | "GoatMelody8" | "GoatMelody9" | "GoatBass0" | "GoatBass1" | "GoatBass2" | "GoatBass3" | "GoatBass4" | "GoatBass5" | "GoatBass6" | "GoatBass7" | "GoatBass8" | "GoatBass9" | "BottleFill" | "BottleEmpty" | "CrafterCraft" | "CrafterFail" | "DecoratedPotInsert" | "DecoratedPotInsertFail" | "CrafterDisableSlot" | "TrialSpawnerOpenShutter" | "TrialSpawnerEjectItem" | "TrialSpawnerDetectPlayer" | "TrialSpawnerSpawnMob" | "TrialSpawnerCloseShutter" | "TrialSpawnerAmbient" | "CopperBulbTurnOn" | "CopperBulbTurnOff" | "AmbientInAir" | "BreezeWindChargeBurst" | "ImitateBreeze" | "ArmadilloBrush" | "ArmadilloScuteDrop" | "EquipWolf" | "UnequipWolf" | "Reflect" | "VaultOpenShutter" | "VaultCloseShutter" | "VaultEjectItem" | "VaultInsertItem" | "VaultInsertItemFail" | "VaultAmbient" | "VaultActivate" | "VaultDeactive" | "HurtReduced" | "WindChargeBurst" | "ImitateBogged" | "WolfArmourCrack" | "WolfArmourBreak" | "WolfArmourRepair" | "MaceSmashAir" | "MaceSmashGround" | "TrialSpawnerChargeActivate" | "TrialSpawnerAmbientOminous" | "OminiousItemSpawnerSpawnItem" | "OminousBottleEndUse" | "MaceHeavySmashGround" | "OminousItemSpawnerSpawnItemBegin" | "ApplyEffectBadOmen" | "ApplyEffectRaidOmen" | "ApplyEffectTrialOmen" | "OminousItemSpawnerAboutToSpawnItem" | "RecordCreator" | "RecordCreatorMusicBox" | "RecordPrecipice" | "VaultRejectRewardedPlayer" | "ImitateDrowned" | "ImitateCreaking" | "BundleInsertFailed" | "SpongeAbsorb" | "BlockCreakingHeartTrail" | "CreakingHeartSpawn" | "Activate" | "Deactivate" | "Freeze" | "Unfreeze" | "Open" | "OpenLong" | "Close" | "CloseLong" | "ImitatePhantom" | "ImitateZoglin" | "ImitateGuardian" | "ImitateRavager" | "ImitatePillager" | "PlaceInWater" | "StateChange" | "ImitateHappyGhast" | "UniqueGeneric" | "RecordTears" | "TheEndLightFlash" | "LeadLeash" | "LeadUnleash" | "LeadBreak" | "Unsaddle" | "EquipCopper" | "RecordLavaChicken" | "PlaceItem" | "SingleItemSwap" | "MultiItemSwap" | "ItemEnchantLunge1" | "ItemEnchantLunge2" | "ItemEnchantLunge3" | "AttackCritical" | "ItemSpearAttackHit" | "ItemSpearAttackMiss" | "ItemWoodenSpearAttackHit" | "ItemWoodenSpearAttackMiss" | "ImitateParched" | "ImitateCamelHusk" | "ItemSpearUse" | "ItemWoodenSpearUse" | "SaddleInWater" | "ItemStoneSpearAttackHit" | "ItemIronSpearAttackHit" | "ItemCopperSpearAttackHit" | "ItemGoldenSpearAttackHit" | "ItemDiamondSpearAttackHit" | "ItemNetheriteSpearAttackHit" | "ItemStoneSpearAttackMiss" | "ItemIronSpearAttackMiss" | "ItemCopperSpearAttackMiss" | "ItemGoldenSpearAttackMiss" | "ItemDiamondSpearAttackMiss" | "ItemNetheriteSpearAttackMiss" | "ItemStoneSpearUse" | "ItemIronSpearUse" | "ItemCopperSpearUse" | "ItemGoldenSpearUse" | "ItemDiamondSpearUse" | "ItemNetheriteSpearUse" | "PauseGrowth" | "ResetGrowth" | "PushedByPlayer" | "Bounce" | "SlimeLanding" | "AbsorbBlock" | "EjectBlock" | "GeyserEruptionStart" | "GeyserEruptionActive" | "RecordBounce" | "BucketFillLandAnimal" | "BucketEmptyLandAnimal" | "GeyserContinuousEruptionStart" | "GeyserContinuousEruptionActive" | "Mount" | "Dismount" | "StrawBedBreakLeave" | "ConvertToFrostbite" | "ConvertToZombie" | "Crack" | "IceBallThrow" | "RecordFlurry" | "ImitateFrostbite";
 	/**
 	 * Versions: 1.16.220 – 1.26.30
 	 */
@@ -10476,7 +10476,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		count?: boolean | undefined;
 		/** Versions: 1.19.70 – 1.26.70 */
 		privileged_builder?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		vertical_fly_speed?: boolean | undefined;
 	};
 	/**
@@ -10493,7 +10493,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		fly_speed: number;
 		/** Versions: 1.19.10 – 1.26.70 */
 		walk_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		vertical_fly_speed?: number | undefined;
 	};
 	/**
@@ -10539,7 +10539,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_editor_network = {
 		/** Versions: 1.19.10 – 1.26.70 */
 		payload: NBT;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		route_to_manager?: boolean | undefined;
 	};
 	/**
@@ -10704,25 +10704,25 @@ export namespace MCProtocol.Bedrock.Write.Types {
 			fade_out_duration: number;
 			color_rgb: vec3f;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		target?: {
 			offset?: vec3f | undefined;
 			entity_unique_id: Int64Write;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		remove_target?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.100 – 1.26.70 */
 		fov?: {
 			field_of_view: number;
 			ease_time: number;
 			ease_type: EaseType;
 			clear: boolean;
 		} | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		spline?: CameraSplineInstruction | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		attach_to_entity?: Int64Write | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		detach_from_entity?: boolean | undefined;
 	};
 	/**
@@ -10802,39 +10802,39 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		audio_listener?: number | undefined;
 		/** Versions: 1.20.30 – 1.26.70 */
 		player_effects?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		rotation_speed?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		snap_to_target?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		horizontal_rotation_limit?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		vertical_rotation_limit?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
-		continue_targeting?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
-		tracking_radius?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		offset?: vec2f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		entity_offset?: vec3f | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		radius?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		yaw_limit_min?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		yaw_limit_max?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
+		rotation_speed?: number | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		snap_to_target?: boolean | undefined;
+		/** Versions: 1.21.30 – 1.26.70 */
+		entity_offset?: vec3f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		horizontal_rotation_limit?: vec2f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		vertical_rotation_limit?: vec2f | undefined;
+		/** Versions: 1.21.42 – 1.26.70 */
+		continue_targeting?: boolean | undefined;
+		/** Versions: 1.21.42 – 1.21.80 */
+		align_target_and_camera_forward?: boolean | undefined;
+		/** Versions: 1.21.50 – 1.26.70 */
+		tracking_radius?: number | undefined;
+		/** Versions: 1.21.50 – 1.26.70 */
 		aim_assist?: {
 			preset_id?: string | undefined;
 			target_mode?: "angle" | "distance" | number | undefined;
 			angle?: vec2f | undefined;
 			distance?: number | undefined;
 		} | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
+		yaw_limit_min?: number | undefined;
+		/** Versions: 1.21.60 – 1.26.70 */
+		yaw_limit_max?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
 		control_scheme?: "locked_player_relative_strafe" | "camera_relative" | "camera_relative_strafe" | "player_relative" | "player_relative_strafe" | number | undefined;
-		/** Versions: 1.21.42 – 1.21.80 */
-		align_target_and_camera_forward?: boolean | undefined;
 		/** Versions: 1.26.51 – 1.26.70 */
 		apply_inherited_starting_rotation?: boolean | undefined;
 		/** Versions: 1.26.51 – 1.26.70 */
@@ -10922,381 +10922,62 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		achievement_id: number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
-	 */
-	export type FullContainerName = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
-		container_id: ContainerSlotType;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
-		dynamic_container_id?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
-	 */
-	export type MovementEffectType = "GLIDE_BOOST" | "invalid" | number | "GEYSER_BOOST";
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeDefinition = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		name_index: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		biome_id?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		downfall: number;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		red_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		blue_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		ash_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		white_ash_density?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		depth: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		scale: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		map_water_colour: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		rain: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		tags?: number[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chunk_generation?: BiomeChunkGeneration | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
-		snow_foliage?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeChunkGeneration = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		climate?: BiomeClimate | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		consolidated_features?: BiomeConsolidatedFeature[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mountain_parameters?: BiomeMountainParameters | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		surface_material_adjustments?: BiomeElementData[] | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		surface_materials?: BiomeSurfaceMaterial | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_swamp_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_frozen_ocean_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		has_end_surface?: boolean | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		mesa_surface?: BiomeMesaSurface | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.10 */
-		capped_surface?: BiomeCappedSurface | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		overworld_rules?: BiomeOverworldRules | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		multi_noise_rules?: BiomeMultiNoiseRules | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		legacy_rules?: BiomeConditionalTransformation[] | undefined;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.10 */
-		has_default_overworld_surface?: boolean | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
-		replacements_data?: BiomeReplacementData[] | undefined;
-		/** Versions: 1.26.0 – 1.26.70 */
-		has_village_type?: boolean | undefined;
-		/** Versions: 1.26.0 – 1.26.70 */
-		village_type?: number | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		surface_builder_data?: BiomeSurfaceBuilder | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		sub_surface_builder_data?: BiomeSurfaceBuilder | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeClimate = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		downfall: number;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		red_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		blue_spore_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		ash_density?: number | undefined;
-		/** Versions: 1.21.100, 1.21.80 – 1.21.93 */
-		white_ash_density?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		snow_accumulation_min: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		snow_accumulation_max: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMountainParameters = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		steep_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		north_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		south_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		west_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		east_slopes: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		top_slide_enabled: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeSurfaceMaterial = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		top_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mid_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_floor_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		foundation_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_block: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_floor_depth: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMesaSurface = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		clay_material: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		hard_clay_material: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		bryce_pillars: boolean;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		has_forest: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeCappedSurface = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		floor_blocks: number[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		ceiling_blocks: number[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		sea_block?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		foundation_block?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		beach_block?: number | undefined;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeMultiNoiseRules = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		humidity: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		altitude: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weirdness: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeWeight = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		biome: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeTemperatureWeight = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		temperature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weight: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeConsolidatedFeature = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		scatter: BiomeScatterParameter;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		feature: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		identifier: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		pass: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		can_use_internal: boolean;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeScatterParameter = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		coordinates: BiomeCoordinate[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		evaluation_order: "xyz" | "xzy" | "yxz" | "yzx" | "zxy" | "zyx" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_percent_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_percent: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_numerator: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		chance_denominator: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		iterations_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		iterations: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeCoordinate = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_value_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_value: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		max_value_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		max_value: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		grid_offset: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		grid_step_size: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		distribution: "single_valued" | "uniform" | "gaussian" | "inverse_gaussian" | "fixed_grid" | "jittered_grid" | "triangle" | number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeElementData = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_frequency_scale: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_lower_bound: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		noise_upper_bound: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_min_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_min: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_max_type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		height_max: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		adjusted_materials: BiomeSurfaceMaterial;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeOverworldRules = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		hills_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		mutate_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		river_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		shore_transformations: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		pre_hills_edge_transformations: BiomeConditionalTransformation[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		post_shore_edge_transformations: BiomeConditionalTransformation[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		climate_transformations: BiomeTemperatureWeight[];
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
-	 */
-	export type BiomeConditionalTransformation = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		weighted_biomes: BiomeWeight[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		condition_json: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
-		min_passing_neighbours: number;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70
-	 */
-	export type EaseType = "Linear" | "Spring" | "InQuad" | "OutQuad" | "InOutQuad" | "InCubic" | "OutCubic" | "InOutCubic" | "InQuart" | "OutQuart" | "InOutQuart" | "InQuint" | "OutQuint" | "InOutQuint" | "InSine" | "OutSine" | "InOutSine" | "InExpo" | "OutExpo" | "InOutExpo" | "InCirc" | "OutCirc" | "InOutCirc" | "InBounce" | "OutBounce" | "InOutBounce" | "InBack" | "OutBack" | "InOutBack" | "InElastic" | "OutElastic" | "InOutElastic" | number | "InverseLerp";
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
-	 */
-	export type packet_item_registry = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
-		itemstates: Itemstates;
-	};
-	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70
-	 */
-	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
-	/**
-	 * Versions: 1.21.100 – 1.26.70
+	 * Versions: 1.21.2 – 1.26.70
 	 */
 	export type packet_clientbound_close_form = Record<string, never>;
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
+	 */
+	export type FullContainerName = {
+		/** Versions: 1.21.20 – 1.26.70 */
+		container_id: ContainerSlotType;
+		/** Versions: 1.21.20 – 1.26.70 */
+		dynamic_container_id?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_serverbound_loading_screen = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		type: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		loading_screen_id?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_jigsaw_structure_data = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		structure_data: NBT;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_current_structure_feature = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_feature: string;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70
+	 * Versions: 1.21.20 – 1.26.70
 	 */
 	export type packet_serverbound_diagnostics = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_frames_per_second: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_server_sim_tick_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_client_sim_tick_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_begin_frame_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_input_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_render_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_end_frame_time: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_remainder_time_percent: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		average_unaccounted_time_percent: number;
 		/** Versions: 1.26.0 – 1.26.70 */
 		memory_category_values?: MemoryCategoryCounter[] | undefined;
@@ -11310,54 +10991,58 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		system_categories?: SystemCategory[] | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70
+	 * Versions: 1.21.30 – 1.26.70
 	 */
 	export type packet_camera_aim_assist = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
-		preset_id?: string | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		view_angle: vec2f;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		distance: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		target_mode: "angle" | "distance" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
-		action: "set" | "clear" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
+		target_mode: number | "angle" | "distance";
+		/** Versions: 1.21.30 – 1.26.70 */
+		action: number | "set" | "clear";
+		/** Versions: 1.21.50 – 1.26.70 */
+		preset_id?: string | undefined;
+		/** Versions: 1.21.100 – 1.26.70 */
 		show_debug_render?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70
+	 * Versions: 1.21.30 – 1.26.70
 	 */
 	export type packet_container_registry_cleanup = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		removed_containers: FullContainerName[];
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
+	 * Versions: 1.21.42 – 1.26.70
+	 */
+	export type MovementEffectType = "GLIDE_BOOST" | "invalid" | number | "GEYSER_BOOST";
+	/**
+	 * Versions: 1.21.42 – 1.26.70
 	 */
 	export type packet_movement_effect = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		runtime_id: bigint | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		effect_type: MovementEffectType;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		effect_duration: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		tick: bigint | number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70
+	 * Versions: 1.21.42 – 1.26.70
 	 */
 	export type packet_set_movement_authority = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_authority: "client" | "server" | "server_with_rewind" | number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70
+	 * Versions: 1.21.50 – 1.26.70
 	 */
 	export type packet_camera_aim_assist_presets = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		categories: {
 			name: string;
 			entity_priorities: {
@@ -11376,7 +11061,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 				priority: number;
 			}[] | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		presets: {
 			id: string;
 			exclude_blocks?: string[] | undefined;
@@ -11394,47 +11079,54 @@ export namespace MCProtocol.Bedrock.Write.Types {
 				entity_type_families?: string[] | undefined;
 			} | undefined;
 		}[];
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		operation?: "set" | "add_to_existing" | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
+	 * Versions: 1.21.60 – 1.26.70
+	 */
+	export type packet_item_registry = {
+		/** Versions: 1.21.60 – 1.26.70 */
+		itemstates: Itemstates;
+	};
+	/**
+	 * Versions: 1.21.60 – 1.26.70
 	 */
 	export type packet_client_camera_aim_assist = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		preset_id: string;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		action: "set_from_camera_preset" | "clear" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		allow_aim_assist: boolean;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70
+	 * Versions: 1.21.60 – 1.26.70
 	 */
 	export type packet_client_movement_prediction_sync = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		data_flags: bigint | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		bounding_box: {
 			scale: number;
 			width: number;
 			height: number;
 		};
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		underwater_movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		lava_movement_speed: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		jump_strength: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		health: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		hunger: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		entity_runtime_id: bigint | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		is_flying?: boolean | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		unknown_attribute_1?: number | undefined;
@@ -11444,65 +11136,369 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		unknown_attribute_3?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_update_client_options = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		graphics_mode?: "simple" | "fancy" | "advanced" | "ray_traced" | number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		filter_profanity?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_player_video_capture = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		action: "stop" | "start" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		frame_rate?: number | undefined;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		file_prefix?: string | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70
+	 * Versions: 1.21.70 – 1.26.70
 	 */
 	export type packet_player_update_entity_overrides = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		runtime_id: bigint | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		property_index: number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		type: "clear_all" | "remove" | "set_int" | "set_float" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		value?: number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		legacy_type?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeDefinition = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		name_index: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		biome_id?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		downfall: number;
+		/** Versions: 1.21.80 – 1.21.100 */
+		red_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		blue_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		white_ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		depth: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		scale: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		map_water_colour: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		rain: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		tags?: number[] | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chunk_generation?: BiomeChunkGeneration | undefined;
+		/** Versions: 1.21.111 – 1.26.70 */
+		snow_foliage?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeChunkGeneration = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		climate?: BiomeClimate | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		consolidated_features?: BiomeConsolidatedFeature[] | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		mountain_parameters?: BiomeMountainParameters | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		surface_material_adjustments?: BiomeElementData[] | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		surface_materials?: BiomeSurfaceMaterial | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_swamp_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_frozen_ocean_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		has_end_surface?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		mesa_surface?: BiomeMesaSurface | undefined;
+		/** Versions: 1.21.80 – 1.26.10 */
+		capped_surface?: BiomeCappedSurface | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		overworld_rules?: BiomeOverworldRules | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		multi_noise_rules?: BiomeMultiNoiseRules | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		legacy_rules?: BiomeConditionalTransformation[] | undefined;
+		/** Versions: 1.21.111 – 1.26.10 */
+		has_default_overworld_surface?: boolean | undefined;
+		/** Versions: 1.21.120 – 1.26.70 */
+		replacements_data?: BiomeReplacementData[] | undefined;
+		/** Versions: 1.26.0 – 1.26.70 */
+		has_village_type?: boolean | undefined;
+		/** Versions: 1.26.0 – 1.26.70 */
+		village_type?: number | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		surface_builder_data?: BiomeSurfaceBuilder | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		sub_surface_builder_data?: BiomeSurfaceBuilder | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeClimate = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		downfall: number;
+		/** Versions: 1.21.80 – 1.21.100 */
+		red_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		blue_spore_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.21.100 */
+		white_ash_density?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		snow_accumulation_min: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		snow_accumulation_max: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMountainParameters = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		steep_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		north_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		south_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		west_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		east_slopes: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		top_slide_enabled: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeSurfaceMaterial = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		top_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		mid_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_floor_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		foundation_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_block: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_floor_depth: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMesaSurface = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		clay_material: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		hard_clay_material: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		bryce_pillars: boolean;
+		/** Versions: 1.21.80 – 1.26.70 */
+		has_forest: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeCappedSurface = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		floor_blocks: number[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		ceiling_blocks: number[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		sea_block?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		foundation_block?: number | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		beach_block?: number | undefined;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeMultiNoiseRules = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		humidity: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		altitude: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weirdness: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeWeight = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		biome: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeTemperatureWeight = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		temperature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		weight: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeConsolidatedFeature = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		scatter: BiomeScatterParameter;
+		/** Versions: 1.21.80 – 1.26.70 */
+		feature: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		identifier: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		pass: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		can_use_internal: boolean;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeScatterParameter = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		coordinates: BiomeCoordinate[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		evaluation_order: "xyz" | "xzy" | "yxz" | "yzx" | "zxy" | "zyx" | number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_percent_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_percent: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_numerator: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		chance_denominator: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		iterations_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		iterations: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeCoordinate = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_value_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_value: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		max_value_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		max_value: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		grid_offset: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		grid_step_size: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		distribution: "single_valued" | "uniform" | "gaussian" | "inverse_gaussian" | "fixed_grid" | "jittered_grid" | "triangle" | number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeElementData = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_frequency_scale: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_lower_bound: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		noise_upper_bound: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_min_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_min: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_max_type: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		height_max: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		adjusted_materials: BiomeSurfaceMaterial;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeOverworldRules = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		hills_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		mutate_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		river_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		shore_transformations: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		pre_hills_edge_transformations: BiomeConditionalTransformation[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		post_shore_edge_transformations: BiomeConditionalTransformation[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		climate_transformations: BiomeTemperatureWeight[];
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
+	 */
+	export type BiomeConditionalTransformation = {
+		/** Versions: 1.21.80 – 1.26.70 */
+		weighted_biomes: BiomeWeight[];
+		/** Versions: 1.21.80 – 1.26.70 */
+		condition_json: number;
+		/** Versions: 1.21.80 – 1.26.70 */
+		min_passing_neighbours: number;
+	};
+	/**
+	 * Versions: 1.21.80 – 1.26.70
 	 */
 	export type packet_player_location = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		type: "coordinates" | "type_hide" | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		entity_unique_id: bigint | number;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		position?: vec3f | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
 		unused?: number | undefined;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70
+	 * Versions: 1.21.80 – 1.26.70
 	 */
 	export type packet_clientbound_controls_scheme = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		scheme: "locked_player_relative_strafe" | "camera_relative" | "camera_relative_strafe" | "player_relative" | "player_relative_strafe" | number;
 	};
 	/**
-	 * Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70
+	 * Versions: 1.21.90 – 1.26.70
+	 */
+	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
+	/**
+	 * Versions: 1.21.90 – 1.26.70
 	 */
 	export type packet_server_script_debug_drawer = {
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		shapes: {
 			network_id: bigint | number;
 			shape_type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
@@ -11520,47 +11516,51 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		}[];
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.100 – 1.26.70
+	 */
+	export type EaseType = "Linear" | "Spring" | "InQuad" | "OutQuad" | "InOutQuad" | "InCubic" | "OutCubic" | "InOutCubic" | "InQuart" | "OutQuart" | "InOutQuart" | "InQuint" | "OutQuint" | "InOutQuint" | "InSine" | "OutSine" | "InOutSine" | "InExpo" | "OutExpo" | "InOutExpo" | "InCirc" | "OutCirc" | "InOutCirc" | "InBounce" | "OutBounce" | "InOutBounce" | "InBack" | "OutBack" | "InOutBack" | "InElastic" | "OutElastic" | "InOutElastic" | number | "InverseLerp";
+	/**
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type GameRuleI32 = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		editable: boolean;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		value?: boolean | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type GameRuleVarint = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		editable: boolean;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		type: "bool" | "int" | "float" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		value?: boolean | number | undefined;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type ArmorDamageEntry = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		armor_slot: "helmet" | "chestplate" | "leggings" | "boots" | "body" | number;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		damage: number;
 	};
 	/**
-	 * Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.111 – 1.26.70
 	 */
 	export type packet_serverbound_pack_setting_change = {
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		pack_id: string;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		pack_setting: {
 			name: string;
 			type: "float" | "bool" | "string" | number | "string_list";
@@ -11568,12 +11568,12 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		};
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type CameraRotationOption = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		value: vec3f;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		time: number;
 		/** Versions: 1.26.0 – 1.26.70 */
 		has_ease_type?: boolean | undefined;
@@ -11581,18 +11581,18 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		ease_type?: number | string | undefined;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type CameraSplineInstruction = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		total_time: number;
 		/** Versions: 1.21.120 – 1.21.130 */
 		ease_type?: CameraSplineEaseType | undefined;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		curve: vec3f[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		progress_key_frames: vec2f[] | CameraProgressOption[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		rotation_options: CameraRotationOption[];
 		/** Versions: 1.26.0 – 1.26.70 */
 		has_spline_type?: boolean | undefined;
@@ -11604,50 +11604,50 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		load_from_json?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type BiomeReplacementData = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		biome: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		dimension: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		target_biomes: number[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		amount: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		noise_frequency_scale: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		replacement_index: number;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0
+	 * Versions: 1.21.120 – 1.26.0
 	 */
 	export type CameraSplineEaseType = "catmull_rom" | "linear" | number;
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type ParameterKeyframeValue = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		time: number;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		value: vec3f;
 	};
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type GraphicsOverrideParameterType = "sky_zenith_color" | number | "sky_horizon_color" | "horizon_blend_min" | "horizon_blend_max" | "horizon_blend_start" | "horizon_blend_mie_start" | "rayleigh_strength" | "sun_mie_strength" | "moon_mie_strength" | "sun_glare_shape" | "chlorophyll" | "cdom" | "suspended_sediment" | "waves_depth" | "waves_frequency" | "waves_frequency_scaling" | "waves_speed" | "waves_speed_scaling" | "waves_shape" | "waves_octaves" | "waves_mix" | "waves_pull" | "waves_direction_increment" | "midtones_contrast" | "highlights_contrast" | "shadows_contrast" | "highlights_gain" | "highlights_gamma" | "highlights_offset" | "highlights_saturation" | "midtones_gain" | "midtones_gamma" | "midtones_offset" | "midtones_saturation" | "shadows_gain" | "shadows_gamma" | "shadows_offset" | "shadows_saturation" | "highlights_min" | "shadows_max" | "temperature" | "sun_color" | "sun_illuminance" | "moon_color" | "moon_illuminance" | "flash_color" | "flash_illuminance" | "ambient_color" | "ambient_illuminance" | "emissive_desaturation" | "sky_intensity" | "orbital_offset_degrees";
 	/**
-	 * Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.120 – 1.26.70
 	 */
 	export type packet_graphics_override_parameter = {
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		values: ParameterKeyframeValue[];
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		biome_identifier: string;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		parameter_type: GraphicsOverrideParameterType;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		reset: boolean;
 		/** Versions: 1.26.0 – 1.26.70 */
 		float_value?: number | undefined;
@@ -11657,23 +11657,23 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		player_id?: string | undefined;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type DebugMarkerData = {
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		text: string;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		position: vec3f;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		color: number;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		duration: Int64Write;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type packet_clientbound_data_store = {
-		/** Versions: 1.21.130, 1.26.0 */
+		/** Versions: 1.21.130 – 1.26.0 */
 		entries?: {
 			type: "update" | "change" | "removal" | number;
 			name?: string | undefined;
@@ -11688,20 +11688,20 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		updates?: DataStoreChangeEntry[] | undefined;
 	};
 	/**
-	 * Versions: 1.21.130, 1.26.0 – 1.26.70
+	 * Versions: 1.21.130 – 1.26.70
 	 */
 	export type packet_serverbound_data_store = {
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		name: string;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		property?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		path?: string | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.60 */
+		/** Versions: 1.21.130 – 1.26.60 */
 		data_type?: "double" | "bool" | "string" | number | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: number | boolean | string | DataStorePropertyValue | undefined;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		update_count: number;
 		/** Versions: 1.26.0 – 1.26.60 */
 		path_update_count?: number | undefined;
@@ -13040,11 +13040,11 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		book_edit: MCProtocol.Bedrock.Write.Types.packet_book_edit;
 		boss_event: MCProtocol.Bedrock.Write.Types.packet_boss_event;
 		camera: MCProtocol.Bedrock.Write.Types.packet_camera;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		camera_aim_assist: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist;
 		/** Versions: 1.26.0 – 1.26.70 */
 		camera_aim_assist_actor_priority: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist_actor_priority;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		camera_aim_assist_presets: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist_presets;
 		/** Versions: 1.19.70 – 1.26.70 */
 		camera_instruction: MCProtocol.Bedrock.Write.Types.packet_camera_instruction;
@@ -13062,20 +13062,20 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		client_cache_blob_status: MCProtocol.Bedrock.Write.Types.packet_client_cache_blob_status;
 		client_cache_miss_response: MCProtocol.Bedrock.Write.Types.packet_client_cache_miss_response;
 		client_cache_status: MCProtocol.Bedrock.Write.Types.packet_client_cache_status;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_camera_aim_assist: MCProtocol.Bedrock.Write.Types.packet_client_camera_aim_assist;
 		/** Versions: 1.19.60 – 1.26.70 */
 		client_cheat_ability: MCProtocol.Bedrock.Write.Types.packet_client_cheat_ability;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_movement_prediction_sync: MCProtocol.Bedrock.Write.Types.packet_client_movement_prediction_sync;
 		/** Versions: 1.18.11 – 1.26.70 */
 		client_start_item_cooldown: MCProtocol.Bedrock.Write.Types.packet_client_start_item_cooldown;
 		client_to_server_handshake: MCProtocol.Bedrock.Write.Types.packet_client_to_server_handshake;
 		/** Versions: 1.26.10 – 1.26.70 */
 		clientbound_attribute_layer_sync: MCProtocol.Bedrock.Write.Types.packet_clientbound_attribute_layer_sync;
-		/** Versions: 1.21.100 – 1.26.70 */
+		/** Versions: 1.21.2 – 1.26.70 */
 		clientbound_close_form: MCProtocol.Bedrock.Write.Types.packet_clientbound_close_form;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		clientbound_controls_scheme: MCProtocol.Bedrock.Write.Types.packet_clientbound_controls_scheme;
 		/** Versions: 1.26.0 */
 		clientbound_data_driven_ui_close_all_screens: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_close_all_screens;
@@ -13085,7 +13085,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		clientbound_data_driven_ui_reload: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_reload;
 		/** Versions: 1.26.0 – 1.26.70 */
 		clientbound_data_driven_ui_show_screen: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_show_screen;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		clientbound_data_store: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_store;
 		clientbound_map_item_data: MCProtocol.Bedrock.Write.Types.packet_clientbound_map_item_data;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -13113,7 +13113,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		compressed_biome_definitions: MCProtocol.Bedrock.Write.Types.packet_compressed_biome_definitions;
 		container_close: MCProtocol.Bedrock.Write.Types.packet_container_close;
 		container_open: MCProtocol.Bedrock.Write.Types.packet_container_open;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		container_registry_cleanup: MCProtocol.Bedrock.Write.Types.packet_container_registry_cleanup;
 		container_set_data: MCProtocol.Bedrock.Write.Types.packet_container_set_data;
 		correct_player_move_prediction: MCProtocol.Bedrock.Write.Types.packet_correct_player_move_prediction;
@@ -13122,7 +13122,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		/** Versions: 1.17.30 – 1.26.70 */
 		create_photo: MCProtocol.Bedrock.Write.Types.packet_create_photo;
 		creative_content: MCProtocol.Bedrock.Write.Types.packet_creative_content;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_structure_feature: MCProtocol.Bedrock.Write.Types.packet_current_structure_feature;
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Write.Types.packet_death_info;
@@ -13150,7 +13150,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		game_test_request: MCProtocol.Bedrock.Write.Types.packet_game_test_request;
 		/** Versions: 1.19.30 – 1.26.70 */
 		game_test_results: MCProtocol.Bedrock.Write.Types.packet_game_test_results;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		graphics_override_parameter: MCProtocol.Bedrock.Write.Types.packet_graphics_override_parameter;
 		gui_data_pick_item: MCProtocol.Bedrock.Write.Types.packet_gui_data_pick_item;
 		hurt_armor: MCProtocol.Bedrock.Write.Types.packet_hurt_armor;
@@ -13159,15 +13159,15 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		inventory_content: MCProtocol.Bedrock.Write.Types.packet_inventory_content;
 		inventory_slot: MCProtocol.Bedrock.Write.Types.packet_inventory_slot;
 		inventory_transaction: MCProtocol.Bedrock.Write.Types.packet_inventory_transaction;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		item_component: MCProtocol.Bedrock.Write.Types.packet_item_component;
 		/** Versions: 1.16.201 – 1.20.61 */
 		item_frame_drop_item: MCProtocol.Bedrock.Write.Types.packet_item_frame_drop_item;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		item_registry: MCProtocol.Bedrock.Write.Types.packet_item_registry;
 		item_stack_request: MCProtocol.Bedrock.Write.Types.packet_item_stack_request;
 		item_stack_response: MCProtocol.Bedrock.Write.Types.packet_item_stack_response;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		jigsaw_structure_data: MCProtocol.Bedrock.Write.Types.packet_jigsaw_structure_data;
 		lab_table: MCProtocol.Bedrock.Write.Types.packet_lab_table;
 		lectern_update: MCProtocol.Bedrock.Write.Types.packet_lectern_update;
@@ -13193,7 +13193,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		move_entity: MCProtocol.Bedrock.Write.Types.packet_move_entity;
 		move_entity_delta: MCProtocol.Bedrock.Write.Types.packet_move_entity_delta;
 		move_player: MCProtocol.Bedrock.Write.Types.packet_move_player;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_effect: MCProtocol.Bedrock.Write.Types.packet_movement_effect;
 		multiplayer_settings: MCProtocol.Bedrock.Write.Types.packet_multiplayer_settings;
 		network_chunk_publisher_update: MCProtocol.Bedrock.Write.Types.packet_network_chunk_publisher_update;
@@ -13223,14 +13223,14 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		player_hotbar: MCProtocol.Bedrock.Write.Types.packet_player_hotbar;
 		player_input: MCProtocol.Bedrock.Write.Types.packet_player_input;
 		player_list: MCProtocol.Bedrock.Write.Types.packet_player_list;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		player_location: MCProtocol.Bedrock.Write.Types.packet_player_location;
 		player_skin: MCProtocol.Bedrock.Write.Types.packet_player_skin;
 		/** Versions: 1.26.70 */
 		player_toggle_armor_visibility_request: MCProtocol.Bedrock.Write.Types.packet_player_toggle_armor_visibility_request;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_update_entity_overrides: MCProtocol.Bedrock.Write.Types.packet_player_update_entity_overrides;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_video_capture: MCProtocol.Bedrock.Write.Types.packet_player_video_capture;
 		position_tracking_db_broadcast: MCProtocol.Bedrock.Write.Types.packet_position_tracking_db_broadcast;
 		position_tracking_db_request: MCProtocol.Bedrock.Write.Types.packet_position_tracking_db_request;
@@ -13273,7 +13273,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		server_post_move: MCProtocol.Bedrock.Write.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Write.Types.packet_server_presence_info;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Write.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Write.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Write.Types.packet_server_settings_response;
@@ -13286,15 +13286,15 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		serverbound_cursor_item_drag: MCProtocol.Bedrock.Write.Types.packet_serverbound_cursor_item_drag;
 		/** Versions: 1.26.10 – 1.26.70 */
 		serverbound_data_driven_screen_closed: MCProtocol.Bedrock.Write.Types.packet_serverbound_data_driven_screen_closed;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		serverbound_data_store: MCProtocol.Bedrock.Write.Types.packet_serverbound_data_store;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_diagnostics: MCProtocol.Bedrock.Write.Types.packet_serverbound_diagnostics;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_loading_screen: MCProtocol.Bedrock.Write.Types.packet_serverbound_loading_screen;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_matchmaking_cancel: MCProtocol.Bedrock.Write.Types.packet_serverbound_matchmaking_cancel;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		serverbound_pack_setting_change: MCProtocol.Bedrock.Write.Types.packet_serverbound_pack_setting_change;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_register_audio_content: MCProtocol.Bedrock.Write.Types.packet_serverbound_register_audio_content;
@@ -13314,7 +13314,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		set_hud: MCProtocol.Bedrock.Write.Types.packet_set_hud;
 		set_last_hurt_by: MCProtocol.Bedrock.Write.Types.packet_set_last_hurt_by;
 		set_local_player_as_initialized: MCProtocol.Bedrock.Write.Types.packet_set_local_player_as_initialized;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		set_movement_authority: MCProtocol.Bedrock.Write.Types.packet_set_movement_authority;
 		/** Versions: 1.26.60 – 1.26.70 */
 		set_passenger_of_block: MCProtocol.Bedrock.Write.Types.packet_set_passenger_of_block;
@@ -13375,7 +13375,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		update_block_synced: MCProtocol.Bedrock.Write.Types.packet_update_block_synced;
 		/** Versions: 1.19.50 – 1.26.70 */
 		update_client_input_locks: MCProtocol.Bedrock.Write.Types.packet_update_client_input_locks;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		update_client_options: MCProtocol.Bedrock.Write.Types.packet_update_client_options;
 		update_equipment: MCProtocol.Bedrock.Write.Types.packet_update_equipment;
 		update_player_game_type: MCProtocol.Bedrock.Write.Types.packet_update_player_game_type;
@@ -13423,11 +13423,11 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		book_edit: MCProtocol.Bedrock.Write.Types.packet_book_edit;
 		boss_event: MCProtocol.Bedrock.Write.Types.packet_boss_event;
 		camera: MCProtocol.Bedrock.Write.Types.packet_camera;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		camera_aim_assist: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist;
 		/** Versions: 1.26.0 – 1.26.70 */
 		camera_aim_assist_actor_priority: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist_actor_priority;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.50 – 1.26.70 */
+		/** Versions: 1.21.50 – 1.26.70 */
 		camera_aim_assist_presets: MCProtocol.Bedrock.Write.Types.packet_camera_aim_assist_presets;
 		/** Versions: 1.19.70 – 1.26.70 */
 		camera_instruction: MCProtocol.Bedrock.Write.Types.packet_camera_instruction;
@@ -13445,20 +13445,20 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		client_cache_blob_status: MCProtocol.Bedrock.Write.Types.packet_client_cache_blob_status;
 		client_cache_miss_response: MCProtocol.Bedrock.Write.Types.packet_client_cache_miss_response;
 		client_cache_status: MCProtocol.Bedrock.Write.Types.packet_client_cache_status;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_camera_aim_assist: MCProtocol.Bedrock.Write.Types.packet_client_camera_aim_assist;
 		/** Versions: 1.19.60 – 1.26.70 */
 		client_cheat_ability: MCProtocol.Bedrock.Write.Types.packet_client_cheat_ability;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		client_movement_prediction_sync: MCProtocol.Bedrock.Write.Types.packet_client_movement_prediction_sync;
 		/** Versions: 1.18.11 – 1.26.70 */
 		client_start_item_cooldown: MCProtocol.Bedrock.Write.Types.packet_client_start_item_cooldown;
 		client_to_server_handshake: MCProtocol.Bedrock.Write.Types.packet_client_to_server_handshake;
 		/** Versions: 1.26.10 – 1.26.70 */
 		clientbound_attribute_layer_sync: MCProtocol.Bedrock.Write.Types.packet_clientbound_attribute_layer_sync;
-		/** Versions: 1.21.100 – 1.26.70 */
+		/** Versions: 1.21.2 – 1.26.70 */
 		clientbound_close_form: MCProtocol.Bedrock.Write.Types.packet_clientbound_close_form;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		clientbound_controls_scheme: MCProtocol.Bedrock.Write.Types.packet_clientbound_controls_scheme;
 		/** Versions: 1.26.0 */
 		clientbound_data_driven_ui_close_all_screens: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_close_all_screens;
@@ -13468,7 +13468,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		clientbound_data_driven_ui_reload: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_reload;
 		/** Versions: 1.26.0 – 1.26.70 */
 		clientbound_data_driven_ui_show_screen: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_driven_ui_show_screen;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		clientbound_data_store: MCProtocol.Bedrock.Write.Types.packet_clientbound_data_store;
 		clientbound_map_item_data: MCProtocol.Bedrock.Write.Types.packet_clientbound_map_item_data;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -13496,7 +13496,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		compressed_biome_definitions: MCProtocol.Bedrock.Write.Types.packet_compressed_biome_definitions;
 		container_close: MCProtocol.Bedrock.Write.Types.packet_container_close;
 		container_open: MCProtocol.Bedrock.Write.Types.packet_container_open;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.30 – 1.26.70 */
+		/** Versions: 1.21.30 – 1.26.70 */
 		container_registry_cleanup: MCProtocol.Bedrock.Write.Types.packet_container_registry_cleanup;
 		container_set_data: MCProtocol.Bedrock.Write.Types.packet_container_set_data;
 		correct_player_move_prediction: MCProtocol.Bedrock.Write.Types.packet_correct_player_move_prediction;
@@ -13505,7 +13505,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		/** Versions: 1.17.30 – 1.26.70 */
 		create_photo: MCProtocol.Bedrock.Write.Types.packet_create_photo;
 		creative_content: MCProtocol.Bedrock.Write.Types.packet_creative_content;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		current_structure_feature: MCProtocol.Bedrock.Write.Types.packet_current_structure_feature;
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Write.Types.packet_death_info;
@@ -13533,7 +13533,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		game_test_request: MCProtocol.Bedrock.Write.Types.packet_game_test_request;
 		/** Versions: 1.19.30 – 1.26.70 */
 		game_test_results: MCProtocol.Bedrock.Write.Types.packet_game_test_results;
-		/** Versions: 1.21.120 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.120 – 1.26.70 */
 		graphics_override_parameter: MCProtocol.Bedrock.Write.Types.packet_graphics_override_parameter;
 		gui_data_pick_item: MCProtocol.Bedrock.Write.Types.packet_gui_data_pick_item;
 		hurt_armor: MCProtocol.Bedrock.Write.Types.packet_hurt_armor;
@@ -13542,15 +13542,15 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		inventory_content: MCProtocol.Bedrock.Write.Types.packet_inventory_content;
 		inventory_slot: MCProtocol.Bedrock.Write.Types.packet_inventory_slot;
 		inventory_transaction: MCProtocol.Bedrock.Write.Types.packet_inventory_transaction;
-		/** Versions: 1.16.201 – 1.21.0, 1.21.2 – 1.21.50 */
+		/** Versions: 1.16.201 – 1.21.50 */
 		item_component: MCProtocol.Bedrock.Write.Types.packet_item_component;
 		/** Versions: 1.16.201 – 1.20.61 */
 		item_frame_drop_item: MCProtocol.Bedrock.Write.Types.packet_item_frame_drop_item;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.60 – 1.26.70 */
+		/** Versions: 1.21.60 – 1.26.70 */
 		item_registry: MCProtocol.Bedrock.Write.Types.packet_item_registry;
 		item_stack_request: MCProtocol.Bedrock.Write.Types.packet_item_stack_request;
 		item_stack_response: MCProtocol.Bedrock.Write.Types.packet_item_stack_response;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		jigsaw_structure_data: MCProtocol.Bedrock.Write.Types.packet_jigsaw_structure_data;
 		lab_table: MCProtocol.Bedrock.Write.Types.packet_lab_table;
 		lectern_update: MCProtocol.Bedrock.Write.Types.packet_lectern_update;
@@ -13576,7 +13576,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		move_entity: MCProtocol.Bedrock.Write.Types.packet_move_entity;
 		move_entity_delta: MCProtocol.Bedrock.Write.Types.packet_move_entity_delta;
 		move_player: MCProtocol.Bedrock.Write.Types.packet_move_player;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		movement_effect: MCProtocol.Bedrock.Write.Types.packet_movement_effect;
 		multiplayer_settings: MCProtocol.Bedrock.Write.Types.packet_multiplayer_settings;
 		network_chunk_publisher_update: MCProtocol.Bedrock.Write.Types.packet_network_chunk_publisher_update;
@@ -13606,14 +13606,14 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		player_hotbar: MCProtocol.Bedrock.Write.Types.packet_player_hotbar;
 		player_input: MCProtocol.Bedrock.Write.Types.packet_player_input;
 		player_list: MCProtocol.Bedrock.Write.Types.packet_player_list;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.80 – 1.26.70 */
+		/** Versions: 1.21.80 – 1.26.70 */
 		player_location: MCProtocol.Bedrock.Write.Types.packet_player_location;
 		player_skin: MCProtocol.Bedrock.Write.Types.packet_player_skin;
 		/** Versions: 1.26.70 */
 		player_toggle_armor_visibility_request: MCProtocol.Bedrock.Write.Types.packet_player_toggle_armor_visibility_request;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_update_entity_overrides: MCProtocol.Bedrock.Write.Types.packet_player_update_entity_overrides;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		player_video_capture: MCProtocol.Bedrock.Write.Types.packet_player_video_capture;
 		position_tracking_db_broadcast: MCProtocol.Bedrock.Write.Types.packet_position_tracking_db_broadcast;
 		position_tracking_db_request: MCProtocol.Bedrock.Write.Types.packet_position_tracking_db_request;
@@ -13656,7 +13656,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		server_post_move: MCProtocol.Bedrock.Write.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Write.Types.packet_server_presence_info;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.70 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Write.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Write.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Write.Types.packet_server_settings_response;
@@ -13669,15 +13669,15 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		serverbound_cursor_item_drag: MCProtocol.Bedrock.Write.Types.packet_serverbound_cursor_item_drag;
 		/** Versions: 1.26.10 – 1.26.70 */
 		serverbound_data_driven_screen_closed: MCProtocol.Bedrock.Write.Types.packet_serverbound_data_driven_screen_closed;
-		/** Versions: 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		serverbound_data_store: MCProtocol.Bedrock.Write.Types.packet_serverbound_data_store;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_diagnostics: MCProtocol.Bedrock.Write.Types.packet_serverbound_diagnostics;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.20 – 1.26.70 */
+		/** Versions: 1.21.20 – 1.26.70 */
 		serverbound_loading_screen: MCProtocol.Bedrock.Write.Types.packet_serverbound_loading_screen;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_matchmaking_cancel: MCProtocol.Bedrock.Write.Types.packet_serverbound_matchmaking_cancel;
-		/** Versions: 1.21.111 – 1.21.130, 1.26.0 – 1.26.70 */
+		/** Versions: 1.21.111 – 1.26.70 */
 		serverbound_pack_setting_change: MCProtocol.Bedrock.Write.Types.packet_serverbound_pack_setting_change;
 		/** Versions: 1.26.60 – 1.26.70 */
 		serverbound_register_audio_content: MCProtocol.Bedrock.Write.Types.packet_serverbound_register_audio_content;
@@ -13697,7 +13697,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		set_hud: MCProtocol.Bedrock.Write.Types.packet_set_hud;
 		set_last_hurt_by: MCProtocol.Bedrock.Write.Types.packet_set_last_hurt_by;
 		set_local_player_as_initialized: MCProtocol.Bedrock.Write.Types.packet_set_local_player_as_initialized;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.42 – 1.26.70 */
+		/** Versions: 1.21.42 – 1.26.70 */
 		set_movement_authority: MCProtocol.Bedrock.Write.Types.packet_set_movement_authority;
 		/** Versions: 1.26.60 – 1.26.70 */
 		set_passenger_of_block: MCProtocol.Bedrock.Write.Types.packet_set_passenger_of_block;
@@ -13758,7 +13758,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		update_block_synced: MCProtocol.Bedrock.Write.Types.packet_update_block_synced;
 		/** Versions: 1.19.50 – 1.26.70 */
 		update_client_input_locks: MCProtocol.Bedrock.Write.Types.packet_update_client_input_locks;
-		/** Versions: 1.21.100 – 1.21.130, 1.21.70 – 1.26.70 */
+		/** Versions: 1.21.70 – 1.26.70 */
 		update_client_options: MCProtocol.Bedrock.Write.Types.packet_update_client_options;
 		update_equipment: MCProtocol.Bedrock.Write.Types.packet_update_equipment;
 		update_player_game_type: MCProtocol.Bedrock.Write.Types.packet_update_player_game_type;

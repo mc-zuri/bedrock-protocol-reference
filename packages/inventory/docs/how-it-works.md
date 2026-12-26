@@ -23,14 +23,14 @@ The server accepts requests only while a screen is open, also for the player's o
 | | The client sends | The server answers |
 | --- | --- | --- |
 | Inventory | `interact` `open_inventory` | `container_open` |
-| Block | `inventory_transaction` `item_use`, `click_block`; before 1.19 also `player_action` 25 | `container_open`, and `inventory_content` for a block that keeps items |
+| Block | `inventory_transaction` `item_use`, `click_block`; before 1.19 also `player_action` `interact_block` | `container_open`, and `inventory_content` for a block that keeps items |
 | Entity | `interact` `mouse_over_entity`, then `inventory_transaction` `item_use_on_entity` | `container_open`; `update_trade` for a villager, `update_equipment` for a horse |
 
 - The click names the block's runtime id and the item in the hand. If the id is wrong the server opens nothing and sends the right
   one in `update_block`: the client clicks again, 6 ticks later, as the server ignores a click that comes too soon.
 - The item in the hand never has its stack id.
-- `container_close` has the window's id and the type `none`. The server answers with its own, and gives back what is left in
-  the slots of the screen.
+- `container_close` has the window's id and the type `none`. The server answers with its own. Before it, the vanilla
+  client puts back what is on the cursor and in the slots of a workstation: a `place` for each, or a `drop` when the inventory is full.
 
 ## A request
 
@@ -44,8 +44,8 @@ craft. Every slot in it has a container, a number and a **stack id**.
   second action can go on with what the first one did.
 - The answer, `item_stack_response`, has for each slot the new count and stack id. The next request needs them.
 
-This client waits for each answer. The vanilla client may send the next request before it: a slot that the last one changed then has that
-one's id.
+This client waits for each answer. The vanilla client may send the next request before it, or several in one packet: a slot that an
+earlier one changed then has that one's id, also when it is empty now.
 
 A slot can have two names: the player's slots are `hotbar` and `inventory` when items are moved, and `hotbar_and_inventory` in
 a craft.
@@ -59,12 +59,24 @@ a craft.
 4. For a recipe with several results, `create` with the number of the result, before each.
 5. `take` or `place` from `creative_output` 50, whose stack id is the request's own.
 
+A result that goes into the hotbar by a number key is a `take`, and the slot is named `hotbar` (seen on 1.26.51).
+
 What the vanilla client says about the results:
 
 - An item that wears out has the tag `Damage`, 0 when it is new, if it comes from the grid. From the recipe book it has not.
 - The grid takes several results in their order, the recipe book from the last to the first.
-- Results fill the stacks that are not full first, then the first empty slot.
+- Results fill the stacks that are not full first, then the first empty slot. An empty NBT compound counts as none.
+- When the inventory is full, what is left over goes into the first empty slot of the grid: the 3 buckets of a cake, or the 64 bottles
+  of 16 honey blocks. Closing the screen drops them.
+- From 1.18.30 fireworks go into the offhand first.
+- A shift click makes as many as fit into a stack, one request after the other. After the first one, fireworks and decorated pots go on with
+  a recipe of the kind `multi`, whose result only the game knows: the client says the same result as before.
 - A dyed bundle or shulker box keeps its tags.
+
+### Accepted
+
+The answer has the custom name and the damage of each stack: the new name of an item from the anvil comes from there. An answer that
+accepts but has no slots has moved nothing.
 
 ### Refused
 

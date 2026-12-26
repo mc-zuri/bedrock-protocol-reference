@@ -1,0 +1,83 @@
+{
+  "version": "1.17.0",
+  "cases": [
+    {
+      "name": "smithItem in smithing_table",
+      "recording": "1.17.0.2 reduced_stations",
+      "items": {"diamond_sword":316,"netherite_ingot":601,"netherite_sword":602,"shield":355},
+      "state": {
+        "lastRequest": -1953,
+        "window": {"id":23,"type":"smithing_table"},
+        "slots": {
+          "ui 51": {"name":"diamond_sword","count":1,"metadata":0,"stackId":1098,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-1949},
+          "ui 52": {"name":"netherite_ingot","count":1,"metadata":0,"stackId":1100,"request":-1953}
+        }
+      },
+      "actions": [{"action":"smithItem","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1955,
+                "actions": [
+                  {"type_id":"non_implemented"},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 602,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"smithing_table_material","slot":52,"stack_id":1100}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":"smithing_table_input","slot":51,"stack_id":1098}},
+                  {"type_id":"take","count":1,"source":{"slot_type":"creative_output","slot":50,"stack_id":-1955},"destination":{"slot_type":"cursor","slot":0,"stack_id":0}}
+                ],
+                "custom_names": []
+              }
+            ]
+          },
+          "hex": "930101c51e050e0f01b409010000001cffff010a000003060044616d616765000000000000000000000000000105010434981105010333941100013b32c51e3a000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1955,
+                "containers": [
+                  {"slot_type":"smithing_table_material","slots":[{"slot":52,"hotbar_slot":52,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"smithing_table_input","slots":[{"slot":51,"hotbar_slot":51,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1101,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c51e03040134340000000003013333000000003a010000019a110000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"netherite_sword","count":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"stackId":1101,"request":-1955},
+          "ui 51": null,
+          "ui 52": null
+        }
+      }
+    }
+  ]
+}

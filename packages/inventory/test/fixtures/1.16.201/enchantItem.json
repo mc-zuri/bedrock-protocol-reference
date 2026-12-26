@@ -1,0 +1,108 @@
+{
+  "version": "1.16.201",
+  "cases": [
+    {
+      "name": "enchantItem in enchantment",
+      "recording": "1.16.201.2 reduced_stations",
+      "items": {"iron_sword":307,"lapis_lazuli":412,"shield":355},
+      "state": {
+        "lastRequest": -4241,
+        "window": {"id":26,"type":"enchantment"},
+        "slots": {
+          "ui 14": {"name":"iron_sword","count":1,"metadata":0,"stackId":3105,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-4237},
+          "ui 15": {"name":"lapis_lazuli","count":3,"metadata":0,"stackId":3107,"request":-4241}
+        },
+        "enchantOptions": [
+          {"cost":1,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":9,"level":1}],"self_enchants":[],"name":"air stretch spirit shorten ","option_id":1975},
+          {"cost":3,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":11,"level":1}],"self_enchants":[],"name":"animal wet shrink ","option_id":1976},
+          {"cost":3,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":10,"level":1}],"self_enchants":[],"name":"the grow fiddle ","option_id":1977}
+        ]
+      },
+      "actions": [{"action":"enchantItem","args":{"offer":2}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4243,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":1977},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 307,
+                        "auxiliary_value": 1,
+                        "has_nbt": true,
+                        "nbt": {
+                          "version": 1,
+                          "nbt": {
+                            "type": "compound",
+                            "name": "",
+                            "value": {
+                              "Damage": {"type":"int","value":0},
+                              "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":10},"lvl":{"type":"short","value":1}}]}}
+                            }
+                          }
+                        },
+                        "can_place_on": [],
+                        "can_destroy": []
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"container_id":21,"slot_id":14,"stack_id":3105}},
+                  {"type_id":"place","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-4243},"destination":{"container_id":21,"slot_id":14,"stack_id":-4243}},
+                  {"type_id":"consume","count":3,"source":{"container_id":22,"slot_id":15,"stack_id":3107}}
+                ],
+                "custom_names": []
+              }
+            ]
+          },
+          "hex": "930101a5420509b90f0e01e60402ffff010a00030644616d616765000904656e63680a02020269640a0002036c766c010000000000010501150ec23001013b32a542150ea5420503160fc63000"
+        },
+        {"from":"server","name":"player_enchant_options","params":{"enchant_options":[]},"hex":"920100"},
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "result": 0,
+                "request_id": -4243,
+                "containers": [
+                  {"container_id":21,"slots":[{"slot":14,"hotbar_slot":14,"count":1,"item_stack_id":3108,"custom_name":""}]},
+                  {"container_id":22,"slots":[{"slot":15,"hotbar_slot":15,"count":0,"item_stack_id":0,"custom_name":""}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100a5420215010e0e01c8300016010f0f000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 14": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":10},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "stackId": 3108,
+            "request": -4243
+          },
+          "ui 15": null
+        },
+        "enchantOptions": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "version": "1.19.40",
+  "cases": [
+    {
+      "name": "smithItem in smithing_table",
+      "recording": "1.19.40.2 reduced_stations",
+      "items": {"diamond_sword":316,"netherite_ingot":603,"netherite_sword":604,"shield":355},
+      "state": {
+        "lastRequest": -5111,
+        "window": {"id":23,"type":"smithing_table"},
+        "slots": {
+          "ui 51": {"name":"diamond_sword","count":1,"metadata":0,"stackId":3529,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-5107},
+          "ui 52": {"name":"netherite_ingot","count":1,"metadata":0,"stackId":3531,"request":-5111}
+        },
+        "recipes": [
+          {
+            "id": 135,
+            "name": "smithingtable_diamond_sword_to_netherite_sword",
+            "kind": "shapeless",
+            "station": "smithing_table",
+            "ingredients": [{"type":"item","name":"diamond_sword","count":1},{"type":"item","name":"netherite_ingot","count":1}],
+            "results": [{"name":"netherite_sword","count":1,"metadata":0,"stackId":0}],
+            "priority": 2
+          }
+        ]
+      },
+      "actions": [{"action":"smithItem","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5113,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":135},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 604,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"smithing_table_material","slot":52,"stack_id":3531}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":"smithing_table_input","slot":51,"stack_id":3529}},
+                  {"type_id":"take","count":1,"source":{"slot_type":"creative_output","slot":50,"stack_id":-5113},"destination":{"slot_type":"cursor","slot":0,"stack_id":0}}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f14f050c87011301b809010000001cffff010a000003060044616d616765000000000000000000000000000105010434963705010333923700013b32f14f3a000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5113,
+                "containers": [
+                  {"slot_type":"smithing_table_material","slots":[{"slot":52,"hotbar_slot":52,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"smithing_table_input","slots":[{"slot":51,"hotbar_slot":51,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":3532,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f14f03040134340000000003013333000000003a0100000198370000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"netherite_sword","count":1,"stackId":3532,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-5113},
+          "ui 51": null,
+          "ui 52": null
+        }
+      }
+    }
+  ]
+}

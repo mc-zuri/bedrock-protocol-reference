@@ -1,0 +1,1418 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "swap and move in container",
+      "recording": "1.26.51.1 gestures_A_03",
+      "items": {"iron_sword":309,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -4309,
+        "window": {"id":15,"type":"container"},
+        "slots": {
+          "open 13": {"name":"oak_planks","count":64,"metadata":0,"stackId":1128,"blockId":1921718966},
+          "ui 0": {"name":"iron_sword","count":1,"metadata":0,"stackId":1129,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-4309}
+        }
+      },
+      "actions": [
+        {"action":"swap","args":{"from":{"container":"container","slot":13},"to":{"container":"cursor","slot":0}}},
+        {"action":"move","args":{"from":{"container":"cursor","slot":0},"to":{"container":"container","slot":14},"count":64}}
+      ],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4311,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"container"},"slot":13,"stack_id":1128},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":1129}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -4313,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-4311},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":14,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102ad4301020207000d680400003b00006904000000ffffffffb143010101403b000029efffff07000e0000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 15,
+            "slot": 13,
+            "item": {
+              "network_id": 309,
+              "count": 1,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1129,
+              "block_runtime_id": 0,
+              "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}}},"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "320f0d0000350101000001d211001cffff010a000003060044616d616765c8000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 15,
+            "slot": 14,
+            "item": {
+              "network_id": 5,
+              "count": 64,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1128,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "320f0e0000050040000001d011b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4311,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":13,"hotbar_slot":13,"count":1,"item_stack_id":1129,"custom_name":"","durability_correction":200}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":1128,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -4313,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":14,"hotbar_slot":14,"count":64,"item_stack_id":1128,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010200ad4301020700010d0d0101d211000090033b000100004001d01100000000b14301023b0001000000000000000700010e0e4001d011000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "open 13": {"name":"iron_sword","count":1,"metadata":0,"stackId":1129,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-4311},
+          "open 14": {"name":"oak_planks","count":64,"metadata":0,"stackId":1128,"blockId":1921718966,"request":-4313},
+          "ui 0": null
+        }
+      }
+    },
+    {
+      "name": "swap and move in inventory",
+      "recording": "1.26.51.1 gestures_A_01",
+      "items": {"iron_sword":309,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -1947,
+        "window": {"id":83,"type":"inventory"},
+        "slots": {
+          "inventory 22": {"name":"oak_planks","count":64,"metadata":0,"stackId":479,"blockId":1921718966,"request":-1947},
+          "ui 0": {"name":"iron_sword","count":1,"metadata":0,"stackId":478,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-1947}
+        }
+      },
+      "actions": [
+        {"action":"swap","args":{"from":{"container":"inventory","slot":22},"to":{"container":"cursor","slot":0}}},
+        {"action":"move","args":{"from":{"container":"cursor","slot":0},"to":{"container":"inventory","slot":23},"count":64}}
+      ],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1949,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"inventory"},"slot":22,"stack_id":479},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":478}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -1951,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-1949},
+                    "destination": {"slot_type":{"container_id":"inventory"},"slot":23,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102b91e0102021d0016df0100003b0000de01000000ffffffffbd1e010101403b000063f8ffff1d00170000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1949,
+                "containers": [
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":22,"hotbar_slot":22,"count":1,"item_stack_id":478,"custom_name":"","durability_correction":200}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":479,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -1951,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":23,"hotbar_slot":23,"count":64,"item_stack_id":479,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010200b91e01021d000116160101bc07000090033b000100004001be0700000000bd1e01023b0001000000000000001d000117174001be07000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 22": {
+            "name": "iron_sword",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 478,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},
+            "request": -1949
+          },
+          "inventory 23": {"name":"oak_planks","count":64,"metadata":0,"stackId":479,"blockId":1921718966,"request":-1951},
+          "ui 0": null
+        }
+      }
+    },
+    {
+      "name": "swap and move in inventory",
+      "recording": "1.26.51.1 gestures_A_01",
+      "items": {"iron_sword":309,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -1843,
+        "window": {"id":60,"type":"inventory"},
+        "slots": {
+          "inventory 4": {"name":"oak_planks","count":64,"metadata":0,"stackId":-1843,"blockId":1921718966,"request":-1841},
+          "ui 0": {"name":"iron_sword","count":1,"metadata":0,"stackId":-1843,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}}}
+        }
+      },
+      "actions": [
+        {"action":"swap","args":{"from":{"container":"hotbar","slot":4},"to":{"container":"cursor","slot":0}}},
+        {"action":"move","args":{"from":{"container":"cursor","slot":0},"to":{"container":"hotbar","slot":5},"count":64}}
+      ],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1845,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"hotbar"},"slot":4,"stack_id":-1843},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-1843}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -1847,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-1845},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":5,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102e91c0102021c0004cdf8ffff3b0000cdf8ffff00ffffffffed1c010101403b0000cbf8ffff1c00050000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1845,
+                "containers": [
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":4,"hotbar_slot":4,"count":1,"item_stack_id":434,"custom_name":"","durability_correction":200}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":435,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -1847,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":5,"hotbar_slot":5,"count":64,"item_stack_id":435,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010200e91c01021c000104040101e406000090033b000100004001e60600000000ed1c01023b0001000000000000001c000105054001e606000000"
+        }
+      ]
+    },
+    {
+      "name": "swap in anvil",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -69,
+        "window": {"id":9,"type":"anvil"},
+        "slots": {
+          "ui 1": {"name":"oak_planks","count":64,"metadata":0,"stackId":12,"blockId":1921718966,"request":-67},
+          "ui 0": {"name":"egg","count":16,"metadata":0,"stackId":13,"request":-69}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"anvil_input","slot":1}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -71,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":13},
+                    "destination": {"slot_type":{"container_id":"anvil_input"},"slot":1,"stack_id":12}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301018d010102023b00000d0000000000010c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -71,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":12,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"anvil_input"},"slots":[{"slot":1,"hotbar_slot":1,"count":16,"item_stack_id":13,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101008d0101023b00010000400118000000000001010110011a000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":12,"blockId":1921718966,"request":-71},
+          "ui 1": {"name":"egg","count":16,"metadata":0,"stackId":13,"request":-71}
+        }
+      }
+    },
+    {
+      "name": "swap in anvil",
+      "recording": "1.26.51.1 gestures_A_02",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -2339,
+        "window": {"id":2,"type":"anvil"},
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":607,"blockId":1921718966},
+          "ui 1": {"name":"egg","count":16,"metadata":0,"stackId":606,"request":-2339}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"anvil_input","slot":1},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2341,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"anvil_input"},"slot":1,"stack_id":606},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":607}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c9240102020000015e0200001c00005f02000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2341,
+                "containers": [
+                  {"slot_type":{"container_id":"anvil_input"},"slots":[{"slot":1,"hotbar_slot":1,"count":64,"item_stack_id":607,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":16,"item_stack_id":606,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c924010200000101014001be090000001c000100001001bc09000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"name":"egg","count":16,"metadata":0,"stackId":606,"request":-2341},
+          "ui 1": {"name":"oak_planks","count":64,"metadata":0,"stackId":607,"blockId":1921718966,"request":-2341}
+        }
+      }
+    },
+    {
+      "name": "swap in container",
+      "recording": "1.26.51.1 gestures_A_01",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -2281,
+        "window": {"id":27,"type":"container"},
+        "slots": {
+          "open 13": {"name":"oak_planks","count":64,"metadata":0,"stackId":585,"blockId":1921718966},
+          "ui 0": {"name":"egg","count":16,"metadata":0,"stackId":584,"request":-2281}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"container","slot":13}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2283,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":584},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":13,"stack_id":585}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d5230102023b00004802000007000d4902000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 27,
+            "slot": 13,
+            "item": {"network_id":393,"count":16,"metadata":0,"has_stack_id":true,"stack_id":584,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "321b0d00008901100000019009000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2283,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":585,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":13,"hotbar_slot":13,"count":16,"item_stack_id":584,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d52301023b00010000400192090000000700010d0d10019009000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "open 13": {"name":"egg","count":16,"metadata":0,"stackId":584,"request":-2283},
+          "ui 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":585,"blockId":1921718966,"request":-2283}
+        }
+      }
+    },
+    {
+      "name": "swap in container",
+      "recording": "1.26.51.1 gestures_A_03",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -4323,
+        "window": {"id":18,"type":"container"},
+        "slots": {"inventory 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1134,"blockId":1921718966},"open 13":{"name":"egg","count":16,"metadata":0,"stackId":1135}}
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"container","slot":13},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4325,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"container"},"slot":13,"stack_id":1135},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":1134}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c94301020207000d6f0400001c00006e04000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 18,
+            "slot": 13,
+            "item": {
+              "network_id": 5,
+              "count": 64,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1134,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "32120d0000050040000001dc11b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4325,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":13,"hotbar_slot":13,"count":64,"item_stack_id":1134,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":16,"item_stack_id":1135,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c94301020700010d0d4001dc110000001c000100001001de11000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"name":"egg","count":16,"metadata":0,"stackId":1135,"request":-4325},
+          "open 13": {"name":"oak_planks","count":64,"metadata":0,"stackId":1134,"blockId":1921718966,"request":-4325}
+        }
+      }
+    },
+    {
+      "name": "swap in furnace",
+      "recording": "1.26.51.1 gestures_A_03",
+      "items": {"raw_iron":516,"shield":358},
+      "state": {
+        "lastRequest": -3751,
+        "window": {"id":34,"type":"furnace"},
+        "slots": {
+          "open 0": {"name":"raw_iron","count":64,"metadata":0,"stackId":956,"request":-3749},
+          "ui 0": {"name":"raw_iron","count":1,"metadata":0,"stackId":957,"request":-3751}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"furnace_ingredient","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3753,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":957},
+                    "destination": {"slot_type":{"container_id":"furnace_ingredient"},"slot":0,"stack_id":956}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d13a0102023b0000bd030000190000bc03000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 34,
+            "slot": 0,
+            "item": {"network_id":516,"count":1,"metadata":0,"has_stack_id":true,"stack_id":957,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3222000000040201000001fa0e000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3753,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":956,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"furnace_ingredient"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":957,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d13a01023b000100004001f80e00000019000100000101fa0e000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "open 0": {"name":"raw_iron","count":1,"metadata":0,"stackId":957,"request":-3753},
+          "ui 0": {"name":"raw_iron","count":64,"metadata":0,"stackId":956,"request":-3753}
+        }
+      }
+    },
+    {
+      "name": "swap in furnace",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"oak_planks":5,"shield":358,"wooden_sword":310},
+      "state": {
+        "lastRequest": -375,
+        "window": {"id":35,"type":"furnace"},
+        "slots": {
+          "open 1": {"name":"wooden_sword","count":1,"metadata":0,"stackId":71,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":20}}},"request":-373},
+          "ui 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":72,"blockId":1921718966,"request":-375}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"furnace_fuel","slot":1}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -377,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":72},
+                    "destination": {"slot_type":{"container_id":"furnace_fuel"},"slot":1,"stack_id":71}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f1050102023b0000480000001800014700000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 35,
+            "slot": 1,
+            "item": {"network_id":5,"count":1,"metadata":0,"has_stack_id":true,"stack_id":72,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "32230100000500010000019001b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -377,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":71,"custom_name":"","durability_correction":20}]},
+                  {"slot_type":{"container_id":"furnace_fuel"},"slots":[{"slot":1,"hotbar_slot":1,"count":1,"item_stack_id":72,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f10501023b0001000001018e01000028180001010101019001000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "open 1": {"name":"oak_planks","count":1,"metadata":0,"stackId":72,"blockId":1921718966,"request":-377},
+          "ui 0": {"name":"wooden_sword","count":1,"metadata":0,"stackId":71,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":20}}},"request":-377}
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -759,
+        "window": {"id":78,"type":"inventory"},
+        "slots": {"inventory 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":159,"blockId":1921718966},"inventory 4":{"name":"egg","count":16,"metadata":0,"stackId":158}}
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"hotbar","slot":4},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -761,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"hotbar"},"slot":4,"stack_id":158},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":159}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f10b0102021c00049e0000001c00009f00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -761,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"hotbar"},
+                    "slots": [
+                      {"slot":4,"hotbar_slot":4,"count":64,"item_stack_id":159,"custom_name":"","durability_correction":0},
+                      {"slot":0,"hotbar_slot":0,"count":16,"item_stack_id":158,"custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f10b01011c000204044001be0200000000001001bc02000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"name":"egg","count":16,"metadata":0,"stackId":158,"request":-761},
+          "inventory 4": {"name":"oak_planks","count":64,"metadata":0,"stackId":159,"blockId":1921718966,"request":-761}
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 gestures_A_01",
+      "items": {"iron_helmet":346,"shield":358},
+      "state": {
+        "lastRequest": -1479,
+        "window": {"id":34,"type":"inventory"},
+        "slots": {
+          "inventory 0": {
+            "name": "iron_helmet",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 357,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}
+              }
+            }
+          },
+          "armor 0": {"name":"iron_helmet","count":1,"metadata":0,"stackId":355,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}}}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"armor","slot":0},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1481,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"armor"},"slot":0,"stack_id":355},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":357}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019117010202060000630100001c00006501000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": "armor",
+            "slot": 0,
+            "item": {
+              "network_id": 346,
+              "count": 1,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 357,
+              "block_runtime_id": 0,
+              "extra": {
+                "has_nbt": true,
+                "nbt": {
+                  "version": 1,
+                  "nbt": {
+                    "type": "compound",
+                    "name": "",
+                    "value": {
+                      "Damage": {"type":"int","value":0},
+                      "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}
+                    }
+                  }
+                },
+                "can_place_on": [],
+                "can_destroy": []
+              }
+            }
+          },
+          "hex": "32780000005a0101000001ca050038ffff010a000003060044616d61676500000000090400656e63680a01000000020200696400000203006c766c010000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1481,
+                "containers": [
+                  {"slot_type":{"container_id":"armor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":357,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":355,"custom_name":"","durability_correction":50}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101009117010206000100000101ca050000001c000100000101c605000064"
+        }
+      ],
+      "after": {
+        "slots": {
+          "armor 0": {
+            "name": "iron_helmet",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 357,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -1481
+          },
+          "inventory 0": {
+            "name": "iron_helmet",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 355,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}},
+            "request": -1481
+          }
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 clicks",
+      "items": {"oak_planks":5,"shield":358,"stick":323},
+      "state": {
+        "lastRequest": -67,
+        "window": {"id":13,"type":"inventory"},
+        "slots": {
+          "inventory 1": {"name":"stick","count":5,"metadata":0,"stackId":37},
+          "inventory 9": {"name":"oak_planks","count":10,"metadata":0,"stackId":35,"blockId":1921718966,"request":-67}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"inventory","slot":9},"to":{"container":"hotbar","slot":1}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -69,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"inventory"},"slot":9,"stack_id":35},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":1,"stack_id":37}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010189010102021d0009230000001c00012500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -69,
+                "containers": [
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":9,"hotbar_slot":9,"count":5,"item_stack_id":37,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":1,"hotbar_slot":1,"count":10,"item_stack_id":35,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100890101021d0001090905014a0000001c000101010a0146000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 1": {"name":"oak_planks","count":10,"metadata":0,"stackId":35,"blockId":1921718966,"request":-69},
+          "inventory 9": {"name":"stick","count":5,"metadata":0,"stackId":37,"request":-69}
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"egg":393,"shield":358},
+      "state": {
+        "lastRequest": -887,
+        "window": {"id":2,"type":"inventory"},
+        "slots": {"inventory 22":{"name":"egg","count":16,"metadata":0,"stackId":200},"ui 0":{"name":"egg","count":1,"metadata":0,"stackId":201,"request":-887}}
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"inventory","slot":22}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -889,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":201},
+                    "destination": {"slot_type":{"container_id":"inventory"},"slot":22,"stack_id":200}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f10d0102023b0000c90000001d0016c800000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -889,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":16,"item_stack_id":200,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":22,"hotbar_slot":22,"count":1,"item_stack_id":201,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f10d01023b00010000100190030000001d0001161601019203000000"
+        }
+      ],
+      "after": {
+        "slots": {"inventory 22":{"name":"egg","count":1,"metadata":0,"stackId":201,"request":-889},"ui 0":{"name":"egg","count":16,"metadata":0,"stackId":200,"request":-889}}
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 gestures_A_01",
+      "items": {"arrow":303,"shield":358},
+      "state": {
+        "lastRequest": -2223,
+        "window": {"id":15,"type":"inventory"},
+        "slots": {
+          "offhand 0": {"name":"shield","count":1,"metadata":0,"stackId":563,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}},"blockingTick":[0,0]},
+          "ui 0": {"name":"arrow","count":1,"metadata":0,"stackId":564,"request":-2223}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"offhand","slot":1}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2225,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":564},
+                    "destination": {"slot_type":{"container_id":"offhand"},"slot":1,"stack_id":563}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e1220102023b0000340200002200013302000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":303,"count":1,"metadata":0,"has_stack_id":true,"stack_id":564,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3177012f0101000001e808000a0000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2225,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":563,"custom_name":"","durability_correction":50}]},
+                  {"slot_type":{"container_id":"offhand"},"slots":[{"slot":1,"hotbar_slot":1,"count":1,"item_stack_id":564,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e12201023b000100000101e60800006422000101010101e808000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "offhand 0": {"name":"arrow","count":1,"metadata":0,"stackId":564,"request":-2225},
+          "ui 0": {
+            "name": "shield",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 563,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}},
+            "blockingTick": [0,0],
+            "request": -2225
+          }
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 gestures_A_03",
+      "items": {"iron_helmet":346,"shield":358},
+      "state": {
+        "lastRequest": -3815,
+        "window": {"id":50,"type":"inventory"},
+        "slots": {
+          "armor 0": {
+            "name": "iron_helmet",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 981,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -3813
+          },
+          "ui 0": {"name":"iron_helmet","count":1,"metadata":0,"stackId":979,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}},"request":-3815}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"armor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3817,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":979},
+                    "destination": {"slot_type":{"container_id":"armor"},"slot":0,"stack_id":981}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d13b0102023b0000d3030000060000d503000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": "armor",
+            "slot": 0,
+            "item": {
+              "network_id": 346,
+              "count": 1,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 979,
+              "block_runtime_id": 0,
+              "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}}},"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "32780000005a0101000001a60f001cffff010a000003060044616d61676532000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3817,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":981,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"armor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":979,"custom_name":"","durability_correction":50}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d13b01023b000100000101aa0f00000006000100000101a60f000064"
+        }
+      ],
+      "after": {
+        "slots": {
+          "armor 0": {"name":"iron_helmet","count":1,"metadata":0,"stackId":979,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}},"request":-3817},
+          "ui 0": {
+            "name": "iron_helmet",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 981,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -3817
+          }
+        }
+      }
+    },
+    {
+      "name": "swap in inventory",
+      "recording": "1.26.51.1 clicks",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -33,
+        "window": {"id":7,"type":"inventory"},
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":16,"blockId":1921718966},
+          "ui 0": {"name":"oak_planks","count":10,"metadata":0,"stackId":18,"blockId":1921718966,"request":-33}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -35,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":18},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":16}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101450102023b0000120000001c00001000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -35,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":16,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":10,"item_stack_id":18,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101004501023b000100004001200000001c000100000a0124000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":10,"metadata":0,"stackId":18,"blockId":1921718966,"request":-35},
+          "ui 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":16,"blockId":1921718966,"request":-35}
+        }
+      }
+    },
+    {
+      "name": "swap in workbench",
+      "recording": "1.26.51.1 gestures_A_03",
+      "items": {"egg":393,"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -3583,
+        "window": {"id":16,"type":"workbench"},
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":64,"metadata":0,"stackId":914,"blockId":1921718966},
+          "ui 36": {"name":"egg","count":16,"metadata":0,"stackId":913,"request":-3583}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"crafting_input","slot":36},"to":{"container":"hotbar","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3585,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":913},
+                    "destination": {"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":914}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010181380102020d0024910300001c00009203000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3585,
+                "containers": [
+                  {"slot_type":{"container_id":"crafting_input"},"slots":[{"slot":36,"hotbar_slot":36,"count":64,"item_stack_id":914,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":16,"item_stack_id":913,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100813801020d000124244001a40e0000001c000100001001a20e000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"name":"egg","count":16,"metadata":0,"stackId":913,"request":-3585},
+          "ui 36": {"name":"oak_planks","count":64,"metadata":0,"stackId":914,"blockId":1921718966,"request":-3585}
+        }
+      }
+    },
+    {
+      "name": "swap in workbench",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"egg":393,"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -263,
+        "window": {"id":21,"type":"workbench"},
+        "slots": {
+          "ui 36": {
+            "name": "iron_sword",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 44,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":9},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -261
+          },
+          "ui 0": {"name":"egg","count":1,"metadata":0,"stackId":42,"request":-263}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"crafting_input","slot":36}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -265,
+                "actions": [
+                  {
+                    "type_id": "swap",
+                    "legacy_type_id": 2,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":42},
+                    "destination": {"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":44}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010191040102023b00002a0000000d00242c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -265,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":44,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"crafting_input"},"slots":[{"slot":36,"hotbar_slot":36,"count":1,"item_stack_id":42,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100910401023b000100000101580000000d00012424010154000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "name": "iron_sword",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 44,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":9},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -265
+          },
+          "ui 36": {"name":"egg","count":1,"metadata":0,"stackId":42,"request":-265}
+        }
+      }
+    }
+  ]
+}

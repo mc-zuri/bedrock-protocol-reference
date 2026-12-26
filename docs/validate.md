@@ -12,16 +12,17 @@ hook ([`scripts/use-data.ts`](../scripts/use-data.ts)) makes the tests read the 
 
 ## What it proves
 
-- **A packet reads and writes back to the same bytes.** This finds fields that are missing, too many, or of the wrong length.
-  It does not find a field that is read with another meaning of the same length: a zigzag number that is read as an unsigned one
-  still writes back the same.
-- **From the same state, the client makes the packet that the vanilla client sent.** This finds those too, as an id has to be the
-  one that another packet had.
+- **A packet reads as it did, and writes back to the same bytes.** The fixtures have each packet as `hex` and as `params`. This
+  finds fields that are missing, too many, of the wrong length, or read as another value.
+- **From the same state, the client makes the packet that the vanilla client sent,** and the server's packets change the state as
+  they should. So the values also mean what they should: an id has to be the one that another packet had.
+- `params` are what `deps/minecraft-data` has read when the recording was imported. A change that corrects a value, or gives a field
+  another name, fails here too: look at the difference, and if it is right, import the recordings again with `--replace`.
 - A field that has the same value in all recordings is not proven. A new form needs a new recording.
 
 ## Fix something
 
-1. Find the packet that is wrong, and a test that shows it. If there is none, add a recording first.
+1. Find the packet that is wrong, and a test that shows it. If there is none, import a recording first.
 2. Change `proto.yml` or `types.yml` in a checkout of minecraft-data. Its `npm run build` makes `protocol.json`.
 3. `npm run validate -- PrismarineJS:master <checkout>`.
 4. Check it out in `deps/minecraft-data`, then `npm run setup`, `npm run types`, `npm run docs` and `npm test`.

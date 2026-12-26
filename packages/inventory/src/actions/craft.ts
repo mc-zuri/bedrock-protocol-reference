@@ -1,7 +1,8 @@
 import type { Draft } from '../draft.ts'
 import type { Item, Ingredient } from '../items.ts'
-import type { Place, Stack } from '../inventory.ts'
+import { OFFHAND, type Place, type Stack } from '../inventory.ts'
 import { matches, recipeOf, type Recipe } from '../recipes.ts'
+import { root } from '@bedrock-reference/core/nbt'
 import type { Build, To } from './action.ts'
 import { worn } from './result.ts'
 import { cellAt, gridOf } from './slots.ts'
@@ -44,13 +45,21 @@ export const craftFromBook: Build<To & { recipe: number, times?: number }> = (dr
   draft.output(to, { lastFirst: true })
 }
 
-/** Takes the result of what is in the crafting grid. */
-export const craftFromGrid: Build<To & { recipe: number, times?: number }> = (draft, { recipe: id, times = 1, to }) => {
+const FIREWORK = /^firework(s|_rocket)$/
+
+/**
+ * Takes the result of what is in the crafting grid. Of a recipe whose result only the game knows (kind `multi`), `like` is the
+ * one that makes the same: the vanilla client goes on with such a recipe after the first request for fireworks, for example.
+ */
+export const craftFromGrid: Build<To & { recipe: number, like?: number | undefined, times?: number }> = (draft, { recipe: id, like, times = 1, to }) => {
   const cells = filledCells(draft)
-  const results = resultsOf(recipeOf(draft.state, id), cells.map(draft.need)).map(item => worn(item, draft.context.items))
+  const { items, version } = draft.context
+  const results = resultsOf(recipeOf(draft.state, like ?? id), cells.map(draft.need)).map(item => worn(item, items))
+    .map(item => like !== undefined && item.name === 'decorated_pot' && !item.nbt ? { ...item, nbt: root({}) } : item)
   draft.craft({ type: 'craft_recipe', recipe: id, times }, results, times)
   for (const cell of cells) draft.consume(cell, times)
-  draft.output(to)
+  // from 1.18.30 fireworks go into the offhand
+  draft.output(to, { spare: cells, first: version.protocol >= 503 && FIREWORK.test(results[0]?.name ?? '') ? OFFHAND : undefined })
 }
 
 /** A bundle or a shulker box that is dyed keeps what it has. */

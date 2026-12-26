@@ -1,0 +1,66 @@
+{
+  "version": "1.20.80",
+  "cases": [
+    {
+      "name": "swap in smithing_table",
+      "recording": "1.20.80.5 reduced_smithing",
+      "items": {"amethyst_shard":639,"chainmail_boots":346,"shield":359},
+      "state": {
+        "lastRequest": -4193,
+        "window": {"id":2,"type":"smithing_table"},
+        "slots": {
+          "inventory 1": {"name":"amethyst_shard","count":1,"metadata":0,"stackId":3073},
+          "ui 0": {"name":"chainmail_boots","count":1,"metadata":0,"stackId":3071,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-4193}
+        }
+      },
+      "actions": [{"action":"swap","args":{"from":{"container":"cursor","slot":0},"to":{"container":"hotbar","slot":1}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4195,
+                "actions": [{"type_id":"swap","source":{"slot_type":"cursor","slot":0,"stack_id":3071},"destination":{"slot_type":"hotbar","slot":1,"stack_id":3073}}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c54101023b00fe2f1c01823000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4195,
+                "containers": [
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":3073,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"hotbar","slots":[{"slot":1,"hotbar_slot":1,"count":1,"item_stack_id":3071,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c541023b01000001823000001c01010101fe2f0000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 1": {
+            "name": "chainmail_boots",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 3071,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},
+            "request": -4195
+          },
+          "ui 0": {"name":"amethyst_shard","count":1,"metadata":0,"stackId":3073,"request":-4195}
+        }
+      }
+    }
+  ]
+}

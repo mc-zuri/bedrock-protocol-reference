@@ -29,7 +29,7 @@ Made by `npm run docs` from the schemas in `deps/minecraft-data`: do not edit it
 | Smithing table | 1.16.201 to 1.18.0 | `non_implemented`: the client knows the recipes itself |
 |  | 1.18.11 to 1.19.70 | `craft_recipe`; uses the material before the item |
 |  | 1.19.80 and later | `craft_recipe`; uses the template, the item and the material |
-| Click on a block | 1.16.201 to 1.18.30 | `inventory_transaction`, and `player_action` 25: without it only chests, shulker boxes and crafting tables open |
+| Click on a block | 1.16.201 to 1.18.30 | `inventory_transaction`, and `player_action` `interact_block`: without it only chests, shulker boxes and crafting tables open |
 |  | 1.19.1 and later | `inventory_transaction` |
 | inventory_transaction | 1.16.201 | its own form: `network_ids`, then the actions |
 |  | 1.16.210 | `network_ids` with the actions |

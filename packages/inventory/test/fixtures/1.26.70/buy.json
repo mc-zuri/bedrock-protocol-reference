@@ -1,0 +1,110 @@
+{
+  "version": "1.26.70",
+  "cases": [
+    {
+      "name": "buy in trading",
+      "recording": "1.26.70.3 protocol_item_stacks",
+      "items": {"emerald":523,"shield":358,"wheat":337},
+      "state": {
+        "lastRequest": -15,
+        "window": {"id":6,"type":"trading"},
+        "slots": {"ui 4":{"name":"wheat","count":64,"metadata":0,"stackId":66,"request":-15}},
+        "offers": [
+          {
+            "buyA": {
+              "type": "compound",
+              "value": {
+                "Count": {"type":"byte","value":1},
+                "Damage": {"type":"short","value":32767},
+                "Name": {"type":"string","value":"minecraft:wheat"},
+                "WasPickedUp": {"type":"byte","value":0}
+              }
+            },
+            "buyCountA": {"type":"int","value":1},
+            "buyCountB": {"type":"int","value":0},
+            "demand": {"type":"int","value":0},
+            "maxUses": {"type":"int","value":64},
+            "netId": {"type":"int","value":4825},
+            "priceMultiplierA": {"type":"float","value":0},
+            "priceMultiplierB": {"type":"float","value":0},
+            "rewardExp": {"type":"byte","value":1},
+            "sell": {
+              "type": "compound",
+              "value": {
+                "Count": {"type":"byte","value":1},
+                "Damage": {"type":"short","value":0},
+                "Name": {"type":"string","value":"minecraft:emerald"},
+                "WasPickedUp": {"type":"byte","value":0}
+              }
+            },
+            "tier": {"type":"int","value":0},
+            "traderExp": {"type":"int","value":1},
+            "uses": {"type":"int","value":0}
+          }
+        ]
+      },
+      "actions": [{"action":"buy","args":{"offer":0,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -17,
+                "actions": [
+                  {"type_id":"craft_recipe","legacy_type_id":12,"recipe_network_id":4825,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 20,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:emerald",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"trade2_ingredient1"},"slot":4,"stack_id":66}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-17},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010121040a0cd925011214010101116d696e6563726166743a656d6572616c64000100000a00000000000000000000010505012f0004420000000000013c0032efffffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -17,
+                "containers": [
+                  {"slot_type":{"container_id":"trade2_ingredient1"},"slots":[{"slot":4,"hotbar_slot":4,"count":63,"item_stack_id":66,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":67,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101002101022f000104043f0184010000003b0001000001018601000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":{"metadata":0,"name":"emerald","count":1,"stackId":67,"request":-17},"ui 4":{"name":"wheat","count":63,"metadata":0,"stackId":66,"request":-17}}}
+    }
+  ]
+}

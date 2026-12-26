@@ -27,6 +27,7 @@ packages/<name>/
   show in the schema compares the protocol number.
 - A test of `test/versions` takes its versions from `versions` of `@bedrock-reference/testing`, and has data for each in a file of
   its own.
-- Fixtures come from recordings of bedrock-observer. `cover` keeps the fewest packets that have every form. They must not have
-  names of players, worlds or Realms.
+- Fixtures come from recordings of bedrock-observer, by a script. A case has the state, the action, every packet as `params` and
+  `hex`, and the state after it. `cover` keeps the fewest that have every form. They must not have names of players, worlds or
+  Realms.
 - What the documentation says about vanilla is seen in a recording. If it is not, the text says so.

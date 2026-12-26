@@ -35,10 +35,10 @@ export interface VersionInfo {
   /** From 1.21.20 the server refuses requests until the client says that its loading screen is gone. */
   loadingScreen: boolean
   /**
-   * The player_action that goes with a click on a block before 1.19: without it the server opens nothing but chests,
-   * shulker boxes and crafting tables. By number, as minecraft-data has it as `ineract_block` in 1.16.201.
+   * Before 1.19 a player_action goes with a click on a block: without it the server opens nothing but chests, shulker boxes
+   * and crafting tables.
    */
-  interactAction?: number
+  interactBlock: boolean
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -71,7 +71,7 @@ export function versionInfo (version: string): VersionInfo {
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
     inputForm: types['InputData'] ? 'list' : 'flags',
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
-    ...(!playerActions.includes('start_item_use_on') && { interactAction: 25 }),
+    interactBlock: !playerActions.includes('start_item_use_on'),
     ...(!slot.includes('slot_type') && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)

@@ -1,0 +1,166 @@
+{
+  "version": "1.21.93",
+  "cases": [
+    {
+      "name": "combineInAnvil in anvil",
+      "recording": "1.21.93.1 reduced_stations",
+      "items": {"iron_ingot":329,"iron_sword":331,"shield":380},
+      "state": {
+        "lastRequest": -3287,
+        "window": {"id":6,"type":"anvil"},
+        "slots": {
+          "ui 1": {"name":"iron_sword","count":1,"metadata":0,"stackId":2685,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-3283},
+          "ui 2": {"name":"iron_ingot","count":2,"metadata":0,"stackId":2687,"request":-3287}
+        }
+      },
+      "actions": [{"action":"combineInAnvil","args":{"count":2}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3289,
+                "actions": [
+                  {"type_id":"optional","recipe_network_id":0,"filtered_string_index":0},
+                  {"type_id":"consume","count":2,"source":{"slot_type":{"container_id":"anvil_material"},"slot":2,"stack_id":2687}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"anvil_input"},"slot":1,"stack_id":2685}},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3289},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101b133040f00000000000502010002fe290501000001fa2901013c0032b1330c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3289,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"anvil_material"},
+                    "slots": [{"slot":2,"hotbar_slot":2,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"anvil_input"},
+                    "slots": [{"slot":1,"hotbar_slot":1,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2688,"custom_name":"","filtered_custom_name":"","durability_correction":76}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100b1330301000102020000000000000001010100000000000c0001000001802a00009801"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "stackId": 2688,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":76}}},
+            "request": -3289
+          },
+          "ui 1": null,
+          "ui 2": null
+        }
+      }
+    },
+    {
+      "name": "combineInAnvil in anvil",
+      "recording": "1.21.93.1 reduced_stations",
+      "items": {"iron_sword":331,"shield":380},
+      "state": {
+        "lastRequest": -3629,
+        "window": {"id":30,"type":"anvil"},
+        "slots": {
+          "ui 1": {"name":"iron_sword","count":1,"metadata":0,"stackId":2806,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-3629}
+        }
+      },
+      "actions": [{"action":"combineInAnvil","args":{"count":0,"name":"Iron Swordfixture"}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3631,
+                "actions": [
+                  {"type_id":"optional","recipe_network_id":0,"filtered_string_index":0},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"anvil_input"},"slot":1,"stack_id":2806}},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3631},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": ["Iron Swordfixture"],
+                "cause": "anvil_text"
+              }
+            ]
+          },
+          "hex": "930101dd38030f00000000000501000001ec2b01013c0032dd380c000000011149726f6e2053776f72646669787475726503000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3631,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"anvil_input"},
+                    "slots": [{"slot":1,"hotbar_slot":1,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2807,"custom_name":"Iron Swordfixture","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100dd3802000001010100000000000c0001000001ee2b1149726f6e2053776f7264666978747572650000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "stackId": 2807,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {"Damage":{"type":"int","value":0},"display":{"type":"compound","value":{"Name":{"type":"string","value":"Iron Swordfixture"}}}}
+            },
+            "request": -3631
+          },
+          "ui 1": null
+        }
+      }
+    }
+  ]
+}

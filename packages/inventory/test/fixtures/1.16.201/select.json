@@ -1,0 +1,223 @@
+{
+  "version": "1.16.201",
+  "cases": [
+    {
+      "name": "select",
+      "recording": "1.16.201.2 reduced_book_auto",
+      "items": {"cobblestone":4,"planks":5,"shield":355},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"name":"planks","count":3,"metadata":0,"stackId":30}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": 1,
+            "item": {"network_id":5,"auxiliary_value":3,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+            "slot": 0,
+            "selected_slot": 0,
+            "windows_id": "inventory"
+          },
+          "hex": "1f010a0600000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy_request_id": 0,
+              "transaction_type": "normal",
+              "network_ids": true,
+              "inventory_actions": [
+                {
+                  "source_type": "creative",
+                  "slot": 1,
+                  "old_item": {"network_id":4,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+                  "new_item": {"network_id":0},
+                  "new_item_stack_id": 0
+                },
+                {
+                  "source_type": "container",
+                  "inventory_id": 0,
+                  "slot": 1,
+                  "old_item": {"network_id":0},
+                  "new_item": {"network_id":4,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+                  "new_item_stack_id": 32
+                }
+              ]
+            }
+          },
+          "hex": "1e00000102030108080000000000000000010008080000000040"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "inventory_id": "inventory",
+            "input": [
+              {"runtime_id":30,"item":{"network_id":5,"auxiliary_value":3,"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+              {"runtime_id":32,"item":{"network_id":4,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}}
+            ]
+          },
+          "hex": "3100243c0a0600000000400808000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "inventory_id": "armor",
+            "input": [
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}}
+            ]
+          },
+          "hex": "3178040000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "inventory_id": "ui",
+            "input": [
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}},
+              {"runtime_id":0,"item":{"network_id":0}}
+            ]
+          },
+          "hex": "317c3500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {"from":"server","name":"inventory_content","params":{"inventory_id":"offhand","input":[{"runtime_id":0,"item":{"network_id":0}}]},"hex":"3177010000"}
+      ],
+      "after": {"slots":{"inventory 1":{"name":"cobblestone","count":4,"metadata":0,"stackId":32}}}
+    },
+    {
+      "name": "select",
+      "recording": "1.16.201.2 reduced_book_auto",
+      "items": {"shield":355},
+      "state": {"entityId":"1n"},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {"from":"client","name":"mob_equipment","params":{"runtime_entity_id":1,"item":{"network_id":0},"slot":0,"selected_slot":0,"windows_id":"inventory"},"hex":"1f0100000000"}
+      ],
+      "after": {}
+    },
+    {
+      "name": "select",
+      "recording": "1.16.201.2 reduced_book_auto",
+      "items": {"fishing_rod":390,"shield":355},
+      "state": {
+        "entityId": "1n",
+        "slots": {"inventory 0":{"name":"fishing_rod","count":1,"metadata":0,"stackId":128,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}}}
+      },
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": 1,
+            "item": {
+              "network_id": 390,
+              "auxiliary_value": 1,
+              "has_nbt": true,
+              "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+              "can_place_on": [],
+              "can_destroy": []
+            },
+            "slot": 0,
+            "selected_slot": 0,
+            "windows_id": "inventory"
+          },
+          "hex": "1f018c0602ffff010a00030644616d61676500000000000000"
+        }
+      ],
+      "after": {}
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": "1.26.10",
+  "cases": [
+    {
+      "name": "payBeacon in beacon",
+      "recording": "1.26.10.4 reduced_stations",
+      "items": {"iron_ingot":336,"shield":387},
+      "state": {"lastRequest":-3689,"window":{"id":32,"type":"beacon"},"slots":{"ui 27":{"name":"iron_ingot","count":1,"metadata":0,"stackId":2865,"request":-3689}}},
+      "actions": [{"action":"payBeacon","args":{"primary":3,"secondary":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3691,
+                "actions": [
+                  {"type_id":"beacon_payment","primary_effect":3,"secondary_effect":0},
+                  {"type_id":"destroy","count":1,"source":{"slot_type":{"container_id":"beacon_payment"},"slot":27,"stack_id":2865}}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d539020a0600040108001be22c00ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3691,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"beacon_payment"},
+                    "slots": [{"slot":27,"hotbar_slot":27,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d539010800011b1b0000000000"
+        }
+      ],
+      "after": {"slots":{"ui 27":null}}
+    }
+  ]
+}

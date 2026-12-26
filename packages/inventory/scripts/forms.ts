@@ -27,8 +27,8 @@ export function requestForms (requests: Request[]): string[] {
   return requests.flatMap(({ actions, names, cause }) => {
     const parts = actions.map(a => 'source' in a ? `${a.type} ${a.source.container}` : a.type)
     return [parts.filter((part, i) => part !== parts[i - 1]).join(' | '), `${names.length} names`, `cause ${cause}`, ...actions.flatMap(a => [...actionForms(a)])]
-  }).concat(`${requests.length} requests`)
+  }).concat(`${size(requests.length)} requests`)
 }
 
-export const responseForms = (responses: Response[]): string[] => [`${responses.length} responses`, ...responses.flatMap(r => [`status ${r.status}`,
+export const responseForms = (responses: Response[]): string[] => [`${size(responses.length)} responses`, ...responses.flatMap(r => [`status ${r.status}`,
   ...r.slots.flatMap(s => [`${s.container} ${sign(s.stackId)} ${size(s.count)}`, `name ${s.name !== ''}`, `durability ${size(s.durability)}`])])]

@@ -1,0 +1,185 @@
+{
+  "version": "1.19.20",
+  "cases": [
+    {
+      "name": "grind in grindstone",
+      "recording": "1.19.20.2 reduced_stations",
+      "items": {"iron_sword":307,"shield":355},
+      "state": {
+        "lastRequest": -4027,
+        "window": {"id":8,"type":"grindstone"},
+        "slots": {
+          "ui 16": {"name":"iron_sword","count":1,"metadata":0,"stackId":2909,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-4023},
+          "ui 17": {"name":"iron_sword","count":1,"metadata":0,"stackId":2911,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-4027}
+        }
+      },
+      "actions": [{"action":"grind","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4029,
+                "actions": [
+                  {"type_id":"craft_grindstone_request","recipe_network_id":-4027,"cost":0},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 307,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":138},"RepairCost":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"grindstone_input","slot":16,"stack_id":2909}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":"grindstone_additional","slot":17,"stack_id":2911}},
+                  {"type_id":"take","count":1,"source":{"slot_type":"creative_output","slot":50,"stack_id":-4029},"destination":{"slot_type":"cursor","slot":0,"stack_id":0}}
+                ],
+                "custom_names": []
+              }
+            ]
+          },
+          "hex": "930101f93e0510f53e001301e604010000002dffff010a000003060044616d6167658a000000030a00526570616972436f7374000000000000000000000000000105013110ba2d05013211be2d00013b32f93e3a000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4029,
+                "containers": [
+                  {"slot_type":"grindstone_input","slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"grindstone_additional","slots":[{"slot":17,"hotbar_slot":17,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2912,"custom_name":"","durability_correction":138}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f93e03310110100000000032011111000000003a01000001c02d009402"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":138},"RepairCost":{"type":"int","value":0}}},
+            "stackId": 2912,
+            "request": -4029
+          },
+          "ui 16": null,
+          "ui 17": null
+        }
+      }
+    },
+    {
+      "name": "grind in grindstone",
+      "recording": "1.19.20.2 reduced_stations",
+      "items": {"iron_sword":307,"shield":355},
+      "state": {
+        "lastRequest": -4313,
+        "window": {"id":27,"type":"grindstone"},
+        "slots": {
+          "ui 16": {
+            "name": "iron_sword",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 3004,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":9},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -4313
+          }
+        }
+      },
+      "actions": [{"action":"grind","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4315,
+                "actions": [
+                  {"type_id":"craft_grindstone_request","recipe_network_id":-4313,"cost":0},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 307,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0},"RepairCost":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"grindstone_input","slot":16,"stack_id":3004}},
+                  {"type_id":"take","count":1,"source":{"slot_type":"creative_output","slot":50,"stack_id":-4315},"destination":{"slot_type":"cursor","slot":0,"stack_id":0}}
+                ],
+                "custom_names": []
+              }
+            ]
+          },
+          "hex": "930101b5430410b143001301e604010000002dffff010a000003060044616d61676500000000030a00526570616972436f7374000000000000000000000000000105013110f82e00013b32b5433a000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4315,
+                "containers": [
+                  {"slot_type":"grindstone_input","slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":3005,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100b5430231011010000000003a01000001fa2e0000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":0},"RepairCost":{"type":"int","value":0}}},
+            "stackId": 3005,
+            "request": -4315
+          },
+          "ui 16": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,837 @@
+{
+  "version": "1.18.11",
+  "cases": [
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_book_auto",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":6,"metadata":0,"stackId":2,"blockId":5800}},
+        "blocks": {"2 -60 0":3771}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":6,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 3771
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a06000000d05a0a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fbb1d"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"workbench","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e020104c4ffffff0f0001"
+        }
+      ],
+      "after": {"window":{"id":2,"type":"workbench"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"iron_ingot":305,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"iron_ingot","count":4,"metadata":0,"stackId":2767}},
+        "blocks": {"2 -60 0":217}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":305,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 217
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800e20404000000000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fd901"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":83,"window_type":"beacon","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e530d04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":83,"input":[{"network_id":0}]},"hex":"31530100"}
+      ],
+      "after": {"window":{"id":83,"type":"beacon"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"iron_sword":307,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"iron_sword","count":1,"metadata":0,"stackId":2609,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}}},
+        "blocks": {"2 -60 0":152}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0.125,"y":0.7119216918945312,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {
+                  "network_id": 307,
+                  "count": 1,
+                  "metadata": 0,
+                  "has_stack_id": 0,
+                  "block_runtime_id": 0,
+                  "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},"can_place_on":[],"can_destroy":[]}
+                },
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.125,"y":0.7119216918945312,"z":0.5},
+                "block_runtime_id": 152
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800e60401000000001cffff010a000003060044616d616765000000000000000000000000000000003f1c8569c20000003f0000003e8040363f0000003f9801"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":28,"window_type":"anvil","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e1c0504c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":28,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"311c03000000"}
+      ],
+      "after": {"window":{"id":28,"type":"anvil"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2577,"blockId":5800}},
+        "blocks": {"2 -60 0":7292}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":1,"at":{"x":0.39238977432250977,"y":0.5625,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 1,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.39238977432250977,"y":0.5625,"z":0.5},
+                "block_runtime_id": 7292
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0002000a04000000d05a0a000000000000000000000000003f1c8569c20000003f50e7c83e0000103f0000003ffc38"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":17,"window_type":"stonecutter","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e111d04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":17,"input":[{"network_id":0},{"network_id":0}]},"hex":"3111020000"}
+      ],
+      "after": {"window":{"id":17,"type":"stonecutter"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"compass":391,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"compass","count":1,"metadata":0,"stackId":2592}},
+        "blocks": {"2 -60 0":987}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":391,"count":1,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 987
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008008e0601000000000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fdb07"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":22,"window_type":"cartography","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e161e04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":22,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"311603000000"}
+      ],
+      "after": {"window":{"id":22,"type":"cartography"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2630,"blockId":5800}},
+        "blocks": {"2 -60 0":5033}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0.125,"y":0.7119216918945312,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.125,"y":0.7119216918945312,"z":0.5},
+                "block_runtime_id": 5033
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f0000003e8040363f0000003fa927"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":36,"window_type":"grindstone","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e241a04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":36,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"312403000000"}
+      ],
+      "after": {"window":{"id":36,"type":"grindstone"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2661,"blockId":5800}},
+        "blocks": {"2 -60 0":6876}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 6876
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fdc35"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":47,"window_type":"smithing_table","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e2f2104c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":47,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"312f03000000"}
+      ],
+      "after": {"window":{"id":47,"type":"smithing_table"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_loom",
+      "items": {"banner":567,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"banner","count":1,"metadata":15,"stackId":2528}},
+        "blocks": {"2 -60 0":5583}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":567,"count":1,"metadata":15,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 5583
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800ee0801000f00000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fcf2b"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"loom","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e021804c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":2,"input":[{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"31020400000000"}
+      ],
+      "after": {"window":{"id":2,"type":"loom"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2821,"blockId":5800}},
+        "blocks": {"2 -60 0":5115}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 5115
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f000000008022483f0000003ffb27"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"hopper","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e020804c4ffffff0f0001"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {"window_id":2,"input":[{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0}]},
+          "hex": "3102050000000000"
+        }
+      ],
+      "after": {"window":{"id":2,"type":"hopper"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"lapis_lazuli":414,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"lapis_lazuli","count":4,"metadata":0,"stackId":2752}},
+        "blocks": {"2 -60 0":4719}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":1,"at":{"x":0.05686306953430176,"y":0.75,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 1,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":414,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.05686306953430176,"y":0.75,"z":0.5},
+                "block_runtime_id": 4719
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000200bc0604000000000a000000000000000000000000003f1c8569c20000003f40e9683d0000403f0000003fef24"
+        },
+        {"from":"server","name":"player_enchant_options","params":{"options":[]},"hex":"920100"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":78,"window_type":"enchantment","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e4e0304c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":78,"input":[{"network_id":0},{"network_id":0}]},"hex":"314e020000"}
+      ],
+      "after": {"window":{"id":78,"type":"enchantment"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2836,"blockId":5800}},
+        "blocks": {"2 -60 0":4487}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 4487
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f000000008022483f0000003f8723"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":7,"window_type":"dispenser","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e070604c4ffffff0f0001"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": 7,
+            "input": [{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0}]
+          },
+          "hex": "310709000000000000000000"
+        }
+      ],
+      "after": {"window":{"id":7,"type":"dispenser"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2869,"blockId":5800}},
+        "blocks": {"2 -60 0":4586}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 4586
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fea23"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":18,"window_type":"dropper","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e120704c4ffffff0f0001"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": 18,
+            "input": [{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0}]
+          },
+          "hex": "311209000000000000000000"
+        }
+      ],
+      "after": {"window":{"id":18,"type":"dropper"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_brewing",
+      "items": {"potion":426,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"potion","count":1,"metadata":4,"stackId":2507}},
+        "blocks": {"2 -60 0":867}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0.125,"y":0.7119216918945312,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":426,"count":1,"metadata":4,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.125,"y":0.7119216918945312,"z":0.5},
+                "block_runtime_id": 867
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800d40601000400000a000000000000000000000000003f1c8569c20000003f0000003e8040363f0000003fe306"
+        },
+        {"from":"server","name":"container_set_data","params":{"window_id":2,"property":0,"value":0},"hex":"33020000"},
+        {"from":"server","name":"container_set_data","params":{"window_id":2,"property":1,"value":0},"hex":"33020200"},
+        {"from":"server","name":"container_set_data","params":{"window_id":2,"property":2,"value":0},"hex":"33020400"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"brewing_stand","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e020404c4ffffff0f0001"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {"window_id":2,"input":[{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0},{"network_id":0}]},
+          "hex": "3102050000000000"
+        }
+      ],
+      "after": {"window":{"id":2,"type":"brewing_stand"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"raw_iron":505,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"raw_iron","count":4,"metadata":0,"stackId":2681}},
+        "blocks": {"2 -60 0":4877}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":505,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 4877
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800f20704000000000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003f8d26"
+        },
+        {"from":"server","name":"container_set_data","params":{"window_id":54,"property":0,"value":0},"hex":"33360000"},
+        {"from":"server","name":"container_set_data","params":{"window_id":54,"property":1,"value":0},"hex":"33360200"},
+        {"from":"server","name":"container_set_data","params":{"window_id":54,"property":2,"value":0},"hex":"33360400"},
+        {"from":"server","name":"container_set_data","params":{"window_id":54,"property":3,"value":0},"hex":"33360600"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":54,"window_type":"furnace","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e360204c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":54,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"313603000000"}
+      ],
+      "after": {"window":{"id":54,"type":"furnace"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"raw_iron":505,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"raw_iron","count":4,"metadata":0,"stackId":2699}},
+        "blocks": {"2 -60 0":669}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":505,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 669
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800f20704000000000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003f9d05"
+        },
+        {"from":"server","name":"container_set_data","params":{"window_id":60,"property":0,"value":0},"hex":"333c0000"},
+        {"from":"server","name":"container_set_data","params":{"window_id":60,"property":1,"value":0},"hex":"333c0200"},
+        {"from":"server","name":"container_set_data","params":{"window_id":60,"property":2,"value":0},"hex":"333c0400"},
+        {"from":"server","name":"container_set_data","params":{"window_id":60,"property":3,"value":0},"hex":"333c0600"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":60,"window_type":"blast_furnace","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e3c1b04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":60,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"313c03000000"}
+      ],
+      "after": {"window":{"id":60,"type":"blast_furnace"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"raw_iron":505,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"raw_iron","count":4,"metadata":0,"stackId":2717}},
+        "blocks": {"2 -60 0":6877}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0,"y":0.7817764282226562,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":505,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0,"y":0.7817764282226562,"z":0.5},
+                "block_runtime_id": 6877
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f000800f20704000000000a000000000000000000000000003f1c8569c20000003f000000008022483f0000003fdd35"
+        },
+        {"from":"server","name":"container_set_data","params":{"window_id":66,"property":0,"value":0},"hex":"33420000"},
+        {"from":"server","name":"container_set_data","params":{"window_id":66,"property":1,"value":0},"hex":"33420200"},
+        {"from":"server","name":"container_set_data","params":{"window_id":66,"property":2,"value":0},"hex":"33420400"},
+        {"from":"server","name":"container_set_data","params":{"window_id":66,"property":3,"value":0},"hex":"33420600"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":66,"window_type":"smoker","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e421c04c4ffffff0f0001"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":66,"input":[{"network_id":0},{"network_id":0},{"network_id":0}]},"hex":"314203000000"}
+      ],
+      "after": {"window":{"id":66,"type":"smoker"}}
+    },
+    {
+      "name": "clickBlock",
+      "recording": "1.18.12.1 reduced_slots",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "position": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+        "selected": 0,
+        "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":2785,"blockId":5800}},
+        "blocks": {"2 -60 0":1123}
+      },
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":-60,"z":0},"face":4,"at":{"x":0.02500009536743164,"y":0.7678070068359375,"z":0.5}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "item_use",
+              "actions": [],
+              "transaction_data": {
+                "action_type": "click_block",
+                "block_position": {"x":2,"y":-60,"z":0},
+                "face": 4,
+                "hotbar_slot": 0,
+                "held_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":0,"block_runtime_id":5800,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                "player_pos": {"x":0.5,"y":-58.37998962402344,"z":0.5},
+                "click_pos": {"x":0.02500009536743164,"y":0.7678070068359375,"z":0.5},
+                "block_runtime_id": 1123
+              }
+            }
+          },
+          "hex": "1e0002000004c4ffffff0f0008000a04000000d05a0a000000000000000000000000003f1c8569c20000003f00cdcc3c008f443f0000003fe308"
+        },
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":89,"window_type":"container","coordinates":{"x":2,"y":-60,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e590004c4ffffff0f0001"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": 89,
+            "input": [
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0},
+              {"network_id":0}
+            ]
+          },
+          "hex": "31591b000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"window":{"id":89,"type":"container"}}
+    }
+  ]
+}

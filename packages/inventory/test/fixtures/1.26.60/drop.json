@@ -1,0 +1,48 @@
+{
+  "version": "1.26.60",
+  "cases": [
+    {
+      "name": "drop in container",
+      "recording": "1.26.60.5 reduced_stations",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -3631,
+        "window": {"id":23,"type":"container"},
+        "slots": {"ui 0":{"name":"oak_planks","count":10,"metadata":0,"stackId":2816,"blockId":1921718966,"request":-3631}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"cursor","slot":0},"count":10,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3633,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":10,"source":{"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":2816},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e1380103030a3b0000000b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3633,
+                "containers": [{"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100e13801013b000100000000000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":null}}
+    }
+  ]
+}

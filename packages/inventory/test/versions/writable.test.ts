@@ -5,7 +5,7 @@ import * as packets from '../../src/packets/index.ts'
 import { createState } from '../../src/state.ts'
 import type { PacketOut } from '@bedrock-reference/core'
 import { ITEMS } from '../fake.ts'
-import { setup } from '../fixtures.ts'
+import { setup } from '../case.ts'
 import { versions } from '@bedrock-reference/testing'
 
 const position = { x: 1, y: 100, z: 2 }

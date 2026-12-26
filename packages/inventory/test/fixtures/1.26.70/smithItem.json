@@ -1,0 +1,338 @@
+{
+  "version": "1.26.70",
+  "cases": [
+    {
+      "name": "smithItem in smithing_table",
+      "recording": "1.26.70.3 reduced_smithing",
+      "items": {"diamond_axe":321,"netherite_axe":622,"netherite_ingot":624,"netherite_upgrade_smithing_template":696,"shield":358},
+      "state": {
+        "lastRequest": -3299,
+        "window": {"id":2,"type":"smithing_table"},
+        "slots": {
+          "ui 53": {"name":"netherite_upgrade_smithing_template","count":1,"metadata":0,"stackId":2695,"request":-3291},
+          "ui 51": {"name":"diamond_axe","count":1,"metadata":0,"stackId":2697,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-3295},
+          "ui 52": {"name":"netherite_ingot","count":1,"metadata":0,"stackId":2699,"request":-3299}
+        },
+        "recipes": [
+          {
+            "id": 4483,
+            "name": "smithing_netherite_axe",
+            "kind": "smithing_transform",
+            "station": "smithing_table",
+            "ingredients": [
+              {"type":"item","name":"netherite_upgrade_smithing_template","count":1},
+              {"type":"item","name":"diamond_axe","count":1},
+              {"type":"item","name":"netherite_ingot","count":1}
+            ],
+            "results": [{"name":"netherite_axe","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"smithItem","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3301,
+                "actions": [
+                  {"type_id":"craft_recipe","legacy_type_id":12,"recipe_network_id":4483,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 20,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:netherite_axe",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_template"},"slot":53,"stack_id":2695}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_input"},"slot":51,"stack_id":2697}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_material"},"slot":52,"stack_id":2699}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3301},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c933060a0c8323011214010101176d696e6563726166743a6e65746865726974655f617865000100001cffff010a000003060044616d61676500000000000000000000000000010505013d0035870a0000050501030033890a00000505010400348b0a00000000013c00321bf3ffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3301,
+                "containers": [
+                  {"slot_type":{"container_id":"smithing_table_template"},"slots":[{"slot":53,"hotbar_slot":53,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_input"},"slots":[{"slot":51,"hotbar_slot":51,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_material"},"slots":[{"slot":52,"hotbar_slot":52,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2700,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c93301043d00013535000000000003000133330000000000040001343400000000003b000100000101982a000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"netherite_axe","count":1,"stackId":2700,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-3301},
+          "ui 51": null,
+          "ui 52": null,
+          "ui 53": null
+        }
+      }
+    },
+    {
+      "name": "smithItem in smithing_table",
+      "recording": "1.26.70.3 reduced_stations",
+      "items": {"coast_armor_trim_smithing_template":699,"diamond":306,"iron_boots":349,"shield":358},
+      "state": {
+        "lastRequest": -3431,
+        "window": {"id":11,"type":"smithing_table"},
+        "slots": {
+          "ui 53": {"name":"coast_armor_trim_smithing_template","count":1,"metadata":0,"stackId":2752,"request":-3423},
+          "ui 51": {"name":"iron_boots","count":1,"metadata":0,"stackId":2754,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-3427},
+          "ui 52": {"name":"diamond","count":1,"metadata":0,"stackId":2756,"request":-3431}
+        },
+        "recipes": [
+          {
+            "id": 4482,
+            "name": "smithing_armor_trim",
+            "kind": "smithing_trim",
+            "station": "smithing_table",
+            "ingredients": [
+              {"type":"tag","tag":"minecraft:trim_templates","count":1},
+              {"type":"tag","tag":"minecraft:trimmable_armors","count":1},
+              {"type":"tag","tag":"minecraft:trim_materials","count":1}
+            ],
+            "results": [],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"smithItem","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3433,
+                "actions": [
+                  {"type_id":"craft_recipe","legacy_type_id":12,"recipe_network_id":4482,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 20,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:iron_boots",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Damage": {"type":"int","value":0},
+                                "Trim": {"type":"compound","value":{"Material":{"type":"string","value":"diamond"},"Pattern":{"type":"string","value":"coast"}}}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_template"},"slot":53,"stack_id":2752}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_input"},"slot":51,"stack_id":2754}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_material"},"slot":52,"stack_id":2756}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3433},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d135060a0c8223011214010101146d696e6563726166743a69726f6e5f626f6f74730001000049ffff010a000003060044616d616765000000000a04005472696d0808004d6174657269616c07006469616d6f6e640807005061747465726e0500636f61737400000000000000000000010505013d0035c00a0000050501030033c20a0000050501040034c40a00000000013c003297f2ffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3433,
+                "containers": [
+                  {"slot_type":{"container_id":"smithing_table_template"},"slots":[{"slot":53,"hotbar_slot":53,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_input"},"slots":[{"slot":51,"hotbar_slot":51,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_material"},"slots":[{"slot":52,"hotbar_slot":52,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2757,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d13501043d00013535000000000003000133330000000000040001343400000000003b0001000001018a2b000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 0,
+            "name": "iron_boots",
+            "count": 1,
+            "stackId": 2757,
+            "request": -3433,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "Trim": {"type":"compound","value":{"Material":{"type":"string","value":"diamond"},"Pattern":{"type":"string","value":"coast"}}}
+              }
+            }
+          },
+          "ui 51": null,
+          "ui 52": null,
+          "ui 53": null
+        }
+      }
+    },
+    {
+      "name": "smithItem in smithing_table",
+      "recording": "1.26.70.3 smithing",
+      "items": {"diamond_horse_armor":543,"netherite_horse_armor":768,"netherite_ingot":624,"netherite_upgrade_smithing_template":696,"shield":358},
+      "state": {
+        "lastRequest": -2015,
+        "window": {"id":7,"type":"smithing_table"},
+        "slots": {
+          "ui 53": {"name":"netherite_upgrade_smithing_template","count":1,"metadata":0,"stackId":1125,"request":-2007},
+          "ui 51": {"name":"diamond_horse_armor","count":1,"metadata":0,"stackId":1127,"request":-2011},
+          "ui 52": {"name":"netherite_ingot","count":1,"metadata":0,"stackId":1129,"request":-2015}
+        },
+        "recipes": [
+          {
+            "id": 3404,
+            "name": "smithing_netherite_horse_armor",
+            "kind": "smithing_transform",
+            "station": "smithing_table",
+            "ingredients": [
+              {"type":"item","name":"netherite_upgrade_smithing_template","count":1},
+              {"type":"item","name":"diamond_horse_armor","count":1},
+              {"type":"item","name":"netherite_ingot","count":1}
+            ],
+            "results": [{"name":"netherite_horse_armor","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"smithItem","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2017,
+                "actions": [
+                  {"type_id":"craft_recipe","legacy_type_id":12,"recipe_network_id":3404,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 20,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:netherite_horse_armor",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_template"},"slot":53,"stack_id":1125}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_input"},"slot":51,"stack_id":1127}},
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"smithing_table_material"},"slot":52,"stack_id":1129}},
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-2017},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c11f060a0ccc1a0112140101011f6d696e6563726166743a6e65746865726974655f686f7273655f61726d6f72000100000a00000000000000000000010505013d00356504000005050103003367040000050501040034690400000000013c00321ff8ffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2017,
+                "containers": [
+                  {"slot_type":{"container_id":"smithing_table_template"},"slots":[{"slot":53,"hotbar_slot":53,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_input"},"slots":[{"slot":51,"hotbar_slot":51,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"smithing_table_material"},"slots":[{"slot":52,"hotbar_slot":52,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1130,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c11f01043d00013535000000000003000133330000000000040001343400000000003b000100000101d411000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":{"metadata":0,"name":"netherite_horse_armor","count":1,"stackId":1130,"request":-2017},"ui 51":null,"ui 52":null,"ui 53":null}}
+    }
+  ]
+}

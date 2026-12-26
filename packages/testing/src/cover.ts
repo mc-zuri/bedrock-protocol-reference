@@ -1,7 +1,7 @@
 // The fewest packets that have every form.
-/** `packets` has the forms of each packet, by its hex. Greedy: always the packet, by its hex, with the most new forms, the shorter one if two are equal. */
-export function cover (packets: Map<string, string[]>): string[] {
-  const missing = new Set([...packets.values()].flat())
+/** `packets` has the forms of each packet, by its hex. Greedy: always the packet, by its hex, with the most new forms, the shorter one if two are equal. `had` are forms that are not needed. */
+export function cover (packets: Map<string, string[]>, had: ReadonlySet<string> = new Set()): string[] {
+  const missing = new Set([...packets.values()].flat().filter(form => !had.has(form)))
   const chosen: string[] = []
   while (missing.size) {
     let best = '', most = 0

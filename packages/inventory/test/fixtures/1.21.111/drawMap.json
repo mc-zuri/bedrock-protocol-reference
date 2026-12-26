@@ -1,0 +1,162 @@
+{
+  "version": "1.21.111",
+  "cases": [
+    {
+      "name": "drawMap in cartography",
+      "recording": "1.21.113.1 reduced_stations",
+      "items": {"compass":417,"empty_map":549,"paper":412,"shield":380},
+      "state": {
+        "lastRequest": -3273,
+        "window": {"id":5,"type":"cartography"},
+        "slots": {"ui 12":{"name":"paper","count":4,"metadata":0,"stackId":2680,"request":-3269},"ui 13":{"name":"compass","count":1,"metadata":0,"stackId":2682,"request":-3273}},
+        "recipes": [
+          {
+            "id": 684,
+            "name": "cartography_table_locator_map",
+            "kind": "shapeless",
+            "station": "cartography_table",
+            "ingredients": [{"type":"item","name":"paper","count":1},{"type":"item","name":"compass","count":1}],
+            "results": [{"name":"empty_map","count":1,"metadata":2,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"drawMap","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3275,
+                "actions": [
+                  {"type_id":"optional","recipe_network_id":684,"filtered_string_index":0},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"cartography_input"},"slot":12,"stack_id":2680}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"cartography_additional"},"slot":13,"stack_id":2682}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3275},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [""],
+                "cause": "cartography_text"
+              }
+            ]
+          },
+          "hex": "9301019533040fac0500000000050137000cf029050138000df42900013c003295333b00000001000a000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3275,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"cartography_input"},
+                    "slots": [{"slot":12,"hotbar_slot":12,"count":3,"item_stack_id":2680,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cartography_additional"},
+                    "slots": [{"slot":13,"hotbar_slot":13,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2683,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940101009533033700010c0c03f0290000003800010d0d00000000003b0001000001f629000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":2,"name":"empty_map","count":1,"stackId":2683,"request":-3275},
+          "ui 12": {"name":"paper","count":3,"metadata":0,"stackId":2680,"request":-3275},
+          "ui 13": null
+        }
+      }
+    },
+    {
+      "name": "drawMap in cartography",
+      "recording": "1.21.113.1 reduced_stations",
+      "items": {"empty_map":549,"paper":412,"shield":380},
+      "state": {
+        "lastRequest": -3259,
+        "window": {"id":4,"type":"cartography"},
+        "slots": {"ui 12":{"name":"paper","count":4,"metadata":0,"stackId":2677,"request":-3259}},
+        "recipes": [
+          {
+            "id": 685,
+            "name": "cartography_table_map",
+            "kind": "shapeless",
+            "station": "cartography_table",
+            "ingredients": [{"type":"item","name":"paper","count":1}],
+            "results": [{"name":"empty_map","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"drawMap","args":{"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3261,
+                "actions": [
+                  {"type_id":"optional","recipe_network_id":685,"filtered_string_index":0},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"cartography_input"},"slot":12,"stack_id":2677}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-3261},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [""],
+                "cause": "cartography_text"
+              }
+            ]
+          },
+          "hex": "930101f932030fad0500000000050137000cea2900013c0032f9323b00000001000a000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3261,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"cartography_input"},
+                    "slots": [{"slot":12,"hotbar_slot":12,"count":3,"item_stack_id":2677,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2678,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f932023700010c0c03ea290000003b0001000001ec29000000"
+        }
+      ],
+      "after": {
+        "slots": {"ui 0":{"metadata":0,"name":"empty_map","count":1,"stackId":2678,"request":-3261},"ui 12":{"name":"paper","count":3,"metadata":0,"stackId":2677,"request":-3261}}
+      }
+    }
+  ]
+}

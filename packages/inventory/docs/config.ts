@@ -1,14 +1,13 @@
 // What docs/versions.md and docs/examples.md are made of (npm run docs).
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fromJson, toJson } from '@bedrock-reference/testing'
 import type { DocsConfig } from '../../../scripts/docs.ts'
 import { loadingScreens } from '../src/packets/index.ts'
-import type { Action, SlotRef } from '../src/requests.ts'
-import { readRequests } from '../src/requests.ts'
+import type { Item } from '../src/items.ts'
+import { readRequests, readResponses, type Action, type SlotRef } from '../src/requests.ts'
 import { versionInfo } from '../src/version.ts'
-import { setup } from '../test/fixtures.ts'
-import type { ScenarioFile } from '../test/scenario.ts'
+import { setup, type CaseFile } from '../test/case.ts'
 
 const EXAMPLES = '1.21.93'
 
@@ -24,7 +23,7 @@ const facts = (version: string): Record<string, string> => {
     'Grindstone': !has('craft_grindstone_request') ? '`non_implemented`, and the result' : protocol < 589 ? '`craft_grindstone_request`; its recipe is about the second item when there is one' : '`craft_grindstone_request`; its recipe is about the first item',
     'Loom': has('craft_loom_request') ? '`craft_loom_request` with the pattern' : '`non_implemented`, and the result',
     'Smithing table': protocol < 486 ? '`non_implemented`: the client knows the recipes itself' : protocol < 582 ? '`craft_recipe`; uses the material before the item' : '`craft_recipe`; uses the template, the item and the material',
-    'Click on a block': info.interactAction === undefined ? '`inventory_transaction`' : '`inventory_transaction`, and `player_action` 25: without it only chests, shulker boxes and crafting tables open',
+    'Click on a block': !info.interactBlock ? '`inventory_transaction`' : '`inventory_transaction`, and `player_action` `interact_block`: without it only chests, shulker boxes and crafting tables open',
     'inventory_transaction': { flat: 'its own form: `network_ids`, then the actions', nested: '`network_ids` with the actions', list: 'a list of actions' }[info.transactionForm],
     'Buttons of player_auth_input': { flags: 'a flag for each', list: 'a list of the ones that are pressed' }[info.inputForm],
     'After the spawn': loadingScreens({ version: info }).length ? '`serverbound_loading_screen` 1 and 2: the server refuses requests before it' : 'nothing more'
@@ -47,34 +46,48 @@ function sentence (action: Action): string {
   return `\`${type}\` ${parts.join(', ')}`.trimEnd()
 }
 
+const stacks = (slots: Record<string, Item | null> = {}) => Object.entries(slots).map(([at, i]) => i ? `${at}: ${i.count} ${i.name}, stack ${i.stackId}` : `${at}: empty`).join('; ') || 'nothing in the slots'
+
 function examples (): string {
-  const { items, scenarios } = fromJson(readFileSync(join(import.meta.dirname, `../test/scenarios/${EXAMPLES}.json`), 'utf8')) as ScenarioFile
-  const { wire, context } = setup(EXAMPLES, items)
-  const kinds = Map.groupBy(scenarios.filter(({ step }) => 'action' in step), ({ step }) => 'action' in step ? step.action : '')
-  const sections = [...kinds].map(([kind, all]) => {
-    const shortest = all.toSorted((a, b) => a.packet.length - b.packet.length)[0]
-    if (!shortest || !('args' in shortest.step)) return ''
-    const packet = wire.read(Buffer.from(shortest.packet, 'hex'))
-    if (packet.name !== 'item_stack_request') return ''
-    const requests = readRequests(packet.params, context)
-    const before = Object.entries(shortest.state.slots ?? {}).map(([at, i]) => `${at}: ${i.count} ${i.name}, stack ${i.stackId}`)
-    return `## ${kind}
+  const folder = join(import.meta.dirname, '../test/fixtures', EXAMPLES)
+  const sections = readdirSync(folder).flatMap(file => {
+    const { cases } = fromJson(readFileSync(join(folder, file), 'utf8')) as CaseFile
+    const whole = cases.filter(c => c.after && c.actions?.length === 1 && c.packets[0]?.name === 'item_stack_request')
+    const [shortest] = whole.toSorted((a, b) => (a.packets[0]?.hex.length ?? 0) - (b.packets[0]?.hex.length ?? 0))
+    const [step] = shortest?.actions ?? []
+    if (!shortest || !step) return []
+    const { wire, context } = setup(EXAMPLES, shortest.items)
+    const said = shortest.packets.flatMap(({ hex, name, from }): string[] => {
+      const packet = wire.read(Buffer.from(hex, 'hex'))
+      if (packet.name === 'item_stack_request') {
+        return readRequests(packet.params, context).map(r => `Request ${r.id}${r.names.length ? `, names: ${r.names.map(n => `"${n}"`).join(', ')}` : ''}\n\n${r.actions.map((a, i) => `${i + 1}. ${sentence(a)}`).join('\n')}`)
+      }
+      if (packet.name === 'item_stack_response') {
+        return readResponses(packet.params, context.version).map(r => `Response to ${r.id}: ${r.status ? `refused, ${r.status}` : 'accepted'}\n\n${r.slots.map(s => `- ${s.container} ${s.slot}: ${s.count ? `${s.count}, stack ${s.stackId}` : 'empty'}${s.name ? `, named "${s.name}"` : ''}`).join('\n')}`)
+      }
+      return [`\`${name}\` from the ${from}`]
+    })
+    return [`## ${step.action}
 
-\`client.act('${kind}', ${toJson(shortest.step.args)})\`${shortest.state.window ? `, with the screen \`${shortest.state.window.type}\` open` : ''}
+\`client.act('${step.action}', ${toJson(step.args)})\`${shortest.state?.window ? `, with the screen \`${shortest.state.window.type}\` open` : ''}
 
-Before: ${before.slice(0, 6).join('; ')}${before.length > 6 ? ` and ${before.length - 6} more` : ''}
+Before: ${stacks(shortest.state?.slots)}
 
-${requests.map(r => `Request ${r.id}${r.names.length ? `, names: ${r.names.map(n => `"${n}"`).join(', ')}` : ''}\n\n${r.actions.map((a, i) => `${i + 1}. ${sentence(a)}`).join('\n')}`).join('\n\n')}
+${said.join('\n\n')}
+
+After: ${stacks(shortest.after?.slots)}
+
+The request:
 
 \`\`\`
-${shortest.packet.replace(/.{1,120}/g, '$&\n').trimEnd()}
+${shortest.packets[0]?.hex.replace(/.{1,120}/g, '$&\n').trimEnd()}
 \`\`\`
-`
+`]
   })
   return `# Requests of the vanilla client
 
-Recorded on ${EXAMPLES}, the shortest one of each action. Made by \`npm run docs\` from \`test/scenarios\`: do not edit it. The
-bytes are the packet, from its id on.
+Recorded on ${EXAMPLES}, the shortest one of each action. Made by \`npm run docs\` from \`test/fixtures\`: do not edit it. The
+bytes are the packet, from its id on; the fixtures also have every packet as minecraft-data reads it.
 
 ${sections.join('\n')}`
 }

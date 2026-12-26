@@ -1,0 +1,901 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "item_stack_request in container",
+      "recording": "1.26.51.1 gestures_A_03",
+      "note": "a request before the answer to the last one",
+      "items": {"egg":393,"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4343,
+                "actions": [
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"container"},"slot":13,"stack_id":-4341},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-4341}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101ed430100000107000d0befffff3b00000befffff00ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 13,
+            "item": {"network_id":393,"count":1,"metadata":0,"has_stack_id":true,"stack_id":1140,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "32160d0000890101000001e811000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":22,"slot":13,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32160d00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4343,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":13,"hotbar_slot":13,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1140,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100ed4301020700010d0d00000000003b000100000101e811000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":22,"slot":13,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32160d00000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in dropper",
+      "recording": "1.26.51.1 reduced_stations",
+      "note": "dragging puts items back on the cursor",
+      "items": {"oak_planks":5,"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -259,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":110},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -261,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-259},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-259}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -263,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 32,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-261},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301038504010101400700006e0000003b00000000000000ffffffff8904010101403b0000fdfeffff070000fdfeffff00ffffffff8d0401010120070000fbfeffff0700010000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":22,"slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32160000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 64,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050040000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 111,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216010000050020000001de01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050020000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -259,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":110,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -261,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":110,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -263,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":32,"item_stack_id":110,"custom_name":"","durability_correction":0},
+                      {"slot":1,"hotbar_slot":1,"count":32,"item_stack_id":111,"custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "9401030085040102070001000000000000003b000100004001dc0100000000890401023b00010000000000000007000100004001dc01000000008d04010107000200002001dc0100000001012001de01000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in dropper",
+      "recording": "1.26.50.4 reduced_stations",
+      "note": "dragging puts items back on the cursor",
+      "items": {"oak_planks":5,"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -259,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-257},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-257}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -261,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-259},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-259}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -263,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 32,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-261},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930103850401010140070000fffeffff3b0000fffeffff00ffffffff8904010101403b0000fdfeffff070000fdfeffff00ffffffff8d0401010120070000fbfeffff0700010000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 64,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050040000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":22,"slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32160000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 64,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050040000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 111,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216010000050020000001de01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050020000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -259,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":110,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -261,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":110,"custom_name":"","durability_correction":0}]}
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -263,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":32,"item_stack_id":110,"custom_name":"","durability_correction":0},
+                      {"slot":1,"hotbar_slot":1,"count":32,"item_stack_id":111,"custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "9401030085040102070001000000000000003b000100004001dc0100000000890401023b00010000000000000007000100004001dc01000000008d04010107000200002001dc0100000001012001de01000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 110,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216000000050020000001dc01b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "item": {
+              "network_id": 5,
+              "count": 32,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 111,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "3216010000050020000001de01b6b5ac94070a00000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 protocol_item_stacks",
+      "note": "not explained yet",
+      "items": {"oak_planks":5,"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -79,
+                "actions": [
+                  {"type_id":"craft_creative","legacy_type_id":14,"item_id":1,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 19,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:oak_planks",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 1921718966,
+                        "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-79},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019d01030c0e01011113010101146d696e6563726166743a6f616b5f706c616e6b73000100b6b5ac94070a00000000000000000000010000403c0032b1ffffff3b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -79,
+                "containers": [
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":29,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101009d0101013b0001000040013a000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 gestures_A_02",
+      "note": "a request before the answer to the last one",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3019,
+                "actions": [
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"hotbar"},"slot":4,"stack_id":-3017},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-3017}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101952f010000011c000437f4ffff3b000037f4ffff00ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3019,
+                "containers": [
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":4,"hotbar_slot":4,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":769,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100952f01021c0001040400000000003b000100000101820c000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 gestures_A_02",
+      "note": "dragging puts items back on the cursor",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3077,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"inventory"},"slot":22,"stack_id":791},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301018930010101011d0016170300003b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3077,
+                "containers": [
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":22,"hotbar_slot":22,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":791,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100893001021d0001161600000000003b000100000101ae0c000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 gestures_A_03",
+      "note": "dragging puts items back on the cursor",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4083,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"hotbar"},"slot":4,"stack_id":1050},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e53f010101011c00041a0400003b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4083,
+                "containers": [
+                  {"slot_type":{"container_id":"hotbar"},"slots":[{"slot":4,"hotbar_slot":4,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1050,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e53f01021c0001040400000000003b000100000101b410000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 gestures_A_03",
+      "note": "a request before the answer to the last one",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4219,
+                "actions": [
+                  {
+                    "type_id": "take",
+                    "legacy_type_id": 0,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"inventory"},"slot":22,"stack_id":-4217},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-4217}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f541010000011d001687efffff3b000087efffff00ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4219,
+                "containers": [
+                  {"slot_type":{"container_id":"inventory"},"slots":[{"slot":22,"hotbar_slot":22,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1095,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f54101021d0001161600000000003b0001000001018e11000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in inventory",
+      "recording": "1.26.51.1 gestures_A_02",
+      "note": "dragging puts items back on the cursor",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2669,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"armor"},"slot":0,"stack_id":684},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d92901010101060000ac0200003b00000000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"armor","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32780000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2669,
+                "containers": [
+                  {"slot_type":{"container_id":"armor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":684,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d9290102060001000000000000003b000100000101d80a000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in trading",
+      "recording": "1.26.51.1 protocol_item_stacks",
+      "note": "a request before the answer to the last one",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -61,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"trade2_ingredient1"},"slot":4,"stack_id":25},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -63,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":-61},
+                    "destination": {"slot_type":{"container_id":"trade2_ingredient1"},"slot":4,"stack_id":-61}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010279010101402f0004190000000c00000000000000ffffffff7d010101400c0000c3ffffff2f0004c3ffffff00ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -61,
+                "containers": [
+                  {"slot_type":{"container_id":"trade2_ingredient1"},"slots":[{"slot":4,"hotbar_slot":4,"count":0,"custom_name":"","durability_correction":0}]},
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":25,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -63,
+                "containers": [
+                  {"slot_type":{"container_id":"hotbar_and_inventory"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"trade2_ingredient1"},"slots":[{"slot":4,"hotbar_slot":4,"count":64,"item_stack_id":25,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940102007901022f0001040400000000000c00010000400132000000007d01020c0001000000000000002f00010404400132000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in workbench",
+      "recording": "1.26.51.1 gestures_A_01",
+      "note": "dragging puts items back on the cursor",
+      "items": {"shield":358},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1279,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":315},
+                    "destination": {"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -1281,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":316},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":317}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102fd13010101010d00203b0100000d00220000000000ffffffff8114010101010d00213c0100003b00003d01000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1279,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":1,"item_stack_id":315,"custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":1,"item_stack_id":318,"custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -1281,
+                "containers": [
+                  {"slot_type":{"container_id":"crafting_input"},"slots":[{"slot":33,"hotbar_slot":33,"count":1,"item_stack_id":316,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":2,"item_stack_id":317,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010200fd1301010d000220200101f60400000022220101fc0400000000811401020d000121210101f8040000003b000100000201fa04000000"
+        }
+      ]
+    }
+  ]
+}

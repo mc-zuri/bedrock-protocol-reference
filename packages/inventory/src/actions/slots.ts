@@ -1,4 +1,4 @@
-import type { Place } from '../inventory.ts'
+import { CURSOR, type Place } from '../inventory.ts'
 import type { ContainerName, WindowType } from '@bedrock-reference/core'
 
 const at = (container: ContainerName, slot: number): Place => ({ container, slot })
@@ -19,3 +19,8 @@ export const TRADE = { first: at('trade2_ingredient1', 4), second: at('trade2_in
 /** The crafting grid of an open crafting table, or of the inventory. */
 export const gridOf = (window: WindowType | undefined): { first: number, size: number } => window === 'workbench' ? { first: 32, size: 3 } : { first: 28, size: 2 }
 export const cellAt = (slot: number): Place => at('crafting_input', slot)
+
+/** The slots of the screens that do not keep what is in them. */
+export const LENT: Place[] = [CURSOR, ANVIL, BEACON, CARTOGRAPHY, ENCHANTING, GRINDSTONE, LOOM, SMITHING, STONECUTTER, TRADE]
+  .flatMap((slots): Place[] => 'container' in slots ? [slots] : Object.values(slots))
+  .concat(Array.from({ length: 13 }, (_, i) => cellAt(28 + i)))

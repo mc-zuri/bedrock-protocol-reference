@@ -1,0 +1,129 @@
+{
+  "version": "1.26.45",
+  "cases": [
+    {
+      "name": "enchantItem in enchantment",
+      "recording": "1.26.45.1 reduced_stations",
+      "items": {"iron_sword":309,"lapis_lazuli":417,"shield":358},
+      "state": {
+        "lastRequest": -405,
+        "window": {"id":28,"type":"enchantment"},
+        "slots": {
+          "ui 14": {"name":"iron_sword","count":1,"metadata":0,"stackId":142,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-401},
+          "ui 15": {"name":"lapis_lazuli","count":3,"metadata":0,"stackId":144,"request":-405}
+        },
+        "enchantOptions": [
+          {"cost":1,"slot_flags":16,"equip_enchants":[],"held_enchants":[],"self_enchants":[{"id":12,"level":1}],"name":"dry fire wet ","option_id":3667},
+          {"cost":4,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":10,"level":1}],"self_enchants":[],"name":"curse water dry bless ","option_id":3668},
+          {"cost":5,"slot_flags":16,"equip_enchants":[],"held_enchants":[],"self_enchants":[{"id":12,"level":1}],"name":"xyzzy undead stretch demon ","option_id":3669}
+        ]
+      },
+      "actions": [{"action":"enchantItem","args":{"offer":2}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -407,
+                "actions": [
+                  {"type_id":"craft_recipe","legacy_type_id":12,"recipe_network_id":3669,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "legacy_type_id": 19,
+                    "result_items": [
+                      {
+                        "type": "name",
+                        "legacy_type": 1,
+                        "name": "minecraft:iron_sword",
+                        "metadata": 0,
+                        "count": 1,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Damage": {"type":"int","value":0},
+                                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":12},"lvl":{"type":"short","value":1}}]}}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":1,"source":{"slot_type":{"container_id":"enchanting_input"},"slot":14,"stack_id":142}},
+                  {
+                    "type_id": "place",
+                    "legacy_type_id": 1,
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-407},
+                    "destination": {"slot_type":{"container_id":"enchanting_input"},"slot":14,"stack_id":-407}
+                  },
+                  {"type_id":"consume","legacy_type_id":5,"count":3,"source":{"slot_type":{"container_id":"enchanting_lapis"},"slot":15,"stack_id":144}}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101ad06050a0cd51c011113010101146d696e6563726166743a69726f6e5f73776f72640001000038ffff010a000003060044616d61676500000000090400656e63680a0100000002020069640c000203006c766c0100000000000000000000000105050116000e8e0000000101013c003269feffff16000e69feffff05050317000f9000000000ffffffff"
+        },
+        {"from":"server","name":"player_enchant_options","params":{"options":[]},"hex":"920100"},
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -407,
+                "containers_presence": true,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"enchanting_input"},
+                    "slots": [{"slot":14,"hotbar_slot":14,"count":1,"item_stack_id_presence":true,"item_stack_id":145,"custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"enchanting_lapis"},
+                    "slots": [{"slot":15,"hotbar_slot":15,"count":0,"item_stack_id_presence":true,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100ad060101021600010e0e010101a2020000001700010f0f000100000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 14": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":12},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "stackId": 145,
+            "request": -407
+          },
+          "ui 15": null
+        },
+        "enchantOptions": []
+      }
+    }
+  ]
+}

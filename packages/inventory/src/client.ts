@@ -1,9 +1,9 @@
 // A player that stands still: it opens blocks and entities, and changes inventories with item stack requests.
 // The client only sends and waits. Handlers take what the server says into the state, and packets and actions are made
 // from the state: each of these can be used and tested without a client.
-import { draftOf, type ActionArgs, type ActionName } from './actions/index.ts'
+import { draftOf, LENT, type ActionArgs, type ActionName } from './actions/index.ts'
 import { add, connect, middleOf, RealClock, rotationTo, type Clock, type Connection, type ConnectionOptions, type PacketsOut, type Vec3, type WindowType } from '@bedrock-reference/core'
-import type { Draft } from './draft.ts'
+import { accept, type Draft } from './draft.ts'
 import { handlePacket } from './handlers/index.ts'
 import type { Inventory, Match, Place } from './inventory.ts'
 import { ItemCodec } from './items.ts'
@@ -175,8 +175,7 @@ export class InventoryClient {
       const response = await this.until(() => state.responses.get(draft.id), `the answer to ${typesOf(draft)}`)
       state.responses.delete(draft.id)
       if (response.status !== 0) throw new RequestError(response.status, draft)
-      state.inventory.apply(draft.changes)
-      state.inventory.confirm(response)
+      accept(state, draft, response)
       return response
     }
     const result = this.turn.then(run)
@@ -245,10 +244,14 @@ export class InventoryClient {
     return window
   }
 
-  /** Closes the screen; the server gives back what is in its slots. */
+  /** Closes the screen. What the cursor and the slots of a workstation have goes back to the player, or on the ground if there is no room. */
   async close (): Promise<void> {
     const { window } = this
     if (!window) return
+    for (const from of LENT) {
+      if (this.window !== window) return
+      if (this.inventory.at(from)) await this.act('putBack', { from })
+    }
     this.send('container_close', packets.containerClose(window))
     await this.until(() => this.window !== window, `${window.type} to close`)
   }

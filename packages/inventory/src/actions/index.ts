@@ -10,7 +10,7 @@ import { createItem } from './creative.ts'
 import { enchantItem } from './enchanting.ts'
 import { grind } from './grindstone.ts'
 import { applyPattern } from './loom.ts'
-import { destroy, drop, move, swap } from './move.ts'
+import { destroy, drop, move, putBack, swap } from './move.ts'
 import { smithItem } from './smithing.ts'
 import { cutStone } from './stonecutter.ts'
 import { buy } from './trading.ts'
@@ -21,7 +21,7 @@ export { allocate } from './craft.ts'
 export { offersOf, type Offer } from './trading.ts'
 
 export const actions = {
-  move, swap, drop, destroy, craftFromBook, craftFromGrid, createItem, combineInAnvil, drawMap, enchantItem, grind, applyPattern, smithItem, cutStone, payBeacon, buy
+  move, swap, drop, putBack, destroy, craftFromBook, craftFromGrid, createItem, combineInAnvil, drawMap, enchantItem, grind, applyPattern, smithItem, cutStone, payBeacon, buy
 }
 
 export type ActionName = keyof typeof actions

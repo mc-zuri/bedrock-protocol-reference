@@ -1,0 +1,137 @@
+{
+  "version": "1.26.70",
+  "cases": [
+    {
+      "name": "closeScreen in beacon",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":84,"type":"beacon"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":84,"window_type":"none","server":false},"hex":"2f54f700"},
+        {"from":"server","name":"container_close","params":{"window_id":84,"window_type":"none","server":false},"hex":"2f54f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in blast_furnace",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":60,"type":"blast_furnace"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2460,"request":-2825}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":60,"window_type":"none","server":false},"hex":"2f3cf700"},
+        {"from":"server","name":"container_close","params":{"window_id":60,"window_type":"none","server":false},"hex":"2f3cf700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in brewing_stand",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":72,"type":"brewing_stand"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":72,"window_type":"none","server":false},"hex":"2f48f700"},
+        {"from":"server","name":"container_close","params":{"window_id":72,"window_type":"none","server":false},"hex":"2f48f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in container",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"window":{"id":89,"type":"container"},"slots":{"open 0":{"name":"oak_planks","count":1,"metadata":0,"stackId":2547,"blockId":1921718966}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":89,"window_type":"none","server":false},"hex":"2f59f700"},
+        {"from":"server","name":"container_close","params":{"window_id":89,"window_type":"none","server":false},"hex":"2f59f700"}
+      ],
+      "after": {"slots":{"open 0":null},"window":null}
+    },
+    {
+      "name": "closeScreen in crafter",
+      "recording": "1.26.70.3 containers_crafter",
+      "items": {"diamond":306,"shield":358},
+      "state": {"window":{"id":2,"type":"crafter"},"slots":{"open 8":{"name":"diamond","count":1,"metadata":0,"stackId":903}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"},
+        {"from":"server","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"}
+      ],
+      "after": {"slots":{"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in enchantment",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":78,"type":"enchantment"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":78,"window_type":"none","server":false},"hex":"2f4ef700"},
+        {"from":"server","name":"container_close","params":{"window_id":78,"window_type":"none","server":false},"hex":"2f4ef700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in furnace",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":54,"type":"furnace"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2441,"request":-2789}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":54,"window_type":"none","server":false},"hex":"2f36f700"},
+        {"from":"server","name":"container_close","params":{"window_id":54,"window_type":"none","server":false},"hex":"2f36f700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in inventory",
+      "recording": "1.26.70.3 reduced_book_auto",
+      "items": {"shield":358},
+      "state": {"window":{"id":11,"type":"inventory"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":11,"window_type":"none","server":false},"hex":"2f0bf700"},
+        {"from":"server","name":"container_close","params":{"window_id":11,"window_type":"none","server":false},"hex":"2f0bf700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in smithing_table",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":51,"type":"smithing_table"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":51,"window_type":"none","server":false},"hex":"2f33f700"},
+        {"from":"server","name":"container_close","params":{"window_id":51,"window_type":"none","server":false},"hex":"2f33f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in smoker",
+      "recording": "1.26.70.3 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":66,"type":"smoker"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2479,"request":-2861}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":66,"window_type":"none","server":false},"hex":"2f42f700"},
+        {"from":"server","name":"container_close","params":{"window_id":66,"window_type":"none","server":false},"hex":"2f42f700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in workbench",
+      "recording": "1.26.70.3 reduced_book_auto",
+      "items": {"shield":358},
+      "state": {"window":{"id":4,"type":"workbench"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"},
+        {"from":"server","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"}
+      ],
+      "after": {"window":null}
+    }
+  ]
+}

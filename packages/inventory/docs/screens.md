@@ -38,8 +38,7 @@ sends the name that is shown also when it was not changed. The server works out 
 
 ## Enchanting table
 
-`player_enchant_options` comes when the item is in the table. The recipe of the request is the offer's `option_id`, written the zigzag way:
-`option_id` 5 is recipe 10. The enchantments are in the order held, self, equip, after the ones that the item had. Offer 1, 2 or
+`player_enchant_options` comes when the item is in the table. The recipe of the request is the offer's `option_id`. The enchantments are in the order held, self, equip, after the ones that the item had. Offer 1, 2 or
 3 uses as many lapis lazuli. The result goes back into the input slot, before the lapis lazuli is used.
 
 ## Grindstone
@@ -76,6 +75,7 @@ in the request.
 
 ## Not covered
 
-- Recipes whose result only the game knows (kind `multi`): fireworks, maps, decorated pots, banner copies.
+- Recipes whose result only the game knows (kind `multi`), unless another recipe makes the same: `craftFromGrid` has `like` for that.
 - Bundles, `mine_block`, and the screens of the education edition.
+- A `craft_creative` that says one item and takes 64: the fixtures have it as `not explained yet`.
 - Horses and the crafter have recordings of moves, but no test with a real server.

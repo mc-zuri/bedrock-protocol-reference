@@ -1,0 +1,1819 @@
+{
+  "version": "1.21.50",
+  "cases": [
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"glass_bottle":454,"honey_bottle":627,"shield":380,"sugar":442},
+      "state": {
+        "lastRequest": -633,
+        "window": {"id":37,"type":"inventory"},
+        "slots": {"ui 28":{"name":"honey_bottle","count":1,"metadata":0,"stackId":910,"request":-633}},
+        "recipes": [
+          {
+            "id": 823,
+            "name": "honey_bottle_to_sugar",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"honey_bottle","count":1}],
+            "width": 1,
+            "height": 1,
+            "results": [{"name":"sugar","count":3,"metadata":0,"stackId":0},{"name":"glass_bottle","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":823,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -635,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":823,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {"network_id":442,"count":3,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                      {"network_id":454,"count":1,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":910}},
+                  {"type_id":"create","result_slot_id":0},
+                  {
+                    "type_id": "take",
+                    "count": 3,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-635},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  },
+                  {"type_id":"create","result_slot_id":1},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-635},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101f509070cb706011302f406030000000a000000000000000000008c07010000000a000000000000000000000105010d001c9c0e060000033c0032f5093b000000060101013c0032f5090c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -635,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":911,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":912,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100f509030d00011c1c00000000003b00010000039e0e0000000c0001000001a00e000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"metadata":0,"name":"glass_bottle","count":1,"stackId":912,"request":-635},
+          "ui 0": {"metadata":0,"name":"sugar","count":3,"stackId":911,"request":-635},
+          "ui 28": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_shift_stack",
+      "items": {"firework_rocket":552,"gunpowder":353,"paper":412,"shield":380},
+      "state": {
+        "lastRequest": -2247,
+        "window": {"id":42,"type":"inventory"},
+        "slots": {
+          "ui 28": {"name":"paper","count":22,"metadata":0,"stackId":2097,"request":-2245},
+          "ui 29": {"name":"gunpowder","count":22,"metadata":0,"stackId":2099,"request":-2247}
+        },
+        "recipes": [
+          {
+            "id": 2766,
+            "name": "paper_sulphur_recipeId",
+            "kind": "shapeless",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"paper","count":1},{"type":"item","name":"gunpowder","count":1}],
+            "results": [
+              {
+                "name": "firework_rocket",
+                "count": 3,
+                "metadata": 0,
+                "stackId": 0,
+                "nbt": {
+                  "type": "compound",
+                  "name": "",
+                  "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                }
+              }
+            ],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2766,"times":21}},{"action":"craftFromGrid","args":{"recipe":2853,"times":1,"like":2766}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2249,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2766,"times_crafted":21},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 552,
+                        "count": 3,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":21,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":2097}},
+                  {"type_id":"consume","count":21,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":2099}},
+                  {
+                    "type_id": "place",
+                    "count": 63,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-2249},
+                    "destination": {"slot_type":{"container_id":"offhand"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -2251,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2853,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 552,
+                        "count": 3,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":-2249}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":-2249}},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-2251},
+                    "destination": {"slot_type":{"container_id":"offhand"},"slot":1,"stack_id":-2249}
+                  },
+                  {
+                    "type_id": "place",
+                    "count": 2,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-2251},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301029123050cce15151301d0080300000038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c6967687401000000000000000000000105150d001ce22005150d001de620013f3c003291232200010000ffffffff9523060ca516011301d0080300000038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c6967687401000000000000000000000105010d001c912305010d001d912301013c00329523220001912301023c003295230c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [
+              {
+                "network_id": 552,
+                "count": 63,
+                "metadata": 0,
+                "has_stack_id": 1,
+                "stack_id": 2102,
+                "block_runtime_id": 0,
+                "extra": {
+                  "has_nbt": true,
+                  "nbt": {
+                    "version": 1,
+                    "nbt": {
+                      "type": "compound",
+                      "name": "",
+                      "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                    }
+                  },
+                  "can_place_on": [],
+                  "can_destroy": []
+                }
+              }
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0}
+          },
+          "hex": "317701d0083f000001ec200038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c696768740100000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [
+              {
+                "network_id": 552,
+                "count": 64,
+                "metadata": 0,
+                "has_stack_id": 1,
+                "stack_id": 2102,
+                "block_runtime_id": 0,
+                "extra": {
+                  "has_nbt": true,
+                  "nbt": {
+                    "version": 1,
+                    "nbt": {
+                      "type": "compound",
+                      "name": "",
+                      "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                    }
+                  },
+                  "can_place_on": [],
+                  "can_destroy": []
+                }
+              }
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0}
+          },
+          "hex": "317701d00840000001ec200038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c696768740100000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2249,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":1,"item_stack_id":2097,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":1,"item_stack_id":2099,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"offhand"},
+                    "slots": [{"slot":1,"hotbar_slot":1,"count":63,"item_stack_id":2102,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -2251,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"offhand"},
+                    "slots": [{"slot":1,"hotbar_slot":1,"count":64,"item_stack_id":2102,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":2,"item_stack_id":2103,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940102009123020d00021c1c01e2200000001d1d01e62000000022000101013fec20000000009523030d00021c1c00000000001d1d0000000000220001010140ec200000000c0001000002ee20000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {
+            "metadata": 0,
+            "name": "firework_rocket",
+            "count": 2,
+            "stackId": 2103,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+            },
+            "request": -2251
+          },
+          "offhand 0": {
+            "metadata": 0,
+            "name": "firework_rocket",
+            "count": 64,
+            "stackId": 2102,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+            },
+            "request": -2251
+          },
+          "ui 28": null,
+          "ui 29": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_shift_one",
+      "items": {"glass_bottle":454,"honey_block":-220,"honey_bottle":627,"shield":380},
+      "state": {
+        "lastRequest": -1687,
+        "window": {"id":35,"type":"inventory"},
+        "slots": {
+          "ui 28": {"name":"honey_bottle","count":1,"metadata":0,"stackId":1573,"request":-1681},
+          "ui 29": {"name":"honey_bottle","count":1,"metadata":0,"stackId":1574,"request":-1683},
+          "ui 30": {"name":"honey_bottle","count":1,"metadata":0,"stackId":1575,"request":-1685},
+          "ui 31": {"name":"honey_bottle","count":1,"metadata":0,"stackId":1572,"request":-1687}
+        },
+        "recipes": [
+          {
+            "id": 821,
+            "name": "honey_block",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"item","name":"honey_bottle","count":1},
+              {"type":"item","name":"honey_bottle","count":1},
+              {"type":"item","name":"honey_bottle","count":1},
+              {"type":"item","name":"honey_bottle","count":1}
+            ],
+            "width": 2,
+            "height": 2,
+            "results": [{"name":"honey_block","count":1,"metadata":0,"stackId":0,"blockId":1517479843},{"name":"glass_bottle","count":4,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":821,"times":1}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1689,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":821,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {"network_id":-220,"count":1,"metadata":0,"block_runtime_id":1517479843,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                      {"network_id":454,"count":4,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":1573}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":1574}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":30,"stack_id":1575}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":31,"stack_id":1572}},
+                  {"type_id":"create","result_slot_id":0},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-1689},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  },
+                  {"type_id":"create","result_slot_id":1},
+                  {
+                    "type_id": "place",
+                    "count": 4,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-1689},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101b11a0a0cb506011302b703010000c69e97a70b0a000000000000000000008c07040000000a000000000000000000000105010d001cca1805010d001dcc1805010d001ece1805010d001fc818060001013c0032b11a0c000000060101043c0032b11a0c00010000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1689,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":30,"hotbar_slot":30,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":31,"hotbar_slot":31,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":1576,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":1,"hotbar_slot":1,"count":4,"item_stack_id":1577,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100b11a020d00041c1c00000000001d1d00000000001e1e00000000001f1f00000000000c0002000001d018000000010104d218000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"metadata":0,"name":"honey_block","count":1,"stackId":1576,"blockId":1517479843,"request":-1689},
+          "inventory 1": {"metadata":0,"name":"glass_bottle","count":4,"stackId":1577,"request":-1689},
+          "ui 28": null,
+          "ui 29": null,
+          "ui 30": null,
+          "ui 31": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"firework_star":553,"gunpowder":353,"ink_sac":439,"shield":380},
+      "state": {
+        "lastRequest": -705,
+        "window": {"id":43,"type":"inventory"},
+        "slots": {"ui 28":{"name":"gunpowder","count":1,"metadata":0,"stackId":952,"request":-703},"ui 29":{"name":"ink_sac","count":1,"metadata":0,"stackId":954,"request":-705}},
+        "recipes": [
+          {
+            "id": 2805,
+            "name": "paper_sulphur_dye_0_recipeId",
+            "kind": "shapeless",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"gunpowder","count":1},{"type":"item","name":"ink_sac","count":1}],
+            "results": [
+              {
+                "name": "firework_star",
+                "count": 1,
+                "metadata": 0,
+                "stackId": 0,
+                "nbt": {
+                  "type": "compound",
+                  "name": "",
+                  "value": {
+                    "FireworksItem": {
+                      "type": "compound",
+                      "value": {
+                        "FireworkColor": {"type":"byteArray","value":[0]},
+                        "FireworkFade": {"type":"byteArray","value":[]},
+                        "FireworkFlicker": {"type":"byte","value":0},
+                        "FireworkTrail": {"type":"byte","value":0},
+                        "FireworkType": {"type":"byte","value":0}
+                      }
+                    },
+                    "customColor": {"type":"int","value":-14869215}
+                  }
+                }
+              }
+            ],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2805,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -707,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2805,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 553,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "FireworksItem": {
+                                  "type": "compound",
+                                  "value": {
+                                    "FireworkColor": {"type":"byteArray","value":[0]},
+                                    "FireworkFade": {"type":"byteArray","value":[]},
+                                    "FireworkFlicker": {"type":"byte","value":0},
+                                    "FireworkTrail": {"type":"byte","value":0},
+                                    "FireworkType": {"type":"byte","value":0}
+                                  }
+                                },
+                                "customColor": {"type":"int","value":-14869215}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":952}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":954}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-707},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101850b050cf515011301d208010000008e01ffff010a00000a0d0046697265776f726b734974656d070d0046697265776f726b436f6c6f720100000000070c0046697265776f726b4661646500000000010f0046697265776f726b466c69636b657200010d0046697265776f726b547261696c00010c0046697265776f726b547970650000030b00637573746f6d436f6c6f72211d1dff0000000000000000000105010d001cf00e05010d001df40e00013c0032850b3b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -707,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":955,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100850b020d00021c1c00000000001d1d00000000003b0001000001f60e000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 0,
+            "name": "firework_star",
+            "count": 1,
+            "stackId": 955,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "FireworksItem": {
+                  "type": "compound",
+                  "value": {
+                    "FireworkColor": {"type":"byteArray","value":[0]},
+                    "FireworkFade": {"type":"byteArray","value":[]},
+                    "FireworkFlicker": {"type":"byte","value":0},
+                    "FireworkTrail": {"type":"byte","value":0},
+                    "FireworkType": {"type":"byte","value":0}
+                  }
+                },
+                "customColor": {"type":"int","value":-14869215}
+              }
+            },
+            "request": -707
+          },
+          "ui 28": null,
+          "ui 29": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"firework_star":553,"gunpowder":353,"lime_dye":431,"shield":380},
+      "state": {
+        "lastRequest": -713,
+        "window": {"id":44,"type":"inventory"},
+        "slots": {"ui 28":{"name":"gunpowder","count":1,"metadata":0,"stackId":957,"request":-711},"ui 29":{"name":"lime_dye","count":1,"metadata":0,"stackId":959,"request":-713}},
+        "recipes": [
+          {
+            "id": 2785,
+            "name": "paper_sulphur_dye_10_recipeId",
+            "kind": "shapeless",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"gunpowder","count":1},{"type":"item","name":"lime_dye","count":1}],
+            "results": [
+              {
+                "name": "firework_star",
+                "count": 1,
+                "metadata": 10,
+                "stackId": 0,
+                "nbt": {
+                  "type": "compound",
+                  "name": "",
+                  "value": {
+                    "FireworksItem": {
+                      "type": "compound",
+                      "value": {
+                        "FireworkColor": {"type":"byteArray","value":[10]},
+                        "FireworkFade": {"type":"byteArray","value":[]},
+                        "FireworkFlicker": {"type":"byte","value":0},
+                        "FireworkTrail": {"type":"byte","value":0},
+                        "FireworkType": {"type":"byte","value":0}
+                      }
+                    },
+                    "customColor": {"type":"int","value":-8337633}
+                  }
+                }
+              }
+            ],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2785,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -715,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2785,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 553,
+                        "count": 1,
+                        "metadata": 10,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "FireworksItem": {
+                                  "type": "compound",
+                                  "value": {
+                                    "FireworkColor": {"type":"byteArray","value":[10]},
+                                    "FireworkFade": {"type":"byteArray","value":[]},
+                                    "FireworkFlicker": {"type":"byte","value":0},
+                                    "FireworkTrail": {"type":"byte","value":0},
+                                    "FireworkType": {"type":"byte","value":0}
+                                  }
+                                },
+                                "customColor": {"type":"int","value":-8337633}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":957}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":959}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-715},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101950b050ce115011301d20801000a008e01ffff010a00000a0d0046697265776f726b734974656d070d0046697265776f726b436f6c6f72010000000a070c0046697265776f726b4661646500000000010f0046697265776f726b466c69636b657200010d0046697265776f726b547261696c00010c0046697265776f726b547970650000030b00637573746f6d436f6c6f721fc780ff0000000000000000000105010d001cfa0e05010d001dfe0e00013c0032950b3b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -715,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":960,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100950b020d00021c1c00000000001d1d00000000003b0001000001800f000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 10,
+            "name": "firework_star",
+            "count": 1,
+            "stackId": 960,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "FireworksItem": {
+                  "type": "compound",
+                  "value": {
+                    "FireworkColor": {"type":"byteArray","value":[10]},
+                    "FireworkFade": {"type":"byteArray","value":[]},
+                    "FireworkFlicker": {"type":"byte","value":0},
+                    "FireworkTrail": {"type":"byte","value":0},
+                    "FireworkType": {"type":"byte","value":0}
+                  }
+                },
+                "customColor": {"type":"int","value":-8337633}
+              }
+            },
+            "request": -715
+          },
+          "ui 28": null,
+          "ui 29": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"bed":444,"ink_sac":439,"shield":380},
+      "state": {
+        "lastRequest": -269,
+        "window": {"id":8,"type":"inventory"},
+        "slots": {"ui 28":{"name":"bed","count":1,"metadata":14,"stackId":692,"request":-267},"ui 29":{"name":"ink_sac","count":1,"metadata":0,"stackId":694,"request":-269}},
+        "recipes": [
+          {
+            "id": 2691,
+            "name": "bed_dye_0_1",
+            "kind": "shapeless",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"bed","metadata":14,"count":1},{"type":"item","name":"ink_sac","count":1}],
+            "results": [{"name":"bed","count":1,"metadata":15,"stackId":0}],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2691,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -271,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2691,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [{"network_id":444,"count":1,"metadata":15,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":692}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":694}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-271},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019d04050c8315011301f80601000f000a000000000000000000000105010d001ce80a05010d001dec0a00013c00329d043b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -271,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":695,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940101009d04020d00021c1c00000000001d1d00000000003b0001000001ee0a000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":{"metadata":15,"name":"bed","count":1,"stackId":695,"request":-271},"ui 28":null,"ui 29":null}}
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"carrot":301,"carrot_on_a_stick":550,"fishing_rod":418,"shield":380},
+      "state": {
+        "lastRequest": -543,
+        "window": {"id":29,"type":"inventory"},
+        "slots": {
+          "ui 28": {"name":"fishing_rod","count":1,"metadata":0,"stackId":855,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-541},
+          "ui 31": {"name":"carrot","count":1,"metadata":0,"stackId":857,"request":-543}
+        },
+        "recipes": [
+          {
+            "id": 622,
+            "name": "carrot_on_a_stick",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"fishing_rod","count":1},{"type":"empty","count":0},{"type":"empty","count":0},{"type":"item","name":"carrot","count":1}],
+            "width": 2,
+            "height": 2,
+            "results": [{"name":"carrot_on_a_stick","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":622,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -545,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":622,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 550,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":855}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":31,"stack_id":857}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-545},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c108050cee04011301cc08010000001cffff010a000003060044616d616765000000000000000000000000000105010d001cae0d05010d001fb20d00013c0032c1083b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -545,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":31,"hotbar_slot":31,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":858,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c108020d00021c1c00000000001f1f00000000003b0001000001b40d000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"carrot_on_a_stick","count":1,"stackId":858,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-545},
+          "ui 28": null,
+          "ui 31": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in inventory",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"black_bundle":257,"bundle":260,"ink_sac":439,"shield":380},
+      "state": {
+        "lastRequest": -285,
+        "window": {"id":10,"type":"inventory"},
+        "slots": {
+          "ui 28": {"name":"bundle","count":1,"metadata":0,"stackId":704,"nbt":{"type":"compound","name":"","value":{"bundle_id":{"type":"int","value":2}}},"request":-283},
+          "ui 29": {"name":"ink_sac","count":1,"metadata":0,"stackId":706,"request":-285}
+        },
+        "recipes": [
+          {
+            "id": 2351,
+            "name": "bundle_dye_0",
+            "kind": "shulker_box",
+            "station": "crafting_table",
+            "ingredients": [{"type":"item","name":"bundle","count":1},{"type":"item","name":"ink_sac","count":1}],
+            "results": [{"name":"black_bundle","count":1,"metadata":0,"stackId":0}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2351,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -287,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2351,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 257,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"bundle_id":{"type":"int","value":2}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":28,"stack_id":704}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":29,"stack_id":706}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-287},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101bd04050caf120113018204010000001fffff010a000003090062756e646c655f6964020000000000000000000000000105010d001c800b05010d001d840b00013c0032bd043b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -287,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":707,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100bd04020d00021c1c00000000001d1d00000000003b0001000001860b000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"black_bundle","count":1,"stackId":707,"nbt":{"type":"compound","name":"","value":{"bundle_id":{"type":"int","value":2}}},"request":-287},
+          "ui 28": null,
+          "ui 29": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in workbench",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"banner":600,"black_wool":-554,"shield":380,"stick":345},
+      "state": {
+        "lastRequest": -457,
+        "window": {"id":24,"type":"workbench"},
+        "slots": {
+          "ui 32": {"name":"black_wool","count":1,"metadata":0,"stackId":799,"blockId":1558473812,"request":-445},
+          "ui 33": {"name":"black_wool","count":1,"metadata":0,"stackId":800,"blockId":1558473812,"request":-447},
+          "ui 34": {"name":"black_wool","count":1,"metadata":0,"stackId":801,"blockId":1558473812,"request":-449},
+          "ui 35": {"name":"black_wool","count":1,"metadata":0,"stackId":802,"blockId":1558473812,"request":-451},
+          "ui 36": {"name":"black_wool","count":1,"metadata":0,"stackId":803,"blockId":1558473812,"request":-453},
+          "ui 37": {"name":"black_wool","count":1,"metadata":0,"stackId":796,"blockId":1558473812,"request":-455},
+          "ui 39": {"name":"stick","count":1,"metadata":0,"stackId":798,"request":-457}
+        },
+        "recipes": [
+          {
+            "id": 63,
+            "name": "black_banner",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"item","name":"black_wool","count":1},
+              {"type":"empty","count":0},
+              {"type":"item","name":"stick","count":1},
+              {"type":"empty","count":0}
+            ],
+            "width": 3,
+            "height": 3,
+            "results": [{"name":"banner","count":1,"metadata":0,"stackId":0,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":63,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -459,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":63,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 600,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":799}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":800}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":801}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":35,"stack_id":802}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":803}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":37,"stack_id":796}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":39,"stack_id":798}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-459},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010195070a0c3f011301b009010000001affff010a000003040054797065000000000000000000000000000105010d0020be0c05010d0021c00c05010d0022c20c05010d0023c40c05010d0024c60c05010d0025b80c05010d0027bc0c00013c003295073b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -459,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":35,"hotbar_slot":35,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":36,"hotbar_slot":36,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":37,"hotbar_slot":37,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":39,"hotbar_slot":39,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":804,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940101009507020d0007202000000000002121000000000022220000000000232300000000002424000000000025250000000000272700000000003b0001000001c80c000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"banner","count":1,"stackId":804,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-459},
+          "ui 32": null,
+          "ui 33": null,
+          "ui 34": null,
+          "ui 35": null,
+          "ui 36": null,
+          "ui 37": null,
+          "ui 39": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in workbench",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"acacia_planks":-742,"iron_ingot":329,"shield":380},
+      "state": {
+        "lastRequest": -681,
+        "window": {"id":40,"type":"workbench"},
+        "slots": {
+          "ui 32": {"name":"acacia_planks","count":1,"metadata":0,"stackId":934,"blockId":-997433644,"request":-669},
+          "ui 33": {"name":"iron_ingot","count":1,"metadata":0,"stackId":933,"request":-671},
+          "ui 34": {"name":"acacia_planks","count":1,"metadata":0,"stackId":935,"blockId":-997433644,"request":-673},
+          "ui 35": {"name":"acacia_planks","count":1,"metadata":0,"stackId":936,"blockId":-997433644,"request":-675},
+          "ui 36": {"name":"acacia_planks","count":1,"metadata":0,"stackId":937,"blockId":-997433644,"request":-677},
+          "ui 37": {"name":"acacia_planks","count":1,"metadata":0,"stackId":938,"blockId":-997433644,"request":-679},
+          "ui 39": {"name":"acacia_planks","count":1,"metadata":0,"stackId":931,"blockId":-997433644,"request":-681}
+        },
+        "recipes": [
+          {
+            "id": 1009,
+            "name": "shield",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"item","name":"iron_ingot","count":1},
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"empty","count":0},
+              {"type":"tag","tag":"minecraft:planks","count":1},
+              {"type":"empty","count":0}
+            ],
+            "width": 3,
+            "height": 3,
+            "results": [{"name":"shield","count":1,"metadata":0,"stackId":0,"blockingTick":[0,0]}],
+            "priority": -1
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":1009,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -683,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":1009,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 380,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": [],
+                          "blocking_tick": [0,0]
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":934}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":933}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":935}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":35,"stack_id":936}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":937}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":37,"stack_id":938}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":39,"stack_id":931}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-683},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d50a0a0cf107011301f8050100000024ffff010a000003060044616d6167650000000000000000000000000000000000000000000105010d0020cc0e05010d0021ca0e05010d0022ce0e05010d0023d00e05010d0024d20e05010d0025d40e05010d0027c60e00013c0032d50a3b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -683,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":35,"hotbar_slot":35,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":36,"hotbar_slot":36,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":37,"hotbar_slot":37,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":39,"hotbar_slot":39,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":939,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d50a020d0007202000000000002121000000000022220000000000232300000000002424000000000025250000000000272700000000003b0001000001d60e000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 0,
+            "name": "shield",
+            "count": 1,
+            "stackId": 939,
+            "blockingTick": [0,0],
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},
+            "request": -683
+          },
+          "ui 32": null,
+          "ui 33": null,
+          "ui 34": null,
+          "ui 35": null,
+          "ui 36": null,
+          "ui 37": null,
+          "ui 39": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in workbench",
+      "recording": "1.21.50.7 reduced_book_shift_stack",
+      "items": {"cobblestone":4,"cobblestone_slab":-873,"shield":380},
+      "state": {
+        "lastRequest": -1813,
+        "window": {"id":3,"type":"workbench"},
+        "slots": {
+          "ui 32": {"name":"cobblestone","count":11,"metadata":0,"stackId":1668,"blockId":1741778478,"request":-1809},
+          "ui 33": {"name":"cobblestone","count":11,"metadata":0,"stackId":1669,"blockId":1741778478,"request":-1811},
+          "ui 34": {"name":"cobblestone","count":11,"metadata":0,"stackId":1667,"blockId":1741778478,"request":-1813}
+        },
+        "recipes": [
+          {
+            "id": 2730,
+            "name": "Painting_Cobblestone_recipeId",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"item","name":"cobblestone","metadata":0,"count":1},
+              {"type":"item","name":"cobblestone","metadata":0,"count":1},
+              {"type":"item","name":"cobblestone","metadata":0,"count":1}
+            ],
+            "width": 3,
+            "height": 1,
+            "results": [{"name":"cobblestone_slab","count":6,"metadata":0,"stackId":0,"blockId":-165143741}],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2730,"times":10}},{"action":"craftFromGrid","args":{"recipe":2730,"times":1}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1815,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2730,"times_crafted":10},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [{"network_id":-873,"count":6,"metadata":0,"block_runtime_id":-165143741,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":10,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":1668}},
+                  {"type_id":"consume","count":10,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":1669}},
+                  {"type_id":"consume","count":10,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":1667}},
+                  {
+                    "type_id": "place",
+                    "count": 60,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-1815},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -1817,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2730,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [{"network_id":-873,"count":6,"metadata":0,"block_runtime_id":-165143741,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":-1815}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":-1815}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":-1815}},
+                  {
+                    "type_id": "place",
+                    "count": 4,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-1817},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":-1815}
+                  },
+                  {
+                    "type_id": "place",
+                    "count": 2,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-1817},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102ad1c060caa150a1301d10d060000f992bf9d010a0000000000000000000001050a0d0020881a050a0d00218a1a050a0d0022861a013c3c0032ad1c0c00000000ffffffffb11c070caa15011301d10d060000f992bf9d010a000000000000000000000105010d0020ad1c05010d0021ad1c05010d0022ad1c01043c0032b11c0c0000ad1c01023c0032b11c0c00010000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1815,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":1,"item_stack_id":1668,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":1,"item_stack_id":1669,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":1,"item_stack_id":1667,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":60,"item_stack_id":1670,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -1817,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":1670,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":1,"hotbar_slot":1,"count":2,"item_stack_id":1671,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010200ad1c020d0003202001881a0000002121018a1a000000222201861a0000000c000100003c8c1a00000000b11c020d00032020000000000021210000000000222200000000000c00020000408c1a0000000101028e1a000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "inventory 0": {"metadata":0,"name":"cobblestone_slab","count":64,"stackId":1670,"blockId":-165143741,"request":-1817},
+          "inventory 1": {"metadata":0,"name":"cobblestone_slab","count":2,"stackId":1671,"blockId":-165143741,"request":-1817},
+          "ui 32": null,
+          "ui 33": null,
+          "ui 34": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in workbench",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"banner":600,"blue_wool":-563,"shield":380,"stick":345},
+      "state": {
+        "lastRequest": -497,
+        "window": {"id":26,"type":"workbench"},
+        "slots": {
+          "ui 32": {"name":"blue_wool","count":1,"metadata":0,"stackId":822,"blockId":1416924150,"request":-485},
+          "ui 33": {"name":"blue_wool","count":1,"metadata":0,"stackId":823,"blockId":1416924150,"request":-487},
+          "ui 34": {"name":"blue_wool","count":1,"metadata":0,"stackId":824,"blockId":1416924150,"request":-489},
+          "ui 35": {"name":"blue_wool","count":1,"metadata":0,"stackId":825,"blockId":1416924150,"request":-491},
+          "ui 36": {"name":"blue_wool","count":1,"metadata":0,"stackId":826,"blockId":1416924150,"request":-493},
+          "ui 37": {"name":"blue_wool","count":1,"metadata":0,"stackId":819,"blockId":1416924150,"request":-495},
+          "ui 39": {"name":"stick","count":1,"metadata":0,"stackId":821,"request":-497}
+        },
+        "recipes": [
+          {
+            "id": 73,
+            "name": "blue_banner",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"item","name":"blue_wool","count":1},
+              {"type":"empty","count":0},
+              {"type":"item","name":"stick","count":1},
+              {"type":"empty","count":0}
+            ],
+            "width": 3,
+            "height": 3,
+            "results": [{"name":"banner","count":1,"metadata":4,"stackId":0,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":73,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -499,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":73,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 600,
+                        "count": 1,
+                        "metadata": 4,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":822}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":823}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":824}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":35,"stack_id":825}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":826}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":37,"stack_id":819}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":39,"stack_id":821}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-499},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e5070a0c49011301b009010004001affff010a000003040054797065000000000000000000000000000105010d0020ec0c05010d0021ee0c05010d0022f00c05010d0023f20c05010d0024f40c05010d0025e60c05010d0027ea0c00013c0032e5073b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -499,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":35,"hotbar_slot":35,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":36,"hotbar_slot":36,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":37,"hotbar_slot":37,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":39,"hotbar_slot":39,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":827,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e507020d0007202000000000002121000000000022220000000000232300000000002424000000000025250000000000272700000000003b0001000001f60c000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":4,"name":"banner","count":1,"stackId":827,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-499},
+          "ui 32": null,
+          "ui 33": null,
+          "ui 34": null,
+          "ui 35": null,
+          "ui 36": null,
+          "ui 37": null,
+          "ui 39": null
+        }
+      }
+    },
+    {
+      "name": "craftFromGrid in workbench",
+      "recording": "1.21.50.7 reduced_book_cursor",
+      "items": {"arrow":325,"lingering_potion":595,"shield":380},
+      "state": {
+        "lastRequest": -751,
+        "window": {"id":47,"type":"workbench"},
+        "slots": {
+          "ui 32": {"name":"arrow","count":1,"metadata":0,"stackId":975,"request":-735},
+          "ui 33": {"name":"arrow","count":1,"metadata":0,"stackId":976,"request":-737},
+          "ui 34": {"name":"arrow","count":1,"metadata":0,"stackId":977,"request":-739},
+          "ui 35": {"name":"arrow","count":1,"metadata":0,"stackId":978,"request":-741},
+          "ui 36": {"name":"lingering_potion","count":1,"metadata":10,"stackId":974,"request":-743},
+          "ui 37": {"name":"arrow","count":1,"metadata":0,"stackId":979,"request":-745},
+          "ui 38": {"name":"arrow","count":1,"metadata":0,"stackId":980,"request":-747},
+          "ui 39": {"name":"arrow","count":1,"metadata":0,"stackId":981,"request":-749},
+          "ui 40": {"name":"arrow","count":1,"metadata":0,"stackId":972,"request":-751}
+        },
+        "recipes": [
+          {
+            "id": 2812,
+            "name": "weapon_arrow_recipe_10",
+            "kind": "shaped",
+            "station": "crafting_table",
+            "ingredients": [
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"lingering_potion","metadata":10,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1},
+              {"type":"item","name":"arrow","metadata":0,"count":1}
+            ],
+            "width": 3,
+            "height": 3,
+            "results": [{"name":"arrow","count":8,"metadata":11,"stackId":0}],
+            "priority": 50
+          }
+        ]
+      },
+      "actions": [{"action":"craftFromGrid","args":{"recipe":2812,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -753,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2812,"times_crafted":1},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [{"network_id":325,"count":8,"metadata":11,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":32,"stack_id":975}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":33,"stack_id":976}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":977}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":35,"stack_id":978}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":36,"stack_id":974}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":37,"stack_id":979}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":38,"stack_id":980}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":39,"stack_id":981}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"crafting_input"},"slot":40,"stack_id":972}},
+                  {
+                    "type_id": "take",
+                    "count": 8,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-753},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e10b0c0cfc150113018a0508000b000a000000000000000000000105010d00209e0f05010d0021a00f05010d0022a20f05010d0023a40f05010d00249c0f05010d0025a60f05010d0026a80f05010d0027aa0f05010d0028980f00083c0032e10b3b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -753,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"crafting_input"},
+                    "slots": [
+                      {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":34,"hotbar_slot":34,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":35,"hotbar_slot":35,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":36,"hotbar_slot":36,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":37,"hotbar_slot":37,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":38,"hotbar_slot":38,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":39,"hotbar_slot":39,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":40,"hotbar_slot":40,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":8,"item_stack_id":982,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e10b020d00092020000000000021210000000000222200000000002323000000000024240000000000252500000000002626000000000027270000000000282800000000003b0001000008ac0f000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":11,"name":"arrow","count":8,"stackId":982,"request":-753},
+          "ui 32": null,
+          "ui 33": null,
+          "ui 34": null,
+          "ui 35": null,
+          "ui 36": null,
+          "ui 37": null,
+          "ui 38": null,
+          "ui 39": null,
+          "ui 40": null
+        }
+      }
+    }
+  ]
+}

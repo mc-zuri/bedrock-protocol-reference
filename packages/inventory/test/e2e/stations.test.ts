@@ -94,9 +94,9 @@ class World {
   }
 
   private async countOnServer (name: string): Promise<number> {
-    const answer = this.server.line(/ has \d+ items? that match/, 5000)
+    const answer = this.server.line(/ has \d+ items? that match|no items to remove/, 5000)
     this.server.command(`clear ${PLAYER} ${name} -1 0`) // only counts them
-    return Number(/\d+/.exec(await answer)![0])
+    return Number(/ has (\d+) items?/.exec(await answer)?.[1] ?? 0)
   }
 }
 
@@ -164,6 +164,39 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.client.openInventory()
     await craft(w.client, 'honey_block')
     await w.check({ honey_block: 1, glass_bottle: 4 })
+  },
+  async 'crafting: a cake, in the grid and from the recipe book' (w) {
+    for (const grid of [true, false]) {
+      await w.empty()
+      for (let i = 0; i < 3; i++) await w.give('milk_bucket')
+      await w.give('sugar', 2)
+      await w.give('egg')
+      await w.give('wheat', 3)
+      await w.open('crafting_table')
+      await craft(w.client, 'cake', { grid })
+      await w.check({ cake: 1, bucket: 3 })
+    }
+  },
+  async 'crafting: a full inventory' (w) {
+    const { client } = w
+    await w.give('honey_bottle', 4)
+    await w.give('stone', 35 * 64)
+    await w.open('crafting_table')
+    await craft(client, 'honey_block', { grid: true })
+    // the block has the slot of the bottles, and the empty ones only have room in the grid
+    assert.equal(client.inventory.count('honey_block'), 1)
+    assert.deepEqual([w.at({ container: 'crafting_input', slot: 32 })].map(i => [i.name, i.count]), [['glass_bottle', 4]])
+    await w.check({ honey_block: 1, stone: 35 * 64, glass_bottle: 0 }) // closing drops them
+  },
+  async 'closing gives back what is on the cursor and in the slots' (w) {
+    const { client } = w
+    await w.give('diamond', 5)
+    await w.give('iron_sword')
+    await w.open('anvil')
+    await client.put('iron_sword', { container: 'anvil_input', slot: 1 })
+    await client.put('diamond', { container: 'anvil_material', slot: 2 }, 2)
+    await client.move(client.inventory.require('diamond', 3), CURSOR, 1)
+    await w.check({ diamond: 5, iron_sword: 1 })
   },
   async 'chest, barrel and shulker box' (w) {
     const { client } = w

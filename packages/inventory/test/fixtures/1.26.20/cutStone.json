@@ -1,0 +1,154 @@
+{
+  "version": "1.26.20",
+  "cases": [
+    {
+      "name": "cutStone in stonecutter",
+      "recording": "1.26.20.4 reduced_stations",
+      "items": {"cobblestone_slab":-873,"shield":387,"stone":1},
+      "state": {
+        "lastRequest": -47,
+        "window": {"id":3,"type":"stonecutter"},
+        "slots": {"ui 3":{"name":"stone","count":4,"metadata":0,"stackId":21,"blockId":-2144268767,"request":-47}},
+        "recipes": [
+          {
+            "id": 30,
+            "name": "stonecutter_cobblestone_slab_from_stone",
+            "kind": "shapeless",
+            "station": "stonecutter",
+            "ingredients": [{"type":"item","name":"stone","metadata":0,"count":1}],
+            "results": [{"name":"cobblestone_slab","count":2,"metadata":0,"stackId":0,"blockId":-165143741}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"cutStone","args":{"recipe":30,"times":4}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -49,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":30,"times_crafted":4},
+                  {"type_id":"consume","count":4,"source":{"slot_type":{"container_id":"stonecutter_input"},"slot":3,"stack_id":21}},
+                  {
+                    "type_id": "place",
+                    "count": 8,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-49},
+                    "destination": {"slot_type":{"container_id":"hotbar_and_inventory"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010161030c1e0405043500032a01083c0032610c00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -49,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"stonecutter_input"},
+                    "slots": [{"slot":3,"hotbar_slot":3,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"hotbar_and_inventory"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":8,"item_stack_id":22,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940101006102350001030300000000000c00010000082c000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":{"metadata":0,"name":"cobblestone_slab","count":8,"stackId":22,"blockId":-165143741,"request":-49},"ui 3":null}}
+    },
+    {
+      "name": "cutStone in stonecutter",
+      "recording": "1.26.20.4 reduced_stations",
+      "items": {"cobblestone":4,"shield":387,"stone":1},
+      "state": {
+        "lastRequest": -37,
+        "window": {"id":2,"type":"stonecutter"},
+        "slots": {"ui 3":{"name":"stone","count":4,"metadata":0,"stackId":18,"blockId":-2144268767,"request":-37}},
+        "recipes": [
+          {
+            "id": 29,
+            "name": "stonecutter_cobblestone_from_stone",
+            "kind": "shapeless",
+            "station": "stonecutter",
+            "ingredients": [{"type":"item","name":"stone","metadata":0,"count":1}],
+            "results": [{"name":"cobblestone","count":1,"metadata":0,"stackId":0,"blockId":1741778478}],
+            "priority": 0
+          }
+        ]
+      },
+      "actions": [{"action":"cutStone","args":{"recipe":29,"times":1,"to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -39,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":29,"times_crafted":1},
+                  {"type_id":"consume","count":1,"source":{"slot_type":{"container_id":"stonecutter_input"},"slot":3,"stack_id":18}},
+                  {
+                    "type_id": "take",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"creative_output"},"slot":50,"stack_id":-39},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301014d030c1d0105013500032400013c00324d3b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -39,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"stonecutter_input"},
+                    "slots": [{"slot":3,"hotbar_slot":3,"count":3,"item_stack_id":18,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":19,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940101004d02350001030303240000003b000100000126000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {"metadata":0,"name":"cobblestone","count":1,"stackId":19,"blockId":1741778478,"request":-39},
+          "ui 3": {"name":"stone","count":3,"metadata":0,"stackId":18,"blockId":-2144268767,"request":-39}
+        }
+      }
+    }
+  ]
+}

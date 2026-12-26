@@ -1,0 +1,1697 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "closeScreen in anvil",
+      "recording": "1.26.51.1 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":30,"type":"anvil"},
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":2243,"blockId":1921718966,"request":-2475},
+          "inventory 1": {"name":"oak_planks","count":3,"metadata":0,"stackId":2242,"blockId":1921718966,"request":-2477}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":30,"window_type":"none","server":false},"hex":"2f1ef700"},
+        {"from":"server","name":"container_close","params":{"window_id":30,"window_type":"none","server":false},"hex":"2f1ef700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":1,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 1,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000030001000000050001000000b6b5ac94070a0000000000000000000000000000000000000001000001050003000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050004000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"inventory 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in beacon",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":84,"type":"beacon"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":84,"window_type":"none","server":false},"hex":"2f54f700"},
+        {"from":"server","name":"container_close","params":{"window_id":84,"window_type":"none","server":false},"hex":"2f54f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in blast_furnace",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":60,"type":"blast_furnace"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2459,"request":-2825}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":60,"window_type":"none","server":false},"hex":"2f3cf700"},
+        {"from":"server","name":"container_close","params":{"window_id":60,"window_type":"none","server":false},"hex":"2f3cf700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in brewing_stand",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":72,"type":"brewing_stand"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":72,"window_type":"none","server":false},"hex":"2f48f700"},
+        {"from":"server","name":"container_close","params":{"window_id":72,"window_type":"none","server":false},"hex":"2f48f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in cartography",
+      "recording": "1.26.50.4 reduced_stations",
+      "items": {"paper":389,"shield":358},
+      "state": {"window":{"id":4,"type":"cartography"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"},
+        {"from":"server","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"},
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {
+                    "network_id": 389,
+                    "count": 4,
+                    "metadata": 0,
+                    "has_stack_id": true,
+                    "stack_id": 27,
+                    "block_runtime_id": 0,
+                    "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+                  }
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 1,
+                  "old_item": {"network_id":389,"count":4,"metadata":0,"has_stack_id":false,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000020001000000000000000000000085010400000136000a0000000000000000000003000001850104000000000a000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":389,"count":4,"metadata":0,"has_stack_id":true,"stack_id":27,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002485010400000136000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":{"name":"paper","count":4,"metadata":0,"stackId":27}},"window":null}
+    },
+    {
+      "name": "closeScreen in container",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"window":{"id":89,"type":"container"},"slots":{"open 0":{"name":"oak_planks","count":1,"metadata":0,"stackId":2545,"blockId":1921718966}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":89,"window_type":"none","server":false},"hex":"2f59f700"},
+        {"from":"server","name":"container_close","params":{"window_id":89,"window_type":"none","server":false},"hex":"2f59f700"}
+      ],
+      "after": {"slots":{"open 0":null},"window":null}
+    },
+    {
+      "name": "closeScreen in crafter",
+      "recording": "1.26.51.1 containers_crafter",
+      "items": {"diamond":306,"shield":358},
+      "state": {"window":{"id":2,"type":"crafter"},"slots":{"open 8":{"name":"diamond","count":1,"metadata":0,"stackId":903}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"},
+        {"from":"server","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"}
+      ],
+      "after": {"slots":{"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dispenser",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":9,"type":"dispenser"},
+        "slots": {
+          "open 8": {"name":"oak_planks","count":1,"metadata":0,"stackId":2602,"blockId":1921718966},
+          "inventory 0": {"name":"oak_planks","count":3,"metadata":0,"stackId":2601,"blockId":1921718966,"request":-3119}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":9,"window_type":"none","server":false},"hex":"2f09f700"},
+        {"from":"server","name":"container_close","params":{"window_id":9,"window_type":"none","server":false},"hex":"2f09f700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000020001000000050003000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050003000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.26.51.1 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":15,"type":"dropper"},
+        "slots": {
+          "open 8": {"name":"oak_planks","count":1,"metadata":0,"stackId":2488,"blockId":1921718966},
+          "inventory 0": {"name":"oak_planks","count":3,"metadata":0,"stackId":2487,"blockId":1921718966,"request":-2989}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":15,"window_type":"none","server":false},"hex":"2f0ff700"},
+        {"from":"server","name":"container_close","params":{"window_id":15,"window_type":"none","server":false},"hex":"2f0ff700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000020001000000050003000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050003000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in enchantment",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":79,"type":"enchantment"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":79,"window_type":"none","server":false},"hex":"2f4ff700"},
+        {"from":"server","name":"container_close","params":{"window_id":79,"window_type":"none","server":false},"hex":"2f4ff700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in furnace",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":54,"type":"furnace"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2441,"request":-2789}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":54,"window_type":"none","server":false},"hex":"2f36f700"},
+        {"from":"server","name":"container_close","params":{"window_id":54,"window_type":"none","server":false},"hex":"2f36f700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in grindstone",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":36,"type":"grindstone"},
+        "slots": {
+          "inventory 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":2391,"blockId":1921718966,"request":-2677},
+          "inventory 1": {"name":"oak_planks","count":3,"metadata":0,"stackId":2390,"blockId":1921718966,"request":-2679}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":36,"window_type":"none","server":false},"hex":"2f24f700"},
+        {"from":"server","name":"container_close","params":{"window_id":36,"window_type":"none","server":false},"hex":"2f24f700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":1,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 1,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000030001000000050001000000b6b5ac94070a0000000000000000000000000000000000000001000001050003000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050004000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"inventory 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in hopper",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":3,"type":"hopper"},
+        "slots": {
+          "open 4": {"name":"oak_planks","count":1,"metadata":0,"stackId":2584,"blockId":1921718966},
+          "inventory 0": {"name":"oak_planks","count":3,"metadata":0,"stackId":2583,"blockId":1921718966,"request":-3083}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":3,"window_type":"none","server":false},"hex":"2f03f700"},
+        {"from":"server","name":"container_close","params":{"window_id":3,"window_type":"none","server":false},"hex":"2f03f700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000020001000000050003000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050003000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"open 4":null},"window":null}
+    },
+    {
+      "name": "closeScreen in inventory",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"shield":358},
+      "state": {"window":{"id":11,"type":"inventory"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":11,"window_type":"none","server":false},"hex":"2f0bf700"},
+        {"from":"server","name":"container_close","params":{"window_id":11,"window_type":"none","server":false},"hex":"2f0bf700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in loom",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":42,"type":"loom"},
+        "slots": {
+          "inventory 9": {"name":"oak_planks","count":1,"metadata":0,"stackId":2409,"blockId":1921718966,"request":-2713},
+          "inventory 0": {"name":"oak_planks","count":3,"metadata":0,"stackId":2408,"blockId":1921718966,"request":-2715}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":42,"window_type":"none","server":false},"hex":"2f2af700"},
+        {"from":"server","name":"container_close","params":{"window_id":42,"window_type":"none","server":false},"hex":"2f2af700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 9,
+                  "old_item": {"network_id":5,"count":1,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000030001000000050003000000b6b5ac94070a0000000000000000000000000000000000000001000009050001000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050004000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"inventory 9":null},"window":null}
+    },
+    {
+      "name": "closeScreen in smithing_table",
+      "recording": "1.26.51.1 reduced_slots",
+      "items": {"shield":358},
+      "state": {"window":{"id":51,"type":"smithing_table"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":51,"window_type":"none","server":false},"hex":"2f33f700"},
+        {"from":"server","name":"container_close","params":{"window_id":51,"window_type":"none","server":false},"hex":"2f33f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in smoker",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"coal":304,"shield":358},
+      "state": {"window":{"id":66,"type":"smoker"},"slots":{"open 1":{"name":"coal","count":1,"metadata":0,"stackId":2477,"request":-2861}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":66,"window_type":"none","server":false},"hex":"2f42f700"},
+        {"from":"server","name":"container_close","params":{"window_id":66,"window_type":"none","server":false},"hex":"2f42f700"}
+      ],
+      "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in stonecutter",
+      "recording": "1.26.50.4 reduced_slots",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":20,"type":"stonecutter"},
+        "slots": {
+          "inventory 35": {"name":"oak_planks","count":1,"metadata":0,"stackId":2347,"blockId":1921718966,"request":-2575},
+          "inventory 0": {"name":"oak_planks","count":3,"metadata":0,"stackId":2346,"blockId":1921718966,"request":-2577}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":20,"window_type":"none","server":false},"hex":"2f14f700"},
+        {"from":"server","name":"container_close","params":{"window_id":20,"window_type":"none","server":false},"hex":"2f14f700"},
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"ui","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "327c0000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": [
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 0,
+                  "old_item": {"network_id":5,"count":3,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "container",
+                  "window_id": 0,
+                  "slot": 35,
+                  "old_item": {"network_id":5,"count":1,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "new_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+                },
+                {
+                  "source_type": "creative",
+                  "slot": 0,
+                  "old_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+                  "new_item": {"network_id":5,"count":4,"metadata":0,"has_stack_id":false,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+                }
+              ]
+            }
+          },
+          "hex": "1e000000030001000000050003000000b6b5ac94070a0000000000000000000000000000000000000001000023050001000000b6b5ac94070a000000000000000000000000000000000000030000000000000000000000050004000000b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "31002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "3178050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+              {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+            ],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317c3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null,"inventory 35":null},"window":null}
+    },
+    {
+      "name": "closeScreen in workbench",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"shield":358},
+      "state": {"window":{"id":4,"type":"workbench"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"},
+        {"from":"server","name":"container_close","params":{"window_id":4,"window_type":"none","server":false},"hex":"2f04f700"}
+      ],
+      "after": {"window":null}
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "version": "1.16.210",
+  "cases": [
+    {
+      "name": "select",
+      "recording": "1.16.210.5 reduced_book_select",
+      "items": {"cobblestone":4,"shield":355},
+      "state": {"entityId":"4n"},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {"from":"client","name":"mob_equipment","params":{"runtime_entity_id":"4n","item":{"network_id":0},"slot":0,"selected_slot":0,"window_id":"inventory"},"hex":"1f0400000000"},
+        {
+          "from": "server",
+          "name": "inventory_transaction",
+          "params": {
+            "transaction": {
+              "legacy": {"legacy_request_id":0},
+              "transaction_type": "normal",
+              "actions": {
+                "network_ids": true,
+                "actions": [
+                  {
+                    "source_type": "creative",
+                    "slot": 1,
+                    "old_item": {"network_id":4,"auxiliary_value":3,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+                    "new_item": {"network_id":0},
+                    "new_item_stack_id": 0
+                  },
+                  {
+                    "source_type": "container",
+                    "inventory_id": 0,
+                    "slot": 0,
+                    "old_item": {"network_id":0},
+                    "new_item": {"network_id":4,"auxiliary_value":3,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+                    "new_item_stack_id": 991
+                  }
+                ]
+              }
+            }
+          },
+          "hex": "1e000001020301080600000000000000000000080600000000be0f"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "inventory",
+            "input": [
+              {"stack_id":991,"item":{"network_id":4,"auxiliary_value":3,"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}}
+            ]
+          },
+          "hex": "310024be0f08060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "armor",
+            "input": [{"stack_id":0,"item":{"network_id":0}},{"stack_id":0,"item":{"network_id":0}},{"stack_id":0,"item":{"network_id":0}},{"stack_id":0,"item":{"network_id":0}}]
+          },
+          "hex": "3178040000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "ui",
+            "input": [
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}},
+              {"stack_id":0,"item":{"network_id":0}}
+            ]
+          },
+          "hex": "317c3500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {"from":"server","name":"inventory_content","params":{"window_id":"offhand","input":[{"stack_id":0,"item":{"network_id":0}}]},"hex":"3177010000"}
+      ],
+      "after": {"slots":{"inventory 0":{"name":"cobblestone","count":3,"metadata":0,"stackId":991}}}
+    },
+    {
+      "name": "select",
+      "recording": "1.16.210.5 reduced_book_auto",
+      "items": {"fishing_rod":390,"shield":355},
+      "state": {
+        "entityId": "1n",
+        "slots": {"inventory 0":{"name":"fishing_rod","count":1,"metadata":0,"stackId":128,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}}}
+      },
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {
+              "network_id": 390,
+              "auxiliary_value": 1,
+              "has_nbt": true,
+              "nbt": {"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}},
+              "can_place_on": [],
+              "can_destroy": []
+            },
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f018c0602ffff010a00030644616d61676500000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in workbench",
+      "recording": "1.16.210.5 reduced_book_auto",
+      "items": {"bookshelf":47,"shield":355},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"metadata":0,"name":"bookshelf","count":1,"stackId":5,"request":-3}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":47,"auxiliary_value":1,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f015e0200000000000000"
+        }
+      ],
+      "after": {}
+    }
+  ]
+}

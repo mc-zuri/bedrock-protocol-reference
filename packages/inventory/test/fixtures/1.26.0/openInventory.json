@@ -1,0 +1,30 @@
+{
+  "version": "1.26.0",
+  "cases": [
+    {
+      "name": "openInventory",
+      "recording": "1.26.0.2 reduced_book_auto",
+      "items": {"shield":387},
+      "state": {"entityId":"1n"},
+      "actions": [{"action":"openInventory","args":{}}],
+      "packets": [
+        {"from":"client","name":"interact","params":{"action_id":"open_inventory","target_entity_id":"1n","has_position":false},"hex":"21060100"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"inventory","coordinates":{"x":0,"y":-59,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e02ff00c5ffffff0f0001"
+        }
+      ],
+      "after": {"window":{"id":2,"type":"inventory"}}
+    },
+    {
+      "name": "openInventory",
+      "recording": "1.26.3.1 reduced_book_auto_all",
+      "items": {"shield":387},
+      "state": {"entityId":"2n"},
+      "actions": [{"action":"openInventory","args":{}}],
+      "packets": [{"from":"client","name":"interact","params":{"action_id":"open_inventory","target_entity_id":"2n","has_position":false},"hex":"21060200"}]
+    }
+  ]
+}

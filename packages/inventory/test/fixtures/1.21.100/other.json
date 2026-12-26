@@ -1,0 +1,390 @@
+{
+  "version": "1.21.100",
+  "cases": [
+    {
+      "name": "item_stack_request in dropper",
+      "recording": "1.21.101.1 reduced_stations",
+      "note": "dragging puts items back on the cursor",
+      "items": {"oak_planks":5,"shield":380},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3465,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-3463},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-3463}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -3467,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 64,
+                    "source": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":-3465},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-3465}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -3469,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 32,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":-3467},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":1,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010391360101400700008d363b00008d3600ffffffff95360101403b00009136070000913600ffffffff993601012007000095360700010000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":64,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a400000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":22,"slot":0,"container":{"container_id":"anvil_input"},"storage_item":{"network_id":0},"item":{"network_id":0}},
+          "hex": "32160000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":64,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a400000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":32,"metadata":0,"has_stack_id":1,"stack_id":2766,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216010000000a200000019c2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":32,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a200000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3465,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":2765,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -3467,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":2765,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -3469,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":32,"item_stack_id":2765,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":1,"hotbar_slot":1,"count":32,"item_stack_id":2766,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010300913602070001000000000000003b00010000409a2b000000009536023b0001000000000000000700010000409a2b000000009936010700020000209a2b0000000101209c2b000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":32,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a200000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":32,"metadata":0,"has_stack_id":1,"stack_id":2766,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216010000000a200000019c2becead8a80e0a00000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "item_stack_request in dropper",
+      "recording": "1.21.101.1 reduced_stations",
+      "note": "dragging puts items back on the cursor",
+      "items": {"oak_planks":5,"shield":380},
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3471,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 11,
+                    "source": {"slot_type":{"container_id":"container"},"slot":0,"stack_id":2765},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":2,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -3473,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 10,
+                    "source": {"slot_type":{"container_id":"container"},"slot":1,"stack_id":2766},
+                    "destination": {"slot_type":{"container_id":"container"},"slot":2,"stack_id":-3471}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -3475,
+                "actions": [
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":{"container_id":"container"},"slot":1,"stack_id":-3473},
+                    "destination": {"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":0}
+                  }
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301039d3601010b0700009a2b0700020000ffffffffa13601010a0700019c2b0700029d3600ffffffffa536010101070001a1363b00000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 2,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":11,"metadata":0,"has_stack_id":1,"stack_id":2767,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216020000000a0b0000019e2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a150000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 2,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2767,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216020000000a150000019e2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":22,"metadata":0,"has_stack_id":1,"stack_id":2766,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216010000000a160000019c2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2766,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216010000000a150000019c2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3471,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [
+                      {"slot":0,"hotbar_slot":0,"count":21,"item_stack_id":2765,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":2,"hotbar_slot":2,"count":11,"item_stack_id":2767,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -3473,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [
+                      {"slot":1,"hotbar_slot":1,"count":22,"item_stack_id":2766,"custom_name":"","filtered_custom_name":"","durability_correction":0},
+                      {"slot":2,"hotbar_slot":2,"count":21,"item_stack_id":2767,"custom_name":"","filtered_custom_name":"","durability_correction":0}
+                    ]
+                  }
+                ]
+              },
+              {
+                "status": "ok",
+                "request_id": -3475,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"container"},
+                    "slots": [{"slot":1,"hotbar_slot":1,"count":21,"item_stack_id":2766,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  },
+                  {
+                    "slot_type": {"container_id":"cursor"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2768,"custom_name":"","filtered_custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "940103009d36010700020000159a2b00000002020b9e2b00000000a136010700020101169c2b0000000202159e2b00000000a536020700010101159c2b0000003b0001000001a02b000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 0,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2765,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216000000000a150000019a2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 1,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2766,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216010000000a150000019c2becead8a80e0a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 22,
+            "slot": 2,
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0},
+            "item": {"network_id":5,"count":21,"metadata":0,"has_stack_id":1,"stack_id":2767,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3216020000000a150000019e2becead8a80e0a00000000000000000000"
+        }
+      ]
+    }
+  ]
+}

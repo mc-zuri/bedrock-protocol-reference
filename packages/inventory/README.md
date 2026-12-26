@@ -61,20 +61,42 @@ All limits are in ticks, so with a `ManualClock` a test waits for nothing.
 
 ## Tests
 
-- `test/versions/scenarios.test.ts`: from the state that the vanilla client was in, an action gives the packet that it sent, to
-  the byte. `test/scenarios` has a state, an action and a packet for each form of each version. `node scripts/scenarios.ts
-  <recordings>` makes them: it plays whole recordings of bedrock-observer through the handlers, compares every packet, and
-  prints which ones differ and why.
-- `test/versions/packets.test.ts` reads recorded requests and responses, and writes each request again: it has to be the same
-  bytes. `node scripts/fixtures.ts` makes `test/fixtures`.
-- `test/versions/writable.test.ts` writes every other packet on every version, and reads it back.
-- `test/handlers` gives each handler a state and a packet. `test/client.test.ts` checks the order of requests, refusals
-  and limits against a fake server, with a `ManualClock`.
-- `test/e2e` uses every screen on real servers, and asks the server what the player has afterwards. A server runs in
-  its own folder with a world of its own; its `server.properties` is put back.
+`test/fixtures/<version>/<action>.json` has cases of the vanilla client. Each one is a whole exchange:
+
+| | |
+| --- | --- |
+| `state` | The least that the client has to know: slots, the open screen, recipes |
+| `actions` | What is done, with its arguments. Usually one; the vanilla client can put several requests into a packet |
+| `packets` | The client's packet, and what the server says to it. Each one twice: `params`, as minecraft-data reads it, and `hex` |
+| `after` | What has changed in the state; `null` is an empty slot or a closed screen |
+| `recording` | The build and the scenario of bedrock-observer that it is from |
+
+`test/versions/cases.test.ts` makes two checks of them:
+
+- **Packets:** the hex still reads as `params`, and writes back to the same hex. A change of minecraft-data shows here, also one
+  that only gives a field another name or value.
+- **Scenario:** from `state`, `actions` make the client's packet to the byte, and the server's packets lead to `after`.
+
+A case with a `note` and without `actions` is something that this client does not do. Only its packets are checked.
+
+The other tests: `test/versions/writable.test.ts` writes every other packet on every version. `test/handlers` gives a handler a
+state and a packet. `test/client.test.ts` has the order of requests, refusals and limits. `test/e2e` uses every screen on real servers.
+
+### Import recordings
+
+```sh
+npm run import -w packages/inventory -- <recording or folder>...              # adds the forms that are missing
+npm run import -w packages/inventory -- --version 1.26.70 <recording>...      # of one version only
+npm run import -w packages/inventory -- --replace <recording or folder>...    # starts from none
+```
+
+It takes `*.proxy.bin` of bedrock-observer, reads the version from the file, and plays it: every packet of the vanilla client is
+compared with the one that this client makes, and what differs is printed with the reason, if it is known. From all of them it keeps the
+fewest cases that have every form, and leaves out of their state what they do not need. `--replace` is for a change of the
+format, or of names in minecraft-data; without it, cases that are there stay as they are.
 
 ## What differs from the vanilla client
 
 - It sends a request when the one before it has been answered. The vanilla client may send several at once.
-- It does not make items whose recipe only the game knows: fireworks, maps, decorated pots, banner copies.
+- It makes items whose recipe only the game knows (kind `multi`) only with another recipe that makes the same.
 - It has no bundles, and it sends no `mine_block`.

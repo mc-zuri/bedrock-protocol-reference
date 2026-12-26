@@ -1,0 +1,101 @@
+{
+  "version": "1.19.50",
+  "cases": [
+    {
+      "name": "applyPattern in loom",
+      "recording": "1.19.50.2 reduced_loom",
+      "items": {"banner":567,"red_dye":396,"shield":355},
+      "state": {
+        "lastRequest": -3815,
+        "window": {"id":2,"type":"loom"},
+        "slots": {"ui 9":{"name":"banner","count":1,"metadata":15,"stackId":2895,"request":-3811},"ui 10":{"name":"red_dye","count":1,"metadata":0,"stackId":2897,"request":-3815}}
+      },
+      "actions": [{"action":"applyPattern","args":{"pattern":"bo","to":{"container":"cursor","slot":0}}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -3817,
+                "actions": [
+                  {"type_id":"craft_loom_request","pattern":"bo"},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 567,
+                        "count": 1,
+                        "metadata": 15,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Patterns": {"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"loom_input","slot":9,"stack_id":2895}},
+                  {"type_id":"consume","count":1,"source":{"slot_type":"loom_dye","slot":10,"stack_id":2897}},
+                  {"type_id":"take","count":1,"source":{"slot_type":"creative_output","slot":50,"stack_id":-3817},"destination":{"slot_type":"cursor","slot":0,"stack_id":0}}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d13b051102626f1301ee0801000f003affff010a00000908005061747465726e730a01000000030500436f6c6f72010000000807005061747465726e0200626f0000000000000000000001050129099e2d05012a0aa22d00013c32d13b3b000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -3817,
+                "containers": [
+                  {"slot_type":"loom_input","slots":[{"slot":9,"hotbar_slot":9,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"loom_dye","slots":[{"slot":10,"hotbar_slot":10,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2898,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d13b0329010909000000002a010a0a000000003b01000001a42d0000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 0": {
+            "metadata": 15,
+            "name": "banner",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {"Patterns":{"type":"list","value":{"type":"compound","value":[{"Color":{"type":"int","value":1},"Pattern":{"type":"string","value":"bo"}}]}}}
+            },
+            "stackId": 2898,
+            "request": -3817
+          },
+          "ui 10": null,
+          "ui 9": null
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // What is in each slot.
 import { shortName, type Item } from './items.ts'
-import { int, root } from '@bedrock-reference/core/nbt'
+import { compound, compoundIn, int, root, string } from '@bedrock-reference/core/nbt'
 import type { ContainerName } from '@bedrock-reference/core'
 import type { Response } from './requests.ts'
 
@@ -85,13 +85,17 @@ export class Inventory {
     }
   }
 
-  /** Takes over the counts and the stack ids of the server's answer, except where a later request has changed the slot. */
+  /** Takes over the counts, the stack ids, the damage and the names of the server's answer, except where a later request has changed the slot. */
   confirm ({ id, slots }: Response): void {
-    for (const { container, slot, count, stackId, durability } of slots) {
+    for (const { container, slot, count, stackId, name, durability } of slots) {
       const at = slotKey({ container, slot })
       const item = this.slots.get(at)
       if (!item || (item.stackId < 0 && item.stackId !== id)) continue
-      this.apply([[at, count === 0 ? undefined : { ...item, count, stackId, request: id, ...(durability && { nbt: root({ ...item.nbt?.value, Damage: int(durability) }) }) }]])
+      const tags = {
+        ...(durability && { Damage: int(durability) }),
+        ...(name && { display: compound({ ...compoundIn(item.nbt?.value['display']), Name: string(name) }) })
+      }
+      this.apply([[at, count === 0 ? undefined : { ...item, count, stackId, request: id, ...(Object.keys(tags).length && { nbt: root({ ...item.nbt?.value, ...tags }) }) }]])
     }
   }
 }

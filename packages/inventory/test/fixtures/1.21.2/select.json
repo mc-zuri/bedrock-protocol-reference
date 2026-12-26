@@ -1,0 +1,92 @@
+{
+  "version": "1.21.2",
+  "cases": [
+    {
+      "name": "select",
+      "recording": "1.21.2.2 reduced_book_auto",
+      "items": {"shield":362},
+      "state": {"entityId":"1n"},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {"from":"client","name":"mob_equipment","params":{"runtime_entity_id":"1n","item":{"network_id":0},"slot":0,"selected_slot":0,"window_id":"inventory"},"hex":"1f0100000000"}
+      ],
+      "after": {}
+    },
+    {
+      "name": "select",
+      "recording": "1.21.2.2 reduced_book_auto",
+      "items": {"cobblestone":4,"shield":362},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"name":"cobblestone","count":3,"metadata":0,"stackId":5,"blockId":1741778478}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":4,"count":3,"metadata":0,"has_stack_id":0,"block_runtime_id":1741778478,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f010803000000dcb88bfd0c0a00000000000000000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in workbench",
+      "recording": "1.21.2.2 reduced_book_auto",
+      "items": {"bed":426,"shield":362},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"metadata":15,"name":"bed","count":1,"stackId":11,"request":-7}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":426,"count":1,"metadata":15,"has_stack_id":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f01d40601000f00000a00000000000000000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in workbench",
+      "recording": "1.21.2.2 reduced_book_auto",
+      "items": {"banner":583,"shield":362},
+      "state": {
+        "entityId": "1n",
+        "slots": {"inventory 0":{"metadata":0,"name":"banner","count":1,"stackId":110,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-49}}
+      },
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {
+              "network_id": 583,
+              "count": 1,
+              "metadata": 0,
+              "has_stack_id": 0,
+              "block_runtime_id": 0,
+              "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},"can_place_on":[],"can_destroy":[]}
+            },
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f018e0901000000001affff010a00000304005479706500000000000000000000000000000000"
+        }
+      ],
+      "after": {}
+    }
+  ]
+}

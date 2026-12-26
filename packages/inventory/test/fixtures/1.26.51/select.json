@@ -1,0 +1,103 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "select",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"shield":358},
+      "state": {"entityId":"1n"},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f010000000000000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in inventory",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"acacia_button":-140,"shield":358},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"metadata":0,"name":"acacia_button","count":1,"stackId":3,"blockId":152215376,"request":-3}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":-140,"count":1,"metadata":0,"has_stack_id":false,"block_runtime_id":152215376,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f0174ff01000000d0beca480a00000000000000000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in workbench",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"bed":421,"shield":358},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"metadata":15,"name":"bed","count":1,"stackId":11,"request":-7}}},
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {"network_id":421,"count":1,"metadata":15,"has_stack_id":false,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f01a50101000f00000a00000000000000000000000000"
+        }
+      ],
+      "after": {}
+    },
+    {
+      "name": "select in workbench",
+      "recording": "1.26.50.4 reduced_book_auto",
+      "items": {"banner":577,"shield":358},
+      "state": {
+        "entityId": "1n",
+        "slots": {"inventory 0":{"metadata":0,"name":"banner","count":1,"stackId":56,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-29}}
+      },
+      "actions": [{"action":"select","args":{"slot":0}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "mob_equipment",
+          "params": {
+            "runtime_entity_id": "1n",
+            "item": {
+              "network_id": 577,
+              "count": 1,
+              "metadata": 0,
+              "has_stack_id": false,
+              "block_runtime_id": 0,
+              "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},"can_place_on":[],"can_destroy":[]}
+            },
+            "slot": 0,
+            "selected_slot": 0,
+            "window_id": "inventory"
+          },
+          "hex": "1f01410201000000001affff010a00000304005479706500000000000000000000000000000000"
+        }
+      ],
+      "after": {}
+    }
+  ]
+}

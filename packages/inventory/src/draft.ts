@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { CREATED, emptySlots, OWN, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
 import type { Item, ItemLike } from './items.ts'
-import type { Action, Cause, Request, SlotRef } from './requests.ts'
+import type { Action, Cause, Request, Response, SlotRef } from './requests.ts'
 import type { Context, State } from './state.ts'
 
 /** One request: every action changes the draft's slots, so that the next ones name the stacks as the server will. */
@@ -100,8 +100,11 @@ export class Draft {
     return this
   }
 
-  /** Puts the first result of the craft into `to` and the others into the player's slots; the recipe book starts with the last. */
-  output (to?: Place, { lastFirst = false } = {}): this {
+  /**
+   * Puts the first result of the craft into `to` and the others into the player's slots; the recipe book starts with the last.
+   * `first` is a slot that is filled before them. What the player has no room for goes into an empty one of `spare`.
+   */
+  output (to?: Place, { lastFirst = false, first, spare = [] }: { lastFirst?: boolean, first?: Place | undefined, spare?: Place[] } = {}): this {
     const results = [...this.results.entries()]
     for (const [index, told] of lastFirst ? results.reverse() : results) {
       // from 1.26.40 a recipe says the state of a block as its metadata: a dispenser is 3, and 0 in a slot
@@ -113,12 +116,14 @@ export class Draft {
           stack = Math.min(left, size)
           if (results.length > 1) this.actions.push({ type: 'create', result: index })
         }
-        const place = (index === 0 && to) || this.roomFor(result)
+        const place = (index === 0 && to) || this.roomFor(result, first) || spare.find(cell => !this.at(cell))
+        if (!place) throw new Error('The inventory is full')
         const count = place === to ? stack : Math.min(stack, size - (this.at(place)?.count ?? 0))
-        // the client names the player's slots so in every craft; the server answers for each name that a request uses
-        const destination = this.ref(OWN.test(place.container) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
+        // Into a hotbar slot that is asked for: what the number keys do. All others of the player's slots have one name in a craft.
+        const key = place === to && place.container === 'hotbar'
+        const destination = this.ref(!key && OWN.test(place.container) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
         this.change(place, { metadata: 0, ...result, count: count + (this.at(place)?.count ?? 0), stackId: 0 })
-        this.actions.push({ type: place.container === 'cursor' ? 'take' : 'place', count, source: { ...CREATED, stackId: this.id }, destination })
+        this.actions.push({ type: key || place.container === 'cursor' ? 'take' : 'place', count, source: { ...CREATED, stackId: this.id }, destination })
         left -= count
         stack -= count
       }
@@ -126,12 +131,29 @@ export class Draft {
     return this
   }
 
-  /** A slot with the same item that is not full, or an empty one. */
-  private roomFor (item: ItemLike): Place {
-    const same = (i: Item) => i.name === item.name && i.metadata === (item.metadata ?? 0) && isDeepStrictEqual(i.nbt, item.nbt) && i.count < this.context.items.stackSize(item.name)
-    const [stack] = this.own(same)
-    const place = stack?.place ?? emptySlots(this.at)[0]
-    if (!place) throw new Error('The inventory is full')
-    return place
+  /** Moves a stack into the player's slots, and drops what they have no room for. */
+  putBack (from: Place): this {
+    for (let item = this.at(from); item; item = this.at(from)) {
+      const place = this.roomFor(item)
+      if (!place) return this.drop(from)
+      this.move(from, { container: 'hotbar_and_inventory', slot: place.slot }, Math.min(item.count, this.context.items.stackSize(item.name) - (this.at(place)?.count ?? 0)))
+    }
+    return this
   }
+
+  /** A slot with the same item that is not full, or an empty one. */
+  private roomFor (item: ItemLike, first?: Place): Place | undefined {
+    const same = (i: Item) => i.name === item.name && i.metadata === (item.metadata ?? 0) && isDeepStrictEqual(i.nbt?.value ?? {}, item.nbt?.value ?? {}) && i.count < this.context.items.stackSize(item.name)
+    const held = first && this.at(first)
+    if (first && (!held || same(held))) return first
+    const [stack] = this.own(same)
+    return stack?.place ?? emptySlots(this.at)[0]
+  }
+}
+
+/** Takes over what a request has done, once the server has answered. One that is refused, or accepted without a slot, has done nothing. */
+export function accept ({ inventory }: State, { changes }: Draft, response: Response): void {
+  if (response.status !== 0 || !response.slots.length) return
+  inventory.apply(changes)
+  inventory.confirm(response)
 }

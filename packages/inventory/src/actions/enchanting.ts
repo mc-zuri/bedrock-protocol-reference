@@ -10,10 +10,7 @@ export const enchantItem: Build<{ offer: number }> = (draft, { offer }) => {
   const input = draft.need(ENCHANTING.input)
   const { ench: before, ...tags } = tagsOf(input, draft.context.items)
   const added = [option.held_enchants, option.self_enchants, option.equip_enchants].flat().map(({ id, level }) => ({ id: short(id), lvl: short(level) }))
-  // the offer's id is unsigned on the wire of both packets
-  draft.craft({ type: 'craft_recipe', recipe: zigzag(option.option_id), times: 1 },
+  draft.craft({ type: 'craft_recipe', recipe: option.option_id, times: 1 },
     [withTags({ name: input.name === 'book' ? 'enchanted_book' : input.name, metadata: input.metadata, count: 1 }, { ...tags, ench: compounds([...compoundsIn(before), ...added]) })])
     .consume(ENCHANTING.input).output(ENCHANTING.input).consume(ENCHANTING.lapis, offer + 1)
 }
-
-const zigzag = (n: number) => (n << 1 ^ n >> 31) >>> 0

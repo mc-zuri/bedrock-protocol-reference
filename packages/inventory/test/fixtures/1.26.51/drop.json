@@ -1,0 +1,1806 @@
+{
+  "version": "1.26.51",
+  "cases": [
+    {
+      "name": "drop in anvil",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-5,"window":{"id":2,"type":"anvil"},"slots":{"ui 1":{"name":"oak_planks","count":64,"metadata":0,"stackId":1,"blockId":1921718966,"request":-5}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"anvil_input","slot":1},"count":64,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -7,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":64,"source":{"slot_type":{"container_id":"anvil_input"},"slot":1,"stack_id":1},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301010d01030340000001010000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -7,
+                "containers": [{"slot_type":{"container_id":"anvil_input"},"slots":[{"slot":1,"hotbar_slot":1,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "940101000d010100000101010000000000"
+        }
+      ],
+      "after": {"slots":{"ui 1":null}}
+    },
+    {
+      "name": "drop in anvil",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"iron_ingot":307,"shield":358},
+      "state": {"lastRequest":-4383,"window":{"id":2,"type":"anvil"},"slots":{"ui 2":{"name":"iron_ingot","count":64,"metadata":0,"stackId":1159,"request":-4383}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"anvil_material","slot":2},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4385,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"anvil_material"},"slot":2,"stack_id":1159},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c14401030301010002870400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4385,
+                "containers": [
+                  {"slot_type":{"container_id":"anvil_material"},"slots":[{"slot":2,"hotbar_slot":2,"count":63,"item_stack_id":1159,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c144010101000102023f018e12000000"
+        }
+      ],
+      "after": {"slots":{"ui 2":{"name":"iron_ingot","count":63,"metadata":0,"stackId":1159,"request":-4385}}}
+    },
+    {
+      "name": "drop in beacon",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"iron_ingot":307,"shield":358},
+      "state": {"lastRequest":-5821,"window":{"id":11,"type":"beacon"},"slots":{"ui 27":{"name":"iron_ingot","count":1,"metadata":0,"stackId":1510,"request":-5821}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"beacon_payment","slot":27},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5823,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"beacon_payment"},"slot":27,"stack_id":1510},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101fd5a0103030108001be60500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5823,
+                "containers": [{"slot_type":{"container_id":"beacon_payment"},"slots":[{"slot":27,"hotbar_slot":27,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100fd5a01010800011b1b0000000000"
+        }
+      ],
+      "after": {"slots":{"ui 27":null}}
+    },
+    {
+      "name": "drop in blast_furnace",
+      "recording": "1.26.51.1 gestures_B_01",
+      "items": {"raw_iron":516,"shield":358},
+      "state": {"lastRequest":-5215,"window":{"id":16,"type":"blast_furnace"},"slots":{"open 0":{"name":"raw_iron","count":64,"metadata":0,"stackId":1357,"request":-5215}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"blast_furnace_ingredient","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5217,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"blast_furnace_ingredient"},"slot":0,"stack_id":1357},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c151010303012d00004d0500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 16,
+            "slot": 0,
+            "item": {"network_id":516,"count":63,"metadata":0,"has_stack_id":true,"stack_id":1357,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "321000000004023f0000019a15000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5217,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"blast_furnace_ingredient"},
+                    "slots": [{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1357,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c15101012d000100003f019a15000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"raw_iron","count":63,"metadata":0,"stackId":1357,"request":-5217}}}
+    },
+    {
+      "name": "drop in brewing_stand",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"nether_wart":294,"shield":358},
+      "state": {"lastRequest":-5897,"window":{"id":25,"type":"brewing_stand"},"slots":{"open 0":{"name":"nether_wart","count":64,"metadata":0,"stackId":1527,"request":-5897}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"brewing_input","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5899,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"brewing_input"},"slot":0,"stack_id":1527},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101955c01030301090000f70500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 25,
+            "slot": 0,
+            "item": {"network_id":294,"count":63,"metadata":0,"has_stack_id":true,"stack_id":1527,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "321900000026013f000001ee17000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5899,
+                "containers": [
+                  {"slot_type":{"container_id":"brewing_input"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1527,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100955c010109000100003f01ee17000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"nether_wart","count":63,"metadata":0,"stackId":1527,"request":-5899}}}
+    },
+    {
+      "name": "drop in brewing_stand",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"potion":430,"shield":358},
+      "state": {"lastRequest":-5909,"window":{"id":27,"type":"brewing_stand"},"slots":{"open 1":{"name":"potion","count":1,"metadata":0,"stackId":1529,"request":-5909}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"brewing_result","slot":1},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5911,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"brewing_result"},"slot":1,"stack_id":1529},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101ad5c010303010a0001f90500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":27,"slot":1,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "321b0100000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5911,
+                "containers": [{"slot_type":{"container_id":"brewing_result"},"slots":[{"slot":1,"hotbar_slot":1,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100ad5c01010a000101010000000000"
+        }
+      ],
+      "after": {"slots":{"open 1":null}}
+    },
+    {
+      "name": "drop in brewing_stand",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"blaze_powder":433,"shield":358},
+      "state": {"lastRequest":-4479,"window":{"id":23,"type":"brewing_stand"},"slots":{"open 4":{"name":"blaze_powder","count":63,"metadata":0,"stackId":1184}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"brewing_fuel","slot":4},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4481,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"brewing_fuel"},"slot":4,"stack_id":1184},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301018146010303010b0004a00400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 23,
+            "slot": 4,
+            "item": {"network_id":433,"count":62,"metadata":0,"has_stack_id":true,"stack_id":1184,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "3217040000b1013e000001c012000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4481,
+                "containers": [
+                  {"slot_type":{"container_id":"brewing_fuel"},"slots":[{"slot":4,"hotbar_slot":4,"count":62,"item_stack_id":1184,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100814601010b000104043e01c012000000"
+        }
+      ],
+      "after": {"slots":{"open 4":{"name":"blaze_powder","count":62,"metadata":0,"stackId":1184,"request":-4481}}}
+    },
+    {
+      "name": "drop in cartography",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"compass":394,"shield":358},
+      "state": {"lastRequest":-4545,"window":{"id":33,"type":"cartography"},"slots":{"ui 13":{"name":"compass","count":64,"metadata":0,"stackId":1195,"request":-4545}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"cartography_additional","slot":13},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4547,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"cartography_additional"},"slot":13,"stack_id":1195},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010185470103030138000dab0400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4547,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"cartography_additional"},
+                    "slots": [{"slot":13,"hotbar_slot":13,"count":63,"item_stack_id":1195,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100854701013800010d0d3f01d612000000"
+        }
+      ],
+      "after": {"slots":{"ui 13":{"name":"compass","count":63,"metadata":0,"stackId":1195,"request":-4547}}}
+    },
+    {
+      "name": "drop in cartography",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"paper":389,"shield":358},
+      "state": {"lastRequest":-4575,"window":{"id":37,"type":"cartography"},"slots":{"ui 12":{"name":"paper","count":64,"metadata":0,"stackId":1200,"request":-4575}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"cartography_input","slot":12},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4577,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"cartography_input"},"slot":12,"stack_id":1200},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c1470103030137000cb00400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4577,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"cartography_input"},
+                    "slots": [{"slot":12,"hotbar_slot":12,"count":63,"item_stack_id":1200,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c14701013700010c0c3f01e012000000"
+        }
+      ],
+      "after": {"slots":{"ui 12":{"name":"paper","count":63,"metadata":0,"stackId":1200,"request":-4577}}}
+    },
+    {
+      "name": "drop in container",
+      "recording": "1.26.50.4 reduced_stations",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "lastRequest": -345,
+        "window": {"id":23,"type":"container"},
+        "slots": {"ui 0":{"name":"oak_planks","count":10,"metadata":0,"stackId":123,"blockId":1921718966,"request":-345}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"cursor","slot":0},"count":10,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -347,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":10,"source":{"slot_type":{"container_id":"cursor"},"slot":0,"stack_id":123},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101b5050103030a3b00007b0000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -347,
+                "containers": [{"slot_type":{"container_id":"cursor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100b50501013b000100000000000000"
+        }
+      ],
+      "after": {"slots":{"ui 0":null}}
+    },
+    {
+      "name": "drop in container",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-5799,"window":{"id":4,"type":"container"},"slots":{"open 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1503,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"barrel","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5801,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"barrel"},"slot":0,"stack_id":1503},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d15a010303013a0000df0500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 4,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1503,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "320400000005003f000001be17b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5801,
+                "containers": [
+                  {"slot_type":{"container_id":"barrel"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1503,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d15a01013a000100003f01be17000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"oak_planks","count":63,"metadata":0,"stackId":1503,"blockId":1921718966,"request":-5801}}}
+    },
+    {
+      "name": "drop in container",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-4955,"window":{"id":15,"type":"container"},"slots":{"open 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1296,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"shulker","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4957,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"shulker"},"slot":0,"stack_id":1296},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101b94d010303011e0000100500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 15,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1296,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "320f00000005003f000001a014b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4957,
+                "containers": [
+                  {"slot_type":{"container_id":"shulker"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1296,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100b94d01011e000100003f01a014000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 15,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1296,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "320f00000005003f000001a014b6b5ac94070a00000000000000000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"oak_planks","count":63,"metadata":0,"stackId":1296,"blockId":1921718966}}}
+    },
+    {
+      "name": "drop in crafter",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-5987,"window":{"id":41,"type":"crafter"},"slots":{"open 8":{"name":"oak_planks","count":64,"metadata":0,"stackId":1545,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"container","slot":8},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5989,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"container"},"slot":8,"stack_id":1545},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c95d01030301070008090600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 41,
+            "slot": 8,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1545,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "322908000005003f0000019218b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5989,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":8,"hotbar_slot":8,"count":63,"item_stack_id":1545,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c95d010107000108083f019218000000"
+        }
+      ],
+      "after": {"slots":{"open 8":{"name":"oak_planks","count":63,"metadata":0,"stackId":1545,"blockId":1921718966,"request":-5989}}}
+    },
+    {
+      "name": "drop in dispenser",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-4655,"window":{"id":57,"type":"dispenser"},"slots":{"open 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1224,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"container","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4657,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"container"},"slot":0,"stack_id":1224},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e14801030301070000c80400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 57,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1224,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "323900000005003f0000019013b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4657,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1224,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e148010107000100003f019013000000"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 57,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1224,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "323900000005003f0000019013b6b5ac94070a00000000000000000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"oak_planks","count":63,"metadata":0,"stackId":1224,"blockId":1921718966}}}
+    },
+    {
+      "name": "drop in dropper",
+      "recording": "1.26.51.1 gestures_B_01",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-5379,"window":{"id":51,"type":"dropper"},"slots":{"open 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1395,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"container","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5381,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"container"},"slot":0,"stack_id":1395},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101895401030301070000730500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 51,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1395,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "323300000005003f000001e615b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5381,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1395,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101008954010107000100003f01e615000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"oak_planks","count":63,"metadata":0,"stackId":1395,"blockId":1921718966,"request":-5381}}}
+    },
+    {
+      "name": "drop in enchantment",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"lapis_lazuli":417,"shield":358},
+      "state": {"lastRequest":-4725,"window":{"id":68,"type":"enchantment"},"slots":{"ui 15":{"name":"lapis_lazuli","count":64,"metadata":0,"stackId":1239,"request":-4725}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"enchanting_lapis","slot":15},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4727,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"enchanting_lapis"},"slot":15,"stack_id":1239},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101ed490103030117000fd70400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4727,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"enchanting_lapis"},
+                    "slots": [{"slot":15,"hotbar_slot":15,"count":63,"item_stack_id":1239,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100ed4901011700010f0f3f01ae13000000"
+        }
+      ],
+      "after": {"slots":{"ui 15":{"name":"lapis_lazuli","count":63,"metadata":0,"stackId":1239,"request":-4727}}}
+    },
+    {
+      "name": "drop in enchantment",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -6051,
+        "window": {"id":58,"type":"enchantment"},
+        "slots": {
+          "ui 14": {"name":"iron_sword","count":1,"metadata":0,"stackId":1564,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-6051}
+        },
+        "enchantOptions": [
+          {"cost":1,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":9,"level":1}],"self_enchants":[],"name":"niktu klaatu creature scrolls ","option_id":4793},
+          {"cost":4,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":9,"level":1}],"self_enchants":[],"name":"imbue towards shorten undead ","option_id":4794},
+          {"cost":5,"slot_flags":16,"equip_enchants":[],"held_enchants":[],"self_enchants":[{"id":12,"level":1}],"name":"shrink inside physical cube ","option_id":4795}
+        ]
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"enchanting_input","slot":14},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6053,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"enchanting_input"},"slot":14,"stack_id":1564},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c95e0103030116000e1c0600000000ffffffff"
+        },
+        {"from":"server","name":"player_enchant_options","params":{"options":[]},"hex":"920100"},
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6053,
+                "containers": [{"slot_type":{"container_id":"enchanting_input"},"slots":[{"slot":14,"hotbar_slot":14,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100c95e01011600010e0e0000000000"
+        }
+      ],
+      "after": {"slots":{"ui 14":null},"enchantOptions":[]}
+    },
+    {
+      "name": "drop in furnace",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"iron_ingot":307,"shield":358},
+      "state": {"lastRequest":-461,"window":{"id":51,"type":"furnace"},"slots":{"open 2":{"name":"iron_ingot","count":64,"metadata":0,"stackId":95}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"furnace_output","slot":2},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -463,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"furnace_output"},"slot":2,"stack_id":95},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019d07010303011a00025f0000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 51,
+            "slot": 2,
+            "item": {"network_id":307,"count":63,"metadata":0,"has_stack_id":true,"stack_id":95,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "323302000033013f000001be01000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -463,
+                "containers": [
+                  {"slot_type":{"container_id":"furnace_output"},"slots":[{"slot":2,"hotbar_slot":2,"count":63,"item_stack_id":95,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101009d0701011a000102023f01be01000000"
+        }
+      ],
+      "after": {"slots":{"open 2":{"name":"iron_ingot","count":63,"metadata":0,"stackId":95,"request":-463}}}
+    },
+    {
+      "name": "drop in furnace",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -421,
+        "window": {"id":41,"type":"furnace"},
+        "slots": {
+          "open 0": {"name":"iron_sword","count":1,"metadata":0,"stackId":82,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":200}}},"request":-421}
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"furnace_ingredient","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -423,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"furnace_ingredient"},"slot":0,"stack_id":82},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101cd0601030301190000520000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":41,"slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32290000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -423,
+                "containers": [{"slot_type":{"container_id":"furnace_ingredient"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100cd06010119000100000000000000"
+        }
+      ],
+      "after": {"slots":{"open 0":null}}
+    },
+    {
+      "name": "drop in furnace",
+      "recording": "1.26.51.1 gestures_A_02",
+      "items": {"shield":358,"wooden_sword":310},
+      "state": {
+        "lastRequest": -2569,
+        "window": {"id":26,"type":"furnace"},
+        "slots": {
+          "open 1": {"name":"wooden_sword","count":1,"metadata":0,"stackId":655,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":20}}},"request":-2569}
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"furnace_fuel","slot":1},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -2571,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"furnace_fuel"},"slot":1,"stack_id":655},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019528010303011800018f0200000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":26,"slot":1,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "321a0100000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -2571,
+                "containers": [{"slot_type":{"container_id":"furnace_fuel"},"slots":[{"slot":1,"hotbar_slot":1,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "940101009528010118000101010000000000"
+        }
+      ],
+      "after": {"slots":{"open 1":null}}
+    },
+    {
+      "name": "drop in grindstone",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -4765,
+        "window": {"id":78,"type":"grindstone"},
+        "slots": {
+          "ui 17": {"name":"iron_sword","count":1,"metadata":0,"stackId":1250,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-4765}
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"grindstone_additional","slot":17},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4767,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"grindstone_additional"},"slot":17,"stack_id":1250},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101bd4a01030301330011e20400000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4767,
+                "containers": [{"slot_type":{"container_id":"grindstone_additional"},"slots":[{"slot":17,"hotbar_slot":17,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100bd4a010133000111110000000000"
+        }
+      ],
+      "after": {"slots":{"ui 17":null}}
+    },
+    {
+      "name": "drop in grindstone",
+      "recording": "1.26.51.1 gestures_B_01",
+      "items": {"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -5489,
+        "window": {"id":73,"type":"grindstone"},
+        "slots": {
+          "ui 16": {"name":"iron_sword","count":1,"metadata":0,"stackId":1423,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-5489}
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"grindstone_input","slot":16},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5491,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"grindstone_input"},"slot":16,"stack_id":1423},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e555010303013200108f0500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5491,
+                "containers": [{"slot_type":{"container_id":"grindstone_input"},"slots":[{"slot":16,"hotbar_slot":16,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100e555010132000110100000000000"
+        }
+      ],
+      "after": {"slots":{"ui 16":null}}
+    },
+    {
+      "name": "drop in hopper",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-6157,"window":{"id":78,"type":"hopper"},"slots":{"open 0":{"name":"oak_planks","count":64,"metadata":0,"stackId":1588,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"container","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6159,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"container"},"slot":0,"stack_id":1588},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "9301019d6001030301070000340600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 78,
+            "slot": 0,
+            "item": {
+              "network_id": 5,
+              "count": 63,
+              "metadata": 0,
+              "has_stack_id": true,
+              "stack_id": 1588,
+              "block_runtime_id": 1921718966,
+              "extra": {"has_nbt":0,"can_place_on":[],"can_destroy":[]}
+            }
+          },
+          "hex": "324e00000005003f000001e818b6b5ac94070a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6159,
+                "containers": [
+                  {"slot_type":{"container_id":"container"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1588,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "940101009d60010107000100003f01e818000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"oak_planks","count":63,"metadata":0,"stackId":1588,"blockId":1921718966,"request":-6159}}}
+    },
+    {
+      "name": "drop in inventory",
+      "recording": "1.26.51.1 clicks",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {"lastRequest":-73,"window":{"id":15,"type":"inventory"},"slots":{"inventory 0":{"name":"oak_planks","count":10,"metadata":0,"stackId":41,"blockId":1921718966}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"hotbar","slot":0},"count":10,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -75,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":10,"source":{"slot_type":{"container_id":"hotbar"},"slot":0,"stack_id":41},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "93010195010103030a1c0000290000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -75,
+                "containers": [{"slot_type":{"container_id":"hotbar"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100950101011c000100000000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 0":null}}
+    },
+    {
+      "name": "drop in inventory",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"iron_sword":309,"shield":358},
+      "state": {
+        "lastRequest": -931,
+        "window": {"id":7,"type":"inventory"},
+        "slots": {
+          "inventory 22": {
+            "name": "iron_sword",
+            "count": 1,
+            "metadata": 0,
+            "stackId": 213,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":9},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "request": -931
+          }
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"inventory","slot":22},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -933,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"inventory"},"slot":22,"stack_id":213},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c90e010303011d0016d50000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -933,
+                "containers": [{"slot_type":{"container_id":"inventory"},"slots":[{"slot":22,"hotbar_slot":22,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100c90e01011d000116160000000000"
+        }
+      ],
+      "after": {"slots":{"inventory 22":null}}
+    },
+    {
+      "name": "drop in inventory",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"iron_helmet":346,"shield":358},
+      "state": {
+        "lastRequest": -473,
+        "window": {"id":55,"type":"inventory"},
+        "slots": {"armor 0":{"name":"iron_helmet","count":1,"metadata":0,"stackId":100,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":50}}}}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"armor","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -475,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"armor"},"slot":0,"stack_id":100},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101b50701030301060000640000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {"window_id":"armor","slot":0,"item":{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}},
+          "hex": "32780000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -475,
+                "containers": [{"slot_type":{"container_id":"armor"},"slots":[{"slot":0,"hotbar_slot":0,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100b507010106000100000000000000"
+        }
+      ],
+      "after": {"slots":{"armor 0":null}}
+    },
+    {
+      "name": "drop in inventory",
+      "recording": "1.26.51.1 gestures_A_00",
+      "items": {"arrow":303,"shield":358},
+      "state": {"lastRequest":-1031,"window":{"id":15,"type":"inventory"},"slots":{"offhand 0":{"name":"arrow","count":64,"metadata":0,"stackId":237}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"offhand","slot":1},"count":64,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -1033,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":64,"source":{"slot_type":{"container_id":"offhand"},"slot":1,"stack_id":237},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101911001030340220001ed0000000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_content",
+          "params": {
+            "window_id": "offhand",
+            "input": [{"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}],
+            "container": {"container_id":"anvil_input"},
+            "storage_item": {"network_id":0,"count":0,"metadata":0,"has_stack_id":false,"block_runtime_id":0}
+          },
+          "hex": "317701000000000000000000000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -1033,
+                "containers": [{"slot_type":{"container_id":"offhand"},"slots":[{"slot":1,"hotbar_slot":1,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "940101009110010122000101010000000000"
+        }
+      ],
+      "after": {"slots":{"offhand 0":null}}
+    },
+    {
+      "name": "drop in loom",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"banner":577,"shield":358},
+      "state": {
+        "lastRequest": -4881,
+        "window": {"id":6,"type":"loom"},
+        "slots": {"ui 9":{"name":"banner","count":1,"metadata":15,"stackId":1282,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}},"request":-4881}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"loom_input","slot":9},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4883,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"loom_input"},"slot":9,"stack_id":1282},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101a54c01030301290009020500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4883,
+                "containers": [{"slot_type":{"container_id":"loom_input"},"slots":[{"slot":9,"hotbar_slot":9,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100a54c010129000109090000000000"
+        }
+      ],
+      "after": {"slots":{"ui 9":null}}
+    },
+    {
+      "name": "drop in loom",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"flower_banner_pattern":591,"shield":358},
+      "state": {"lastRequest":-6249,"window":{"id":"first","type":"loom"},"slots":{"ui 11":{"name":"flower_banner_pattern","count":1,"metadata":0,"stackId":1612,"request":-6249}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"loom_material","slot":11},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6251,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"loom_material"},"slot":11,"stack_id":1612},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d561010303012b000b4c0600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6251,
+                "containers": [{"slot_type":{"container_id":"loom_material"},"slots":[{"slot":11,"hotbar_slot":11,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100d56101012b00010b0b0000000000"
+        }
+      ],
+      "after": {"slots":{"ui 11":null}}
+    },
+    {
+      "name": "drop in loom",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"red_dye":399,"shield":358},
+      "state": {"lastRequest":-4873,"window":{"id":5,"type":"loom"},"slots":{"ui 10":{"name":"red_dye","count":64,"metadata":0,"stackId":1281,"request":-4873}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"loom_dye","slot":10},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -4875,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"loom_dye"},"slot":10,"stack_id":1281},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101954c010303012a000a010500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -4875,
+                "containers": [
+                  {"slot_type":{"container_id":"loom_dye"},"slots":[{"slot":10,"hotbar_slot":10,"count":63,"item_stack_id":1281,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100954c01012a00010a0a3f018214000000"
+        }
+      ],
+      "after": {"slots":{"ui 10":{"name":"red_dye","count":63,"metadata":0,"stackId":1281,"request":-4875}}}
+    },
+    {
+      "name": "drop in smithing_table",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"diamond_sword":318,"shield":358},
+      "state": {
+        "lastRequest": -6365,
+        "window": {"id":23,"type":"smithing_table"},
+        "slots": {
+          "ui 51": {"name":"diamond_sword","count":1,"metadata":0,"stackId":1642,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-6365}
+        }
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"smithing_table_input","slot":51},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6367,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"smithing_table_input"},"slot":51,"stack_id":1642},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101bd63010303010300336a0600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6367,
+                "containers": [{"slot_type":{"container_id":"smithing_table_input"},"slots":[{"slot":51,"hotbar_slot":51,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010100bd63010103000133330000000000"
+        }
+      ],
+      "after": {"slots":{"ui 51":null}}
+    },
+    {
+      "name": "drop in smithing_table",
+      "recording": "1.26.51.1 gestures_B_01",
+      "items": {"netherite_upgrade_smithing_template":696,"shield":358},
+      "state": {
+        "lastRequest": -5725,
+        "window": {"id":21,"type":"smithing_table"},
+        "slots": {"ui 53":{"name":"netherite_upgrade_smithing_template","count":64,"metadata":0,"stackId":1484,"request":-5725}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"smithing_table_template","slot":53},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5727,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"smithing_table_template"},"slot":53,"stack_id":1484},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101bd59010303013d0035cc0500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5727,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"smithing_table_template"},
+                    "slots": [{"slot":53,"hotbar_slot":53,"count":63,"item_stack_id":1484,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100bd5901013d000135353f019817000000"
+        }
+      ],
+      "after": {"slots":{"ui 53":{"name":"netherite_upgrade_smithing_template","count":63,"metadata":0,"stackId":1484,"request":-5727}}}
+    },
+    {
+      "name": "drop in smithing_table",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"netherite_ingot":624,"shield":358},
+      "state": {"lastRequest":-6383,"window":{"id":26,"type":"smithing_table"},"slots":{"ui 52":{"name":"netherite_ingot","count":64,"metadata":0,"stackId":1645,"request":-6383}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"smithing_table_material","slot":52},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6385,
+                "actions": [
+                  {"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"smithing_table_material"},"slot":52,"stack_id":1645},"randomly":false}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101e163010303010400346d0600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6385,
+                "containers": [
+                  {
+                    "slot_type": {"container_id":"smithing_table_material"},
+                    "slots": [{"slot":52,"hotbar_slot":52,"count":63,"item_stack_id":1645,"custom_name":"","durability_correction":0}]
+                  }
+                ]
+              }
+            ]
+          },
+          "hex": "94010100e163010104000134343f01da19000000"
+        }
+      ],
+      "after": {"slots":{"ui 52":{"name":"netherite_ingot","count":63,"metadata":0,"stackId":1645,"request":-6385}}}
+    },
+    {
+      "name": "drop in smoker",
+      "recording": "1.26.51.1 gestures_B_00",
+      "items": {"beef":273,"shield":358},
+      "state": {"lastRequest":-5099,"window":{"id":36,"type":"smoker"},"slots":{"open 0":{"name":"beef","count":64,"metadata":0,"stackId":1328,"request":-5099}}},
+      "actions": [{"action":"drop","args":{"from":{"container":"smoker_ingredient","slot":0},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5101,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"smoker_ingredient"},"slot":0,"stack_id":1328},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101d94f010303012e0000300500000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "inventory_slot",
+          "params": {
+            "window_id": 36,
+            "slot": 0,
+            "item": {"network_id":273,"count":63,"metadata":0,"has_stack_id":true,"stack_id":1328,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+          },
+          "hex": "322400000011013f000001e014000a00000000000000000000"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5101,
+                "containers": [
+                  {"slot_type":{"container_id":"smoker_ingredient"},"slots":[{"slot":0,"hotbar_slot":0,"count":63,"item_stack_id":1328,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100d94f01012e000100003f01e014000000"
+        }
+      ],
+      "after": {"slots":{"open 0":{"name":"beef","count":63,"metadata":0,"stackId":1328,"request":-5101}}}
+    },
+    {
+      "name": "drop in stonecutter",
+      "recording": "1.26.51.1 gestures_B_02",
+      "items": {"shield":358,"stone":1},
+      "state": {
+        "lastRequest": -6485,
+        "window": {"id":44,"type":"stonecutter"},
+        "slots": {"ui 3":{"name":"stone","count":64,"metadata":0,"stackId":1667,"blockId":-2144268767,"request":-6485}}
+      },
+      "actions": [{"action":"drop","args":{"from":{"container":"stonecutter_input","slot":3},"count":1,"randomly":false}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -6487,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":1,"source":{"slot_type":{"container_id":"stonecutter_input"},"slot":3,"stack_id":1667},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101ad6501030301350003830600000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -6487,
+                "containers": [
+                  {"slot_type":{"container_id":"stonecutter_input"},"slots":[{"slot":3,"hotbar_slot":3,"count":63,"item_stack_id":1667,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100ad65010135000103033f01861a000000"
+        }
+      ],
+      "after": {"slots":{"ui 3":{"name":"stone","count":63,"metadata":0,"stackId":1667,"blockId":-2144268767,"request":-6487}}}
+    },
+    {
+      "name": "drop in workbench",
+      "recording": "1.26.51.1 gestures_C_00",
+      "items": {"flint":359,"iron_ingot":307,"shield":358},
+      "state": {
+        "lastRequest": -659,
+        "window": {"id":32,"type":"workbench"},
+        "slots": {"ui 34":{"name":"iron_ingot","count":2,"metadata":0,"stackId":343,"request":-659},"ui 38":{"name":"flint","count":2,"metadata":0,"stackId":344,"request":-659}}
+      },
+      "actions": [
+        {"action":"drop","args":{"from":{"container":"crafting_input","slot":34},"count":2,"randomly":false}},
+        {"action":"drop","args":{"from":{"container":"crafting_input","slot":38},"count":2,"randomly":false}}
+      ],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -661,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":2,"source":{"slot_type":{"container_id":"crafting_input"},"slot":34,"stack_id":343},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              },
+              {
+                "request_id": -663,
+                "actions": [{"type_id":"drop","legacy_type_id":3,"count":2,"source":{"slot_type":{"container_id":"crafting_input"},"slot":38,"stack_id":344},"randomly":false}],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930102a90a010303020d0022570100000000ffffffffad0a010303020d0026580100000000ffffffff"
+        },
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -661,
+                "containers": [{"slot_type":{"container_id":"crafting_input"},"slots":[{"slot":34,"hotbar_slot":34,"count":0,"custom_name":"","durability_correction":0}]}]
+              },
+              {
+                "status": "ok",
+                "request_id": -663,
+                "containers": [{"slot_type":{"container_id":"crafting_input"},"slots":[{"slot":38,"hotbar_slot":38,"count":0,"custom_name":"","durability_correction":0}]}]
+              }
+            ]
+          },
+          "hex": "94010200a90a01010d00012222000000000000ad0a01010d000126260000000000"
+        }
+      ],
+      "after": {"slots":{"ui 34":null,"ui 38":null}}
+    }
+  ]
+}

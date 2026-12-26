@@ -1,0 +1,30 @@
+{
+  "version": "1.26.20",
+  "cases": [
+    {
+      "name": "openInventory",
+      "recording": "1.26.20.4 reduced_book_auto",
+      "items": {"shield":387},
+      "state": {"entityId":"1n"},
+      "actions": [{"action":"openInventory","args":{}}],
+      "packets": [
+        {"from":"client","name":"interact","params":{"action_id":"open_inventory","target_entity_id":"1n","has_position":false},"hex":"21060100"},
+        {
+          "from": "server",
+          "name": "container_open",
+          "params": {"window_id":2,"window_type":"inventory","coordinates":{"x":0,"y":-59,"z":0},"runtime_entity_id":"-1n"},
+          "hex": "2e02ff00750001"
+        }
+      ],
+      "after": {"window":{"id":2,"type":"inventory"}}
+    },
+    {
+      "name": "openInventory",
+      "recording": "1.26.20.4 reduced_book_shift_one",
+      "items": {"shield":387},
+      "state": {"entityId":"4n"},
+      "actions": [{"action":"openInventory","args":{}}],
+      "packets": [{"from":"client","name":"interact","params":{"action_id":"open_inventory","target_entity_id":"4n","has_position":false},"hex":"21060400"}]
+    }
+  ]
+}

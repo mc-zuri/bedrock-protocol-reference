@@ -1,0 +1,118 @@
+{
+  "version": "1.19.40",
+  "cases": [
+    {
+      "name": "enchantItem in enchantment",
+      "recording": "1.19.40.2 reduced_stations",
+      "items": {"iron_sword":307,"lapis_lazuli":414,"shield":355},
+      "state": {
+        "lastRequest": -5155,
+        "window": {"id":26,"type":"enchantment"},
+        "slots": {
+          "ui 14": {"name":"iron_sword","count":1,"metadata":0,"stackId":3544,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}},"request":-5151},
+          "ui 15": {"name":"lapis_lazuli","count":3,"metadata":0,"stackId":3546,"request":-5155}
+        },
+        "enchantOptions": [
+          {"cost":2,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":9,"level":1}],"self_enchants":[],"name":"snuff galvanize shorten ","option_id":2223},
+          {"cost":5,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":9,"level":1}],"self_enchants":[],"name":"ball embiggen air embiggen ","option_id":2224},
+          {"cost":7,"slot_flags":16,"equip_enchants":[],"held_enchants":[{"id":11,"level":1}],"self_enchants":[],"name":"grow inside berata ball ","option_id":2225}
+        ]
+      },
+      "actions": [{"action":"enchantItem","args":{"offer":2}}],
+      "packets": [
+        {
+          "from": "client",
+          "name": "item_stack_request",
+          "params": {
+            "requests": [
+              {
+                "request_id": -5157,
+                "actions": [
+                  {"type_id":"craft_recipe","recipe_network_id":2225},
+                  {
+                    "type_id": "results_deprecated",
+                    "result_items": [
+                      {
+                        "network_id": 307,
+                        "count": 1,
+                        "metadata": 0,
+                        "block_runtime_id": 0,
+                        "extra": {
+                          "has_nbt": true,
+                          "nbt": {
+                            "version": 1,
+                            "nbt": {
+                              "type": "compound",
+                              "name": "",
+                              "value": {
+                                "Damage": {"type":"int","value":0},
+                                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":11},"lvl":{"type":"short","value":1}}]}}
+                              }
+                            }
+                          },
+                          "can_place_on": [],
+                          "can_destroy": []
+                        }
+                      }
+                    ],
+                    "times_crafted": 1
+                  },
+                  {"type_id":"consume","count":1,"source":{"slot_type":"enchanting_input","slot":14,"stack_id":3544}},
+                  {
+                    "type_id": "place",
+                    "count": 1,
+                    "source": {"slot_type":"creative_output","slot":50,"stack_id":-5157},
+                    "destination": {"slot_type":"enchanting_input","slot":14,"stack_id":-5157}
+                  },
+                  {"type_id":"consume","count":3,"source":{"slot_type":"enchanting_lapis","slot":15,"stack_id":3546}}
+                ],
+                "custom_names": [],
+                "cause": -1
+              }
+            ]
+          },
+          "hex": "930101c950050cb1111301e6040100000038ffff010a000003060044616d61676500000000090400656e63680a0100000002020069640b000203006c766c010000000000000000000000010501150eb03701013b32c950150ec9500503160fb43700ffffffff"
+        },
+        {"from":"server","name":"player_enchant_options","params":{"options":[]},"hex":"920100"},
+        {
+          "from": "server",
+          "name": "item_stack_response",
+          "params": {
+            "responses": [
+              {
+                "status": "ok",
+                "request_id": -5157,
+                "containers": [
+                  {"slot_type":"enchanting_input","slots":[{"slot":14,"hotbar_slot":14,"count":1,"item_stack_id":3547,"custom_name":"","durability_correction":0}]},
+                  {"slot_type":"enchanting_lapis","slots":[{"slot":15,"hotbar_slot":15,"count":0,"item_stack_id":0,"custom_name":"","durability_correction":0}]}
+                ]
+              }
+            ]
+          },
+          "hex": "94010100c9500215010e0e01b637000016010f0f00000000"
+        }
+      ],
+      "after": {
+        "slots": {
+          "ui 14": {
+            "metadata": 0,
+            "name": "iron_sword",
+            "count": 1,
+            "nbt": {
+              "type": "compound",
+              "name": "",
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "ench": {"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":11},"lvl":{"type":"short","value":1}}]}}
+              }
+            },
+            "stackId": 3547,
+            "request": -5157
+          },
+          "ui 15": null
+        },
+        "enchantOptions": []
+      }
+    }
+  ]
+}
