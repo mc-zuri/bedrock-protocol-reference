@@ -1,0 +1,46 @@
+// What the server of each version has sent: the packets read and write the same, and the blocks are the ones that it has.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { suite, test } from 'node:test'
+import { fromJson, toJson, versions } from '@bedrock-reference/testing'
+import { blocksOf, emptyWorld, play, readable, setup, type CaseFile, type CasePacket } from '../case.ts'
+
+for (const version of versions) {
+  suite(version, () => {
+    const file = fromJson(readFileSync(join(import.meta.dirname, `../fixtures/${version}.json`), 'utf8')) as CaseFile
+    const { wire, context } = setup(version, file.hashes)
+    const read = (packets: CasePacket[]) => packets.map(({ hex }) => wire.read(Buffer.from(hex, 'hex')))
+    const same = (packets: CasePacket[]) => {
+      for (const { hex, name, params } of packets) {
+        const packet = wire.read(Buffer.from(hex, 'hex'))
+        assert.deepEqual({ name: packet.name, params: fromJson(toJson(readable(packet.params))) }, { name, params })
+        assert.equal(wire.write(packet).toString('hex'), hex)
+      }
+    }
+
+    for (const [name, packets] of Map.groupBy(file.alone, p => p.name)) test(`packets: ${name}`, () => same(packets))
+
+    for (const { name, column, packets, updates, again, cached, entities, blocks } of file.columns) {
+      test(`packets: ${name}`, () => same([...packets, ...updates, ...again, ...cached]))
+      test(`blocks: ${name}`, async () => {
+        const state = await play(read(packets), emptyWorld(version), context)
+        const was = blocksOf(state, context, column)
+        await play(read(updates), state, context)
+        const is = blocksOf(state, context, column)
+        const changed = [...new Set([...Object.keys(was), ...Object.keys(is)])].filter(at => was[at] !== is[at])
+        assert.deepEqual(Object.fromEntries(changed.map(at => [at, is[at] ?? 'air'])), blocks)
+        assert.deepEqual(blocksOf(await play(read(again), emptyWorld(version), context), context, column), is, 'sent again')
+        assert.deepEqual(blocksOf(await play(read(cached), emptyWorld(version), context), context, column), is, 'from the cache')
+        for (const id of state.falling.keys()) assert.ok(entities.includes(String(id)), `no entity ${id} in ${entities}`)
+      })
+      test(`the updates are of their section: ${name}`, () => {
+        for (const { name, params } of read(updates)) {
+          if (name !== 'update_subchunk_blocks') continue
+          const { x, y, z, blocks, extra } = params
+          for (const { position } of [...blocks, ...extra]) assert.deepEqual({ x: position.x & ~15, y: position.y & ~15, z: position.z & ~15 }, { x, y, z })
+        }
+      })
+    }
+  })
+}

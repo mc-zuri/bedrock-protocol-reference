@@ -4,7 +4,7 @@ import type { PacketsOut } from './protocol/index.ts'
 import type { PacketIn } from './wire.ts'
 
 export interface Connection {
-  on (event: 'packet', listener: (packet: { data: PacketIn }) => void): unknown
+  on (event: 'packet', listener: (packet: { data: PacketIn, /** the packet as it came */ fullBuffer?: Buffer }) => void): unknown
   on (event: 'disconnect' | 'kick', listener: (packet: { reason?: string | number, message?: string }) => void): unknown
   on (event: 'error', listener: (error: Error) => void): unknown
   on (event: 'spawn' | 'close', listener: () => void): unknown

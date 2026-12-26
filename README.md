@@ -10,6 +10,7 @@ Use it to look up how something is done, or to check that a change of minecraft-
 | Package | |
 | --- | --- |
 | [`inventory`](packages/inventory) | Item stack requests: moving items, containers, crafting, trading and all workstations. [How it works](packages/inventory/docs/how-it-works.md), [each screen](packages/inventory/docs/screens.md), [versions](packages/inventory/docs/versions.md), [recorded packets](packages/inventory/docs/examples.md) |
+| [`world`](packages/world) | Blocks: chunks, sections, the cache, and every packet that changes a block. [How it works](packages/world/docs/how-it-works.md), [versions](packages/world/docs/versions.md) |
 | [`core`](packages/core) | What every topic needs: the connection, time in ticks, packets as bytes, types of all packets, and the schemas |
 | [`testing`](packages/testing) | Recordings, the choice of fixtures, a fake server, and real ones |
 

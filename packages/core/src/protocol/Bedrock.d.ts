@@ -650,6 +650,25 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type WindowIDVarint = "inventory" | "first" | "last" | "offhand" | "armor" | "creative" | "hotbar" | "fixed_inventory" | "ui" | "drop_contents" | "beacon" | "trading_output" | "trading_use_inputs" | "trading_input_2" | "trading_input_1" | "enchant_output" | "enchant_material" | "enchant_input" | "anvil_output" | "anvil_result" | "anvil_material" | "container_input" | "crafting_use_ingredient" | "crafting_result" | "crafting_remove_ingredient" | "crafting_add_ingredient" | "none" | number;
 	export type WindowType = "container" | "workbench" | "furnace" | "enchantment" | "brewing_stand" | "anvil" | "dispenser" | "dropper" | "hopper" | "cauldron" | "minecart_chest" | "minecart_hopper" | "horse" | "beacon" | "structure_editor" | "trading" | "command_block" | "jukebox" | "armor" | "hand" | "compound_creator" | "element_constructor" | "material_reducer" | "lab_table" | "loom" | "lectern" | "grindstone" | "blast_furnace" | "smoker" | "stonecutter" | "cartography" | "hud" | "jigsaw_editor" | "smithing_table" | number | "none" | "inventory" | "chest_boat" | "decorated_pot" | "crafter" | "disc_press" | "virtual_container";
 	export type LegacyEntityType = "chicken" | "cow" | "pig" | "sheep" | "wolf" | "villager" | "mooshroom" | "squid" | "rabbit" | "bat" | "iron_golem" | "snow_golem" | "ocelot" | "horse" | "donkey" | "mule" | "skeleton_horse" | "zombie_horse" | "polar_bear" | "llama" | "parrot" | "dolphin" | "zombie" | "creeper" | "skeleton" | "spider" | "zombie_pigman" | "slime" | "enderman" | "silverfish" | "cave_spider" | "ghast" | "magma_cube" | "blaze" | "zombie_villager" | "witch" | "stray" | "husk" | "wither_skeleton" | "guardian" | "elder_guardian" | "npc" | "wither" | "ender_dragon" | "shulker" | "endermite" | "agent" | "vindicator" | "phantom" | "armor_stand" | "tripod_camera" | "player" | "item" | "tnt" | "falling_block" | "moving_block" | "xp_bottle" | "xp_orb" | "eye_of_ender_signal" | "ender_crystal" | "fireworks_rocket" | "thrown_trident" | "turtle" | "cat" | "shulker_bullet" | "fishing_hook" | "chalkboard" | "dragon_fireball" | "arrow" | "snowball" | "egg" | "painting" | "minecart" | "fireball" | "splash_potion" | "ender_pearl" | "leash_knot" | "wither_skull" | "boat" | "wither_skull_dangerous" | "lightning_bolt" | "small_fireball" | "area_effect_cloud" | "hopper_minecart" | "tnt_minecart" | "chest_minecart" | "command_block_minecart" | "lingering_potion" | "llama_spit" | "evocation_fang" | "evocation_illager" | "vex" | "ice_bomb" | "balloon" | "pufferfish" | "salmon" | "drowned" | "tropicalfish" | "cod" | "panda" | number;
+	export type StructureBlockSettings = {
+		palette_name: string;
+		ignore_entities: boolean;
+		ignore_blocks: boolean;
+		size: BlockCoordinates;
+		structure_offset: BlockCoordinates;
+		last_editing_player_unique_id: bigint;
+		rotation: number | "none" | "90_deg" | "180_deg" | "270_deg";
+		mirror: number | "none" | "x_axis" | "z_axis" | "both_axes";
+		integrity: number;
+		seed: number;
+		pivot: vec3f;
+		/** Versions: 1.17.0 – 1.26.70 */
+		animation_mode?: "none" | "layers" | "blocks" | number | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		animation_duration?: number | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		non_ticking_players_and_ticking_areas?: boolean | undefined;
+	};
 	export type mcpe_packet = {
 		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "item_registry" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
 		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_item_registry | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
@@ -1728,24 +1747,15 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		behaviortree: string;
 	};
 	export type packet_structure_block_update = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		position?: BlockCoordinates | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		data_field?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		include_players?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		show_bounding_box?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_block_type?: number | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		settings?: StructureBlockSettings | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		redstone_save_mode?: number | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		should_trigger?: boolean | undefined;
+		position: BlockCoordinates;
+		structure_name: string;
+		data_field: string;
+		include_players: boolean;
+		show_bounding_box: boolean;
+		structure_block_type: number;
+		settings: StructureBlockSettings;
+		redstone_save_mode: number;
+		should_trigger: boolean;
 		/** Versions: 1.19.30 – 1.26.70 */
 		water_logged?: boolean | undefined;
 		/** Versions: 1.21.60 – 1.26.70 */
@@ -1909,20 +1919,14 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		block_priority?: number | undefined;
 		/** Versions: 1.16.201 */
 		data_layer_id?: number | undefined;
-		/** Versions: 1.16.201 */
-		unknown0?: number | undefined;
-		/** Versions: 1.16.201 */
-		unknown1?: number | undefined;
+		entity_unique_id: bigint;
+		transition_type: "entity" | "create" | "destroy" | number;
 		/** Versions: 1.16.210 – 1.26.70 */
 		position?: BlockCoordinates | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		flags?: UpdateBlockFlags | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		layer?: number | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		entity_unique_id?: bigint | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_type?: "entity" | "create" | "destroy" | bigint | number | undefined;
 	};
 	export type packet_move_entity_delta = {
 		runtime_entity_id: bigint;
@@ -2097,24 +2101,16 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		new_map_id?: bigint | undefined;
 	};
 	export type packet_structure_template_data_export_request = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		position?: BlockCoordinates | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		settings?: StructureBlockSettings | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		request_type?: "export_from_save" | "export_from_load" | "query_saved_structure" | number | "import_from_save" | undefined;
+		name: string;
+		position: BlockCoordinates;
+		settings: StructureBlockSettings;
+		request_type: "export_from_save" | "export_from_load" | "query_saved_structure" | number | "import_from_save";
 	};
 	export type packet_structure_template_data_export_response = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		success?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
+		name: string;
+		success: boolean;
 		nbt?: NBT | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		response_type?: "export" | "query" | number | "import" | undefined;
+		response_type: "export" | "query" | number | "import";
 	};
 	export type packet_update_block_properties = {
 		nbt: NBT;
@@ -3101,39 +3097,6 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	/**
 	 * Versions: 1.16.220 – 1.26.70
 	 */
-	export type StructureBlockSettings = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		palette_name: string;
-		/** Versions: 1.16.220 – 1.26.70 */
-		ignore_entities: boolean;
-		/** Versions: 1.16.220 – 1.26.70 */
-		ignore_blocks: boolean;
-		/** Versions: 1.16.220 – 1.26.70 */
-		size: BlockCoordinates;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_offset: BlockCoordinates;
-		/** Versions: 1.16.220 – 1.26.70 */
-		last_editing_player_unique_id: bigint;
-		/** Versions: 1.16.220 – 1.26.70 */
-		rotation: number | "none" | "90_deg" | "180_deg" | "270_deg";
-		/** Versions: 1.16.220 – 1.26.70 */
-		mirror: number | "none" | "x_axis" | "z_axis" | "both_axes";
-		/** Versions: 1.16.220 – 1.26.70 */
-		integrity: number;
-		/** Versions: 1.16.220 – 1.26.70 */
-		seed: number;
-		/** Versions: 1.16.220 – 1.26.70 */
-		pivot: vec3f;
-		/** Versions: 1.17.0 – 1.26.70 */
-		animation_mode?: "none" | "layers" | "blocks" | number | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		animation_duration?: number | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		non_ticking_players_and_ticking_areas?: boolean | undefined;
-	};
-	/**
-	 * Versions: 1.16.220 – 1.26.70
-	 */
 	export type WindowIDZigzag32 = "inventory" | "first" | "last" | "offhand" | "armor" | "creative" | "hotbar" | "fixed_inventory" | "ui" | "drop_contents" | "beacon" | "trading_output" | "trading_use_inputs" | "trading_input_2" | "trading_input_1" | "enchant_output" | "enchant_material" | "enchant_input" | "anvil_output" | "anvil_result" | "anvil_material" | "container_input" | "crafting_use_ingredient" | "crafting_result" | "crafting_remove_ingredient" | "crafting_add_ingredient" | "none" | number;
 	/**
 	 * Versions: 1.16.220 – 1.26.70
@@ -3850,7 +3813,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	 */
 	export type packet_compressed_biome_definitions = {
 		/** Versions: 1.19.80 – 1.26.70 */
-		raw_payload: string | ByteArray;
+		raw_payload: ByteArray;
 	};
 	/**
 	 * Versions: 1.19.80 – 1.26.70
@@ -7530,6 +7493,25 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type WindowIDVarint = "inventory" | "first" | "last" | "offhand" | "armor" | "creative" | "hotbar" | "fixed_inventory" | "ui" | "drop_contents" | "beacon" | "trading_output" | "trading_use_inputs" | "trading_input_2" | "trading_input_1" | "enchant_output" | "enchant_material" | "enchant_input" | "anvil_output" | "anvil_result" | "anvil_material" | "container_input" | "crafting_use_ingredient" | "crafting_result" | "crafting_remove_ingredient" | "crafting_add_ingredient" | "none" | number;
 	export type WindowType = "container" | "workbench" | "furnace" | "enchantment" | "brewing_stand" | "anvil" | "dispenser" | "dropper" | "hopper" | "cauldron" | "minecart_chest" | "minecart_hopper" | "horse" | "beacon" | "structure_editor" | "trading" | "command_block" | "jukebox" | "armor" | "hand" | "compound_creator" | "element_constructor" | "material_reducer" | "lab_table" | "loom" | "lectern" | "grindstone" | "blast_furnace" | "smoker" | "stonecutter" | "cartography" | "hud" | "jigsaw_editor" | "smithing_table" | number | "none" | "inventory" | "chest_boat" | "decorated_pot" | "crafter" | "disc_press" | "virtual_container";
 	export type LegacyEntityType = "chicken" | "cow" | "pig" | "sheep" | "wolf" | "villager" | "mooshroom" | "squid" | "rabbit" | "bat" | "iron_golem" | "snow_golem" | "ocelot" | "horse" | "donkey" | "mule" | "skeleton_horse" | "zombie_horse" | "polar_bear" | "llama" | "parrot" | "dolphin" | "zombie" | "creeper" | "skeleton" | "spider" | "zombie_pigman" | "slime" | "enderman" | "silverfish" | "cave_spider" | "ghast" | "magma_cube" | "blaze" | "zombie_villager" | "witch" | "stray" | "husk" | "wither_skeleton" | "guardian" | "elder_guardian" | "npc" | "wither" | "ender_dragon" | "shulker" | "endermite" | "agent" | "vindicator" | "phantom" | "armor_stand" | "tripod_camera" | "player" | "item" | "tnt" | "falling_block" | "moving_block" | "xp_bottle" | "xp_orb" | "eye_of_ender_signal" | "ender_crystal" | "fireworks_rocket" | "thrown_trident" | "turtle" | "cat" | "shulker_bullet" | "fishing_hook" | "chalkboard" | "dragon_fireball" | "arrow" | "snowball" | "egg" | "painting" | "minecart" | "fireball" | "splash_potion" | "ender_pearl" | "leash_knot" | "wither_skull" | "boat" | "wither_skull_dangerous" | "lightning_bolt" | "small_fireball" | "area_effect_cloud" | "hopper_minecart" | "tnt_minecart" | "chest_minecart" | "command_block_minecart" | "lingering_potion" | "llama_spit" | "evocation_fang" | "evocation_illager" | "vex" | "ice_bomb" | "balloon" | "pufferfish" | "salmon" | "drowned" | "tropicalfish" | "cod" | "panda" | number;
+	export type StructureBlockSettings = {
+		palette_name: string;
+		ignore_entities: boolean;
+		ignore_blocks: boolean;
+		size: BlockCoordinates;
+		structure_offset: BlockCoordinates;
+		last_editing_player_unique_id: bigint | number;
+		rotation: number | "none" | "90_deg" | "180_deg" | "270_deg";
+		mirror: number | "none" | "x_axis" | "z_axis" | "both_axes";
+		integrity: number;
+		seed: number;
+		pivot: vec3f;
+		/** Versions: 1.17.0 – 1.26.70 */
+		animation_mode?: "none" | "layers" | "blocks" | number | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		animation_duration?: number | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		non_ticking_players_and_ticking_areas?: boolean | undefined;
+	};
 	export type mcpe_packet = {
 		name: "login" | "play_status" | "server_to_client_handshake" | "client_to_server_handshake" | "disconnect" | "resource_packs_info" | "resource_pack_stack" | "resource_pack_client_response" | "text" | "set_time" | "start_game" | "add_player" | "add_entity" | "remove_entity" | "add_item_entity" | "take_item_entity" | "move_entity" | "move_player" | "rider_jump" | "update_block" | "add_painting" | "tick_sync" | "level_sound_event_old" | "level_event" | "block_event" | "entity_event" | "mob_effect" | "update_attributes" | "inventory_transaction" | "mob_equipment" | "mob_armor_equipment" | "interact" | "block_pick_request" | "entity_pick_request" | "player_action" | "hurt_armor" | "set_entity_data" | "set_entity_motion" | "set_entity_link" | "set_health" | "set_spawn_position" | "animate" | "respawn" | "container_open" | "container_close" | "player_hotbar" | "inventory_content" | "inventory_slot" | "container_set_data" | "crafting_data" | "crafting_event" | "gui_data_pick_item" | "adventure_settings" | "block_entity_data" | "player_input" | "level_chunk" | "set_commands_enabled" | "set_difficulty" | "change_dimension" | "set_player_game_type" | "player_list" | "simple_event" | "event" | "spawn_experience_orb" | "clientbound_map_item_data" | "map_info_request" | "request_chunk_radius" | "chunk_radius_update" | "item_frame_drop_item" | "game_rules_changed" | "camera" | "boss_event" | "show_credits" | "available_commands" | "command_request" | "command_block_update" | "command_output" | "update_trade" | "update_equipment" | "resource_pack_data_info" | "resource_pack_chunk_data" | "resource_pack_chunk_request" | "transfer" | "play_sound" | "stop_sound" | "set_title" | "add_behavior_tree" | "structure_block_update" | "show_store_offer" | "purchase_receipt" | "player_skin" | "sub_client_login" | "initiate_web_socket_connection" | "set_last_hurt_by" | "book_edit" | "npc_request" | "photo_transfer" | "modal_form_request" | "modal_form_response" | "server_settings_request" | "server_settings_response" | "show_profile" | "set_default_game_type" | "remove_objective" | "set_display_objective" | "set_score" | "lab_table" | "update_block_synced" | "move_entity_delta" | "set_scoreboard_identity" | "set_local_player_as_initialized" | "update_soft_enum" | "network_stack_latency" | "script_custom_event" | "spawn_particle_effect" | "available_entity_identifiers" | "level_sound_event_v2" | "network_chunk_publisher_update" | "biome_definition_list" | "level_sound_event" | "level_event_generic" | "lectern_update" | "video_stream_connect" | "add_ecs_entity" | "remove_ecs_entity" | "client_cache_status" | "on_screen_texture_animation" | "map_create_locked_copy" | "structure_template_data_export_request" | "structure_template_data_export_response" | "update_block_properties" | "client_cache_blob_status" | "client_cache_miss_response" | "education_settings" | "emote" | "multiplayer_settings" | "settings_command" | "anvil_damage" | "completed_using_item" | "network_settings" | "player_auth_input" | "creative_content" | "player_enchant_options" | "item_stack_request" | "item_stack_response" | "player_armor_damage" | "code_builder" | "update_player_game_type" | "emote_list" | "position_tracking_db_broadcast" | "position_tracking_db_request" | "debug_info" | "packet_violation_warning" | "motion_prediction_hints" | "animate_entity" | "camera_shake" | "player_fog" | "correct_player_move_prediction" | "item_component" | "filter_text_packet" | number | "debug_renderer" | "sync_entity_property" | "add_volume_entity" | "remove_volume_entity" | "simulation_type" | "npc_dialogue" | "edu_uri_resource_packet" | "create_photo" | "update_subchunk_blocks" | "photo_info_request" | "subchunk" | "subchunk_request" | "client_start_item_cooldown" | "script_message" | "code_builder_source" | "ticking_areas_load_status" | "dimension_data" | "agent_action" | "change_mob_property" | "lesson_progress" | "request_ability" | "request_permissions" | "toast_request" | "update_abilities" | "update_adventure_settings" | "death_info" | "editor_network" | "feature_registry" | "server_stats" | "request_network_settings" | "game_test_request" | "game_test_results" | "update_client_input_locks" | "client_cheat_ability" | "camera_presets" | "unlocked_recipes" | "camera_instruction" | "compressed_biome_definitions" | "trim_data" | "open_sign" | "agent_animation" | "refresh_entitlements" | "server_post_move" | "toggle_crafter_slot_request" | "set_player_inventory_options" | "set_hud" | "award_achievement" | "clientbound_close_form" | "serverbound_loading_screen" | "jigsaw_structure_data" | "current_structure_feature" | "serverbound_diagnostics" | "camera_aim_assist" | "container_registry_cleanup" | "movement_effect" | "set_movement_authority" | "camera_aim_assist_presets" | "item_registry" | "client_camera_aim_assist" | "client_movement_prediction_sync" | "update_client_options" | "player_video_capture" | "player_update_entity_overrides" | "player_location" | "clientbound_controls_scheme" | "server_script_debug_drawer" | "serverbound_pack_setting_change" | "graphics_override_parameter" | "clientbound_data_store" | "serverbound_data_store" | "clientbound_data_driven_ui_show_screen" | "clientbound_data_driven_ui_close_all_screens" | "clientbound_data_driven_ui_reload" | "clientbound_texture_shift" | "voxel_shapes" | "camera_spline" | "camera_aim_assist_actor_priority" | "clientbound_data_driven_ui_close_screen" | "resource_packs_ready_for_validation" | "locator_bar" | "party_changed" | "serverbound_data_driven_screen_closed" | "sync_world_clocks" | "clientbound_attribute_layer_sync" | "primitive_shapes" | "server_store_info" | "server_presence_info" | "clientbound_update_sound_data" | "send_party_destination_cookie" | "party_destination_cookie_response" | "set_player_furnace_options" | "record_started" | "clientbound_matchmaking_state" | "serverbound_stonecutter_set_recipe" | "clientbound_stonecutter_set_recipe" | "serverbound_matchmaking_cancel" | "set_passenger_of_block" | "serverbound_cursor_item_drag" | "clientbound_play_audio_content" | "serverbound_register_audio_content" | "chat" | "serverbound_request_online_music_playback" | "clientbound_online_music_playback_response" | "player_toggle_armor_visibility_request" | "clientbound_music_playback_failure" | "virtual_container_open" | "virtual_container_close";
 		params?: packet_login | packet_play_status | packet_server_to_client_handshake | packet_client_to_server_handshake | packet_disconnect | packet_resource_packs_info | packet_resource_pack_stack | packet_resource_pack_client_response | packet_text | packet_set_time | packet_start_game | packet_add_player | packet_add_entity | packet_remove_entity | packet_add_item_entity | packet_take_item_entity | packet_move_entity | packet_move_player | packet_rider_jump | packet_update_block | packet_add_painting | packet_tick_sync | packet_level_sound_event_old | packet_level_event | packet_block_event | packet_entity_event | packet_mob_effect | packet_update_attributes | packet_inventory_transaction | packet_mob_equipment | packet_mob_armor_equipment | packet_interact | packet_block_pick_request | packet_entity_pick_request | packet_player_action | packet_hurt_armor | packet_set_entity_data | packet_set_entity_motion | packet_set_entity_link | packet_set_health | packet_set_spawn_position | packet_animate | packet_respawn | packet_container_open | packet_container_close | packet_player_hotbar | packet_inventory_content | packet_inventory_slot | packet_container_set_data | packet_crafting_data | packet_crafting_event | packet_gui_data_pick_item | packet_adventure_settings | packet_block_entity_data | packet_player_input | packet_level_chunk | packet_set_commands_enabled | packet_set_difficulty | packet_change_dimension | packet_set_player_game_type | packet_player_list | packet_simple_event | packet_event | packet_spawn_experience_orb | packet_clientbound_map_item_data | packet_map_info_request | packet_request_chunk_radius | packet_chunk_radius_update | packet_item_frame_drop_item | packet_game_rules_changed | packet_camera | packet_boss_event | packet_show_credits | packet_available_commands | packet_command_request | packet_command_block_update | packet_command_output | packet_update_trade | packet_update_equipment | packet_resource_pack_data_info | packet_resource_pack_chunk_data | packet_resource_pack_chunk_request | packet_transfer | packet_play_sound | packet_stop_sound | packet_set_title | packet_add_behavior_tree | packet_structure_block_update | packet_show_store_offer | packet_purchase_receipt | packet_player_skin | packet_sub_client_login | packet_initiate_web_socket_connection | packet_set_last_hurt_by | packet_book_edit | packet_npc_request | packet_photo_transfer | packet_modal_form_request | packet_modal_form_response | packet_server_settings_request | packet_server_settings_response | packet_show_profile | packet_set_default_game_type | packet_remove_objective | packet_set_display_objective | packet_set_score | packet_lab_table | packet_update_block_synced | packet_move_entity_delta | packet_set_scoreboard_identity | packet_set_local_player_as_initialized | packet_update_soft_enum | packet_network_stack_latency | packet_script_custom_event | packet_spawn_particle_effect | packet_available_entity_identifiers | packet_level_sound_event_v2 | packet_network_chunk_publisher_update | packet_biome_definition_list | packet_level_sound_event | packet_level_event_generic | packet_lectern_update | packet_video_stream_connect | packet_add_ecs_entity | packet_remove_ecs_entity | packet_client_cache_status | packet_on_screen_texture_animation | packet_map_create_locked_copy | packet_structure_template_data_export_request | packet_structure_template_data_export_response | packet_update_block_properties | packet_client_cache_blob_status | packet_client_cache_miss_response | packet_education_settings | packet_emote | packet_multiplayer_settings | packet_settings_command | packet_anvil_damage | packet_completed_using_item | packet_network_settings | packet_player_auth_input | packet_creative_content | packet_player_enchant_options | packet_item_stack_request | packet_item_stack_response | packet_player_armor_damage | packet_code_builder | packet_update_player_game_type | packet_emote_list | packet_position_tracking_db_request | packet_position_tracking_db_broadcast | packet_debug_info | packet_packet_violation_warning | packet_motion_prediction_hints | packet_animate_entity | packet_camera_shake | packet_player_fog | packet_correct_player_move_prediction | packet_item_component | packet_filter_text_packet | packet_debug_renderer | packet_sync_entity_property | packet_add_volume_entity | packet_remove_volume_entity | packet_simulation_type | packet_npc_dialogue | packet_edu_uri_resource_packet | packet_create_photo | packet_update_subchunk_blocks | packet_photo_info_request | packet_subchunk | packet_subchunk_request | packet_client_start_item_cooldown | packet_script_message | packet_code_builder_source | packet_ticking_areas_load_status | packet_dimension_data | packet_agent_action | packet_change_mob_property | packet_lesson_progress | packet_request_ability | packet_request_permissions | packet_toast_request | packet_update_abilities | packet_update_adventure_settings | packet_death_info | packet_editor_network | packet_feature_registry | packet_server_stats | packet_request_network_settings | packet_game_test_request | packet_game_test_results | packet_update_client_input_locks | packet_client_cheat_ability | packet_camera_presets | packet_unlocked_recipes | packet_camera_instruction | packet_compressed_biome_definitions | packet_trim_data | packet_open_sign | packet_agent_animation | packet_refresh_entitlements | packet_toggle_crafter_slot_request | packet_set_player_inventory_options | packet_server_post_move | packet_set_hud | packet_award_achievement | packet_clientbound_close_form | packet_serverbound_loading_screen | packet_jigsaw_structure_data | packet_current_structure_feature | packet_serverbound_diagnostics | packet_camera_aim_assist | packet_container_registry_cleanup | packet_movement_effect | packet_set_movement_authority | packet_camera_aim_assist_presets | packet_item_registry | packet_client_camera_aim_assist | packet_client_movement_prediction_sync | packet_update_client_options | packet_player_video_capture | packet_player_update_entity_overrides | packet_player_location | packet_clientbound_controls_scheme | packet_server_script_debug_drawer | packet_serverbound_pack_setting_change | packet_graphics_override_parameter | packet_clientbound_data_store | packet_serverbound_data_store | packet_clientbound_data_driven_ui_show_screen | packet_clientbound_data_driven_ui_close_all_screens | packet_clientbound_data_driven_ui_reload | packet_clientbound_texture_shift | packet_voxel_shapes | packet_camera_spline | packet_camera_aim_assist_actor_priority | packet_clientbound_data_driven_ui_close_screen | packet_resource_packs_ready_for_validation | packet_locator_bar | packet_party_changed | packet_serverbound_data_driven_screen_closed | packet_sync_world_clocks | packet_clientbound_attribute_layer_sync | packet_primitive_shapes | packet_server_store_info | packet_server_presence_info | packet_clientbound_update_sound_data | packet_send_party_destination_cookie | packet_party_destination_cookie_response | packet_set_player_furnace_options | packet_record_started | packet_clientbound_matchmaking_state | packet_serverbound_stonecutter_set_recipe | packet_clientbound_stonecutter_set_recipe | packet_serverbound_matchmaking_cancel | packet_set_passenger_of_block | packet_serverbound_cursor_item_drag | packet_clientbound_play_audio_content | packet_serverbound_register_audio_content | packet_chat | packet_serverbound_request_online_music_playback | packet_clientbound_online_music_playback_response | packet_player_toggle_armor_visibility_request | packet_clientbound_music_playback_failure | packet_virtual_container_open | packet_virtual_container_close | undefined;
@@ -8608,24 +8590,15 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		behaviortree: string;
 	};
 	export type packet_structure_block_update = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		position?: BlockCoordinates | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		data_field?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		include_players?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		show_bounding_box?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_block_type?: number | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		settings?: StructureBlockSettings | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		redstone_save_mode?: number | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		should_trigger?: boolean | undefined;
+		position: BlockCoordinates;
+		structure_name: string;
+		data_field: string;
+		include_players: boolean;
+		show_bounding_box: boolean;
+		structure_block_type: number;
+		settings: StructureBlockSettings;
+		redstone_save_mode: number;
+		should_trigger: boolean;
 		/** Versions: 1.19.30 – 1.26.70 */
 		water_logged?: boolean | undefined;
 		/** Versions: 1.21.60 – 1.26.70 */
@@ -8789,20 +8762,14 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		block_priority?: number | undefined;
 		/** Versions: 1.16.201 */
 		data_layer_id?: number | undefined;
-		/** Versions: 1.16.201 */
-		unknown0?: number | undefined;
-		/** Versions: 1.16.201 */
-		unknown1?: number | undefined;
+		entity_unique_id: bigint | number;
+		transition_type: "entity" | "create" | "destroy" | number;
 		/** Versions: 1.16.210 – 1.26.70 */
 		position?: BlockCoordinates | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		flags?: UpdateBlockFlags | undefined;
 		/** Versions: 1.16.210 – 1.26.70 */
 		layer?: number | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		entity_unique_id?: bigint | number | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_type?: "entity" | "create" | "destroy" | bigint | number | number | undefined;
 	};
 	export type packet_move_entity_delta = {
 		runtime_entity_id: bigint | number;
@@ -8977,24 +8944,16 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		new_map_id?: bigint | number | undefined;
 	};
 	export type packet_structure_template_data_export_request = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		position?: BlockCoordinates | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		settings?: StructureBlockSettings | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		request_type?: "export_from_save" | "export_from_load" | "query_saved_structure" | number | "import_from_save" | undefined;
+		name: string;
+		position: BlockCoordinates;
+		settings: StructureBlockSettings;
+		request_type: "export_from_save" | "export_from_load" | "query_saved_structure" | number | "import_from_save";
 	};
 	export type packet_structure_template_data_export_response = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		name?: string | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		success?: boolean | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
+		name: string;
+		success: boolean;
 		nbt?: NBT | undefined;
-		/** Versions: 1.16.220 – 1.26.70 */
-		response_type?: "export" | "query" | number | "import" | undefined;
+		response_type: "export" | "query" | number | "import";
 	};
 	export type packet_update_block_properties = {
 		nbt: NBT;
@@ -9981,39 +9940,6 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	/**
 	 * Versions: 1.16.220 – 1.26.70
 	 */
-	export type StructureBlockSettings = {
-		/** Versions: 1.16.220 – 1.26.70 */
-		palette_name: string;
-		/** Versions: 1.16.220 – 1.26.70 */
-		ignore_entities: boolean;
-		/** Versions: 1.16.220 – 1.26.70 */
-		ignore_blocks: boolean;
-		/** Versions: 1.16.220 – 1.26.70 */
-		size: BlockCoordinates;
-		/** Versions: 1.16.220 – 1.26.70 */
-		structure_offset: BlockCoordinates;
-		/** Versions: 1.16.220 – 1.26.70 */
-		last_editing_player_unique_id: bigint | number;
-		/** Versions: 1.16.220 – 1.26.70 */
-		rotation: number | "none" | "90_deg" | "180_deg" | "270_deg";
-		/** Versions: 1.16.220 – 1.26.70 */
-		mirror: number | "none" | "x_axis" | "z_axis" | "both_axes";
-		/** Versions: 1.16.220 – 1.26.70 */
-		integrity: number;
-		/** Versions: 1.16.220 – 1.26.70 */
-		seed: number;
-		/** Versions: 1.16.220 – 1.26.70 */
-		pivot: vec3f;
-		/** Versions: 1.17.0 – 1.26.70 */
-		animation_mode?: "none" | "layers" | "blocks" | number | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		animation_duration?: number | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		non_ticking_players_and_ticking_areas?: boolean | undefined;
-	};
-	/**
-	 * Versions: 1.16.220 – 1.26.70
-	 */
 	export type WindowIDZigzag32 = "inventory" | "first" | "last" | "offhand" | "armor" | "creative" | "hotbar" | "fixed_inventory" | "ui" | "drop_contents" | "beacon" | "trading_output" | "trading_use_inputs" | "trading_input_2" | "trading_input_1" | "enchant_output" | "enchant_material" | "enchant_input" | "anvil_output" | "anvil_result" | "anvil_material" | "container_input" | "crafting_use_ingredient" | "crafting_result" | "crafting_remove_ingredient" | "crafting_add_ingredient" | "none" | number;
 	/**
 	 * Versions: 1.16.220 – 1.26.70
@@ -10730,7 +10656,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	 */
 	export type packet_compressed_biome_definitions = {
 		/** Versions: 1.19.80 – 1.26.70 */
-		raw_payload: string | ByteArray;
+		raw_payload: ByteArray;
 	};
 	/**
 	 * Versions: 1.19.80 – 1.26.70

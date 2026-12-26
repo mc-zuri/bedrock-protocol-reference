@@ -27,10 +27,12 @@
   },
   "dependencies": {
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
+    "prismarine-chunk": "github:mc-zuri/prismarine-chunk#938261a480240b7afac7b1736c016c83148c0830",
     "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
   },
   "overrides": {
     "prismarine-block": "$prismarine-block",
+    "prismarine-chunk": "$prismarine-chunk",
     "prismarine-registry": "$prismarine-registry"
   },
   "devDependencies": {
