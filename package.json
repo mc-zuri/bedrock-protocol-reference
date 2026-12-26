@@ -1,0 +1,26 @@
+{
+  "name": "bedrock-inventory-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal Minecraft Bedrock client for containers, crafting and workstations through item stack requests, on every version from 1.16.201",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": { ".": "./src/index.ts" },
+  "workspaces": ["deps/bedrock-protocol", "deps/node-minecraft-data", "deps/types-minecraft-data"],
+  "scripts": {
+    "setup": "node scripts/setup.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=3 \"test/e2e/*.test.ts\"",
+    "typecheck": "tsc",
+    "fixtures": "node scripts/fixtures.ts",
+    "types": "node scripts/types.ts"
+  },
+  "dependencies": {
+    "bedrock-protocol": "*",
+    "minecraft-data": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

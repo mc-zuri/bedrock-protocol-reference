@@ -1,0 +1,20 @@
+[submodule "deps/minecraft-data"]
+	path = deps/minecraft-data
+	url = https://github.com/mc-zuri/minecraft-data.git
+	branch = bedrock-item-stack-requests
+	shallow = true
+[submodule "deps/bedrock-protocol"]
+	path = deps/bedrock-protocol
+	url = https://github.com/mc-zuri/bedrock-protocol.git
+	branch = nethernet-1.26.70
+	shallow = true
+[submodule "deps/node-minecraft-data"]
+	path = deps/node-minecraft-data
+	url = https://github.com/PrismarineJS/node-minecraft-data.git
+	branch = master
+	shallow = true
+	ignore = all
+[submodule "deps/types-minecraft-data"]
+	path = deps/types-minecraft-data
+	url = https://github.com/mc-zuri/types-minecraft-data.git
+	ignore = dirty
