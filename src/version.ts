@@ -1,13 +1,12 @@
 // What differs between protocol versions, read from the version's own schema in minecraft-data.
 import minecraftData, { type Json } from 'minecraft-data'
-import { Blocks } from './blocks.ts'
 import type { Action } from './requests.ts'
 import type { ContainerName } from './protocol/index.ts'
 
 const dataOf = (version: string) => {
   const data = minecraftData(`bedrock_${version}`)
   if (!data?.protocol) throw new Error(`minecraft-data has no Bedrock ${version}`)
-  return { protocol: data.version.version, types: data.protocol.types, items: data.itemsByName ?? {}, blocks: new Blocks(data.blockStates ?? []) }
+  return { protocol: data.version.version, types: data.protocol.types }
 }
 
 const isObject = (json: Json | undefined): json is Record<string, Json> => typeof json === 'object' && json !== null && !Array.isArray(json)
@@ -55,8 +54,6 @@ export interface VersionInfo {
    * shulker boxes and crafting tables. By number, as minecraft-data has it as `ineract_block` in 1.16.201.
    */
   interactAction?: number
-  items: Record<string, { displayName: string, stackSize: number, maxDurability?: number }>
-  blocks: Blocks
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -64,7 +61,7 @@ const cache = new Map<string, VersionInfo>()
 export function versionInfo (version: string): VersionInfo {
   const known = cache.get(version)
   if (known) return known
-  const { protocol, types, items, blocks } = dataOf(version)
+  const { protocol, types } = dataOf(version)
   const requestType = types['ItemStackRequest'] ?? types['ItemStackRequests']
   const text = (name: string) => JSON.stringify(types[name] ?? null)
   const request = JSON.stringify(requestType)
@@ -90,9 +87,7 @@ export function versionInfo (version: string): VersionInfo {
     inputForm: types['InputData'] ? 'list' : 'flags',
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
     ...(!playerActions.includes('start_item_use_on') && { interactAction: 25 }),
-    ...(!slot.includes('slot_type') && { containerNumbers: containerNumbers() }),
-    items,
-    blocks
+    ...(!slot.includes('slot_type') && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)
   return info

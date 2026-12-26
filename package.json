@@ -18,7 +18,13 @@
   },
   "dependencies": {
     "bedrock-protocol": "*",
-    "minecraft-data": "*"
+    "minecraft-data": "*",
+    "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
+    "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
+  },
+  "overrides": {
+    "prismarine-block": "$prismarine-block",
+    "prismarine-registry": "$prismarine-registry"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,4 +1,5 @@
 // Items and recipe ingredients, the same on every version, and their forms in packets.
+import prismarineRegistry, { type ItemState, type Registry } from 'prismarine-registry'
 import type { MCProtocol, Merged, NBT } from './protocol/index.ts'
 import type { VersionInfo } from './version.ts'
 
@@ -51,35 +52,47 @@ export const fullName = (name: string): string => name.includes(':') ? name : `m
 /** Turns the version's item packets into items and back. The server sends the network ids when a player joins. */
 export class ItemCodec {
   readonly version: VersionInfo
-  private readonly names = new Map<number, string>()
-  private readonly ids = new Map<string, number>()
+  readonly registry: Registry
+  private known = false
 
-  constructor (version: VersionInfo) { this.version = version }
-
-  /** The itemstates of start_game or item_registry. */
-  register (itemstates: ReadonlyArray<{ name: string, runtime_id: number }>): void {
-    for (const { name, runtime_id: id } of itemstates) {
-      this.names.set(id, shortName(name))
-      this.ids.set(shortName(name), id)
-    }
+  constructor (version: VersionInfo) {
+    this.version = version
+    this.registry = prismarineRegistry(`bedrock_${version.version}`)
   }
 
+  /** From start_game: the ids of the blocks, and until 1.21.60 of the items. */
+  start (packet: Parameters<Registry['handleStartGame']>[0]): void {
+    this.registry.handleStartGame(packet)
+    if (packet.itemstates) this.known = true
+  }
+
+  /** The ids of the items: from 1.21.60 in item_registry. */
+  register (itemstates: readonly ItemState[]): void {
+    this.registry.handleItemRegistry({ itemstates })
+    this.known = true
+  }
+
+  private find (name: string) { return this.registry.itemsByName[shortName(name)] }
+
   networkId (name: string): number {
-    const id = this.ids.get(shortName(name))
+    const id = this.known ? this.find(name)?.id : undefined
     if (id === undefined) throw new Error(`The server has no item "${name}"`)
     return id
   }
 
-  has (name: string): boolean { return this.ids.has(shortName(name)) }
+  has (name: string): boolean { return this.known && this.find(name) !== undefined }
 
-  stackSize (name: string): number { return this.version.items[shortName(name)]?.stackSize ?? 64 }
+  stackSize (name: string): number { return this.find(name)?.stackSize ?? 64 }
 
   /** How much damage breaks the item. */
-  durability (name: string): number | undefined { return this.version.items[shortName(name)]?.maxDurability }
+  durability (name: string): number | undefined { return this.find(name)?.maxDurability }
 
-  displayName (name: string): string { return this.version.items[shortName(name)]?.displayName ?? name }
+  displayName (name: string): string { return this.find(name)?.displayName ?? name }
 
-  private nameOf (id: number): string { return this.names.get(id) ?? `unknown:${id}` }
+  private nameOf (id: number): string { return this.registry.items[id]?.name ?? `unknown:${id}` }
+
+  /** Which of its block's states an item is, from the block's runtime id; 0 for the first, and when it is not known. */
+  private variantOf (name: string, blockId: number): number { return Math.max(0, this.registry.blocksByName[name]?.states?.indexOf(blockId) ?? 0) }
 
   /** An item of any packet. Undefined is an empty slot. */
   read (packet: PacketItem | undefined): Item | undefined {
@@ -93,7 +106,7 @@ export class ItemCodec {
     if (name === undefined) return undefined
     const { auxiliary_value: auxiliary = 0, stack_id: stackId = 0, block_runtime_id: blockId } = raw
     const metadata = raw.metadata ?? auxiliary >> 8
-    const variant = metadata === 0 && blockId ? this.version.blocks.variantOf(name, blockId) : undefined
+    const variant = metadata === 0 && blockId ? this.variantOf(name, blockId) : 0
     const extra: Merged<NonNullable<RawItem['extra']> | RawItem> = raw.extra ?? raw
     return {
       name,
