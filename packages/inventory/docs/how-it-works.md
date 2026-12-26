@@ -75,8 +75,8 @@ What the vanilla client says about the results:
 
 ### Accepted
 
-The answer has the custom name and the damage of each stack: the new name of an item from the anvil comes from there. An answer that
-accepts but has no slots has moved nothing.
+The answer has the custom name and the damage of each stack: the new name of an item from the anvil comes from there. From
+1.21.50 it also has the name as the server has filtered it, which may be missing from 1.26.40 on. An answer that accepts but has no slots has moved nothing.
 
 ### Refused
 

@@ -9,7 +9,7 @@ import { readRequests, readResponses, type Action, type SlotRef } from '../src/r
 import { versionInfo } from '../src/version.ts'
 import { setup, type CaseFile } from '../test/case.ts'
 
-const EXAMPLES = '1.21.93'
+const EXAMPLES = '1.26.70'
 
 const facts = (version: string): Record<string, string> => {
   const info = versionInfo(version), { protocol } = info
@@ -42,6 +42,10 @@ function sentence (action: Action): string {
   if ('ingredients' in action) parts.push(`ingredients: ${action.ingredients.map(i => `${i.count} ${'name' in i ? i.name : i.type}`).join(', ')}`)
   if ('items' in action) parts.push(`items: ${action.items.map(i => `${i.count} ${i.name}${i.nbt ? ` with ${Object.keys(i.nbt.value).join(' and ')}` : ''}`).join(', ')}`)
   if ('pattern' in action) parts.push(`pattern ${action.pattern}`)
+  if ('entry' in action) parts.push(`entry ${action.entry}`)
+  if ('cost' in action) parts.push(`cost ${action.cost}`)
+  if ('track' in action) parts.push(`track ${action.track}`)
+  if ('randomly' in action && action.randomly) parts.push('randomly')
   if ('primary' in action) parts.push(`effects ${action.primary} and ${action.secondary}`)
   return `\`${type}\` ${parts.join(', ')}`.trimEnd()
 }
@@ -63,7 +67,7 @@ function examples (): string {
         return readRequests(packet.params, context).map(r => `Request ${r.id}${r.names.length ? `, names: ${r.names.map(n => `"${n}"`).join(', ')}` : ''}\n\n${r.actions.map((a, i) => `${i + 1}. ${sentence(a)}`).join('\n')}`)
       }
       if (packet.name === 'item_stack_response') {
-        return readResponses(packet.params, context.version).map(r => `Response to ${r.id}: ${r.status ? `refused, ${r.status}` : 'accepted'}\n\n${r.slots.map(s => `- ${s.container} ${s.slot}: ${s.count ? `${s.count}, stack ${s.stackId}` : 'empty'}${s.name ? `, named "${s.name}"` : ''}`).join('\n')}`)
+        return readResponses(packet.params, context.version).map(r => `Response to ${r.id}: ${r.status ? `refused, ${r.status}` : 'accepted'}\n\n${r.slots.map(s => `- ${s.container} ${s.slot}${s.dynamicId ? ` of bundle ${s.dynamicId}` : ''}: ${s.count ? `${s.count}, stack ${s.stackId}` : 'empty'}${s.name ? `, named "${s.name}"` : ''}${s.filteredName ? `, filtered "${s.filteredName}"` : ''}`).join('\n')}`)
       }
       return [`\`${name}\` from the ${from}`]
     })
@@ -93,7 +97,7 @@ ${sections.join('\n')}`
 }
 
 export const config: DocsConfig = {
-  packets: ['item_stack_request', 'item_stack_response', 'inventory_content', 'inventory_slot', 'inventory_transaction', 'container_open', 'container_close', 'container_set_data', 'crafting_data', 'creative_content', 'player_enchant_options', 'update_trade', 'mob_equipment'],
+  packets: ['item_stack_request', 'item_stack_response', 'inventory_content', 'inventory_slot', 'inventory_transaction', 'container_open', 'container_close', 'container_set_data', 'crafting_data', 'creative_content', 'player_enchant_options', 'update_trade', 'update_equipment', 'item_registry', 'mob_equipment', 'interact', 'player_action', 'player_auth_input', 'serverbound_loading_screen'],
   // long lists that have little to do with inventories
   skip: ['MapInfo'],
   facts,

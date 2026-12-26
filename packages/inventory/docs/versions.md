@@ -99,12 +99,54 @@ of the names that minecraft-data uses.
 | --- | --- |
 | 1.16.220 | new: `options[]` EnchantOption<br>gone: `enchant_options` |
 
+### Packet item_registry
+
+| From | What changes |
+| --- | --- |
+| 1.21.60 | new |
+
 ### Packet mob_equipment
 
 | From | What changes |
 | --- | --- |
 | 1.16.210 | new: `window_id` WindowID<br>gone: `windows_id`<br>`runtime_entity_id`: varint → varint64 |
 | 1.26.20 | `item`: Item → ItemV4 |
+
+### Packet interact
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new: `target_entity_id` varint64<br>gone: `target_runtime_entity_id` |
+| 1.21.130 | new: `has_position` bool; `position (has_position true)` vec3f<br>gone: `position (action_id mouse_over_entity, leave_vehicle)` |
+
+### Packet player_action
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | `runtime_entity_id`: varint → varint64<br>`action`: zigzag32, a name → Action |
+| 1.19.1 | new: `result_position` BlockCoordinates |
+
+### Packet player_auth_input
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new: `transaction (input_data.item_interact true).legacy` TransactionLegacy; `transaction (input_data.item_interact true).actions` TransactionActions; `transaction (input_data.item_interact true).data` TransactionUseItem; `item_stack_request (input_data.item_stack_request true)` ItemStackRequest; `block_action (input_data.block_action true)[]` list, its length is zigzag32; `block_action (input_data.block_action true)[].action` Action; `block_action (input_data.block_action true)[] (action start_break).position` vec3i; `block_action (input_data.block_action true)[] (action start_break).face` zigzag32; `block_action (input_data.block_action true)[] (action abort_break).position` vec3i; `block_action (input_data.block_action true)[] (action abort_break).face` zigzag32; `block_action (input_data.block_action true)[] (action crack_break).position` vec3i; `block_action (input_data.block_action true)[] (action crack_break).face` zigzag32; `block_action (input_data.block_action true)[] (action predict_break).position` vec3i; `block_action (input_data.block_action true)[] (action predict_break).face` zigzag32 and 2 more<br>`input_mode` can also be `unknown`<br>`input_mode` has other numbers for 4 names |
+| 1.19.1 | new: `interaction_model` zigzag32, a name |
+| 1.19.70 | new: `analogue_move_vector` vec2f |
+| 1.20.61 | new: `predicted_vehicle (input_data.client_predicted_vehicle true)` zigzag64 |
+| 1.20.71 | new: `(input_data.client_predicted_vehicle true).vehicle_rotation` vec2f; `(input_data.client_predicted_vehicle true).predicted_vehicle` zigzag64<br>gone: `predicted_vehicle (input_data.client_predicted_vehicle true)` |
+| 1.21.42 | new: `interact_rotation` vec2f; `camera_orientation` vec3f<br>gone: `gaze_direction (play_mode reality)` |
+| 1.21.50 | new: `raw_move_vector` vec2f |
+| 1.26.30 | `transaction (input_data.item_interact true).legacy`: TransactionLegacy → TransactionLegacyAuthInput<br>`transaction (input_data.item_interact true).actions`: TransactionActions → TransactionActionsAuthInput |
+| 1.26.40 | new: `input_data?` optional; `input_data?[]` InputData; `transaction_presence` bool; `transaction?` optional; `transaction?.legacy` TransactionLegacy; `transaction?.actions_presence` bool; `transaction?.actions?` TransactionActions; `transaction?.data` TransactionUseItem; `item_stack_request_presence` bool; `item_stack_request?` ItemStackRequest; `block_action_presence` bool; `block_action?` optional; `block_action?[]` list, its length is varint; `block_action?[].action` Action and 6 more<br>gone: `input_data`, `transaction (input_data.item_interact true).legacy`, `transaction (input_data.item_interact true).actions`, `transaction (input_data.item_interact true).data`, `item_stack_request (input_data.item_stack_request true)`, `(input_data.client_predicted_vehicle true).vehicle_rotation`, `(input_data.client_predicted_vehicle true).predicted_vehicle`, `block_action (input_data.block_action true)[]`, `block_action (input_data.block_action true)[].action`, `block_action (input_data.block_action true)[] (action start_break).position`, `block_action (input_data.block_action true)[] (action start_break).face`, `block_action (input_data.block_action true)[] (action abort_break).position` and 7 more |
+| 1.26.51 | new: `input_data[]` InputData; `transaction?.actions` TransactionActions<br>gone: `input_data?`, `input_data?[]`, `transaction_presence`, `transaction?.actions_presence`, `transaction?.actions?`, `item_stack_request_presence`, `block_action_presence`, `vehicle_rotation_presence`, `predicted_vehicle_presence` |
+| 1.26.70 | `input_mode` can also be `game_pad_and_mouse`<br>`input_mode` can no longer be `motion_controller` |
+
+### Packet serverbound_loading_screen
+
+| From | What changes |
+| --- | --- |
+| 1.21.20 | new |
 
 ### ItemStackRequests
 
@@ -274,6 +316,93 @@ of the names that minecraft-data uses.
 | 1.16.220 | new |
 | 1.26.20 | `cost`: varint → u8 |
 
+### Itemstates
+
+| From | What changes |
+| --- | --- |
+| 1.21.60 | new: `[].version` zigzag32, a name; `[].nbt` nbt |
+
+### Action
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new |
+| 1.19.1 | `the value` can also be `start_item_use_on`, `stop_item_use_on` |
+| 1.19.60 | `the value` can also be `handled_teleport` |
+| 1.20.10 | `the value` can also be `missed_swing`, `start_crawling`, `stop_crawling` |
+| 1.20.30 | `the value` can also be `start_flying`, `stop_flying` |
+| 1.20.40 | `the value` can also be `received_server_data` |
+| 1.21.42 | `the value` can also be `start_using_item` |
+| 1.26.70 | `the value` can also be `swap_offhand` |
+
+### InputFlag
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | `the value`: varint, flags → varint64, flags |
+| 1.17.10 | `the value` can also be `ascend_block`, `descend_block`<br>`the value` can no longer be `ascend_scaffolding`, `descend_scaffolding` |
+| 1.19.60 | `the value` can also be `handled_teleport` |
+| 1.19.70 | `the value` can also be `emoting` |
+| 1.20.10 | `the value` can also be `missed_swing`, `start_crawling`, `stop_crawling` |
+| 1.20.30 | `the value` can also be `start_flying`, `stop_flying` |
+| 1.20.40 | `the value` can also be `received_server_data` |
+| 1.20.61 | `the value` can also be `client_predicted_vehicle` |
+| 1.20.71 | `the value` can also be `paddling_left`, `paddling_right` |
+| 1.21.0 | `the value` can also be `block_breaking_delay_enabled` |
+| 1.21.30 | `the value` can also be `horizontal_collision`, `vertical_collision`, `down_left`, `down_right` |
+| 1.21.42 | `the value` can also be `camera_relative_movement_enabled`, `rot_controlled_by_move_direction`, `start_spin_attack`, `stop_spin_attack` |
+| 1.21.50 | `the value`: varint64, flags → varint128, flags<br>`the value` can also be `start_using_item`, `hotbar_only_touch`, `jump_released_raw`, `jump_pressed_raw`, `jump_current_raw`, `sneak_released_raw`, `sneak_pressed_raw`, `sneak_current_raw`<br>`the value` has other numbers for 4 names |
+| 1.26.40 | gone |
+
+### TransactionLegacy
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new |
+| 1.26.30 | new: `legacy_transactions?` optional; `legacy_transactions?[]` list, its length is varint; `legacy_transactions?[].container_id` u8; `legacy_transactions?[].changed_slots[]` list, its length is varint; `legacy_transactions?[].changed_slots[].slot_id` u8<br>gone: `legacy_transactions (legacy_request_id other)[]`, `legacy_transactions (legacy_request_id other)[].container_id`, `legacy_transactions (legacy_request_id other)[].changed_slots[]`, `legacy_transactions (legacy_request_id other)[].changed_slots[].slot_id` |
+
+### TransactionActions
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new |
+| 1.16.220 | new: `[]` list, its length is varint; `[].source_type` varint, a name; `[] (source_type container).inventory_id` WindowIDZigzag32; `[] (source_type craft, craft_slot).action` varint; `[] (source_type world_interaction).flags` varint; `[].slot` varint; `[].old_item` Item; `[].new_item` Item<br>gone: `network_ids`, `actions[]`, `actions[].source_type`, `actions[] (source_type container).inventory_id`, `actions[] (source_type craft, craft_slot).action`, `actions[] (source_type world_interaction).flags`, `actions[].slot`, `actions[].old_item`, `actions[].new_item`, `actions[].new_item_stack_id (network_ids true)` |
+| 1.26.30 | new: `[].container_presence` bool; `[].window_id?` i8; `[].flag_presence` bool; `[].flags?` varint<br>gone: `[] (source_type container).inventory_id`, `[] (source_type craft, craft_slot).action`, `[] (source_type world_interaction).flags`<br>`[].old_item`: Item → ItemV4<br>`[].new_item`: Item → ItemV4 |
+| 1.26.51 | gone: `[].container_presence`, `[].flag_presence` |
+
+### TransactionUseItem
+
+| From | What changes |
+| --- | --- |
+| 1.16.210 | new |
+| 1.16.220 | `hotbar_slot`: varint → zigzag32 |
+| 1.21.20 | new: `trigger_type` varint, a name; `client_prediction` varint, a name |
+| 1.21.111 | `action_type` can also be `attack` |
+| 1.26.10 | new: `client_cooldown_state` u8, a name |
+| 1.26.30 | `action_type`: varint, a name → zigzag32, a name<br>`trigger_type`: varint, a name → u8, a name<br>`face`: zigzag32 → u8<br>`held_item`: Item → ItemV4<br>`client_prediction`: varint, a name → u8, a name |
+| 1.26.51 | new: `hand` u8, a name |
+
+### TransactionLegacyAuthInput
+
+| From | What changes |
+| --- | --- |
+| 1.26.30 | new |
+| 1.26.40 | gone |
+
+### TransactionActionsAuthInput
+
+| From | What changes |
+| --- | --- |
+| 1.26.30 | new |
+| 1.26.40 | gone |
+
+### InputData
+
+| From | What changes |
+| --- | --- |
+| 1.26.40 | new |
+| 1.26.70 | `the value` can also be `swap_offhand`<br>`the value` can no longer be `internal_update` |
+
 ### StackRequestSlotInfo
 
 | From | What changes |
@@ -335,34 +464,6 @@ of the names that minecraft-data uses.
 | 1.26.20 | new |
 | 1.26.40 | gone |
 
-### TransactionLegacy
-
-| From | What changes |
-| --- | --- |
-| 1.16.210 | new |
-| 1.26.30 | new: `legacy_transactions?` optional; `legacy_transactions?[]` list, its length is varint; `legacy_transactions?[].container_id` u8; `legacy_transactions?[].changed_slots[]` list, its length is varint; `legacy_transactions?[].changed_slots[].slot_id` u8<br>gone: `legacy_transactions (legacy_request_id other)[]`, `legacy_transactions (legacy_request_id other)[].container_id`, `legacy_transactions (legacy_request_id other)[].changed_slots[]`, `legacy_transactions (legacy_request_id other)[].changed_slots[].slot_id` |
-
-### TransactionActions
-
-| From | What changes |
-| --- | --- |
-| 1.16.210 | new |
-| 1.16.220 | new: `[]` list, its length is varint; `[].source_type` varint, a name; `[] (source_type container).inventory_id` WindowIDZigzag32; `[] (source_type craft, craft_slot).action` varint; `[] (source_type world_interaction).flags` varint; `[].slot` varint; `[].old_item` Item; `[].new_item` Item<br>gone: `network_ids`, `actions[]`, `actions[].source_type`, `actions[] (source_type container).inventory_id`, `actions[] (source_type craft, craft_slot).action`, `actions[] (source_type world_interaction).flags`, `actions[].slot`, `actions[].old_item`, `actions[].new_item`, `actions[].new_item_stack_id (network_ids true)` |
-| 1.26.30 | new: `[].container_presence` bool; `[].window_id?` i8; `[].flag_presence` bool; `[].flags?` varint<br>gone: `[] (source_type container).inventory_id`, `[] (source_type craft, craft_slot).action`, `[] (source_type world_interaction).flags`<br>`[].old_item`: Item → ItemV4<br>`[].new_item`: Item → ItemV4 |
-| 1.26.51 | gone: `[].container_presence`, `[].flag_presence` |
-
-### TransactionUseItem
-
-| From | What changes |
-| --- | --- |
-| 1.16.210 | new |
-| 1.16.220 | `hotbar_slot`: varint → zigzag32 |
-| 1.21.20 | new: `trigger_type` varint, a name; `client_prediction` varint, a name |
-| 1.21.111 | `action_type` can also be `attack` |
-| 1.26.10 | new: `client_cooldown_state` u8, a name |
-| 1.26.30 | `action_type`: varint, a name → zigzag32, a name<br>`trigger_type`: varint, a name → u8, a name<br>`face`: zigzag32 → u8<br>`held_item`: Item → ItemV4<br>`client_prediction`: varint, a name → u8, a name |
-| 1.26.51 | new: `hand` u8, a name |
-
 ### RecipeUnlockingRequirement
 
 | From | What changes |
@@ -370,16 +471,16 @@ of the names that minecraft-data uses.
 | 1.21.0 | new |
 | 1.26.40 | new: `ingredients?` optional; `ingredients?[]` RecipeIngredient<br>gone: `ingredients (context none)[]`<br>`context`: u8, a name → zigzag32, a name |
 
-### ShortString
-
-| From | What changes |
-| --- | --- |
-| 1.16.220 | new |
-
 ### WindowIDZigzag32
 
 | From | What changes |
 | --- | --- |
 | 1.16.220 | new |
 
-Without a change since 1.16.201, or since they are there: Packet item_stack_response, Packet inventory_transaction, Packet container_open, Packet container_set_data, Packet update_trade, WindowIDVarint, WindowID, PotionTypeRecipes, PotionContainerChangeRecipes, LatinString, Enchant.
+### ShortString
+
+| From | What changes |
+| --- | --- |
+| 1.16.220 | new |
+
+Without a change since 1.16.201, or since they are there: Packet item_stack_response, Packet inventory_transaction, Packet container_open, Packet container_set_data, Packet update_trade, Packet update_equipment, WindowIDVarint, WindowID, PotionTypeRecipes, PotionContainerChangeRecipes, LatinString, Enchant.

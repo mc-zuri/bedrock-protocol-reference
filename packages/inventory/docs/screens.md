@@ -65,7 +65,7 @@ now.
 
 ## Crafting many
 
-From 1.21.20 every craft can say `times_crafted`. From 1.17.10 only `craft_recipe_auto` can, and before that nothing but
+From 1.21.20 every craft but `optional`, of the anvil and the cartography table, can say `times_crafted`. From 1.17.10 only `craft_recipe_auto` can, and before that nothing but
 `results_deprecated` says how often the recipe book makes a recipe. A grid then needs a request for each.
 
 ## From 1.26.40
@@ -76,6 +76,8 @@ in the request.
 ## Not covered
 
 - Recipes whose result only the game knows (kind `multi`), unless another recipe makes the same: `craftFromGrid` has `like` for that.
-- Bundles, `mine_block`, and the screens of the education edition.
+- Bundles: the id of a bundle is read, written and kept with its slots, but there is no action for it, and no recording.
+- `mine_block`, and the screens of the education edition.
+- `disc_press` and `virtual_container`, which are new in 1.26.70: no recording has them.
 - A `craft_creative` that says one item and takes 64: the fixtures have it as `not explained yet`.
 - Horses and the crafter have recordings of moves, but no test with a real server.

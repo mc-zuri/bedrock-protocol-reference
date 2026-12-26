@@ -49,6 +49,7 @@ The client only sends and waits. Everything else is a function of the state, and
 | `src/handlers/` | One file for each packet of the server: `(packet, state, context) => void` |
 | `src/actions/` | One file for each thing to do: makes the request from the state, without changing it |
 | `src/packets/` | One file for each packet to send, made from the state |
+| `src/containers.ts` | Whose slots each container and each screen has |
 | `src/version.ts` | What differs between the versions |
 
 ```ts
@@ -82,7 +83,8 @@ All limits are in ticks, so with a `ManualClock` a test waits for nothing.
 A case with a `note` and without `actions` is something that this client does not do. Only its packets are checked.
 
 The other tests: each file of `src` has its unit test beside it, such as `src/client.ts` and `src/client.test.ts`.
-`test/versions/writable.test.ts` writes every other packet on every version, and `bytes.test.ts` has the bytes of what no recording has. `test/e2e` uses every screen on real servers.
+`test/versions/writable.test.ts` writes every other packet on every version, and `bytes.test.ts` has the bytes of what no recording
+has. `test/e2e` uses every screen on real servers.
 
 ### Import recordings
 
@@ -101,4 +103,4 @@ format, or of names in minecraft-data; without it, cases that are there stay as 
 
 - It sends a request when the one before it has been answered. The vanilla client may send several at once.
 - It makes items whose recipe only the game knows (kind `multi`) only with another recipe that makes the same.
-- It has no bundles, and it sends no `mine_block`.
+- It has no action for bundles, only their ids in requests, answers and slots, and it sends no `mine_block`.

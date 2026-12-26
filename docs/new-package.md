@@ -32,4 +32,8 @@ packages/<name>/
 - Fixtures come from recordings of bedrock-observer, by a script. A case has the state, the action, every packet as `params` and
   `hex`, and the state after it. `cover` keeps the fewest that have every form. They must not have names of players, worlds or
   Realms.
+- A packet that is no answer to the client, such as the lists when it joins, is a case by itself (`alone`), cut to one entry of each form.
+- What no recording has gets a test with its bytes worked out by hand, as in `bytes.test.ts`. Writing and reading with the same wrong type
+  proves nothing.
+- What the client sends by itself is written and read back on every version, with all its names, as in `writable.test.ts`.
 - What the documentation says about vanilla is seen in a recording. If it is not, the text says so.
