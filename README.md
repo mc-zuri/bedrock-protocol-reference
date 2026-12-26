@@ -12,7 +12,7 @@ It is one client. What it can do so far:
 | Topic | |
 | --- | --- |
 | [Inventory](docs/inventory/README.md) | Item stack requests: moving items, containers, crafting, trading and all workstations. [How it works](docs/inventory/how-it-works.md), [each screen](docs/inventory/screens.md), [versions](docs/inventory/versions.md), [recorded packets](docs/inventory/examples.md) |
-| [World](docs/world/README.md) | Blocks: chunks, sections, the cache, and every packet that changes a block. [How it works](docs/world/how-it-works.md), [versions](docs/world/versions.md) |
+| [World](docs/world/README.md) | Blocks: chunks, sections, the cache, every packet that changes a block, digging and placing. [How it works](docs/world/how-it-works.md), [versions](docs/world/versions.md) |
 
 ## Start
 
@@ -46,6 +46,7 @@ const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '
 
 client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"
 client.inventory.count('stick')
+await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand
 
 const inventory = await client.openInventory()
 await inventory.move(own(0), own(20), 3)           // a part of a stack

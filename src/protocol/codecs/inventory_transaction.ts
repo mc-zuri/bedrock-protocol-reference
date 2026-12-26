@@ -17,6 +17,9 @@ export function clickBlock (state: ClientState, { position, face, at, block }: {
 /** Uses the item in the hand in the air: it wears armor, for example. */
 export const clickAir = (state: ClientState): Out => useItem(state, { action_type: 'click_air', block_position: ZERO, face: 255, click_pos: ZERO, block_runtime_id: 0 })
 
+/** Breaks a block, on a server that leaves it to the client. */
+export const breakBlock = (state: ClientState, { position, face }: { position: Vec3, face: number }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
+
 export function clickEntity (state: ClientState, entityId: bigint): Out {
   // the item has the form of the version, which the type cannot tell
   const data = { ...hand(state), hand: 'main_hand', entity_runtime_id: runtimeId(entityId, state.globals), action_type: 'interact', click_pos: ZERO } as Data

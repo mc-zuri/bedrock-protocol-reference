@@ -7,7 +7,7 @@ import { ManualClock, TimeoutError } from './clock.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
 
-const START = { runtime_entity_id: 1n, player_gamemode: 'survival', player_position: { x: 0.5, y: 101.62, z: 0.5 }, itemstates: [] }
+const START = { entity_id: 1n, runtime_entity_id: 1n, player_gamemode: 'survival', player_position: { x: 0.5, y: 101.62, z: 0.5 }, itemstates: [] }
 
 function joined (version = '1.21.42', options: ClientOptions = {}) {
   const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, version, { clock, ...options })
@@ -144,7 +144,7 @@ test('connect: the player is there when the server has spawned it, or the connec
 test('a click names the block that the world has', async () => {
   const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, '1.21.42', { clock, limits: { answer: 1, click: 1, clickAgain: 1 } })
   const position = { x: 1, y: 2, z: 3 }
-  connection.receive('start_game', { runtime_entity_id: 1n, itemstates: [] })
+  connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, itemstates: [] })
   client.step()
   const stone = client.state.globals.registry.blocksByName['stone']?.defaultState ?? 0
   columnAt(client.state.world, 0, 0)

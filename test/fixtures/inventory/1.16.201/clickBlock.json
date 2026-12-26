@@ -11,7 +11,7 @@
         "slots": {"inventory 0":{"name":"planks","count":6,"metadata":0,"stackId":2}},
         "blocks": {"2 4 0":3415}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -25,7 +25,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":6,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -55,7 +55,7 @@
         "slots": {"inventory 0":{"name":"iron_sword","count":1,"metadata":0,"stackId":722,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0}}}}},
         "blocks": {"2 4 0":145}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -69,7 +69,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {
                   "network_id": 307,
@@ -107,7 +107,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":883}},
         "blocks": {"2 4 0":201}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -121,7 +121,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -152,7 +152,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":690}},
         "blocks": {"2 4 0":6014}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":2,"at":{"x":0.39238786697387695,"y":0.5625,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":1,"at":{"x":0.39238786697387695,"y":0.5625,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -166,7 +166,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 2,
+                "face": 1,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -202,7 +202,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":710}},
         "blocks": {"2 4 0":897}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -216,7 +216,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -252,7 +252,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":743}},
         "blocks": {"2 4 0":4155}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -266,7 +266,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -302,7 +302,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":774}},
         "blocks": {"2 4 0":5600}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -316,7 +316,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -352,7 +352,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":868}},
         "blocks": {"2 4 0":3977}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":2,"at":{"x":0.05686140060424805,"y":0.75,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":1,"at":{"x":0.05686140060424805,"y":0.75,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -366,7 +366,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 2,
+                "face": 1,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -403,7 +403,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":755}},
         "blocks": {"2 4 0":4651}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -417,7 +417,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -456,7 +456,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":931}},
         "blocks": {"2 4 0":4236}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -470,7 +470,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -515,7 +515,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":949}},
         "blocks": {"2 4 0":3748}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -529,7 +529,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -578,7 +578,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":967}},
         "blocks": {"2 4 0":3844}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -592,7 +592,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -641,7 +641,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":851}},
         "blocks": {"2 4 0":799}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0.125,"y":0.7119226455688477,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -655,7 +655,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -703,7 +703,7 @@
         "slots": {"inventory 0":{"name":"iron_ore","count":4,"metadata":0,"stackId":794}},
         "blocks": {"2 4 0":4107}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -717,7 +717,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":15,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -757,7 +757,7 @@
         "slots": {"inventory 0":{"name":"iron_ore","count":4,"metadata":0,"stackId":812}},
         "blocks": {"2 4 0":611}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -771,7 +771,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":15,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -811,7 +811,7 @@
         "slots": {"inventory 0":{"name":"iron_ore","count":4,"metadata":0,"stackId":830}},
         "blocks": {"2 4 0":5601}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0,"y":0.7817754745483398,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -825,7 +825,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":15,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},
@@ -865,7 +865,7 @@
         "slots": {"inventory 0":{"name":"planks","count":4,"metadata":0,"stackId":895}},
         "blocks": {"2 4 0":950}
       },
-      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":8,"at":{"x":0.02500009536743164,"y":0.7678046226501465,"z":0.5}}}],
+      "actions": [{"action":"clickBlock","args":{"position":{"x":2,"y":4,"z":0},"face":4,"at":{"x":0.02500009536743164,"y":0.7678046226501465,"z":0.5}}}],
       "packets": [
         {
           "from": "client",
@@ -879,7 +879,7 @@
               "transaction_data": {
                 "action_type": "click_block",
                 "block_position": {"x":2,"y":4,"z":0},
-                "face": 8,
+                "face": 4,
                 "hotbar_slot": 0,
                 "held_item": {"network_id":5,"auxiliary_value":4,"has_nbt":0,"can_place_on":[],"can_destroy":[]},
                 "player_pos": {"x":0.5,"y":5.620009899139404,"z":0.5},

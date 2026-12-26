@@ -16,7 +16,7 @@ import { installed, startServer, type Server } from '../support/server.ts'
 const PLAYER = 'Tester'
 const { SHARD = '1/1', ONLY = '' } = process.env
 const [shard = 1, shards = 1] = SHARD.split('/').map(Number)
-const servers = installed(VERSIONS).filter((_, i) => i % shards === shard - 1)
+const servers = installed(VERSIONS, 24000).filter((_, i) => i % shards === shard - 1)
 
 /** The player stands on a stone floor with the blocks around. */
 const FLOOR = 99
@@ -356,9 +356,8 @@ const tests: Record<string, (world: World) => Promise<void>> = {
 }
 
 suite('real servers', { concurrency: 1, skip: servers.length ? false : 'set BEDROCK_SERVERS to the folder of the servers' }, () => {
-  for (const { build, version } of servers) {
+  for (const { build, version, port } of servers) {
     test(`${version} (server ${build})`, { timeout: 240_000 }, async (t: TestContext) => {
-      const port = 24000 + VERSIONS.indexOf(version) * 4
       const nethernet = version.localeCompare('1.26.60', 'en', { numeric: true }) >= 0
       const server = await startServer(build, port, nethernet ? 'nethernet' : 'raknet')
       t.after(() => server.stop())

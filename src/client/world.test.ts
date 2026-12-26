@@ -4,6 +4,7 @@ import { Client } from './client.ts'
 import { ManualClock } from './clock.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
 import { VERSION } from '../../test/support/world.ts'
+import { columnAt, setBlock } from '../state/world.ts'
 
 function playing () {
   const connection = new FakeConnection(), client = new Client(connection, VERSION, { clock: new ManualClock() })
@@ -15,4 +16,105 @@ test('what a block has besides its states', () => {
   connection.receive('block_entity_data', { position, nbt })
   client.step()
   assert.deepEqual([world.blockEntityAt(position), world.blockEntityAt({ x: 0, y: 0, z: 0 })], [nbt, undefined])
+})
+
+const AT = { x: 1, y: 100, z: 2 }
+
+/** The player stands before a block of stone. */
+function digging (version: string, start: object = {}) {
+  const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, version, { clock }), { state } = client
+  connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, player_gamemode: 'survival', itemstates: [], dimension: 'overworld', ...start })
+  connection.emit('spawn')
+  client.step()
+  connection.sent.length = 0
+  const id = (name: string) => state.globals.registry.blocksByName[name]?.defaultState ?? 0
+  columnAt(state.world, 0, 0)
+  setBlock(state.world, AT, id('stone'))
+  /** The digging in each packet, without those that say nothing of it. */
+  const said = () => connection.sent.flatMap(({ name, params }) => {
+    if (name === 'player_action') return [(params as { action: string }).action]
+    if (name === 'inventory_transaction') return ['transaction']
+    if (name !== 'player_auth_input') return []
+    const { block_action: actions, transaction } = params as { block_action?: Array<{ action: string }>, transaction?: object }
+    return actions ? [actions.map(a => a.action).join('+') + (transaction ? '+transaction' : '')] : []
+  })
+  const update = (position: object, name: string) => { connection.receive('update_block', { position, coordinates: position, block_runtime_id: id(name) }) }
+  const breaks = (ticks: number) => { connection.receive('level_event', { event: 'block_start_break', position: AT, data: Math.floor(65535 / ticks) }) }
+  return { connection, clock, client, said, update, breaks }
+}
+
+test('dig: the server says how long it takes, and breaks the block', async () => {
+  const { clock, client, said, update, breaks } = digging('1.21.42', { server_authoritative_block_breaking: true })
+  const done = client.world.dig(AT)
+  await clock.tick()
+  breaks(3)
+  await clock.tick(3)
+  assert.deepEqual(said(), ['start_break'])
+  await clock.tick(2)
+  assert.deepEqual(said(), ['start_break', 'continue_break+predict_break', 'abort_break'])
+  update(AT, 'air')
+  await clock.tick()
+  await done
+  assert.equal(client.state.player.digging, undefined)
+})
+
+test('dig: the client breaks the block when the server leaves it to the client', async () => {
+  for (const [version, expected] of [
+    ['1.18.0', ['start_break+crack_break', 'crack_break', 'crack_break', 'crack_break', 'stop_break+crack_break+transaction', 'abort_break']],
+    ['1.16.201', ['start_break', 'continue_break', 'continue_break', 'continue_break', 'continue_break', 'stop_break', 'continue_break', 'transaction', 'abort_break']]
+  ] as const) {
+    const { clock, client, said, update, breaks } = digging(version)
+    const done = client.world.dig(AT)
+    await clock.tick()
+    breaks(2)
+    await clock.tick(5)
+    assert.deepEqual(said(), expected, version)
+    update(AT, 'air')
+    await clock.tick()
+    await done
+  }
+})
+
+test('dig: at once in creative, and it lets go of a block that is gone before', async () => {
+  const creative = digging('1.21.42', { server_authoritative_block_breaking: true, player_gamemode: 'creative' })
+  const done = creative.client.world.dig(AT)
+  await creative.clock.tick()
+  creative.update(AT, 'air')
+  await creative.clock.tick()
+  await done
+  assert.deepEqual(creative.said(), ['start_break+predict_break', 'abort_break'])
+  for (const known of [false, true]) {
+    const { clock, client, said, update, breaks } = digging('1.21.42', { server_authoritative_block_breaking: true }), gone = client.world.dig(AT)
+    await clock.tick()
+    if (known) breaks(20)
+    await clock.tick()
+    update(AT, 'air')
+    await clock.tick()
+    await gone
+    await clock.tick()
+    assert.deepEqual(said(), ['start_break', 'abort_break'])
+  }
+})
+
+test('dig: nothing there, two at once, and a server that does not answer', async () => {
+  const { clock, client, said } = digging('1.21.42')
+  await assert.rejects(client.world.dig({ ...AT, y: 101 }), /no block at 1 101 2/)
+  await assert.rejects(client.world.dig({ ...AT, x: 100 }), /no block at 100 100 2/)
+  const failed = assert.rejects(client.world.dig(AT), /Waited 100 ticks for the server to say how hard stone/)
+  await assert.rejects(client.world.dig(AT), /digs already, at 1 100 2/)
+  await clock.tick(client.limits.answer)
+  await failed
+  await clock.tick()
+  assert.equal(said().at(-1), 'abort_break')
+})
+
+test('place: at the face that was clicked, or where grass gives way', async () => {
+  for (const [face, at] of [[1, { x: 1, y: 101, z: 2 }], [4, { x: 0, y: 100, z: 2 }], [1, AT]] as const) {
+    const { connection, clock, client, update } = digging('1.21.42')
+    const placed = client.world.place(AT, face)
+    assert.ok(connection.names().includes('inventory_transaction'))
+    update(at, 'dirt')
+    await clock.tick()
+    assert.deepEqual([await placed, client.world.blockAt(at)], [at, 'dirt'])
+  }
 })

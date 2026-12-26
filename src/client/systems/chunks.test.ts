@@ -13,7 +13,7 @@ function playing () {
 
 test('asks for the sections and the blobs that it needs, once in a tick', () => {
   const { connection, client, world } = playing()
-  connection.receive('start_game', { runtime_entity_id: 1n, dimension: 'overworld', itemstates: [] })
+  connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, dimension: 'overworld', itemstates: [] })
   for (const [x, hash] of [[0, 7n], [1, 8n]] as const) {
     connection.receive('level_chunk', { x, z: 0, dimension: 0, cache_enabled: true, blobs: { hashes: [hash] }, sub_chunk_count: -2, highest_subchunk_count: 0, payload: BORDER })
   }

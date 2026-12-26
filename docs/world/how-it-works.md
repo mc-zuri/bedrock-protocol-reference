@@ -53,3 +53,31 @@ Before 1.18 a blob has a section as the world saves it, with the names of the bl
 - `transition_type` is `create` when the block becomes an entity, and `destroy` when the entity lands.
 - The y of a block position is unsigned before 1.26.10: one under 0 is written with 5 bytes, and reads as a large number unless
   it is taken as 32 bits with a sign.
+
+## Digging
+
+`start_game` says with `server_authoritative_block_breaking` who breaks a block: the server, or the client. Real servers leave it to the
+client up to 1.20.80, and do it themselves from 1.21.0. The client says what it does in `block_action` of `player_auth_input`:
+
+| | The server breaks | The client breaks |
+| --- | --- | --- |
+| Start | `start_break` | `start_break`, `crack_break` |
+| In each tick | | `crack_break` |
+| End | `continue_break`, `predict_break` | `stop_break`, `crack_break`, and a `transaction` with `break_block` |
+| All at once, in creative | `start_break`, `predict_break` | `start_break`, `stop_break`, `crack_break`, and the `transaction` |
+| Let go | `abort_break` | `abort_break` |
+
+1.16.201 has no `block_action`: there each one is a `player_action`, with `continue_break` for `crack_break`, and the transaction is an
+`inventory_transaction`.
+
+The server answers the start with `level_event` `block_start_break`: 65535 divided by its data is how many ticks the block takes with
+the item in the hand. Then `update_block` says that the block is air.
+
+The game mode decides whether it is all at once. `player_gamemode` of `start_game` can be `fallback`, which is the world's
+`world_gamemode`. A command that changes the mode comes as `update_player_game_type`, with the unique id of the player.
+
+## Placing
+
+A block is placed by a click on another one, `inventory_transaction` with `click_block`: the block that is clicked, its runtime id,
+the face, and the item in the hand. The new block is next to that face, or in the place of the clicked block when that gives way,
+such as grass. The server says so with `update_block`. When it refuses, it sends `update_block` with what is there.

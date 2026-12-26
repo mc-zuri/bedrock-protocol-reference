@@ -10,7 +10,7 @@
 import prismarineRegistry from 'prismarine-registry'
 import type { Registry } from 'prismarine-registry'
 import { ItemCodec, type Context, type Item } from '../protocol/items.ts'
-import type { Vec3 } from '../protocol/packets.ts'
+import type { GameMode, Vec3 } from '../protocol/packets.ts'
 import type { Response } from '../protocol/requests.ts'
 import { versionInfo } from '../protocol/version-info.ts'
 import { InventoryState } from './inventory.ts'
@@ -23,6 +23,10 @@ import { createWorld, type WorldState } from './world.ts'
 export interface Globals extends Context {
   /** The blocks and the items, by their network ids: start_game and item_registry set them. */
   registry: Registry
+  /** The server breaks blocks itself: the client only says what it digs. Servers do so from 1.21, unless they are set up otherwise. */
+  serverBreaks: boolean
+  /** The world's: a player with the mode 'fallback' has this one. */
+  gameMode: GameMode
   recipes: Recipe[]
   creative: CreativeEntry[]
 }
@@ -52,7 +56,7 @@ export interface ClientState {
 
 export function createGlobals (version: string): Globals {
   const info = versionInfo(version), registry = prismarineRegistry(`bedrock_${version}`)
-  return { version: info, registry, items: new ItemCodec(info, registry), recipes: [], creative: [] }
+  return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', recipes: [], creative: [] }
 }
 
 export function createState (globals: Globals): ClientState {

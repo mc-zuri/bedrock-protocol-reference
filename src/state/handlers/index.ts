@@ -33,6 +33,7 @@ import { updateEquipment } from './update_equipment.ts'
 import { updateSubchunkBlocks } from './update_subchunk_blocks.ts'
 import { updateTrade } from './update_trade.ts'
 import type { ClientState } from '../state.ts'
+import { updatePlayerGameType } from './update_player_game_type.ts'
 
 export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = {
   add_entity: addEntity,
@@ -63,6 +64,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   update_block: updateBlock,
   update_block_synced: updateBlockSynced,
   update_equipment: updateEquipment,
+  update_player_game_type: updatePlayerGameType,
   update_subchunk_blocks: updateSubchunkBlocks,
   update_trade: updateTrade
 }

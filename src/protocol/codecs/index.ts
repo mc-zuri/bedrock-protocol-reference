@@ -1,6 +1,7 @@
 // How the client's packets are written on each version, made from the state. They change nothing.
 export * from './client_cache_blob_status.ts'
 export * from './container_close.ts'
+export * from './digging.ts'
 export * from './interact.ts'
 export * from './inventory_transaction.ts'
 export * from './item_stack_request.ts'

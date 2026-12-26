@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { clickAir, clickBlock, clickEntity } from './inventory_transaction.ts'
+import { breakBlock, clickAir, clickBlock, clickEntity } from './inventory_transaction.ts'
 import type { PacketsOut } from '../packets.ts'
 import { Wire } from '../wire.ts'
 import { InventoryState } from '../../state/inventory.ts'
@@ -22,6 +22,11 @@ test('clickBlock: names the block and has the item in the hand, in each form of 
     const { transaction_type: type, transaction_data: data } = sent(version, state => clickBlock(state, use))
     assert.deepEqual([type, data.action_type, data.block_position, data.face, data.hotbar_slot, data.block_runtime_id, data.held_item.network_id], ['item_use', 'click_block', POSITION, 1, 1, 77, ITEMS.stick], version)
   }
+})
+
+test('breakBlock', () => {
+  const { transaction_data: data } = sent('1.18.0', state => breakBlock(state, { position: POSITION, face: 2 }))
+  assert.deepEqual([data.action_type, data.block_position, data.face, data.block_runtime_id], ['break_block', POSITION, 2, 0])
 })
 
 test('clickAir and clickEntity', () => {

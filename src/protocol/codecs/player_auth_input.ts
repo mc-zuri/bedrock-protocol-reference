@@ -1,11 +1,16 @@
-import type { Context } from '../items.ts'
+import { blockActions, breaksNow } from './digging.ts'
+import { breakBlock } from './inventory_transaction.ts'
 import type { PacketsOut, Vec3 } from '../packets.ts'
-import type { PlayerState } from '../../state/player.ts'
+import type { ClientState } from '../../state/state.ts'
 
+type Out = PacketsOut['player_auth_input']
 const NONE = { x: 0, z: 0 }
 
-/** What the player does in a tick: it stands still and looks. */
-export function playerAuthInput ({ position, rotation: { pitch, yaw }, tick, teleported }: PlayerState, { version }: Pick<Context, 'version'>): PacketsOut['player_auth_input'] {
+/** What the player does in a tick: it stands still, looks, and digs. */
+export function playerAuthInput (state: ClientState): Out {
+  const { player: { position, rotation: { pitch, yaw }, tick, teleported, digging }, globals: { version } } = state
+  const actions = version.digsInInput ? blockActions(state) : []
+  const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined
   return {
     pitch,
     yaw,
@@ -13,13 +18,16 @@ export function playerAuthInput ({ position, rotation: { pitch, yaw }, tick, tel
     position,
     move_vector: NONE,
     input_data: version.inputForm === 'list'
-      ? ['block_breaking_delay_enabled', 'vertical_collision', ...(teleported ? ['handled_teleport'] as const : [])]
-      : { ...RELEASED, _value: version.smallIds ? 0 : 0n, block_breaking_delay_enabled: true, vertical_collision: true, handled_teleport: teleported },
+      ? ['block_breaking_delay_enabled', 'vertical_collision', ...(teleported ? ['handled_teleport'] as const : []),
+          ...(actions.length ? ['block_action'] as const : []), ...(broken ? ['item_interact'] as const : [])]
+      : { ...RELEASED, _value: version.smallIds ? 0 : 0n, block_breaking_delay_enabled: true, vertical_collision: true, handled_teleport: teleported, block_action: actions.length > 0, item_interact: broken !== undefined },
     input_mode: 'mouse',
     play_mode: 'screen',
     interaction_model: 'crosshair',
     interact_rotation: { x: pitch, z: yaw },
     tick,
+    ...(actions.length && { block_action: actions }),
+    ...(broken && { transaction: { legacy: broken.legacy, actions: broken.actions, data: broken.transaction_data } as Out['transaction'] }),
     delta: { x: 0, y: 0, z: 0 },
     // 1.26.40 and 1.26.45: the server disconnects a client that says false
     transaction_presence: true,

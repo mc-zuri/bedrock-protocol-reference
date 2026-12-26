@@ -105,7 +105,6 @@ of the names that minecraft-data uses.
 | 1.18.0 | `event` can also be `sleeping_players` |
 | 1.18.30 | `event` can also be `sculk_charge`, `sculk_charge_pop` |
 | 1.19.1 | `event` can also be `sonic_explosion` |
-| 1.19.40 | `event` can also be `block_break_speed` |
 | 1.19.80 | `event` can also be `particle_punch_block_down`, `particle_punch_block_up`, `particle_punch_block_north`, `particle_punch_block_south`, `particle_punch_block_west`, `particle_punch_block_east` |
 | 1.20.50 | `event` can also be `dust_plume`, `particle_shoot_white_smoke` |
 | 1.20.61 | `event` can also be `particle_wind_explosion`, `particle_trial_spawner_detection`, `particle_trial_spawner_spawning`, `particle_trial_spawner_ejecting`, `jump_prevented` |

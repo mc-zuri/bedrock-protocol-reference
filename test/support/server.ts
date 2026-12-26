@@ -10,16 +10,16 @@ const UNKNOWN = new Set(['1.19.63.01'])
 const WORLD = 'protocol-reference-test'
 const BACKUPS = join(import.meta.dirname, '../../out/server-properties')
 
-/** The installed servers with their version in minecraft-data. */
-export function installed (known: readonly string[]): Array<{ build: string, version: string }> {
+/** The installed servers with their version in minecraft-data. Each has ports of its own from `port` on: another shard or version can run at the same time. */
+export function installed (known: readonly string[], port: number): Array<{ build: string, version: string, port: number }> {
   if (!BEDROCK_SERVERS) return []
   const numbers = (build: string) => build.split('.').map(Number)
-  return readdirSync(BEDROCK_SERVERS).filter(name => /^\d+(\.\d+){3}$/.test(name) && !UNKNOWN.has(name)).map(build => {
+  return readdirSync(BEDROCK_SERVERS).filter(name => /^\d+(\.\d+){3}$/.test(name) && !UNKNOWN.has(name)).map((build, i) => {
     const [major, minor, patch = 0] = numbers(build)
     // the protocol of a patch is that of the last release before it: 1.21.43 is 1.21.42
     const version = known.filter(v => { const n = numbers(v); return n[0] === major && n[1] === minor && (n[2] ?? 0) <= patch }).at(-1)
       ?? (build.startsWith('1.19.0.') ? '1.19.1' : '')
-    return { build, version }
+    return { build, version, port: port + i * 2 }
   }).filter(({ version }) => version && (!VERSION || version === VERSION)).sort((a, b) => a.build.localeCompare(b.build, 'en', { numeric: true }))
 }
 

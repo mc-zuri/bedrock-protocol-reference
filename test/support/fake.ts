@@ -75,7 +75,7 @@ export function joined (version = '1.21.42', options: ClientOptions = {}, more: 
   const connection = new FakeServer(), clock = new ManualClock()
   const client = new Client(connection, version, { clock, ...options })
   connection.client = client
-  connection.receive('start_game', { runtime_entity_id: 1n, player_gamemode: 'survival', player_position: { x: 0.5, y: 101.62, z: 0.5 }, itemstates: itemStates(more) })
+  connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, player_gamemode: 'survival', player_position: { x: 0.5, y: 101.62, z: 0.5 }, itemstates: itemStates(more) })
   connection.receive('inventory_content', { window_id: 'inventory', input: [stack('stick', 10, 7)] })
   return { connection, clock, client }
 }

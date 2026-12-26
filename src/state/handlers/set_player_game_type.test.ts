@@ -3,5 +3,6 @@ import { test } from 'node:test'
 import { after } from '../../../test/support/receive.ts'
 
 test('the game mode', () => {
-  assert.equal(after('set_player_game_type', { gamemode: 'creative' }).player.gameMode, 'creative')
+  const mode = (gamemode: string) => after('set_player_game_type', { gamemode }, { player: { gameMode: 'adventure' } }).player.gameMode
+  assert.deepEqual([mode('creative'), mode('fallback')], ['creative', 'survival']) // survival is the world's
 })

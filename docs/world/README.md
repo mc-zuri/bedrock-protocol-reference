@@ -1,6 +1,6 @@
 # World
 
-The blocks around the player: columns, sections, the cache, and every packet that changes a block.
+The blocks around the player: columns, sections, the cache, every packet that changes a block, digging and placing.
 
 - [How it works](how-it-works.md): the packets and their order
 - [What differs between the versions](versions.md)
@@ -11,7 +11,13 @@ The blocks around the player: columns, sections, the cache, and every packet tha
 client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"; undefined where nothing has come yet
 client.world.blockAt({ x: 1, y: -60, z: 2 }, 1)    // the water that it is in
 client.world.blockEntityAt({ x: 1, y: -60, z: 2 }) // the text of a sign, the color of a bed
+
+await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
+client.interaction.select(3)                       // takes the block of that hotbar slot into the hand
+await client.world.place({ x: 1, y: -61, z: 2 }, 1) // on top of that block; gives where the new one is
 ```
+
+Faces are 0 to 5: down, up, north, south, west, east. The client does not walk: a block has to be in reach.
 
 The client asks for sections and blobs by itself, in `src/client/systems/chunks.ts`. `src/state/world.ts` has what is known of the
 world, and `src/state/columns.ts` reads columns and sections, and lets them wait for their blobs.
@@ -34,7 +40,7 @@ Every packet is there twice: `params`, as minecraft-data reads it, and `hex`.
   same as the one that the server sent afterwards, block by block.
 - `test/versions/world.bytes.test.ts`: bytes worked out by hand.
 - `test/versions/world.writable.test.ts`: what the client asks for can be written on every version.
-- `test/e2e/world.test.ts`: on every server, one block, many blocks, falling sand, a chest that opens, and the same columns a second
+- `test/e2e/world.test.ts`: on every server, one block, many blocks, falling sand, a chest that opens, digging and placing in survival and in creative, and the same columns a second
   time, without and with the cache.
 
 `scripts/world/replay.ts` plays recordings of bedrock-observer and checks the same.

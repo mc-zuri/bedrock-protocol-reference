@@ -12,18 +12,16 @@ import { schemaOf } from '../../src/protocol/schema.ts'
 import { VERSIONS } from '../../src/protocol/versions.ts'
 import { blockKey } from '../../src/state/world.ts'
 import { installed, startServer } from '../support/server.ts'
+import { own } from '../../src/state/inventory.ts'
 
 const PLAYER = 'Tester'
 /** A folder for the packets of the server, which scripts/world/import.ts makes fixtures of. */
 const { RECORD } = process.env
 const [shard = 1, shards = 1] = (process.env['SHARD'] ?? '1/1').split('/').map(Number)
-const builds = installed(VERSIONS)
-const servers = builds.filter((_, i) => i % shards === shard - 1)
+const servers = installed(VERSIONS, 21000).filter((_, i) => i % shards === shard - 1)
 
-servers.forEach(({ build, version }) => suite(build, { timeout: 180_000 }, () => {
+servers.forEach(({ build, version, port }) => suite(build, { timeout: 180_000 }, () => {
   test('blocks', async t => {
-    // its own port on every run: another shard or version can run at the same time
-    const port = 21000 + VERSIONS.indexOf(version) * 8 + builds.filter(b => b.version === version).findIndex(b => b.build === build) * 2
     const nethernet = version.localeCompare('1.26.60', 'en', { numeric: true }) >= 0
     const server = await startServer(build, port, nethernet ? 'nethernet' : 'raknet')
     try {
@@ -79,6 +77,27 @@ servers.forEach(({ build, version }) => suite(build, { timeout: 180_000 }, () =>
         await client.screens.close()
         await client.until(() => !client.state.world.viewers.has(blockKey(chest)), 'the lid to close')
         assert.ok(client.state.world.blockEntities.has(blockKey(chest)), 'no NBT of the chest')
+      })
+      await t.test('digs and places blocks, in survival and in creative', async () => {
+        const floor = { x: 1, y, z: 2 }, at = { ...floor, y: y + 1 }
+        for (const mode of ['survival', 'creative'] as const) {
+          command(`gamemode ${mode} ${PLAYER}`, 'kill @e[type=item]', `clear ${PLAYER}`)
+          await client.until(() => client.state.player.gameMode === mode && client.inventory.own().length === 0, `${mode} and an empty inventory`)
+          command(`give ${PLAYER} dirt 2`)
+          await client.until(() => client.inventory.at(own(0))?.name === 'dirt', 'the dirt')
+          client.interaction.select(0)
+          assert.deepEqual(await world.place(floor), at)
+          assert.equal(name(at), 'dirt')
+          await world.dig(at)
+          assert.equal(name(at), 'air')
+          // the server has it too: its own command finds no dirt there
+          const answer = server.line(/Successfully found the block|The block at .* is /, 5000)
+          command(`testforblock ${at.x} ${at.y} ${at.z} air`)
+          assert.match(await answer, /Successfully found/)
+        }
+        assert.equal(client.state.player.digging, undefined)
+        command(`gamemode survival ${PLAYER}`)
+        await client.until(() => client.state.player.gameMode === 'survival', 'survival')
       })
       const places = [0, 1].flatMap(layer => Array.from({ length: 32 * 32 * 48 }, (_, i) => ({ x: (i & 31) - 16, y: y - 14 + (i >> 10), z: ((i >> 5) & 31) - 16, layer })))
       const blocks = () => places.map(at => world.blockAt(at, at.layer))

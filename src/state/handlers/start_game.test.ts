@@ -2,12 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { POSITION, after } from '../../../test/support/receive.ts'
 
-const PLAYER = { runtime_entity_id: 5, player_gamemode: 'creative' }
+const PLAYER = { entity_id: 1n, runtime_entity_id: 5, player_gamemode: 'creative' }
 
 test('who and where the player is', () => {
   const { player } = after('start_game', { ...PLAYER, player_position: POSITION })
   assert.deepEqual([player.entityId, player.gameMode, player.position], [5n, 'creative', POSITION])
   assert.deepEqual(after('start_game', PLAYER).player.position, { x: 0, y: 0, z: 0 })
+})
+
+test('the game mode can be the one of the world', () => {
+  assert.equal(after('start_game', { ...PLAYER, player_gamemode: 'fallback', world_gamemode: 'creative' }).player.gameMode, 'creative')
 })
 
 test('the network ids of the items, until 1.21.60', () => {

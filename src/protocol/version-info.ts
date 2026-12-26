@@ -15,6 +15,8 @@ export interface VersionInfo {
   protocol: number
   /** The buttons of player_auth_input: a flag each, or from 1.26.40 a list of those pressed. */
   inputForm: 'flags' | 'list'
+  /** The input says what the player digs; 1.16.201 has a player_action for it. */
+  digsInInput: boolean
   /** From 1.21.20 the server refuses requests until the client says that its loading screen is gone. */
   loadingScreen: boolean
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
@@ -63,6 +65,7 @@ export function versionInfo (version: string): VersionInfo {
     version,
     protocol,
     inputForm: types['InputData'] ? 'list' : 'flags',
+    digsInInput: findField(types['packet_player_auth_input'], 'block_action') !== undefined,
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
     smallIds: !Array.isArray(transactions),
     actions,
