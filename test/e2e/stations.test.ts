@@ -325,8 +325,7 @@ suite('real servers', { concurrency: 1, skip: servers.length ? false : 'set BEDR
       for (const [name, run] of Object.entries(tests).filter(([name]) => new RegExp(ONLY).test(name))) {
         await t.test(name, { timeout: 60_000, skip: client.closed && 'the connection is lost' }, async () => { await world.empty(); await run(world) })
       }
-      // minecraft-data describes some packets of 1.16.201 wrongly, such as the inventory_transaction in creative mode
-      await t.test('every packet of the server was read', { todo: version === '1.16.201' && 'minecraft-data' }, () => assert.deepEqual(client.unread.map(e => e.message), []))
+      await t.test('every packet of the server was read', () => assert.deepEqual(client.unread.map(e => e.message), []))
     })
   }
 })

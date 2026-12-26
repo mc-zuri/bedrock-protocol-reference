@@ -101,5 +101,4 @@ To test another minecraft-data, check it out in `deps/minecraft-data`, run `npm 
 
 - It sends a request when the one before it has been answered. The vanilla client may send several at once.
 - It does not make items whose recipe only the game knows: fireworks, maps, decorated pots, banner copies.
-- From 1.21.0 to 1.21.30 it cannot dye a shulker box: minecraft-data reads the ids of these recipes wrongly.
 - It has no bundles, and it sends no `mine_block`.

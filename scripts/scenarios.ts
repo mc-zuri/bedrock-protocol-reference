@@ -41,7 +41,6 @@ function excuse ({ step, request, state, context, wire, bytes }: Moment): string
   }
   if ((step.action === 'craftFromGrid' || step.action === 'craftFromBook') && state.recipes.find(r => r.id === step.args.recipe)?.kind === 'multi') return 'a recipe whose result only the game knows'
   if (step.action === 'move' && request?.actions[0]?.type === 'place' && step.args.to.container === 'cursor') return 'dragging puts items back on the cursor'
-  if (['1.21.0', '1.21.2', '1.21.20', '1.21.30'].includes(context.version.version) && !state.recipes.some(r => 'recipe' in step.args && r.id === step.args.recipe)) return 'minecraft-data reads the ids of the recipes that dye a shulker box wrongly'
   const own = request?.id ?? 0
   const pending = request?.actions.some(a => ('source' in a && a.source.stackId < 0 && a.source.stackId !== own) || ('destination' in a && a.destination.stackId < 0 && a.destination.stackId !== own))
   return pending ? 'a request before the answer to the last one' : undefined
