@@ -1,6 +1,6 @@
 // A request in the making.
 import { isDeepStrictEqual } from 'node:util'
-import { CREATED, emptySlots, OWN, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
+import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
 import type { Item, ItemLike } from './items.ts'
 import type { Action, Cause, Request, Response, SlotRef } from './requests.ts'
 import type { Context, State } from './state.ts'
@@ -121,7 +121,7 @@ export class Draft {
         const count = place === to ? stack : Math.min(stack, size - (this.at(place)?.count ?? 0))
         // Into a hotbar slot that is asked for: what the number keys do. All others of the player's slots have one name in a craft.
         const key = place === to && place.container === 'hotbar'
-        const destination = this.ref(!key && OWN.test(place.container) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
+        const destination = this.ref(!key && isOwn(place) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
         this.change(place, { metadata: 0, ...result, count: count + (this.at(place)?.count ?? 0), stackId: 0 })
         this.actions.push({ type: key || place.container === 'cursor' ? 'take' : 'place', count, source: { ...CREATED, stackId: this.id }, destination })
         left -= count

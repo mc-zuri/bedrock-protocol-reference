@@ -1,5 +1,5 @@
 // What is in each slot.
-import { AREA_OF, type Area } from './containers.ts'
+import { AREA_OF, type Area, type WindowArea } from './containers.ts'
 import { shortName, type Item } from './items.ts'
 import { compound, compoundIn, int, root, string } from '@bedrock-reference/core/nbt'
 import type { ContainerName } from '@bedrock-reference/core'
@@ -14,8 +14,8 @@ export const OFFHAND: Place = { container: 'offhand', slot: 1 }
 /** A slot of the player's own 36: 0 to 8 are the hotbar. */
 export const own = (slot: number): Place => ({ container: slot < 9 ? 'hotbar' : 'inventory', slot })
 
-/** The names of the player's own slots. */
-export const OWN = /^(hotbar|inventory|hotbar_and_inventory)$/
+/** Whether it is one of the player's own slots: they have several names. */
+export const isOwn = ({ container }: Place): boolean => AREA_OF[container] === 'inventory'
 
 /** By what `Inventory` knows a slot. */
 export function slotKey ({ container, slot, dynamicId = 0 }: Place): string {
@@ -45,9 +45,9 @@ export class Inventory {
 
   readonly at = (place: Place): Item | undefined => this.slots.get(slotKey(place))
 
-  setSlot (area: Area, slot: number, item: Item | undefined): void { this.apply([[`${area} ${slot}`, item]]) }
+  setSlot (area: WindowArea, slot: number, item: Item | undefined): void { this.apply([[`${area} ${slot}`, item]]) }
 
-  setAll (area: Area, items: Array<Item | undefined>): void {
+  setAll (area: WindowArea, items: Array<Item | undefined>): void {
     this.clear(area)
     items.forEach((item, slot) => this.setSlot(area, slot, item))
   }

@@ -6,7 +6,7 @@
 import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { Wire, type AnyPacket, type PacketsIn, type PacketsSent } from '@bedrock-reference/core'
+import { enumOf, findField, schemaOf, Wire, type AnyPacket, type PacketsIn, type PacketsSent } from '@bedrock-reference/core'
 import { cover, fromJson, toJson, toPrettyJson, versionOf } from '@bedrock-reference/testing'
 import { readRequests, readResponses } from '../src/requests.ts'
 import { blockKey, type Context, type State } from '../src/state.ts'
@@ -196,14 +196,15 @@ function importInto (version: string, recordings: string[]): void {
       const forms = formsOf({ name: '', recording, items: {}, packets, ...(!note && { actions: steps, state: dataOf(steps, exchange.state) }), ...(after && { after }) }, wire, context)
       group.set(key, { exchange, wire, context, names, recording, forms, ...(note ? { note } : { steps }), ...(after && { after }) })
     }
-    for (const [id, n] of unread) for (let i = 0; i < n; i++) count(`PACKET ${id} CANNOT BE READ`)
+    const packetNames = new Map(Object.entries(enumOf(findField(schemaOf(version).types['mcpe_packet'], 'name'))).map(([id, name]) => [Number(id), name]))
+    for (const [id, n] of unread) for (let i = 0; i < n; i++) count(`${packetNames.get(id) ?? id}: CANNOT BE READ (${recording})`)
     const had = new Set<string>()
     for (const { from, packet, bytes } of alone) {
       const forms = aloneForms(packet)
       if (forms.every(form => had.has(form))) continue
-      for (const form of forms) had.add(form)
       if (!wire.write(packet).equals(bytes)) { count(`${packet.name}: IS NOT WRITTEN AS IT WAS READ (${recording})`); continue }
-      const hex = wire.write(shorten(packet)), { name, params } = wire.read(hex)
+      for (const form of forms) had.add(form)
+      const hex = wire.write(shorten(packet, context.items.networkId('shield'))), { name, params } = wire.read(hex)
       const found: Case = { name, recording, alone: true, items: {}, packets: [{ from, name, params, hex: hex.toString('hex') }] }
       single.push({ ...found, items: itemsOf(found, names.size ? names : new Map(Object.entries(context.items.registry.items).map(([id, { name }]) => [Number(id), name])), context) })
     }

@@ -33,6 +33,16 @@ for (const version of versions) {
       // one response, status 1, request -1 (zigzag), and from 1.26.40 that there are none (1.26.40 and 1.26.45 say it twice)
       const none = from('1.26.51') ? '00' : from('1.26.40') ? '0000' : ''
       assert.deepEqual(response('9401' + '01' + '01' + '01' + none), [{ id: -1, status: 1, slots: [] }])
+      assert.deepEqual(response('9401' + '01' + '31' + '01' + none), [{ id: -1, status: 49, slots: [] }]) // a status without a name
+    })
+
+    test('the ids and the tier of a trader are zigzag', () => {
+      // window 6 is for trading (15), size 0, tier 1, the ids 1008 and -1, a name, two flags, and offers with nothing in them
+      const hex = '50' + '06' + '0f' + '00' + '02' + 'e00f' + '01' + hexOf('x') + '01' + '01' + '0a0000'
+      const packet = wire.read(Buffer.from(hex, 'hex'))
+      assert.ok(packet.name === 'update_trade')
+      assert.partialDeepStrictEqual(packet.params, { window_type: 'trading', size: 0, trade_tier: 1, villager_unique_id: 1008n, entity_unique_id: -1n, display_name: 'x' })
+      assert.equal(wire.write(packet).toString('hex'), hex)
     })
 
     if (from('1.17.30')) {
@@ -78,12 +88,15 @@ for (const version of versions) {
       test('a result can be a molang expression or a tag', () => {
         // type and legacy type, the text, for molang its version (two bytes), count, block, and 10 bytes of nothing more
         const extra = '0a' + '00'.repeat(10)
-        for (const item of ['02' + '02' + hexOf('q.a') + '0600', '03' + '03' + hexOf('t')]) {
+        for (const [item, fields] of [['02' + '02' + hexOf('q.a') + 'ffff', { type: 'molang', expression: 'q.a', version: -1 }], ['03' + '03' + hexOf('t'), { type: 'item_tag', tag: 't' }]] as const) {
           const { hex } = request({ type: 'results_deprecated', times: 1, items: [{ name: 'stick', count: 1 }] })
           const stick = '01' + '01' + hexOf('minecraft:stick') + '00' + '0100' + '00' + extra
           has(hex, stick)
           const other = hex.replace(stick, item + '0100' + '00' + extra)
-          assert.equal(wire.write(wire.read(Buffer.from(other, 'hex'))).toString('hex'), other)
+          const packet = wire.read(Buffer.from(other, 'hex'))
+          assert.equal(wire.write(packet).toString('hex'), other)
+          assert.ok(packet.name === 'item_stack_request')
+          assert.partialDeepStrictEqual(packet.params.requests[0]?.actions[0], { result_items: [{ ...fields, count: 1 }] })
         }
       })
 

@@ -19,7 +19,7 @@ if (!versions.length || !tests.length) throw new Error('No such versions, or no 
 /** The folder of a minecraft-data; one of GitHub is downloaded once for each commit. */
 function dataOf (source: string): string {
   if (existsSync(join(source, 'data/dataPaths.json'))) return resolve(source)
-  const [, owner, kind, ref = ''] = /^([\w-]+)([:#])([\w./-]+)$/.exec(source) ?? []
+  const [, owner, kind, ref = ''] = /^([\w-]{2,})([:#])([\w./-]+)$/.exec(source) ?? []
   // what is downloaded goes into a repository of its own
   const cache = join(out, 'repo.git'), cwd = owner ? cache : own
   const git = (...args: string[]) => execFileSync('git', args, { cwd, maxBuffer: 2 ** 30 })

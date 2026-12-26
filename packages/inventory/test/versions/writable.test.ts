@@ -8,11 +8,10 @@ import { ITEMS } from '../fake.ts'
 import { setup } from '../case.ts'
 import { versions } from '@bedrock-reference/testing'
 
-/** The fields whose value is one of several names, such as the action. */
-const NAMES = new Set(['action', 'action_id', 'action_type', 'transaction_type', 'trigger_type', 'client_interaction_prediction', 'window_id', 'windows_id', 'window_type', 'input_mode', 'play_mode', 'interaction_model'])
-const namesIn = (value: unknown): Array<[field: string, name: string]> => typeof value !== 'object' || value === null
-  ? []
-  : Object.entries(value).flatMap(([key, v]) => typeof v === 'string' ? (NAMES.has(key) ? [[key, v]] : []) : namesIn(v))
+/** Every text in a packet with the field that it is in: the names of actions and buttons, for example. */
+const namesIn = (value: unknown, field = ''): Array<[field: string, name: string]> => typeof value === 'string'
+  ? [[field, value]]
+  : typeof value !== 'object' || value === null ? [] : Object.entries(value).flatMap(([key, v]) => namesIn(v, Array.isArray(value) ? field : key))
 
 const position = { x: 1, y: 100, z: 2 }
 
@@ -39,8 +38,8 @@ for (const version of versions) {
         const read = wire.read(wire.write(packet))
         assert.equal(read.name, packet.name)
         // a name that the version does not have is written as 0, without an error; a field that it does not have is left out
-        const names = namesIn(read.params), fields = new Set(names.map(([field]) => field))
-        assert.deepEqual(names, namesIn(packet.params).filter(([field]) => fields.has(field)))
+        const names = namesIn(read.params).sort(), fields = new Set(names.map(([field]) => field))
+        assert.deepEqual(names, namesIn(packet.params).filter(([field]) => fields.has(field)).sort())
       })
     }
   })

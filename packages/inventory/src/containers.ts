@@ -3,6 +3,8 @@ import type { ContainerName, WindowType } from '@bedrock-reference/core'
 
 /** "open" are the slots of a block or an entity, "ui" those of all other screens: they are the player's. */
 export type Area = 'inventory' | 'armor' | 'offhand' | 'ui' | 'open' | 'bundle'
+/** What a window of the server can be. */
+export type WindowArea = Exclude<Area, 'bundle'>
 
 /** Several names can mean the same slot. */
 export const AREA_OF: Readonly<Record<ContainerName, Area>> = {
@@ -40,6 +42,6 @@ export const SCREEN_AREA: Readonly<Record<WindowType, 'ui' | 'open'>> = {
 
   // in no recording
   none: 'open', cauldron: 'open', structure_editor: 'open', command_block: 'open', jukebox: 'open', armor: 'open', hand: 'open', lectern: 'open', hud: 'open',
-  jigsaw_editor: 'open', decorated_pot: 'open', disc_press: 'open', virtual_container: 'open',
-  compound_creator: 'open', element_constructor: 'open', material_reducer: 'open', lab_table: 'open'
+  jigsaw_editor: 'open', decorated_pot: 'open', virtual_container: 'open',
+  disc_press: 'ui', compound_creator: 'ui', element_constructor: 'ui', material_reducer: 'ui', lab_table: 'ui'
 }
