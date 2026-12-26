@@ -1,5 +1,6 @@
 {
   "name": "@bedrock-reference/inventory",
+  "license": "MIT",
   "version": "0.1.0",
   "private": true,
   "description": "Containers, crafting and workstations through item stack requests",

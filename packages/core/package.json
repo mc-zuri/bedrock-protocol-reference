@@ -1,5 +1,6 @@
 {
   "name": "@bedrock-reference/core",
+  "license": "MIT",
   "version": "0.1.0",
   "private": true,
   "description": "Connection, clock, packet types and schemas of every Bedrock version",

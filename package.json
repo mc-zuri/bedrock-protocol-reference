@@ -1,5 +1,6 @@
 {
   "name": "bedrock-protocol-reference",
+  "license": "MIT",
   "version": "0.1.0",
   "private": true,
   "description": "How the Minecraft Bedrock protocol works, on every version from 1.16.201: code, documentation, and tests that validate minecraft-data",

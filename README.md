@@ -40,3 +40,7 @@ npm test
 
 - [Validate a change of minecraft-data](docs/validate.md)
 - [Add a package](docs/new-package.md)
+
+## License
+
+[MIT](LICENSE)
