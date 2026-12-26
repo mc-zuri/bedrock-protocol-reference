@@ -3,7 +3,7 @@
 //   npm run validate -- <before> <after> [version...]     each is <owner>:<branch or commit> on GitHub, or a folder
 // The tests are packages/*/test/versions/*.test.ts. Everything that they print goes to out/validate.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, globSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, globSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { VERSIONS } from '../packages/core/src/versions.ts'
@@ -37,7 +37,9 @@ function dataOf (source: string): string {
 interface Result { passed: Set<string>, failed: Set<string> }
 
 function run (side: string, data: string, version: string): Promise<Result> {
-  const args = ['--import', './scripts/use-data.ts', '--test', '--test-isolation=none', '--test-reporter=tap', ...tests]
+  const log = join(out, side, `${version}.txt`)
+  const args = ['--import', './scripts/use-data.ts', '--test', '--test-isolation=none', '--test-reporter=tap', `--test-reporter-destination=${log}`,
+    '--test-reporter=./scripts/results.ts', '--test-reporter-destination=stdout', ...tests]
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, args, { cwd: root, env: { ...process.env, DATA: data, VERSION: version }, stdio: ['ignore', 'pipe', 'pipe'] })
     let text = '', errors = ''
@@ -45,9 +47,12 @@ function run (side: string, data: string, version: string): Promise<Result> {
     child.stderr.on('data', chunk => { errors += chunk })
     child.on('error', fail)
     child.on('close', () => {
-      writeFileSync(join(out, side, `${version}.txt`), text + errors)
+      appendFileSync(log, errors)
       const result: Result = { passed: new Set(), failed: new Set() }
-      for (const [, not, name = ''] of text.matchAll(/^ *(not )?ok \d+ - (.*)$/gm)) if (name !== version) result[not ? 'failed' : 'passed'].add(name)
+      for (const line of text.split('\n').filter(line => line.startsWith('{'))) {
+        const { passed, name } = JSON.parse(line) as { passed: boolean, name: string }
+        result[passed ? 'passed' : 'failed'].add(name)
+      }
       if (!result.passed.size && !result.failed.size) result.failed.add(`no test ran: see out/validate/${side}/${version}.txt`)
       done(result)
     })
@@ -68,7 +73,9 @@ const example = (names: string[]) => names.length ? `${names.length}  ${names[0]
 console.log(`\n${'version'.padEnd(10)}${'before'.padEnd(14)}${'after'.padEnd(14)}`)
 for (const version of versions) {
   const [was, is] = [results.get(`before ${version}`) ?? none, results.get(`after ${version}`) ?? none]
-  const fixed = [...was.failed].filter(name => !is.failed.has(name)), breaks = [...is.failed].filter(name => !was.failed.has(name))
+  // a test that does not run any more is broken, not fixed
+  const fixed = [...was.failed].filter(name => is.passed.has(name))
+  const breaks = [...[...is.failed].filter(name => !was.failed.has(name)), ...[...was.passed].filter(name => !is.passed.has(name) && !is.failed.has(name))]
   broken += breaks.length
   const wrong = ({ failed }: Result) => (failed.size ? `${failed.size} wrong` : 'ok').padEnd(14)
   console.log(`${version.padEnd(10)}${wrong(was)}${wrong(is)}${fixed.length ? `fixes ${example(fixed)}` : ''}${breaks.length ? `  BREAKS ${example(breaks)}` : ''}`)

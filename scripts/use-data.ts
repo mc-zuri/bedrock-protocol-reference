@@ -25,7 +25,8 @@ registerHooks({
     const path = fileURLToPath(found.url), root = own.find(folder => path.startsWith(folder))
     if (!root) return found
     const other = join(DATA, 'data/bedrock', path.slice(root.length))
-    return existsSync(other) ? { ...found, url: pathToFileURL(other).href } : found
+    if (!existsSync(other)) throw new Error(`${DATA} has no ${path.slice(root.length)}`)
+    return { ...found, url: pathToFileURL(other).href }
   },
   load (url, context, next) {
     const loaded = next(url, context)

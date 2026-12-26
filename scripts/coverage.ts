@@ -1,6 +1,6 @@
 // Fails when a line, a branch or a function of packages/*/src is in no offline test: npm run coverage
 import { spawnSync } from 'node:child_process'
-import { globSync, mkdirSync, readFileSync } from 'node:fs'
+import { globSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..'), report = join(root, 'out/coverage/lcov.info')
@@ -8,6 +8,7 @@ const root = resolve(import.meta.dirname, '..'), report = join(root, 'out/covera
 const EXCEPT = 'packages/testing/src/server.ts'
 const SOURCES = 'packages/*/src/**/*.ts', TESTS = 'packages/*/src/**/*.test.ts'
 mkdirSync(join(root, 'out/coverage'), { recursive: true })
+rmSync(report, { force: true })
 
 const { status } = spawnSync(process.execPath, [
   '--test', '--experimental-test-coverage', `--test-coverage-include=${SOURCES}`, ...[TESTS, '**/*.d.ts', EXCEPT].map(files => `--test-coverage-exclude=${files}`),

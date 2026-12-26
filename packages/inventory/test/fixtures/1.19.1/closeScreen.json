@@ -106,6 +106,30 @@
       "after": {"slots":{"open 0":null},"window":null}
     },
     {
+      "name": "closeScreen in dispenser",
+      "recording": "1.19.0.5 dump_layouts",
+      "items": {"shield":355},
+      "state": {"window":{"id":19,"type":"dispenser"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":19,"server":false},"hex":"2f1300"},
+        {"from":"server","name":"container_close","params":{"window_id":19,"server":false},"hex":"2f1300"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.19.0.5 dump_layouts",
+      "items": {"shield":355},
+      "state": {"window":{"id":20,"type":"dropper"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"},
+        {"from":"server","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"}
+      ],
+      "after": {"window":null}
+    },
+    {
       "name": "closeScreen in enchantment",
       "recording": "1.19.0.5 reduced_slots",
       "items": {"shield":355},

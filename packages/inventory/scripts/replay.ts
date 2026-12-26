@@ -4,7 +4,7 @@ import { ANVIL } from '../src/actions/slots.ts'
 import { handlePacket } from '../src/handlers/index.ts'
 import { Inventory, slotKey, type Place } from '../src/inventory.ts'
 import { ItemCodec, type Item, type ItemLike } from '../src/items.ts'
-import { Wire, type PacketIn, type PacketsIn, type PacketsSent } from '@bedrock-reference/core'
+import { Wire, type AnyPacket, type PacketIn, type PacketsIn, type PacketsSent } from '@bedrock-reference/core'
 import { readRequests, readResponses, type Request, type Response, type SlotRef } from '../src/requests.ts'
 import { createState, type Context, type State } from '../src/state.ts'
 import { versionInfo } from '../src/version.ts'
@@ -29,12 +29,15 @@ export interface Exchange {
 type Awaited = number | 'container_open' | 'container_close' | 'nothing'
 
 /** All that a recording has said of the ids. */
-export interface Replay { context: Context, wire: Wire, exchanges: Generator<Exchange> }
+export interface Replay { context: Context, wire: Wire, exchanges: Generator<Exchange>, /** By the number of the packet, how many could not be read. */ unread: Map<number, number>, /** Packets that are kept by themselves. */ alone: Alone[] }
+export interface Alone { from: 'client' | 'server', packet: AnyPacket, bytes: Buffer }
 
 const HANDLED = new Set(['start_game', 'item_registry', 'crafting_data', 'creative_content', 'set_player_game_type', 'move_player', 'update_block', 'add_entity', 'remove_entity', 'inventory_content',
   'inventory_slot', 'inventory_transaction', 'item_stack_response', 'container_open', 'container_set_data', 'container_close', 'update_trade', 'update_equipment', 'player_enchant_options'])
 /** What a case keeps of the server's packets. */
 const KEPT = new Set(['inventory_content', 'inventory_slot', 'inventory_transaction', 'item_stack_response', 'container_open', 'container_set_data', 'container_close', 'player_enchant_options'])
+/** What a case has by itself: it is no answer to the client, or too long to keep all of it. */
+const ALONE = new Set(['crafting_data', 'creative_content', 'update_trade', 'update_equipment', 'player_action'])
 const CHANGES_ITEMS = new Set(['inventory_content', 'inventory_slot', 'inventory_transaction', 'container_open', 'container_close'])
 
 const copyOf = (state: State): State => ({ ...state, inventory: new Inventory(state.inventory.slots), blocks: new Map(state.blocks), ...(state.window && { window: { ...state.window, data: { ...state.window.data } } }) })
@@ -42,10 +45,11 @@ const copyOf = (state: State): State => ({ ...state, inventory: new Inventory(st
 export function replay (file: string, version: string): Replay {
   const wire = new Wire(version), info = versionInfo(version)
   const context: Context = { version: info, items: new ItemCodec(info) }
-  return { wire, context, exchanges: exchangesOf(file, wire, context) }
+  const unread = new Map<number, number>(), alone: Alone[] = []
+  return { wire, context, unread, alone, exchanges: exchangesOf(file, wire, context, unread, alone) }
 }
 
-function * exchangesOf (file: string, wire: Wire, context: Context): Generator<Exchange> {
+function * exchangesOf (file: string, wire: Wire, context: Context, unread: Map<number, number>, alone: Alone[]): Generator<Exchange> {
   const state = createState()
   /** Answers that the client takes in at its next tick: a request of the same tick still names a stack by the request. */
   let held: Response[] = []
@@ -84,9 +88,10 @@ function * exchangesOf (file: string, wire: Wire, context: Context): Generator<E
     open = undefined
   }
 
-  for (const { serverbound, bytes } of recording(file)) {
+  for (const { serverbound, id, bytes } of recording(file)) {
     let packet
-    try { packet = wire.read(bytes) } catch { continue }
+    try { packet = wire.read(bytes) } catch { unread.set(id, (unread.get(id) ?? 0) + 1); continue }
+    if (ALONE.has(packet.name) && (packet.name !== 'player_action' || /^(interact_block|start_item_use_on)$/.test(String(packet.params.action)))) alone.push({ from: serverbound ? 'client' : 'server', packet, bytes })
     if (!serverbound) {
       if (!HANDLED.has(packet.name)) continue
       if (open && KEPT.has(packet.name)) open.received.push(bytes)

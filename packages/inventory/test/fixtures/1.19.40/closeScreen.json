@@ -106,6 +106,56 @@
       "after": {"slots":{"open 0":null},"window":null}
     },
     {
+      "name": "closeScreen in dispenser",
+      "recording": "1.19.40.2 reduced_stations",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "window": {"id":19,"type":"dispenser"},
+        "slots": {
+          "open 0": {"name":"planks","count":1,"metadata":0,"stackId":3501,"blockId":6073},
+          "open 1": {"name":"planks","count":1,"metadata":0,"stackId":3502,"blockId":6073},
+          "open 2": {"name":"planks","count":1,"metadata":0,"stackId":3503,"blockId":6073},
+          "open 3": {"name":"planks","count":1,"metadata":0,"stackId":3504,"blockId":6073},
+          "open 4": {"name":"planks","count":1,"metadata":0,"stackId":3505,"blockId":6073},
+          "open 5": {"name":"planks","count":1,"metadata":0,"stackId":3506,"blockId":6073},
+          "open 6": {"name":"planks","count":1,"metadata":0,"stackId":3507,"blockId":6073},
+          "open 7": {"name":"planks","count":1,"metadata":0,"stackId":3508,"blockId":6073},
+          "open 8": {"name":"planks","count":1,"metadata":0,"stackId":3509,"blockId":6073}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":19,"server":false},"hex":"2f1300"},
+        {"from":"server","name":"container_close","params":{"window_id":19,"server":false},"hex":"2f1300"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.19.40.2 reduced_stations",
+      "items": {"planks":5,"shield":355},
+      "state": {
+        "window": {"id":20,"type":"dropper"},
+        "slots": {
+          "open 1": {"name":"planks","count":7,"metadata":0,"stackId":3512,"blockId":6073},
+          "open 0": {"name":"planks","count":7,"metadata":0,"stackId":3511,"blockId":6073},
+          "open 2": {"name":"planks","count":7,"metadata":0,"stackId":3513,"blockId":6073},
+          "open 3": {"name":"planks","count":7,"metadata":0,"stackId":3515,"blockId":6073},
+          "open 4": {"name":"planks","count":7,"metadata":0,"stackId":3516,"blockId":6073},
+          "open 5": {"name":"planks","count":7,"metadata":0,"stackId":3518,"blockId":6073},
+          "open 6": {"name":"planks","count":7,"metadata":0,"stackId":3519,"blockId":6073},
+          "open 7": {"name":"planks","count":7,"metadata":0,"stackId":3520,"blockId":6073},
+          "open 8": {"name":"planks","count":7,"metadata":0,"stackId":3521,"blockId":6073}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"},
+        {"from":"server","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
       "name": "closeScreen in enchantment",
       "recording": "1.19.40.2 reduced_slots",
       "items": {"shield":355},

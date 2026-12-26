@@ -57,6 +57,8 @@ export interface Case {
   recording: string
   /** Why there are no actions: the vanilla client did something that this client does not. */
   note?: string
+  /** A packet by itself. Of crafting_data and creative_content it is a part: the recording has all of them, and wrote back the same. */
+  alone?: true
   /** The network ids of the items. */
   items: Record<string, number>
   state?: StateData

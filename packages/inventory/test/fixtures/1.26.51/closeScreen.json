@@ -1248,6 +1248,18 @@
       "after": {"slots":{"inventory 0":null,"open 4":null},"window":null}
     },
     {
+      "name": "closeScreen in horse",
+      "recording": "1.26.51.1 containers_horse",
+      "items": {"diamond":306,"shield":358},
+      "state": {"window":{"id":2,"type":"horse"},"slots":{"open 15":{"name":"diamond","count":1,"metadata":0,"stackId":1607}}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"},
+        {"from":"server","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"}
+      ],
+      "after": {"slots":{"open 15":null},"window":null}
+    },
+    {
       "name": "closeScreen in inventory",
       "recording": "1.26.50.4 reduced_book_auto",
       "items": {"shield":358},

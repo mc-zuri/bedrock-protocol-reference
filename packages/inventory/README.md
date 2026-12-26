@@ -77,10 +77,12 @@ All limits are in ticks, so with a `ManualClock` a test waits for nothing.
   that only gives a field another name or value.
 - **Scenario:** from `state`, `actions` make the client's packet to the byte, and the server's packets lead to `after`.
 
+`packets.json` has packets by themselves: a part of `crafting_data` and `creative_content`, a click on a block, a trader, a horse.
+
 A case with a `note` and without `actions` is something that this client does not do. Only its packets are checked.
 
 The other tests: each file of `src` has its unit test beside it, such as `src/client.ts` and `src/client.test.ts`.
-`test/versions/writable.test.ts` writes every other packet on every version. `test/e2e` uses every screen on real servers.
+`test/versions/writable.test.ts` writes every other packet on every version, and `bytes.test.ts` has the bytes of what no recording has. `test/e2e` uses every screen on real servers.
 
 ### Import recordings
 

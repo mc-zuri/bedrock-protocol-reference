@@ -106,6 +106,56 @@
       "after": {"slots":{"open 0":null},"window":null}
     },
     {
+      "name": "closeScreen in dispenser",
+      "recording": "1.20.60.4 reduced_stations",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":21,"type":"dispenser"},
+        "slots": {
+          "open 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":3328,"blockId":1921718966},
+          "open 1": {"name":"oak_planks","count":1,"metadata":0,"stackId":3329,"blockId":1921718966},
+          "open 2": {"name":"oak_planks","count":1,"metadata":0,"stackId":3330,"blockId":1921718966},
+          "open 3": {"name":"oak_planks","count":1,"metadata":0,"stackId":3331,"blockId":1921718966},
+          "open 4": {"name":"oak_planks","count":1,"metadata":0,"stackId":3332,"blockId":1921718966},
+          "open 5": {"name":"oak_planks","count":1,"metadata":0,"stackId":3333,"blockId":1921718966},
+          "open 6": {"name":"oak_planks","count":1,"metadata":0,"stackId":3334,"blockId":1921718966},
+          "open 7": {"name":"oak_planks","count":1,"metadata":0,"stackId":3335,"blockId":1921718966},
+          "open 8": {"name":"oak_planks","count":1,"metadata":0,"stackId":3336,"blockId":1921718966}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":21,"server":false},"hex":"2f1500"},
+        {"from":"server","name":"container_close","params":{"window_id":21,"server":false},"hex":"2f1500"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.20.60.4 reduced_stations",
+      "items": {"oak_planks":5,"shield":358},
+      "state": {
+        "window": {"id":22,"type":"dropper"},
+        "slots": {
+          "open 1": {"name":"oak_planks","count":7,"metadata":0,"stackId":3339,"blockId":1921718966},
+          "open 0": {"name":"oak_planks","count":7,"metadata":0,"stackId":3338,"blockId":1921718966},
+          "open 2": {"name":"oak_planks","count":7,"metadata":0,"stackId":3340,"blockId":1921718966},
+          "open 3": {"name":"oak_planks","count":7,"metadata":0,"stackId":3342,"blockId":1921718966},
+          "open 4": {"name":"oak_planks","count":7,"metadata":0,"stackId":3343,"blockId":1921718966},
+          "open 5": {"name":"oak_planks","count":7,"metadata":0,"stackId":3345,"blockId":1921718966},
+          "open 6": {"name":"oak_planks","count":7,"metadata":0,"stackId":3346,"blockId":1921718966},
+          "open 7": {"name":"oak_planks","count":7,"metadata":0,"stackId":3347,"blockId":1921718966},
+          "open 8": {"name":"oak_planks","count":7,"metadata":0,"stackId":3348,"blockId":1921718966}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":22,"server":false},"hex":"2f1600"},
+        {"from":"server","name":"container_close","params":{"window_id":22,"server":false},"hex":"2f1600"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
       "name": "closeScreen in enchantment",
       "recording": "1.20.60.4 reduced_slots",
       "items": {"shield":358},
@@ -156,6 +206,18 @@
         },
         {"from":"server","name":"container_close","params":{"window_id":34,"server":false},"hex":"2f2200"}
       ]
+    },
+    {
+      "name": "closeScreen in hopper",
+      "recording": "1.20.60.4 reduced_stations",
+      "items": {"shield":358},
+      "state": {"window":{"id":20,"type":"hopper"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"},
+        {"from":"server","name":"container_close","params":{"window_id":20,"server":false},"hex":"2f1400"}
+      ],
+      "after": {"window":null}
     },
     {
       "name": "closeScreen in inventory",

@@ -460,6 +460,74 @@
       "after": {"slots":{"open 0":null},"window":null}
     },
     {
+      "name": "closeScreen in crafter",
+      "recording": "1.26.30.5 reduced_stations",
+      "items": {"oak_planks":5,"shield":387},
+      "state": {
+        "window": {"id":25,"type":"crafter"},
+        "slots": {
+          "open 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":2831,"blockId":1921718966},
+          "open 1": {"name":"oak_planks","count":1,"metadata":0,"stackId":2832,"blockId":1921718966}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":25,"window_type":"none","server":false},"hex":"2f19f700"},
+        {"from":"server","name":"container_close","params":{"window_id":25,"window_type":"none","server":false},"hex":"2f19f700"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dispenser",
+      "recording": "1.26.30.5 reduced_stations",
+      "items": {"oak_planks":5,"shield":387},
+      "state": {
+        "window": {"id":21,"type":"dispenser"},
+        "slots": {
+          "open 0": {"name":"oak_planks","count":1,"metadata":0,"stackId":2802,"blockId":1921718966},
+          "open 1": {"name":"oak_planks","count":1,"metadata":0,"stackId":2803,"blockId":1921718966},
+          "open 2": {"name":"oak_planks","count":1,"metadata":0,"stackId":2804,"blockId":1921718966},
+          "open 3": {"name":"oak_planks","count":1,"metadata":0,"stackId":2805,"blockId":1921718966},
+          "open 4": {"name":"oak_planks","count":1,"metadata":0,"stackId":2806,"blockId":1921718966},
+          "open 5": {"name":"oak_planks","count":1,"metadata":0,"stackId":2807,"blockId":1921718966},
+          "open 6": {"name":"oak_planks","count":1,"metadata":0,"stackId":2808,"blockId":1921718966},
+          "open 7": {"name":"oak_planks","count":1,"metadata":0,"stackId":2809,"blockId":1921718966},
+          "open 8": {"name":"oak_planks","count":1,"metadata":0,"stackId":2810,"blockId":1921718966}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":21,"window_type":"none","server":false},"hex":"2f15f700"},
+        {"from":"server","name":"container_close","params":{"window_id":21,"window_type":"none","server":false},"hex":"2f15f700"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.26.30.5 reduced_stations",
+      "items": {"oak_planks":5,"shield":387},
+      "state": {
+        "window": {"id":22,"type":"dropper"},
+        "slots": {
+          "open 1": {"name":"oak_planks","count":7,"metadata":0,"stackId":2813,"blockId":1921718966},
+          "open 0": {"name":"oak_planks","count":7,"metadata":0,"stackId":2812,"blockId":1921718966},
+          "open 2": {"name":"oak_planks","count":7,"metadata":0,"stackId":2814,"blockId":1921718966},
+          "open 3": {"name":"oak_planks","count":7,"metadata":0,"stackId":2816,"blockId":1921718966},
+          "open 4": {"name":"oak_planks","count":7,"metadata":0,"stackId":2817,"blockId":1921718966},
+          "open 5": {"name":"oak_planks","count":7,"metadata":0,"stackId":2819,"blockId":1921718966},
+          "open 6": {"name":"oak_planks","count":7,"metadata":0,"stackId":2820,"blockId":1921718966},
+          "open 7": {"name":"oak_planks","count":7,"metadata":0,"stackId":2821,"blockId":1921718966},
+          "open 8": {"name":"oak_planks","count":7,"metadata":0,"stackId":2822,"blockId":1921718966}
+        }
+      },
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":22,"window_type":"none","server":false},"hex":"2f16f700"},
+        {"from":"server","name":"container_close","params":{"window_id":22,"window_type":"none","server":false},"hex":"2f16f700"}
+      ],
+      "after": {"slots":{"open 0":null,"open 1":null,"open 2":null,"open 3":null,"open 4":null,"open 5":null,"open 6":null,"open 7":null,"open 8":null},"window":null}
+    },
+    {
       "name": "closeScreen in enchantment",
       "recording": "1.26.30.5 reduced_slots",
       "items": {"shield":387},
@@ -1133,6 +1201,18 @@
         {"from":"server","name":"container_close","params":{"window_id":66,"window_type":"none","server":false},"hex":"2f42f700"}
       ],
       "after": {"slots":{"open 1":null},"window":null}
+    },
+    {
+      "name": "closeScreen in stonecutter",
+      "recording": "1.26.30.5 reduced_stations",
+      "items": {"shield":387},
+      "state": {"window":{"id":2,"type":"stonecutter"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"},
+        {"from":"server","name":"container_close","params":{"window_id":2,"window_type":"none","server":false},"hex":"2f02f700"}
+      ],
+      "after": {"window":null}
     },
     {
       "name": "closeScreen in workbench",

@@ -112,6 +112,42 @@
       "after": {"slots":{"open 0":null},"window":null}
     },
     {
+      "name": "closeScreen in crafter",
+      "recording": "1.21.43.1 dump_layouts",
+      "items": {"shield":380},
+      "state": {"window":{"id":22,"type":"crafter"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":22,"window_type":"none","server":false},"hex":"2f16f700"},
+        {"from":"server","name":"container_close","params":{"window_id":22,"window_type":"none","server":false},"hex":"2f16f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in dispenser",
+      "recording": "1.21.43.1 dump_layouts",
+      "items": {"shield":380},
+      "state": {"window":{"id":19,"type":"dispenser"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":19,"window_type":"none","server":false},"hex":"2f13f700"},
+        {"from":"server","name":"container_close","params":{"window_id":19,"window_type":"none","server":false},"hex":"2f13f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
+      "name": "closeScreen in dropper",
+      "recording": "1.21.43.1 dump_layouts",
+      "items": {"shield":380},
+      "state": {"window":{"id":20,"type":"dropper"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":20,"window_type":"none","server":false},"hex":"2f14f700"},
+        {"from":"server","name":"container_close","params":{"window_id":20,"window_type":"none","server":false},"hex":"2f14f700"}
+      ],
+      "after": {"window":null}
+    },
+    {
       "name": "closeScreen in enchantment",
       "recording": "1.21.43.1 reduced_slots",
       "items": {"shield":380},
@@ -168,6 +204,18 @@
         },
         {"from":"server","name":"container_close","params":{"window_id":34,"window_type":"none","server":false},"hex":"2f22f700"}
       ]
+    },
+    {
+      "name": "closeScreen in hopper",
+      "recording": "1.21.43.1 dump_layouts",
+      "items": {"shield":380},
+      "state": {"window":{"id":18,"type":"hopper"}},
+      "actions": [{"action":"closeScreen","args":{}}],
+      "packets": [
+        {"from":"client","name":"container_close","params":{"window_id":18,"window_type":"none","server":false},"hex":"2f12f700"},
+        {"from":"server","name":"container_close","params":{"window_id":18,"window_type":"none","server":false},"hex":"2f12f700"}
+      ],
+      "after": {"window":null}
     },
     {
       "name": "closeScreen in inventory",

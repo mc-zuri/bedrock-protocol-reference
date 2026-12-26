@@ -12,6 +12,7 @@ import { readRequests, readResponses } from '../src/requests.ts'
 import { blockKey, type Context, type State } from '../src/state.ts'
 import { play, setup, type Case, type CaseFile, type StateData, type Step } from '../test/case.ts'
 import { requestForms, responseForms } from './forms.ts'
+import { aloneForms, shorten } from './part.ts'
 import { replay, type Exchange } from './replay.ts'
 
 const { values: { replace, version: only }, positionals } = parseArgs({ allowPositionals: true, options: { replace: { type: 'boolean', default: false }, version: { type: 'string' } } })
@@ -119,7 +120,8 @@ function itemsOf (found: Case, names: ReadonlyMap<number, string>, { items }: Co
 }
 
 /** Every form that a case has: of its actions, and of its packets. */
-function formsOf ({ actions, packets, after, state }: Case, wire: Wire, context: Context): string[] {
+function formsOf ({ alone, actions, packets, after, state }: Case, wire: Wire, context: Context): string[] {
+  if (alone) return packets.flatMap(({ hex }) => aloneForms(wire.read(Buffer.from(hex, 'hex'))))
   const forms = packets.flatMap(({ from, hex }) => {
     const { name, params } = wire.read(Buffer.from(hex, 'hex'))
     if (name === 'item_stack_request' && from === 'client') return requestForms(readRequests(params as PacketsSent['item_stack_request'], context))
@@ -154,8 +156,9 @@ function importInto (version: string, recordings: string[]): void {
   const differences = new Map<string, number>()
   const count = (what: string) => differences.set(what, (differences.get(what) ?? 0) + 1)
   let same = 0
+  const single: Case[] = []
   for (const file of recordings) {
-    const { wire, context, exchanges } = replay(file, version)
+    const { wire, context, exchanges, unread, alone } = replay(file, version)
     const names = new Map<number, string>()
     const recording = basename(file, '.proxy.bin').replace('-', ' ')
     for (const exchange of exchanges) {
@@ -193,8 +196,26 @@ function importInto (version: string, recordings: string[]): void {
       const forms = formsOf({ name: '', recording, items: {}, packets, ...(!note && { actions: steps, state: dataOf(steps, exchange.state) }), ...(after && { after }) }, wire, context)
       group.set(key, { exchange, wire, context, names, recording, forms, ...(note ? { note } : { steps }), ...(after && { after }) })
     }
+    for (const [id, n] of unread) for (let i = 0; i < n; i++) count(`PACKET ${id} CANNOT BE READ`)
+    const had = new Set<string>()
+    for (const { from, packet, bytes } of alone) {
+      const forms = aloneForms(packet)
+      if (forms.every(form => had.has(form))) continue
+      for (const form of forms) had.add(form)
+      if (!wire.write(packet).equals(bytes)) { count(`${packet.name}: IS NOT WRITTEN AS IT WAS READ (${recording})`); continue }
+      const hex = wire.write(shorten(packet)), { name, params } = wire.read(hex)
+      const found: Case = { name, recording, alone: true, items: {}, packets: [{ from, name, params, hex: hex.toString('hex') }] }
+      single.push({ ...found, items: itemsOf(found, names.size ? names : new Map(Object.entries(context.items.registry.items).map(([id, { name }]) => [Number(id), name])), context) })
+    }
   }
   let added = 0
+  for (const found of single) {
+    const forms = formsOf(found, reader, setup(version, found.items, reader).context)
+    if (forms.every(form => had.has(form))) continue
+    for (const form of forms) had.add(form)
+    kept.push(found)
+    added++
+  }
   for (const group of [whole, unanswered, unexplained]) {
     for (const key of cover(new Map([...group].map(([k, c]) => [k, c.forms])), had)) {
       const candidate = group.get(key)
@@ -220,7 +241,7 @@ function importInto (version: string, recordings: string[]): void {
   }
   rmSync(folder, { recursive: true, force: true })
   mkdirSync(folder, { recursive: true })
-  for (const [file, cases] of Map.groupBy(kept, c => c.actions?.[0]?.action ?? 'other')) {
+  for (const [file, cases] of Map.groupBy(kept, c => c.alone ? 'packets' : c.actions?.[0]?.action ?? 'other')) {
     const data: CaseFile = { version, cases: cases.toSorted((a, b) => a.name.localeCompare(b.name)) }
     writeFileSync(join(folder, `${file}.json`), toPrettyJson(data) + '\n')
   }

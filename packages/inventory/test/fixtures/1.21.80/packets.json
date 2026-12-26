@@ -1,0 +1,464 @@
+{
+  "version": "1.21.80",
+  "cases": [
+    {
+      "name": "crafting_data",
+      "recording": "1.21.80.3 reduced_stations",
+      "alone": true,
+      "items": {
+        "banner": 600,
+        "barrel": -203,
+        "black_bundle": 257,
+        "black_wool": -554,
+        "bundle": 260,
+        "coal": 326,
+        "cooked_mutton": 584,
+        "diamond_axe": 343,
+        "firework_rocket": 552,
+        "firework_star": 553,
+        "gunpowder": 353,
+        "ink_sac": 439,
+        "light_blue_harness": 758,
+        "netherite_axe": 643,
+        "netherite_ingot": 645,
+        "netherite_upgrade_smithing_template": 717,
+        "paper": 412,
+        "popped_chorus_fruit": 592,
+        "resin_brick": 748,
+        "shield": 380,
+        "stick": 345,
+        "stone_pressure_plate": 70,
+        "string": 351,
+        "torch": 50
+      },
+      "packets": [
+        {
+          "from": "server",
+          "name": "crafting_data",
+          "params": {
+            "recipes": [
+              {
+                "type": "smithing_trim",
+                "recipe": {
+                  "recipe_id": "minecraft:smithing_armor_trim",
+                  "template": {"type":"item_tag","tag":"minecraft:trim_templates","count":1},
+                  "input": {"type":"item_tag","tag":"minecraft:trimmable_armors","count":1},
+                  "addition": {"type":"item_tag","tag":"minecraft:trim_materials","count":1},
+                  "block": "smithing_table",
+                  "network_id": 1018
+                }
+              },
+              {
+                "type": "smithing_transform",
+                "recipe": {
+                  "recipe_id": "minecraft:smithing_netherite_axe",
+                  "template": {"type":"int_id_meta","network_id":717,"metadata":32767,"count":1},
+                  "base": {"type":"int_id_meta","network_id":343,"metadata":32767,"count":1},
+                  "addition": {"type":"int_id_meta","network_id":645,"metadata":32767,"count":1},
+                  "result": {"network_id":643,"count":1,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "tag": "smithing_table",
+                  "network_id": 1019
+                }
+              },
+              {
+                "type": "shaped",
+                "recipe": {
+                  "recipe_id": "minecraft:barrel",
+                  "width": 3,
+                  "height": 3,
+                  "input": [
+                    [
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1},
+                      {"type":"item_tag","tag":"minecraft:wooden_slabs","count":1},
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1}
+                    ],
+                    [
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1},
+                      {"type":"invalid","count":0},
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1}
+                    ],
+                    [
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1},
+                      {"type":"item_tag","tag":"minecraft:wooden_slabs","count":1},
+                      {"type":"int_id_meta","network_id":345,"metadata":32767,"count":1}
+                    ]
+                  ],
+                  "output": [{"network_id":-203,"count":1,"metadata":0,"block_runtime_id":198111737,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                  "uuid": "1a42fdca-d888-a1fe-6a95-544263d546a8",
+                  "block": "deprecated",
+                  "priority": -1,
+                  "assume_symmetry": true,
+                  "unlocking_requirement": {"context":"none","ingredients":[]},
+                  "network_id": 584
+                }
+              },
+              {
+                "type": "shapeless",
+                "recipe": {
+                  "recipe_id": "minecraft:cobweb_to_string",
+                  "input": [{"type":"int_id_meta","network_id":351,"metadata":32767,"count":1}],
+                  "output": [{"network_id":351,"count":1,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                  "uuid": "d942119d-ac7b-a792-9d8c-e4a57b64829e",
+                  "block": "deprecated",
+                  "priority": 0,
+                  "unlocking_requirement": {"context":"none","ingredients":[]},
+                  "network_id": 758
+                }
+              },
+              {"type":"multi","recipe":{"uuid":"43457282-ed85-2d44-5dd0-de908f41f1a6","network_id":2859}},
+              {
+                "type": "shulker_box",
+                "recipe": {
+                  "recipe_id": "bundle_dye_0",
+                  "input": [{"type":"int_id_meta","network_id":260,"metadata":32767,"count":1},{"type":"int_id_meta","network_id":439,"metadata":32767,"count":1}],
+                  "output": [{"network_id":257,"count":1,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                  "uuid": "6247a7a2-9202-84b3-c07d-eee7e33214a8",
+                  "block": "crafting_table",
+                  "priority": 0,
+                  "unlocking_requirement": {"context":"none","ingredients":[{"type":"int_id_meta","network_id":439,"metadata":32767,"count":1}]},
+                  "network_id": 2355
+                }
+              },
+              {
+                "type": "shaped",
+                "recipe": {
+                  "recipe_id": "minecraft:Torch_recipeId",
+                  "width": 1,
+                  "height": 2,
+                  "input": [[{"type":"complex_alias","name":"minecraft:coal","count":1},{"type":"int_id_meta","network_id":345,"metadata":32767,"count":1}]],
+                  "output": [{"network_id":50,"count":4,"metadata":0,"block_runtime_id":-1188029192,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}],
+                  "uuid": "344821fd-7425-3ede-2b55-bd7963c6b2be",
+                  "block": "crafting_table",
+                  "priority": 0,
+                  "assume_symmetry": true,
+                  "unlocking_requirement": {"context":"none","ingredients":[]},
+                  "network_id": 1361
+                }
+              },
+              {
+                "type": "shaped",
+                "recipe": {
+                  "recipe_id": "minecraft:black_banner",
+                  "width": 3,
+                  "height": 3,
+                  "input": [
+                    [
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1},
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1},
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1}
+                    ],
+                    [
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1},
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1},
+                      {"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1}
+                    ],
+                    [{"type":"invalid","count":0},{"type":"int_id_meta","network_id":345,"metadata":32767,"count":1},{"type":"invalid","count":0}]
+                  ],
+                  "output": [
+                    {
+                      "network_id": 600,
+                      "count": 1,
+                      "metadata": 0,
+                      "block_runtime_id": 0,
+                      "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},"can_place_on":[],"can_destroy":[]}
+                    }
+                  ],
+                  "uuid": "6540a50c-de3b-f410-a127-0fc8156fbfa8",
+                  "block": "crafting_table",
+                  "priority": 0,
+                  "assume_symmetry": true,
+                  "unlocking_requirement": {"context":"none","ingredients":[{"type":"int_id_meta","network_id":-554,"metadata":32767,"count":1}]},
+                  "network_id": 70
+                }
+              },
+              {
+                "type": "shapeless",
+                "recipe": {
+                  "recipe_id": "paper_sulphur_charge_0_recipeId",
+                  "input": [
+                    {"type":"int_id_meta","network_id":412,"metadata":32767,"count":1},
+                    {"type":"int_id_meta","network_id":353,"metadata":32767,"count":1},
+                    {"type":"int_id_meta","network_id":553,"metadata":0,"count":1}
+                  ],
+                  "output": [
+                    {
+                      "network_id": 552,
+                      "count": 3,
+                      "metadata": 0,
+                      "block_runtime_id": 0,
+                      "extra": {
+                        "has_nbt": true,
+                        "nbt": {
+                          "version": 1,
+                          "nbt": {
+                            "type": "compound",
+                            "name": "",
+                            "value": {
+                              "Fireworks": {
+                                "type": "compound",
+                                "value": {
+                                  "Explosions": {
+                                    "type": "list",
+                                    "value": {
+                                      "type": "compound",
+                                      "value": [
+                                        {
+                                          "FireworkColor": {"type":"byteArray","value":[0]},
+                                          "FireworkFade": {"type":"byteArray","value":[]},
+                                          "FireworkFlicker": {"type":"byte","value":0},
+                                          "FireworkTrail": {"type":"byte","value":0},
+                                          "FireworkType": {"type":"byte","value":0}
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "Flight": {"type":"byte","value":1}
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "can_place_on": [],
+                        "can_destroy": []
+                      }
+                    }
+                  ],
+                  "uuid": "ef41e1fe-300b-74a9-f65a-bbf896e97cac",
+                  "block": "crafting_table",
+                  "priority": 50,
+                  "unlocking_requirement": {"context":"none","ingredients":[]},
+                  "network_id": 2810
+                }
+              },
+              {
+                "type": "shapeless",
+                "recipe": {
+                  "recipe_id": "paper_sulphur_recipeId",
+                  "input": [{"type":"int_id_meta","network_id":412,"metadata":32767,"count":1},{"type":"int_id_meta","network_id":353,"metadata":32767,"count":1}],
+                  "output": [
+                    {
+                      "network_id": 552,
+                      "count": 3,
+                      "metadata": 0,
+                      "block_runtime_id": 0,
+                      "extra": {
+                        "has_nbt": true,
+                        "nbt": {
+                          "version": 1,
+                          "nbt": {
+                            "type": "compound",
+                            "name": "",
+                            "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                          }
+                        },
+                        "can_place_on": [],
+                        "can_destroy": []
+                      }
+                    }
+                  ],
+                  "uuid": "dc44d1a8-9eb5-1ddb-ef3c-dda61e572c85",
+                  "block": "crafting_table",
+                  "priority": 50,
+                  "unlocking_requirement": {"context":"none","ingredients":[{"type":"int_id_meta","network_id":353,"metadata":32767,"count":1}]},
+                  "network_id": 2770
+                }
+              },
+              {
+                "type": "furnace_with_metadata",
+                "recipe": {
+                  "input_id": -1022,
+                  "input_meta": 32767,
+                  "output": {"network_id":748,"count":1,"metadata":32767,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "block": "furnace"
+                }
+              },
+              {
+                "type": "furnace_with_metadata",
+                "recipe": {
+                  "input_id": 591,
+                  "input_meta": 32767,
+                  "output": {"network_id":592,"count":1,"metadata":32767,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},
+                  "block": "furnace"
+                }
+              }
+            ],
+            "potion_type_recipes": [
+              {"input_item_id":453,"input_item_meta":4,"ingredient_id":274,"ingredient_meta":0,"output_item_id":453,"output_item_meta":43},
+              {"input_item_id":595,"input_item_meta":34,"ingredient_id":398,"ingredient_meta":0,"output_item_id":595,"output_item_meta":35}
+            ],
+            "potion_container_recipes": [{"input_item_id":453,"ingredient_id":353,"output_item_id":594},{"input_item_id":594,"ingredient_id":593,"output_item_id":595}],
+            "material_reducers": [],
+            "clear_recipes": true
+          },
+          "hex": "340c121d6d696e6563726166743a736d697468696e675f61726d6f725f7472696d03186d696e6563726166743a7472696d5f74656d706c6174657302031a6d696e6563726166743a7472696d6d61626c655f61726d6f72730203186d696e6563726166743a7472696d5f6d6174657269616c73020e736d697468696e675f7461626c65fa0710206d696e6563726166743a736d697468696e675f6e65746865726974655f61786501cd02ff7f02015701ff7f02018502ff7f02860a010000000a000000000000000000000e736d697468696e675f7461626c65fb0702106d696e6563726166743a62617272656c0606015901ff7f0203166d696e6563726166743a776f6f64656e5f736c61627302015901ff7f02015901ff7f020000015901ff7f02015901ff7f0203166d696e6563726166743a776f6f64656e5f736c61627302015901ff7f02019503010000f2c7f7bc010a000000000000000000001a42fdcad888a1fe6a95544263d546a80a6465707265636174656401010000c804001a6d696e6563726166743a636f627765625f746f5f737472696e6701015f01ff7f0201be05010000000a00000000000000000000d942119dac7ba7929d8ce4a57b64829e0a64657072656361746564000000f6050843457282ed852d445dd0de908f41f1a6ab160a0c62756e646c655f6479655f3002010401ff7f0201b701ff7f02018204010000000a000000000000000000006247a7a2920284b3c07deee7e33214a80e6372616674696e675f7461626c6500000101b701ff7f02b31202186d696e6563726166743a546f7263685f72656369706549640204050e6d696e6563726166743a636f616c02015901ff7f0201640400008f8cffec080a00000000000000000000344821fd74253ede2b55bd7963c6b2be0e6372616674696e675f7461626c6500010000d10a02166d696e6563726166743a626c61636b5f62616e6e6572060601d6fdff7f0201d6fdff7f0201d6fdff7f0201d6fdff7f0201d6fdff7f0201d6fdff7f020000015901ff7f02000001b009010000001affff010a000003040054797065000000000000000000000000006540a50cde3bf410a1270fc8156fbfa80e6372616674696e675f7461626c650001000101d6fdff7f0246001f70617065725f73756c706875725f6368617267655f305f726563697065496403019c01ff7f02016101ff7f0201290200000201d008030000009501ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730a01000000070d0046697265776f726b436f6c6f720100000000070c0046697265776f726b4661646500000000010f0046697265776f726b466c69636b657200010d0046697265776f726b547261696c00010c0046697265776f726b547970650000010600466c696768740100000000000000000000ef41e1fe300b74a9f65abbf896e97cac0e6372616674696e675f7461626c65640000fa15001670617065725f73756c706875725f726563697065496402019c01ff7f02016101ff7f0201d0080300000038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c696768740100000000000000000000dc44d1a89eb51ddbef3cdda61e572c850e6372616674696e675f7461626c65640001016101ff7f02d21506fb0ffeff03d80b0100ffff01000a00000000000000000000076675726e616365069e09feff03a0090100ffff01000a00000000000000000000076675726e616365028a0708a404008a0756a609449c0600a60946028a07c205a409a409a209a6090001"
+        }
+      ]
+    },
+    {
+      "name": "creative_content",
+      "recording": "1.21.80.3 reduced_stations",
+      "alone": true,
+      "items": {"banner":600,"enchanted_book":554,"firework_rocket":552,"oak_planks":5,"ominous_trial_key":275,"shield":380},
+      "packets": [
+        {
+          "from": "server",
+          "name": "creative_content",
+          "params": {
+            "groups": [
+              {
+                "category": "construction",
+                "name": "itemGroup.name.planks",
+                "icon_item": {"network_id":5,"count":1,"metadata":0,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}}
+              },
+              {
+                "category": "items",
+                "name": "itemGroup.name.enchantedBook",
+                "icon_item": {
+                  "network_id": 554,
+                  "count": 1,
+                  "metadata": 0,
+                  "block_runtime_id": 0,
+                  "extra": {
+                    "has_nbt": true,
+                    "nbt": {
+                      "version": 1,
+                      "nbt": {
+                        "type": "compound",
+                        "name": "",
+                        "value": {"ench":{"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}}
+                      }
+                    },
+                    "can_place_on": [],
+                    "can_destroy": []
+                  }
+                }
+              },
+              {"category":"items","name":"","icon_item":{"network_id":0}}
+            ],
+            "items": [
+              {"entry_id":1,"item":{"network_id":5,"count":1,"metadata":0,"block_runtime_id":1921718966,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},"group_index":0},
+              {
+                "entry_id": 1414,
+                "item": {
+                  "network_id": 554,
+                  "count": 1,
+                  "metadata": 0,
+                  "block_runtime_id": 0,
+                  "extra": {
+                    "has_nbt": true,
+                    "nbt": {
+                      "version": 1,
+                      "nbt": {
+                        "type": "compound",
+                        "name": "",
+                        "value": {"ench":{"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"lvl":{"type":"short","value":1}}]}}}
+                      }
+                    },
+                    "can_place_on": [],
+                    "can_destroy": []
+                  }
+                },
+                "group_index": 95
+              },
+              {
+                "entry_id": 1612,
+                "item": {
+                  "network_id": 600,
+                  "count": 1,
+                  "metadata": 0,
+                  "block_runtime_id": 0,
+                  "extra": {"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Type":{"type":"int","value":0}}}},"can_place_on":[],"can_destroy":[]}
+                },
+                "group_index": 105
+              },
+              {
+                "entry_id": 1681,
+                "item": {
+                  "network_id": 552,
+                  "count": 1,
+                  "metadata": 0,
+                  "block_runtime_id": 0,
+                  "extra": {
+                    "has_nbt": true,
+                    "nbt": {
+                      "version": 1,
+                      "nbt": {
+                        "type": "compound",
+                        "name": "",
+                        "value": {"Fireworks":{"type":"compound","value":{"Explosions":{"type":"list","value":{"type":"end","value":[]}},"Flight":{"type":"byte","value":1}}}}
+                      }
+                    },
+                    "can_place_on": [],
+                    "can_destroy": []
+                  }
+                },
+                "group_index": 109
+              },
+              {
+                "entry_id": 1682,
+                "item": {
+                  "network_id": 552,
+                  "count": 1,
+                  "metadata": 0,
+                  "block_runtime_id": 0,
+                  "extra": {
+                    "has_nbt": true,
+                    "nbt": {
+                      "version": 1,
+                      "nbt": {
+                        "type": "compound",
+                        "name": "",
+                        "value": {
+                          "Fireworks": {
+                            "type": "compound",
+                            "value": {
+                              "Explosions": {
+                                "type": "list",
+                                "value": {
+                                  "type": "compound",
+                                  "value": [
+                                    {
+                                      "FireworkColor": {"type":"byteArray","value":[0]},
+                                      "FireworkFade": {"type":"byteArray","value":[]},
+                                      "FireworkFlicker": {"type":"byte","value":0},
+                                      "FireworkTrail": {"type":"byte","value":0},
+                                      "FireworkType": {"type":"byte","value":0}
+                                    }
+                                  ]
+                                }
+                              },
+                              "Flight": {"type":"byte","value":1}
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "can_place_on": [],
+                    "can_destroy": []
+                  }
+                },
+                "group_index": 109
+              },
+              {"entry_id":1718,"item":{"network_id":275,"count":1,"metadata":0,"block_runtime_id":0,"extra":{"has_nbt":0,"can_place_on":[],"can_destroy":[]}},"group_index":111}
+            ]
+          },
+          "hex": "91010301000000156974656d47726f75702e6e616d652e706c616e6b730a010000ecead8a80e0a00000000000000000000040000001c6974656d47726f75702e6e616d652e656e6368616e746564426f6f6bd408010000002bffff010a0000090400656e63680a01000000020200696400000203006c766c01000000000000000000000004000000000006010a010000ecead8a80e0a0000000000000000000000860bd408010000002bffff010a0000090400656e63680a01000000020200696400000203006c766c0100000000000000000000005fcc0cb009010000001affff010a0000030400547970650000000000000000000000000069910dd0080100000038ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730000000000010600466c6967687401000000000000000000006d920dd008010000009501ffff010a00000a090046697265776f726b73090a004578706c6f73696f6e730a01000000070d0046697265776f726b436f6c6f720100000000070c0046697265776f726b4661646500000000010f0046697265776f726b466c69636b657200010d0046697265776f726b547261696c00010c0046697265776f726b547970650000010600466c6967687401000000000000000000006db60da604010000000a000000000000000000006f"
+        }
+      ]
+    },
+    {
+      "name": "player_action",
+      "recording": "1.21.80.3 dump_layouts",
+      "alone": true,
+      "items": {"shield":380},
+      "packets": [
+        {
+          "from": "client",
+          "name": "player_action",
+          "params": {"runtime_entity_id":"1n","action":"start_item_use_on","position":{"x":2,"y":-60,"z":0},"result_position":{"x":1,"y":-60,"z":0},"face":4},
+          "hex": "24013804c4ffffff0f0002c4ffffff0f0008"
+        }
+      ]
+    }
+  ]
+}
