@@ -1,0 +1,70 @@
+// All that the client knows, apart from the connection. The handlers change it, and send nothing; the client's systems, actions and
+// screens read it, and are the only ones that send.
+//   globals    for the whole session: the version, and what the server has: blocks, items, recipes, the creative inventory
+//   player     who and where the player is
+//   inventory  what is in the slots
+//   screen     the open screen, and what it offers
+//   entities   the ones around the player
+//   world      the blocks around the player
+//   requests   the item stack requests, and their answers
+import prismarineRegistry from 'prismarine-registry'
+import type { Registry } from 'prismarine-registry'
+import { ItemCodec, type Context, type Item } from '../protocol/items.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import type { Response } from '../protocol/requests.ts'
+import { versionInfo } from '../protocol/version-info.ts'
+import { InventoryState } from './inventory.ts'
+import { createPlayer, type PlayerState } from './player.ts'
+import type { Recipe } from './recipes.ts'
+import type { ScreenState } from './screen.ts'
+import { createWorld, type WorldState } from './world.ts'
+
+/** The registries of the session. */
+export interface Globals extends Context {
+  /** The blocks and the items, by their network ids: start_game and item_registry set them. */
+  registry: Registry
+  recipes: Recipe[]
+  creative: CreativeEntry[]
+}
+
+export interface CreativeEntry { id: number, item: Item }
+export interface Entity { type: string, uniqueId: bigint, position: Vec3 }
+
+export interface RequestsState {
+  /** The id of the last request: they are negative and go down by 2. */
+  last: number
+  /** The answers that nobody has taken yet, by request id. */
+  responses: Map<number, Response>
+}
+
+export interface ClientState {
+  globals: Globals
+  player: PlayerState
+  inventory: InventoryState
+  screen: ScreenState
+  /** By runtime id. */
+  entities: Map<bigint, Entity>
+  world: WorldState
+  requests: RequestsState
+  /** What a handler has failed at. */
+  problems: Error[]
+}
+
+export function createGlobals (version: string): Globals {
+  const info = versionInfo(version), registry = prismarineRegistry(`bedrock_${version}`)
+  return { version: info, registry, items: new ItemCodec(info, registry), recipes: [], creative: [] }
+}
+
+export function createState (globals: Globals): ClientState {
+  const problems: Error[] = []
+  return {
+    globals,
+    player: createPlayer(),
+    inventory: new InventoryState(),
+    screen: { enchantOptions: [], offers: [] },
+    entities: new Map(),
+    world: createWorld(globals.registry, problems),
+    requests: { last: 1, responses: new Map() },
+    problems
+  }
+}

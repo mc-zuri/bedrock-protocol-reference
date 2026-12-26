@@ -1,9 +1,9 @@
-// Makes packages/core/src/protocol/Bedrock.d.ts: the packets of every tested version as one set of types, from deps/minecraft-data.
+// Makes src/protocol/generated/Bedrock.d.ts: the packets of every tested version as one set of types, from deps/minecraft-data.
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { VERSIONS } from '../packages/core/src/versions.ts'
+import { VERSIONS } from '../src/protocol/versions.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const data = join(root, 'deps/minecraft-data/data')
@@ -21,7 +21,7 @@ try {
     const file = join(copy, 'bedrock', version, 'protocol.json')
     writeFileSync(file, readFileSync(file, 'utf8').replace(/"type":\s*"MapInfo"/g, '"type": "restBuffer"'))
   }
-  execFileSync(process.execPath, [join(root, 'deps/types-minecraft-data/src/index.ts'), 'bedrock', ...VERSIONS, '--merge', '--name', 'Bedrock', '--data', copy, '--out', join(root, 'packages/core/src/protocol')], { cwd: root, stdio: 'inherit' })
+  execFileSync(process.execPath, [join(root, 'deps/types-minecraft-data/src/index.ts'), 'bedrock', ...VERSIONS, '--merge', '--name', 'Bedrock', '--data', copy, '--out', join(root, 'src/protocol/generated')], { cwd: root, stdio: 'inherit' })
 } finally {
   rmSync(copy, { recursive: true, force: true })
 }

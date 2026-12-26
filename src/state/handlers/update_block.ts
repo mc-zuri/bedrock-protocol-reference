@@ -1,0 +1,8 @@
+import type { Handler } from './handler.ts'
+import { setBlock } from '../world.ts'
+
+/** One block. 1.16.201 has other names for its fields. */
+export const updateBlock: Handler<'update_block'> = ({ world }, packet) => {
+  const position = packet.position ?? packet.coordinates
+  if (position) setBlock(world, position, packet.block_runtime_id, packet.layer ?? packet.storage)
+}

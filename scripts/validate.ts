@@ -2,18 +2,18 @@
 //   npm run validate                                      PrismarineJS:master and deps/minecraft-data
 //   npm run validate -- <before> <after> [version...]     each is <owner>:<branch or commit> or <owner>#<pull request> on GitHub,
 //                                                         a commit of deps/minecraft-data, or a folder
-// The tests are packages/*/test/versions/*.test.ts. Everything that they print goes to out/validate.
+// The tests are test/versions/*.test.ts. Everything that they print goes to out/validate.
 import { execFileSync, spawn } from 'node:child_process'
 import { appendFileSync, existsSync, globSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
-import { VERSIONS } from '../packages/core/src/versions.ts'
+import { VERSIONS } from '../src/protocol/versions.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const own = join(root, 'deps/minecraft-data'), out = join(root, 'out/validate')
 const [before = 'PrismarineJS:master', after = own, ...only] = process.argv.slice(2)
 const versions = VERSIONS.filter(version => !only.length || only.includes(version))
-const tests = globSync('packages/*/test/versions/*.test.ts', { cwd: root })
+const tests = globSync('test/versions/*.test.ts', { cwd: root })
 if (!versions.length || !tests.length) throw new Error('No such versions, or no tests')
 
 /** The folder of a minecraft-data; one of GitHub is downloaded once for each commit. */

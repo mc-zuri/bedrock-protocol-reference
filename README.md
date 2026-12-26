@@ -7,12 +7,12 @@ It covers the 54 versions of [minecraft-data](https://github.com/PrismarineJS/mi
 
 Use it to look up how something is done, or to check that a change of minecraft-data is right on every version.
 
-| Package | |
+It is one client. What it can do so far:
+
+| Topic | |
 | --- | --- |
-| [`inventory`](packages/inventory) | Item stack requests: moving items, containers, crafting, trading and all workstations. [How it works](packages/inventory/docs/how-it-works.md), [each screen](packages/inventory/docs/screens.md), [versions](packages/inventory/docs/versions.md), [recorded packets](packages/inventory/docs/examples.md) |
-| [`world`](packages/world) | Blocks: chunks, sections, the cache, and every packet that changes a block. [How it works](packages/world/docs/how-it-works.md), [versions](packages/world/docs/versions.md) |
-| [`core`](packages/core) | What every topic needs: the connection, time in ticks, packets as bytes, types of all packets, and the schemas |
-| [`testing`](packages/testing) | Recordings, the choice of fixtures, a fake server, and real ones |
+| [Inventory](docs/inventory/README.md) | Item stack requests: moving items, containers, crafting, trading and all workstations. [How it works](docs/inventory/how-it-works.md), [each screen](docs/inventory/screens.md), [versions](docs/inventory/versions.md), [recorded packets](docs/inventory/examples.md) |
+| [World](docs/world/README.md) | Blocks: chunks, sections, the cache, and every packet that changes a block. [How it works](docs/world/how-it-works.md), [versions](docs/world/versions.md) |
 
 ## Start
 
@@ -37,10 +37,56 @@ npm test
 
 `VERSION=1.26.70` in the environment limits any test to one version.
 
+## Use
+
+```ts
+import { Client, own } from 'bedrock-protocol-reference'
+
+const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '1.21.42', username: 'Tester' })
+
+client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"
+client.inventory.count('stick')
+
+const inventory = await client.openInventory()
+await inventory.move(own(0), own(20), 3)           // a part of a stack
+await inventory.craft('crafting_table')            // from the recipe book
+
+const anvil = await client.openBlock({ x: 1, y: 64, z: 2 }, 'anvil')
+const slot = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
+await anvil.close()
+
+client.disconnect()
+```
+
+## How it is made
+
+The packets of the server wait in a queue. A tick, every 50 ms, takes them into the state in the order they came, runs the
+systems, which send what the client says by itself, and wakes whoever waits.
+
+| | |
+| --- | --- |
+| `src/state/` | All that the client knows, as plain data: `globals` for the session (the registry of blocks and items, recipes), `player`, `inventory`, `screen`, `entities`, `world`, `requests` |
+| `src/state/handlers/` | One file for each packet of the server: `(state, packet) => void`. Nothing else takes a packet into the state |
+| `src/actions/` | One file for each thing to do with items: makes the request from the state, without changing it |
+| `src/protocol/` | Packets as bytes and types, the schemas, what differs between the versions, and in `codecs/` one file for each packet to send |
+| `src/client/` | `Client`: the queue, the tick and the waits. `systems/` has what it sends in each tick |
+| `src/screens/` | One class for each screen, with what can be done in it |
+
+Only `src/client` and `src/screens` send and wait. The rest are functions of the state, and can be used without a connection. All
+waits are in ticks, so a test with a `ManualClock` waits for nothing:
+
+```ts
+const clock = new ManualClock()
+const client = new Client(connection, '1.21.42', { clock, limits: { answer: 100 } })
+await clock.tick(20)
+```
+
+`client.problems` has the packets that could not be read, and what a handler has failed at.
+
 ## More
 
 - [Validate a change of minecraft-data](docs/validate.md)
-- [Add a package](docs/new-package.md)
+- [Add a packet or a topic](docs/add-a-packet.md)
 
 ## License
 

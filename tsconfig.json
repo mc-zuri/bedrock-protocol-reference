@@ -9,7 +9,7 @@
     "noUnusedLocals": true, "noUnusedParameters": true, "allowUnreachableCode": false, "allowUnusedLabels": false,
     "noUncheckedSideEffectImports": true, "forceConsistentCasingInFileNames": true, "skipLibCheck": false,
     // prismarine-nbt's types expect protodef to have none
-    "paths": { "prismarine-chunk": ["./packages/world/src/prismarine-chunk.d.ts"], "protodef": ["./node_modules/protodef/src/index.js"] }
+    "paths": { "prismarine-chunk": ["./src/state/prismarine-chunk.d.ts"], "protodef": ["./node_modules/protodef/src/index.js"] }
   },
-  "include": ["packages", "scripts"]
+  "include": ["src", "test", "scripts", "docs"]
 }

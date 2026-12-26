@@ -1,0 +1,93 @@
+# Inventory
+
+Everything that goes through item stack requests: moving items, containers, crafting, trading and the workstations.
+
+- [How it works](how-it-works.md): the packets, their order, and stack ids
+- [Each screen](screens.md): slots, actions and quirks
+- [What differs between the versions](versions.md)
+- [Recorded requests](examples.md)
+
+## Use
+
+`openInventory`, `openBlock` and `openEntity` give the screen that has opened. Every screen has `at`, `move`, `swap`, `drop`, `put`,
+`take`, `act` and `close`, and what is its own:
+
+```ts
+const inventory = await client.openInventory()
+await inventory.craft('stick', { grid: true })     // through the grid
+
+const furnace = await client.openBlock({ x: 1, y: 64, z: 2 }, 'furnace')
+const slot = await furnace.smelt({ item: 'beef', fuel: 'coal' })
+await furnace.close()                              // gives back what is left in it
+
+const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
+await chest.put('stick', { container: 'container', slot: 13 }, 5)
+```
+
+| `openBlock` | |
+| --- | --- |
+| `anvil` | `combine({ item, material, count, name })` |
+| `beacon` | `pay({ payment, primary, secondary })` |
+| `brewing_stand` | `brew({ ingredient, bottle, bottles, fuel })` |
+| `cartography_table` | `draw({ item, additional, name })` |
+| `container` | Any screen with slots: a chest, a barrel, a hopper, a horse |
+| `crafting_table` | `craft(what, { times, grid })` |
+| `enchanting_table` | `enchant({ item, offer })` |
+| `furnace` | `smelt({ item, fuel, count })`, also in a blast furnace and a smoker |
+| `grindstone` | `grind({ item, additional })` |
+| `loom` | `weave({ banner, dye, pattern, material })` |
+| `smithing_table` | `smith({ item, material, template })` |
+| `stonecutter` | `cut({ item, result, times })` |
+
+`openEntity(id, 'trading')` has `offers` and `buy({ offer, times })`. `openInventory` has `craft`, and `takeCreative(name, count)`.
+`client.stacks.act(name, args)` does a single action of `src/actions`.
+
+- Requests go one at a time. Each waits for its answer, as the next one needs the stack ids in it. Their ids are
+  negative and go down by 2, as the vanilla client's do.
+- A refused request throws a `RequestError` with the server's reason, and leaves the inventory as it was.
+- An item can be picked up between two requests. If it lands in the slot that a request was going to use, the server
+  refuses that request.
+
+## Tests
+
+`test/fixtures/inventory/<version>/<action>.json` has cases of the vanilla client. Each one is a whole exchange:
+
+| | |
+| --- | --- |
+| `state` | The least that the client has to know: slots, the open screen, recipes |
+| `actions` | What is done, with its arguments. Usually one; the vanilla client can put several requests into a packet |
+| `packets` | The client's packet, and what the server says to it. Each one twice: `params`, as minecraft-data reads it, and `hex` |
+| `after` | What has changed in the state; `null` is an empty slot or a closed screen |
+| `recording` | The build and the scenario of bedrock-observer that it is from |
+
+`test/versions/inventory.cases.test.ts` makes two checks of them:
+
+- **Packets:** the hex still reads as `params`, and writes back to the same hex. A change of minecraft-data shows here, also one
+  that only gives a field another name or value.
+- **Scenario:** from `state`, `actions` make the client's packet to the byte, and the server's packets lead to `after`.
+
+`packets.json` has packets by themselves: a part of `crafting_data` and `creative_content`, a click on a block, a trader, a horse.
+
+A case with a `note` and without `actions` is something that this client does not do. Only its packets are checked.
+
+`inventory.writable.test.ts` writes every other packet on every version, and `inventory.bytes.test.ts` has the bytes of what no
+recording has. `test/e2e/inventory.test.ts` uses every screen on real servers.
+
+### Import recordings
+
+```sh
+npm run import:inventory -- <recording or folder>...              # adds the forms that are missing
+npm run import:inventory -- --version 1.26.70 <recording>...      # of one version only
+npm run import:inventory -- --replace <recording or folder>...    # starts from none
+```
+
+It takes `*.proxy.bin` of bedrock-observer, reads the version from the file, and plays it: every packet of the vanilla client is
+compared with the one that this client makes, and what differs is printed with the reason, if it is known. From all of them it keeps the
+fewest cases that have every form, and leaves out of their state what they do not need. `--replace` is for a change of the
+format, or of names in minecraft-data; without it, cases that are there stay as they are.
+
+## What differs from the vanilla client
+
+- It sends a request when the one before it has been answered. The vanilla client may send several at once.
+- It makes items whose recipe only the game knows (kind `multi`) only with another recipe that makes the same.
+- It has no action for bundles, only their ids in requests, answers and slots, and it sends no `mine_block`.

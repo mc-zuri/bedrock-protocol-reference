@@ -1,21 +1,22 @@
-// Writes packages/*/docs/versions.md: what changes from version to version, read from minecraft-data's schemas.
+// Writes docs/*/versions.md: what changes from version to version, read from minecraft-data's schemas.
 //   npm run docs              -- --check only says whether they are up to date
-// packages/<name>/docs/config.ts says which packets a package is about.
+// docs/<topic>/config.ts says which packets a topic is about.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { VERSIONS, isObject, schemaOf, type Json } from '../packages/core/src/index.ts'
+import { isObject, schemaOf, type Json } from '../src/protocol/schema.ts'
+import { VERSIONS } from '../src/protocol/versions.ts'
 
 export interface DocsConfig {
   packets: string[]
   /** Types that the packets name and that need no table. */
   skip?: string[]
-  /** What the code of the package does in a version, by what it is about. */
+  /** What the code does in a version, by what it is about. */
   facts?: (version: string) => Record<string, string>
   /** Other files, by their name. */
   files?: () => Record<string, string>
 }
 
-const packages = resolve(import.meta.dirname, '../packages')
+const topics = resolve(import.meta.dirname, '../docs')
 const check = process.argv.includes('--check')
 
 /** Every field of a type by its path, with its type; a named type is one of its own. */
@@ -149,16 +150,16 @@ Without a change since ${VERSIONS[0]}, or since they are there: ${same.join(', '
 }
 
 let old = 0
-for (const name of readdirSync(packages)) {
-  const docs = join(packages, name, 'docs')
+for (const name of readdirSync(topics)) {
+  const docs = join(topics, name)
   if (!existsSync(join(docs, 'config.ts'))) continue
-  const { config }: { config: DocsConfig } = await import(new URL(`../packages/${name}/docs/config.ts`, import.meta.url).href)
+  const { config }: { config: DocsConfig } = await import(new URL(`../docs/${name}/config.ts`, import.meta.url).href)
   for (const [file, text] of Object.entries({ 'versions.md': versionsPage(config), ...config.files?.() })) {
     const path = join(docs, file)
     if (existsSync(path) && readFileSync(path, 'utf8').replaceAll('\r\n', '\n') === text) continue
     old++
     if (!check) writeFileSync(path, text)
-    console.log(`${check ? 'out of date' : 'written'}: packages/${name}/docs/${file}`)
+    console.log(`${check ? 'out of date' : 'written'}: docs/${name}/${file}`)
   }
 }
 if (check && old) process.exitCode = 1

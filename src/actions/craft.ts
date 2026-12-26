@@ -1,0 +1,74 @@
+import type { Build, To } from './action.ts'
+import { worn } from './result.ts'
+import { cellAt, gridOf } from './slots.ts'
+import type { Ingredient, Item } from '../protocol/items.ts'
+import { root } from '../protocol/nbt.ts'
+import type { Draft } from '../state/draft.ts'
+import { OFFHAND, type Place, type Stack } from '../state/inventory.ts'
+import { matches, recipeOf, type Recipe } from '../state/recipes.ts'
+
+interface Use { ingredient: Ingredient, item: Item, place: Place, count: number }
+
+/** The stacks that a recipe takes: for each ingredient, in its order. Undefined when something is missing. */
+export function allocate (stacks: Stack[], recipe: Recipe, times: number): Use[][] | undefined {
+  const left = stacks.map(({ place, item }) => ({ place, item, count: item.count }))
+  const uses: Use[][] = []
+  for (const ingredient of recipe.ingredients) {
+    const taken: Use[] = []
+    let need = ingredient.type === 'empty' ? 0 : ingredient.count * times
+    for (const stack of left) {
+      if (need === 0) break
+      if (stack.count === 0 || !matches(stack.item, ingredient)) continue
+      const count = Math.min(need, stack.count)
+      stack.count -= count
+      need -= count
+      taken.push({ ingredient, item: stack.item, place: stack.place, count })
+    }
+    if (need > 0) return undefined
+    uses.push(taken)
+  }
+  return uses
+}
+
+/** As the recipe book does: the server takes the ingredients from the inventory. */
+export const craftFromBook: Build<To & { recipe: number, times?: number }> = (draft, { recipe: id, times = 1, to }) => {
+  const recipe = recipeOf(draft.state, id)
+  const uses = allocate(draft.own(), recipe, times)
+  if (!uses) throw new Error(`The ingredients for ${recipe.name} are missing`)
+  // the items that are used, not the tag or alias of the recipe
+  const metadataOf = ({ ingredient, item }: Use) => ingredient.type === 'item' ? ingredient.metadata : draft.state.globals.version.ingredientForm === 'name' ? item.metadata : undefined
+  const ingredients = uses.flatMap(([use]): Ingredient[] => use
+    ? [{ type: 'item', name: use.item.name, metadata: metadataOf(use), count: use.ingredient.count }]
+    : [])
+  draft.craft({ type: 'craft_recipe_auto', recipe: id, times, ingredients }, resultsOf(recipe, uses.flat().map(use => use.item)), times, times)
+  for (const { place, count } of uses.flat()) draft.consume({ container: 'hotbar_and_inventory', slot: place.slot }, count)
+  draft.output(to, { lastFirst: true })
+}
+
+const FIREWORK = /^firework(s|_rocket)$/
+
+/**
+ * Takes the result of what is in the crafting grid. Of a recipe whose result only the game knows (kind `multi`), `like` is the
+ * one that makes the same: the vanilla client goes on with such a recipe after the first request for fireworks, for example.
+ */
+export const craftFromGrid: Build<To & { recipe: number, like?: number | undefined, times?: number }> = (draft, { recipe: id, like, times = 1, to }) => {
+  const cells = filledCells(draft)
+  const { items, version } = draft.state.globals
+  const results = resultsOf(recipeOf(draft.state, like ?? id), cells.map(draft.need)).map(item => worn(item, items))
+    .map(item => like !== undefined && item.name === 'decorated_pot' && !item.nbt ? { ...item, nbt: root({}) } : item)
+  draft.craft({ type: 'craft_recipe', recipe: id, times }, results, times)
+  for (const cell of cells) draft.consume(cell, times)
+  // from 1.18.30 fireworks go into the offhand
+  draft.output(to, { spare: cells, first: version.protocol >= 503 && FIREWORK.test(results[0]?.name ?? '') ? OFFHAND : undefined })
+}
+
+/** A bundle or a shulker box that is dyed keeps what it has. */
+function resultsOf ({ kind, results }: Recipe, used: Item[]): Item[] {
+  const nbt = kind === 'shulker_box' ? used.find(item => /(bundle|shulker_box)$/.test(item.name))?.nbt : undefined
+  return nbt ? results.map(item => ({ ...item, nbt })) : results
+}
+
+function filledCells (draft: Draft): Place[] {
+  const { first, size } = gridOf(draft.state.screen.window?.type)
+  return Array.from({ length: size * size }, (_, i) => cellAt(first + i)).filter(cell => draft.at(cell))
+}

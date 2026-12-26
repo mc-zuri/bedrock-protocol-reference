@@ -1,0 +1,51 @@
+// Reads columns and sections, with their blobs from the cache.
+import type { PacketsIn } from '../protocol/packets.ts'
+import { columnAt, columnKey, hashOf, type Waiting, type WorldState } from './world.ts'
+
+/** The nether and the end begin at section 0, and this is how many they have. */
+const SECTIONS: Partial<Record<number, number>> = { 1: 8, 2: 16 }
+
+export function blobsIn ({ blobs = [] }: PacketsIn['level_chunk']): bigint[] {
+  return (Array.isArray(blobs) ? blobs : blobs.hashes).map(hashOf)
+}
+
+/** prismarine-chunk has read all when it returns: its promise only says what has gone wrong. */
+function reading (promise: Promise<unknown>, { problems }: WorldState): void { promise.catch((error: unknown) => { problems.push(error as Error) }) }
+
+/** The blobs of a column or section; undefined, and it waits, when one is missing. */
+function blobsOf (waiting: Waiting, world: WorldState): Buffer[] | undefined {
+  const blobs = waiting.hashes.flatMap(hash => world.blobs.get(hash) ?? [])
+  if (blobs.length === waiting.hashes.length) return blobs
+  world.waiting.push(waiting)
+  return undefined
+}
+
+/** Whether the client asks for the sections: -1 and -2 before 1.26.40, then a field that is there or not. */
+const asks = (packet: PacketsIn['level_chunk']): boolean => packet.sub_chunk_count < 0 || packet.highest_subchunk_count !== undefined
+
+/** What the column says of its sections: which the client has to ask for, and which are only air. */
+export function expectSections (packet: PacketsIn['level_chunk'], world: WorldState): void {
+  const { x, z, dimension = world.dimension, highest_subchunk_count: highest, sub_chunk_count: sent } = packet
+  const column = columnAt(world, x, z)
+  const lowest = SECTIONS[dimension] === undefined ? column.minCY : 0
+  const count = !asks(packet) ? sent : highest === undefined ? SECTIONS[dimension] ?? column.maxCY - lowest : highest + 1
+  const sections = Array.from({ length: column.maxCY - lowest }, (_, i) => lowest + i)
+  world.air.set(columnKey(x, z), new Set(sections.slice(count)))
+  if (asks(packet) && !world.wanted.some(w => w.x === x && w.z === z)) world.wanted.push({ x, z, dimension, sections: sections.slice(0, count) })
+}
+
+export function readColumn (waiting: Extract<Waiting, { kind: 'column' }>, world: WorldState): void {
+  const { packet, hashes } = waiting
+  const column = columnAt(world, packet.x, packet.z)
+  const blobs = blobsOf(waiting, world)
+  if (!blobs) return
+  if (blobs.length && column.minCY === 0) {
+    // before 1.18 a blob is as the world saves it: the names of the blocks, not their runtime ids
+    reading(column.networkDecode(hashes, { has: hash => world.blobs.has(hash), get: hash => ({ buffer: world.blobs.get(hash) }) }, packet.payload), world)
+  } else column.networkDecodeNoCache(Buffer.concat([...blobs, packet.payload]), asks(packet) ? -1 : packet.sub_chunk_count)
+}
+
+export function readSection (waiting: Extract<Waiting, { kind: 'section' }>, world: WorldState): void {
+  const blobs = blobsOf(waiting, world)
+  if (blobs) reading(columnAt(world, waiting.x, waiting.z).networkDecodeSubChunkNoCache(waiting.y, Buffer.concat([...blobs, waiting.payload])), world)
+}

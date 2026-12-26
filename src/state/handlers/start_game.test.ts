@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { POSITION, after } from '../../../test/support/receive.ts'
+
+const PLAYER = { runtime_entity_id: 5, player_gamemode: 'creative' }
+
+test('who and where the player is', () => {
+  const { player } = after('start_game', { ...PLAYER, player_position: POSITION })
+  assert.deepEqual([player.entityId, player.gameMode, player.position], [5n, 'creative', POSITION])
+  assert.deepEqual(after('start_game', PLAYER).player.position, { x: 0, y: 0, z: 0 })
+})
+
+test('the network ids of the items, until 1.21.60', () => {
+  const { globals: { items } } = after('start_game', { ...PLAYER, itemstates: [{ name: 'minecraft:emerald', runtime_id: 701 }] })
+  assert.equal(items.networkId('emerald'), 701)
+  assert.equal(after('start_game', PLAYER).globals.items.has('diamond'), true)
+})
+
+test('the dimension, and the runtime ids of blocks as numbers or hashes', () => {
+  const start = (params: object) => { const { world } = after('start_game', { ...PLAYER, ...params }, {}, '1.21.0'); return [world.dimension, world.registry.blocksByName['stone']?.defaultState] as const }
+  const [nether, number] = start({ dimension: 'nether', block_network_ids_are_hashes: false }), [end, hash] = start({ dimension: 2, block_network_ids_are_hashes: true })
+  assert.deepEqual([nether, end, start({ dimension: 'other' })[0]], [1, 2, 0])
+  assert.notEqual(number, hash)
+})

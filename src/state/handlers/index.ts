@@ -1,0 +1,74 @@
+// Every handler by the name of its packet: the only place where a packet of the server changes the state.
+import type { PacketsIn } from '../../protocol/packets.ts'
+import type { PacketIn } from '../../protocol/wire.ts'
+import { addEntity } from './add_entity.ts'
+import { blockEntityData } from './block_entity_data.ts'
+import { blockEvent } from './block_event.ts'
+import { changeDimension } from './change_dimension.ts'
+import { clientCacheMissResponse } from './client_cache_miss_response.ts'
+import { containerClose } from './container_close.ts'
+import { containerOpen } from './container_open.ts'
+import { containerSetData } from './container_set_data.ts'
+import { correctPlayerMovePrediction } from './correct_player_move_prediction.ts'
+import { craftingData } from './crafting_data.ts'
+import { creativeContent } from './creative_content.ts'
+import type { Handler } from './handler.ts'
+import { inventoryContent } from './inventory_content.ts'
+import { inventorySlot } from './inventory_slot.ts'
+import { inventoryTransaction } from './inventory_transaction.ts'
+import { itemRegistry } from './item_registry.ts'
+import { itemStackResponse } from './item_stack_response.ts'
+import { levelChunk } from './level_chunk.ts'
+import { levelEvent } from './level_event.ts'
+import { movePlayer } from './move_player.ts'
+import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
+import { playerEnchantOptions } from './player_enchant_options.ts'
+import { removeEntity } from './remove_entity.ts'
+import { setPlayerGameType } from './set_player_game_type.ts'
+import { startGame } from './start_game.ts'
+import { subchunk } from './subchunk.ts'
+import { updateBlock } from './update_block.ts'
+import { updateBlockSynced } from './update_block_synced.ts'
+import { updateEquipment } from './update_equipment.ts'
+import { updateSubchunkBlocks } from './update_subchunk_blocks.ts'
+import { updateTrade } from './update_trade.ts'
+import type { ClientState } from '../state.ts'
+
+export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = {
+  add_entity: addEntity,
+  block_entity_data: blockEntityData,
+  block_event: blockEvent,
+  change_dimension: changeDimension,
+  client_cache_miss_response: clientCacheMissResponse,
+  container_close: containerClose,
+  container_open: containerOpen,
+  container_set_data: containerSetData,
+  correct_player_move_prediction: correctPlayerMovePrediction,
+  crafting_data: craftingData,
+  creative_content: creativeContent,
+  inventory_content: inventoryContent,
+  inventory_slot: inventorySlot,
+  inventory_transaction: inventoryTransaction,
+  item_registry: itemRegistry,
+  item_stack_response: itemStackResponse,
+  level_chunk: levelChunk,
+  level_event: levelEvent,
+  move_player: movePlayer,
+  network_chunk_publisher_update: networkChunkPublisherUpdate,
+  player_enchant_options: playerEnchantOptions,
+  remove_entity: removeEntity,
+  set_player_game_type: setPlayerGameType,
+  start_game: startGame,
+  subchunk,
+  update_block: updateBlock,
+  update_block_synced: updateBlockSynced,
+  update_equipment: updateEquipment,
+  update_subchunk_blocks: updateSubchunkBlocks,
+  update_trade: updateTrade
+}
+
+/** Takes a packet of the server into the state. One without a handler changes nothing; what a handler fails at is in `problems`. */
+export function applyPacket<Name extends keyof PacketsIn> (state: ClientState, { name, params }: PacketIn<Name>): void {
+  const handler: Handler<Name> | undefined = handlers[name]
+  try { handler?.(state, params) } catch (error) { state.problems.push(error as Error) }
+}

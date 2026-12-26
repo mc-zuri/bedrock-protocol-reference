@@ -1,0 +1,27 @@
+// The screen that the server has open for the player, and what it offers.
+import type { Tagged } from '../protocol/nbt.ts'
+import type { MCProtocol, Vec3, WindowId, WindowType } from '../protocol/packets.ts'
+
+/** An open screen. */
+export interface Window {
+  id: WindowId
+  type: WindowType
+  position?: Vec3
+  /** Set when an entity was opened. */
+  entityId?: bigint
+  /** The numbers of container_set_data: the progress of a furnace or of a brewing stand. */
+  data: Record<number, number>
+  /** The server has sent what is in it. */
+  filled: boolean
+}
+
+export type EnchantOption = MCProtocol.Bedrock.Read.Types.EnchantOption
+
+export interface ScreenState {
+  /** The server allows requests only while there is one. */
+  window?: Window | undefined
+  /** What the enchanting table offers. */
+  enchantOptions: EnchantOption[]
+  /** What the open villager offers: the recipes of update_trade's NBT. */
+  offers: Tagged[]
+}

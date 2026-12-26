@@ -1,0 +1,157 @@
+// A request in the making.
+import { isDeepStrictEqual } from 'node:util'
+import type { Item, ItemLike } from '../protocol/items.ts'
+import type { Action, Cause, Request, Response, SlotRef } from '../protocol/requests.ts'
+import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
+import type { ClientState } from './state.ts'
+
+/** One request: every action changes the draft's slots, so that the next ones name the stacks as the server will. */
+export class Draft {
+  readonly id: number
+  readonly actions: Action[] = []
+  readonly names: string[] = []
+  cause?: Cause
+  /** What it does to the slots, by `slotKey`. */
+  readonly changes = new Map<string, Item | undefined>()
+  readonly state: ClientState
+  private results: ItemLike[] = []
+
+  constructor (state: ClientState) {
+    this.id = state.requests.last - 2
+    this.state = state
+  }
+
+  get request (): Request { return { id: this.id, actions: this.actions, names: this.names, cause: this.cause } }
+
+  readonly at = (place: Place): Item | undefined => {
+    const key = slotKey(place)
+    return this.changes.has(key) ? this.changes.get(key) : this.state.inventory.slots.get(key)
+  }
+
+  /** What is in a slot that must not be empty. */
+  readonly need = (place: Place): Item => {
+    const item = this.at(place)
+    if (!item) throw new Error(`${place.container} ${place.slot} is empty`)
+    return item
+  }
+
+  /** The player's own items as this request leaves them. */
+  own (match?: Match): Stack[] { return ownStacks(this.at, match) }
+
+  /** A slot this request has changed has the request's id as its stack id until the server answers. */
+  private ref (place: Place): SlotRef {
+    return { ...place, stackId: this.changes.has(slotKey(place)) ? this.id : this.state.inventory.at(place)?.stackId ?? 0 }
+  }
+
+  private change (place: Place, item: Item | undefined): void {
+    this.changes.set(slotKey(place), item && item.count > 0 ? { ...item, stackId: this.id } : undefined)
+  }
+
+  private remove (place: Place, count: number): Item {
+    const item = this.at(place)
+    if (!item || item.count < count) throw new Error(`${place.container} ${place.slot} has ${item ? `${item.count} ${item.name}` : 'nothing'}, not ${count}`)
+    this.change(place, { ...item, count: item.count - count })
+    return item
+  }
+
+  /** Moves items onto an empty slot or the same items; all of them without a count. */
+  move (from: Place, to: Place, count = this.at(from)?.count ?? 0): this {
+    const source = this.ref(from), destination = this.ref(to)
+    const item = this.remove(from, count)
+    this.change(to, { ...item, count: (this.at(to)?.count ?? 0) + count })
+    this.actions.push({ type: to.container === 'cursor' ? 'take' : 'place', count, source, destination })
+    return this
+  }
+
+  swap (a: Place, b: Place): this {
+    this.actions.push({ type: 'swap', source: this.ref(a), destination: this.ref(b) })
+    const [first, second] = [this.at(a), this.at(b)]
+    this.change(a, second)
+    this.change(b, first)
+    return this
+  }
+
+  drop (from: Place, count = this.at(from)?.count ?? 0, randomly = false): this {
+    this.actions.push({ type: 'drop', count, source: this.ref(from), randomly })
+    this.remove(from, count)
+    return this
+  }
+
+  /** Creative mode, and the payment of a beacon. */
+  destroy (from: Place, count = this.at(from)?.count ?? 0): this {
+    this.actions.push({ type: 'destroy', count, source: this.ref(from) })
+    this.remove(from, count)
+    return this
+  }
+
+  consume (from: Place, count = 1): this {
+    this.actions.push({ type: 'consume', count, source: this.ref(from) })
+    this.remove(from, count)
+    return this
+  }
+
+  /** Starts a craft: the action and the items it makes. `told` is how often the client says that it makes them; 0 is nothing. */
+  craft (action: Action, results: ItemLike[], times = 1, told = 1): this {
+    this.actions.push(action)
+    if (told) this.actions.push({ type: 'results_deprecated', items: results, times: told })
+    this.results = results.map(item => ({ ...item, count: item.count * times }))
+    return this
+  }
+
+  /**
+   * Puts the first result of the craft into `to` and the others into the player's slots; the recipe book starts with the last.
+   * `first` is a slot that is filled before them. What the player has no room for goes into an empty one of `spare`.
+   */
+  output (to?: Place, { lastFirst = false, first, spare = [] }: { lastFirst?: boolean, first?: Place | undefined, spare?: Place[] } = {}): this {
+    const results = [...this.results.entries()]
+    for (const [index, told] of lastFirst ? results.reverse() : results) {
+      // from 1.26.40 a recipe says the state of a block as its metadata: a dispenser is 3, and 0 in a slot
+      const result = told.blockId && this.state.globals.version.resultForm === 'descriptor' ? { ...told, metadata: 0 } : told
+      const size = this.state.globals.items.stackSize(result.name)
+      let left = result.count, stack = 0 // what is left of all, and of the stack that is being put away
+      while (left > 0) {
+        if (stack === 0) {
+          stack = Math.min(left, size)
+          if (results.length > 1) this.actions.push({ type: 'create', result: index })
+        }
+        const place = (index === 0 && to) || this.roomFor(result, first) || spare.find(cell => !this.at(cell))
+        if (!place) throw new Error('The inventory is full')
+        const count = place === to ? stack : Math.min(stack, size - (this.at(place)?.count ?? 0))
+        // Into a hotbar slot that is asked for: what the number keys do. All others of the player's slots have one name in a craft.
+        const key = place === to && place.container === 'hotbar'
+        const destination = this.ref(!key && isOwn(place) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
+        this.change(place, { metadata: 0, ...result, count: count + (this.at(place)?.count ?? 0), stackId: 0 })
+        this.actions.push({ type: key || place.container === 'cursor' ? 'take' : 'place', count, source: { ...CREATED, stackId: this.id }, destination })
+        left -= count
+        stack -= count
+      }
+    }
+    return this
+  }
+
+  /** Moves a stack into the player's slots, and drops what they have no room for. */
+  putBack (from: Place): this {
+    for (let item = this.at(from); item; item = this.at(from)) {
+      const place = this.roomFor(item)
+      if (!place) return this.drop(from)
+      this.move(from, { container: 'hotbar_and_inventory', slot: place.slot }, Math.min(item.count, this.state.globals.items.stackSize(item.name) - (this.at(place)?.count ?? 0)))
+    }
+    return this
+  }
+
+  /** A slot with the same item that is not full, or an empty one. */
+  private roomFor (item: ItemLike, first?: Place): Place | undefined {
+    const same = (i: Item) => i.name === item.name && i.metadata === (item.metadata ?? 0) && isDeepStrictEqual(i.nbt?.value ?? {}, item.nbt?.value ?? {}) && i.count < this.state.globals.items.stackSize(item.name)
+    const held = first && this.at(first)
+    if (first && (!held || same(held))) return first
+    const [stack] = this.own(same)
+    return stack?.place ?? emptySlots(this.at)[0]
+  }
+}
+
+/** Takes over what a request has done, once the server has answered. One that is refused, or accepted without a slot, has done nothing. */
+export function accept ({ inventory }: ClientState, { changes }: Draft, response: Response): void {
+  if (response.status !== 0 || !response.slots.length) return
+  inventory.apply(changes)
+  inventory.confirm(response)
+}

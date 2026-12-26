@@ -5,27 +5,33 @@
   "private": true,
   "description": "How the Minecraft Bedrock protocol works, on every version from 1.16.201: code, documentation, and tests that validate minecraft-data",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "engines": {
     "node": ">=24"
   },
   "workspaces": [
-    "packages/*",
     "deps/bedrock-protocol",
     "deps/node-minecraft-data",
     "deps/types-minecraft-data"
   ],
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "test": "node --test \"packages/*/src/**/*.test.ts\" \"packages/*/test/versions/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"test/support/*.test.ts\" \"test/versions/*.test.ts\"",
     "coverage": "node scripts/coverage.ts",
-    "test:e2e": "node --test --test-concurrency=3 \"packages/*/test/e2e/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.ts\"",
     "typecheck": "tsc",
     "types": "node scripts/types.ts",
     "docs": "node scripts/docs.ts",
     "validate": "node scripts/validate.ts",
-    "pretest": "node scripts/docs.ts --check"
+    "pretest": "node scripts/docs.ts --check",
+    "import:inventory": "node scripts/inventory/import.ts",
+    "import:world": "node scripts/world/import.ts"
   },
   "dependencies": {
+    "bedrock-protocol": "*",
+    "minecraft-data": "*",
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
     "prismarine-chunk": "github:mc-zuri/prismarine-chunk#938261a480240b7afac7b1736c016c83148c0830",
     "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
