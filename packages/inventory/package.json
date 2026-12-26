@@ -1,0 +1,16 @@
+{
+  "name": "@bedrock-reference/inventory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Containers, crafting and workstations through item stack requests",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bedrock-reference/core": "*",
+    "@bedrock-reference/testing": "*",
+    "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
+    "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
+  }
+}

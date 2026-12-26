@@ -1,0 +1,15 @@
+{
+  "name": "@bedrock-reference/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Connection, clock, packet types and schemas of every Bedrock version",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./nbt": "./src/nbt.ts"
+  },
+  "dependencies": {
+    "bedrock-protocol": "*",
+    "minecraft-data": "*"
+  }
+}

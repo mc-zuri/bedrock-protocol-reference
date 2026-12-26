@@ -11,5 +11,5 @@
     // prismarine-nbt's types expect protodef to have none
     "paths": { "protodef": ["./node_modules/protodef/src/index.js"] }
   },
-  "include": ["src", "test", "scripts"]
+  "include": ["packages", "scripts"]
 }

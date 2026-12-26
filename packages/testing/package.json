@@ -1,0 +1,13 @@
+{
+  "name": "@bedrock-reference/testing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Recordings, fixtures, a fake server and real ones",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bedrock-reference/core": "*"
+  }
+}

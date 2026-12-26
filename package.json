@@ -1,24 +1,28 @@
 {
-  "name": "bedrock-inventory-client",
+  "name": "bedrock-protocol-reference",
   "version": "0.1.0",
   "private": true,
-  "description": "Minimal Minecraft Bedrock client for containers, crafting and workstations through item stack requests, on every version from 1.16.201",
+  "description": "How the Minecraft Bedrock protocol works, on every version from 1.16.201: code, documentation, and tests that validate minecraft-data",
   "type": "module",
-  "engines": { "node": ">=24" },
-  "exports": { ".": "./src/index.ts" },
-  "workspaces": ["deps/bedrock-protocol", "deps/node-minecraft-data", "deps/types-minecraft-data"],
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "deps/bedrock-protocol",
+    "deps/node-minecraft-data",
+    "deps/types-minecraft-data"
+  ],
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "test": "node --test \"test/*.test.ts\" \"test/handlers/*.test.ts\"",
-    "test:e2e": "node --test --test-concurrency=3 \"test/e2e/*.test.ts\"",
+    "test": "node --test \"packages/*/test/**/!(e2e)/*.test.ts\" \"packages/*/test/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=3 \"packages/*/test/e2e/*.test.ts\"",
     "typecheck": "tsc",
-    "fixtures": "node scripts/fixtures.ts",
-    "scenarios": "node scripts/scenarios.ts",
-    "types": "node scripts/types.ts"
+    "types": "node scripts/types.ts",
+    "docs": "node scripts/docs.ts",
+    "validate": "node scripts/validate.ts"
   },
   "dependencies": {
-    "bedrock-protocol": "*",
-    "minecraft-data": "*",
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
     "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
   },
