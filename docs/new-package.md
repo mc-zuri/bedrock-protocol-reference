@@ -1,0 +1,32 @@
+# Add a package
+
+A package is one topic, such as chunks, movement or login. [`inventory`](../packages/inventory) is the example to follow.
+
+```
+packages/<name>/
+  package.json          "@bedrock-reference/<name>"; it depends on core, and for its tests on testing
+  README.md             what it does, and how to use it
+  src/
+    state.ts            what is known, as plain data
+    handlers/           a file for each packet of the server: (packet, state, context) => void
+    packets/            a file for each packet to send, made from the state
+  test/
+    handlers/           a state and a packet in, the state out
+    versions/           run for every version, and by `npm run validate`
+    e2e/                real servers
+  docs/
+    how-it-works.md     written by hand: the order of the packets, and why
+    config.ts           which packets `npm run docs` makes docs/versions.md of
+```
+
+## Rules
+
+- Handlers and builders are functions of the state. They send nothing, wait for nothing, and look at no clock.
+- Time is in ticks, from a `Clock`: `RealClock` ticks every 50 ms, a test uses `ManualClock`.
+- What differs between versions is read from the schema where it shows there, and named in one place. Only what does not
+  show in the schema compares the protocol number.
+- A test of `test/versions` takes its versions from `versions` of `@bedrock-reference/testing`, and has data for each in a file of
+  its own.
+- Fixtures come from recordings of bedrock-observer. `cover` keeps the fewest packets that have every form. They must not have
+  names of players, worlds or Realms.
+- What the documentation says about vanilla is seen in a recording. If it is not, the text says so.

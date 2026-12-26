@@ -1,22 +1,19 @@
-# bedrock-inventory-client
+# inventory
 
 A minimal Minecraft Bedrock client for everything that goes through item stack requests: moving items, containers,
 crafting, trading and the workstations. One API for every version from 1.16.201 to 1.26.70, on
 [bedrock-protocol](https://github.com/PrismarineJS/bedrock-protocol) and
 [minecraft-data](https://github.com/PrismarineJS/minecraft-data). Its tests also check minecraft-data's definitions.
 
-Node 24 or newer runs the TypeScript as it is.
-
-```sh
-git submodule update --init
-npm install
-npm run setup
-```
+- [How it works](docs/how-it-works.md): the packets, their order, and stack ids
+- [Each screen](docs/screens.md): slots, actions and quirks
+- [What differs between the versions](docs/versions.md)
+- [Recorded requests](docs/examples.md)
 
 ## Use
 
 ```ts
-import { InventoryClient, anvil, craft, own } from 'bedrock-inventory-client'
+import { InventoryClient, anvil, craft, own } from '@bedrock-reference/inventory'
 
 const client = await InventoryClient.connect({ host: '127.0.0.1', port: 19132, version: '1.21.42', username: 'Tester' })
 
@@ -52,8 +49,7 @@ The client only sends and waits. Everything else is a function of the state, and
 | `src/handlers/` | One file for each packet of the server: `(packet, state, context) => void` |
 | `src/actions/` | One file for each thing to do: makes the request from the state, without changing it |
 | `src/packets/` | One file for each packet to send, made from the state |
-| `src/clock.ts` | Time in ticks: `RealClock` ticks every 50 ms, `ManualClock` when it is told to |
-| `src/protocol/` | Types of the packets of all versions in one, made by `npm run types` |
+| `src/version.ts` | What differs between the versions |
 
 ```ts
 const clock = new ManualClock()
@@ -63,39 +59,19 @@ await clock.tick(20)
 
 All limits are in ticks, so with a `ManualClock` a test waits for nothing.
 
-## What a server expects
-
-- A click on a block has the block's runtime id and the held item. The server answers a wrong id with the right one, and
-  the client clicks again.
-- Before 1.19 a `player_action` `interact_block` goes with the click. Without it only chests, shulker boxes, crafting
-  tables and entities open.
-- From 1.21.20 the client has to send `serverbound_loading_screen` 1 and 2 after it has spawned.
-- `player_auth_input` goes out every tick.
-- What the player picks up comes in an `inventory_transaction`, not in an `inventory_slot`.
-
-`src/version.ts` reads the differences between the versions' packets from their schemas.
-
 ## Tests
 
-```sh
-npm test                                                     # recorded packets, without a server
-BEDROCK_SERVERS=E:/bedrock-servers npm run test:e2e          # real servers, a folder for each version
-BEDROCK_SERVERS=… VERSION=1.26.70 ONLY=anvil npm run test:e2e
-```
-
-- `test/scenarios.test.ts`: from the state that the vanilla client was in, an action gives the packet that it sent, to
-  the byte. `test/scenarios` has a state, an action and a packet for each form of each version. `npm run scenarios
-  <recordings>` makes them: it plays whole recordings of bedrock-observer through the handlers, compares every packet,
-  and prints which ones differ and why.
-- `test/packets.test.ts` reads recorded requests and responses, and writes each request again: it has to be the same
-  bytes. `npm run fixtures` makes `test/fixtures`.
-- `test/writable.test.ts` writes every other packet on every version, and reads it back.
+- `test/versions/scenarios.test.ts`: from the state that the vanilla client was in, an action gives the packet that it sent, to
+  the byte. `test/scenarios` has a state, an action and a packet for each form of each version. `node scripts/scenarios.ts
+  <recordings>` makes them: it plays whole recordings of bedrock-observer through the handlers, compares every packet, and
+  prints which ones differ and why.
+- `test/versions/packets.test.ts` reads recorded requests and responses, and writes each request again: it has to be the same
+  bytes. `node scripts/fixtures.ts` makes `test/fixtures`.
+- `test/versions/writable.test.ts` writes every other packet on every version, and reads it back.
 - `test/handlers` gives each handler a state and a packet. `test/client.test.ts` checks the order of requests, refusals
   and limits against a fake server, with a `ManualClock`.
 - `test/e2e` uses every screen on real servers, and asks the server what the player has afterwards. A server runs in
   its own folder with a world of its own; its `server.properties` is put back.
-
-To test another minecraft-data, check it out in `deps/minecraft-data`, run `npm run setup`, then the tests.
 
 ## What differs from the vanilla client
 

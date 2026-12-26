@@ -20,7 +20,8 @@
     "typecheck": "tsc",
     "types": "node scripts/types.ts",
     "docs": "node scripts/docs.ts",
-    "validate": "node scripts/validate.ts"
+    "validate": "node scripts/validate.ts",
+    "pretest": "node scripts/docs.ts --check"
   },
   "dependencies": {
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
