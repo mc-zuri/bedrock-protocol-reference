@@ -82,7 +82,6 @@ of the names that minecraft-data uses.
 | From | What changes |
 | --- | --- |
 | 1.17.30 | new: `material_reducers[]` MaterialReducer; `clear_recipes` bool<br>gone: `is_clean` |
-| 1.18.0 | the fields have another order |
 | 1.26.40 | new: `shaped_recipes[]` ShapedRecipe; `shapeless_recipes[]` ShapelessRecipe; `multi_recipes[]` MultiRecipe; `shulker_box_recipes[]` ShapelessRecipe; `shapeless_chemistry_recipes[]` ShapelessRecipe; `shaped_chemistry_recipes[]` ShapedRecipe; `smithing_transform_recipes[]` SmithingTransformRecipe; `smithing_trim_recipes[]` SmithingTrimRecipe<br>gone: `recipes` |
 
 ### Packet creative_content
@@ -224,7 +223,6 @@ of the names that minecraft-data uses.
 | From | What changes |
 | --- | --- |
 | 1.17.30 | new |
-| 1.18.0 | `mix`: varint → zigzag32<br>`items.network_id`: varint → zigzag32<br>`items.count`: varint → zigzag32 |
 
 ### ShapedRecipe
 

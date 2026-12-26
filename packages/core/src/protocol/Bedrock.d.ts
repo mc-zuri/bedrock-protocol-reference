@@ -3261,7 +3261,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		items: {
 			network_id: number;
 			count: number;
-		};
+		}[];
 	};
 	/**
 	 * Versions: 1.17.30 – 1.26.70
@@ -10141,7 +10141,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		items: {
 			network_id: number;
 			count: number;
-		};
+		}[];
 	};
 	/**
 	 * Versions: 1.17.30 – 1.26.70

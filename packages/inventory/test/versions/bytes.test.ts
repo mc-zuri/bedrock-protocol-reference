@@ -1,11 +1,12 @@
 // The bytes of what no recording has. They are worked out by hand from the types of the fields: a packet that is written and read
 // with the same wrong type comes back right.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { suite, test } from 'node:test'
 import { VERSIONS, type PacketOut } from '@bedrock-reference/core'
-import { versions } from '@bedrock-reference/testing'
+import { fromJson, versions } from '@bedrock-reference/testing'
 import { readRequests, readResponses, writeRequests, type Action } from '../../src/requests.ts'
-import { setup } from '../case.ts'
+import { setup, type CaseFile } from '../case.ts'
 import { ITEMS } from '../fake.ts'
 
 const hexOf = (text: string) => Buffer.from([text.length, ...Buffer.from(text)]).toString('hex')
@@ -33,6 +34,20 @@ for (const version of versions) {
       const none = from('1.26.51') ? '00' : from('1.26.40') ? '0000' : ''
       assert.deepEqual(response('9401' + '01' + '01' + '01' + none), [{ id: -1, status: 1, slots: [] }])
     })
+
+    if (from('1.17.30')) {
+      test('a material reducer makes a list of items', () => {
+        const { cases } = fromJson(readFileSync(new URL(`../fixtures/${version}/packets.json`, import.meta.url), 'utf8')) as CaseFile
+        const recorded = cases.flatMap(c => c.packets).find(p => p.name === 'crafting_data')?.hex ?? ''
+        assert.ok(recorded.endsWith('0001')) // no reducers, and that the recipes are all
+        // one reducer: of 2, two items: 64 of -1 and 3 of 5
+        const hex = recorded.slice(0, -4) + '01' + '04' + '02' + '01' + '8001' + '0a' + '06' + '01'
+        const packet = wire.read(Buffer.from(hex, 'hex'))
+        assert.ok(packet.name === 'crafting_data')
+        assert.deepEqual(packet.params.material_reducers, [{ mix: 2, items: [{ network_id: -1, count: 64 }, { network_id: 5, count: 3 }] }])
+        assert.equal(wire.write(packet).toString('hex'), hex)
+      })
+    }
 
     if (from('1.17.40')) {
       test('the cost of a grindstone is zigzag', () => {
