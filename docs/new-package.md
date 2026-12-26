@@ -10,8 +10,8 @@ packages/<name>/
     state.ts            what is known, as plain data
     handlers/           a file for each packet of the server: (packet, state, context) => void
     packets/            a file for each packet to send, made from the state
-  test/
-    handlers/           a state and a packet in, the state out
+    *.test.ts           the unit test of a file is beside it: client.ts, client.test.ts
+  test/                 what is not about one file, and helpers
     versions/           run for every version, and by `npm run validate`
     e2e/                real servers
   docs/
@@ -25,6 +25,8 @@ packages/<name>/
 - Time is in ticks, from a `Clock`: `RealClock` ticks every 50 ms, a test uses `ManualClock`.
 - What differs between versions is read from the schema where it shows there, and named in one place. Only what does not
   show in the schema compares the protocol number.
+- Each file with code has its own unit test, and `npm run coverage` stays at 100% of lines, branches and functions. Code that no test can
+  reach is taken out. Only the code that starts real servers is left out of it.
 - A test of `test/versions` takes its versions from `versions` of `@bedrock-reference/testing`, and has data for each in a file of
   its own.
 - Fixtures come from recordings of bedrock-observer, by a script. A case has the state, the action, every packet as `params` and

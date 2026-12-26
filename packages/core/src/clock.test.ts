@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ManualClock, RealClock, settled } from '../src/clock.ts'
+import { ManualClock, RealClock, settled } from './clock.ts'
 
 test('ManualClock: ticks only when told, and a listener can stop', async () => {
   const clock = new ManualClock()

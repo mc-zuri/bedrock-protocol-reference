@@ -1,9 +1,13 @@
 // What the client sends and waits for. The clock is a manual one: no test waits for real time.
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { RequestError, TimeoutError } from '../src/client.ts'
-import { CURSOR, own } from '../src/inventory.ts'
-import { EMPTY, joined, settled, stack } from './fake.ts'
+import { ManualClock } from '@bedrock-reference/core'
+import { root } from '@bedrock-reference/core/nbt'
+import { InventoryClient, RequestError, TimeoutError } from './client.ts'
+import { CURSOR, own } from './inventory.ts'
+import { createState } from './state.ts'
+import { EMPTY, FakeServer, joined, playing, settled, stack } from '../test/fake.ts'
 
 const BLOCK = { x: 1, y: 100, z: 2 }
 
@@ -145,3 +149,108 @@ test('a packet that cannot be read is kept, and the client goes on', () => {
 })
 
 const sourceOf = (action: object | undefined): unknown => action && 'source' in action && typeof action.source === 'object' && action.source && 'stack_id' in action.source ? action.source.stack_id : undefined
+
+test('connect: the player is there when the server has spawned it, or the connection is closed', async t => {
+  const connections: FakeServer[] = []
+  const bedrock = createRequire(import.meta.url)('bedrock-protocol') as { createClient: () => FakeServer }
+  t.mock.method(bedrock, 'createClient', () => { const connection = new FakeServer(); connections.push(connection); return connection })
+  const options = { host: 'localhost', port: 19132, version: '1.21.42' }, clock = new ManualClock()
+  const joining = InventoryClient.connect({ ...options, clock, state: createState({ selected: 4 }) })
+  connections[0]?.emit('spawn')
+  const client = await joining
+  assert.deepEqual([connections[0]?.names()[0], client.state.selected], ['serverbound_loading_screen', 4])
+  client.disconnect()
+  const failed = assert.rejects(InventoryClient.connect({ ...options, clock, limits: { spawn: 2 } }), /Waited 2 ticks for the spawn/)
+  await clock.tick(2)
+  await failed
+  assert.deepEqual([connections[1]?.closed, connections[1]?.names()], [true, []])
+  // without a clock it is a real one
+  const real = InventoryClient.connect(options)
+  connections[2]?.emit('kick', {})
+  await assert.rejects(real, /Kicked/)
+})
+
+test('swap, drop, take and what does not fit', async () => {
+  const { client, at, sent } = playing('container', [[own(0), { name: 'stick', count: 10 }], [own(1), { name: 'diamond', count: 2 }], [{ container: 'container', slot: 3 }, { name: 'planks', count: 5 }]])
+  await client.swap(own(0), own(1))
+  await client.drop(own(1), 4)
+  assert.deepEqual([at(own(0)), at(own(1)), at(await client.take({ container: 'container', slot: 3 }))], ['2 diamond', '6 stick', '5 planks'])
+  assert.deepEqual(sent(), [['swap'], ['drop'], ['place']])
+  await assert.rejects(client.put('egg', CURSOR), /The player has no 1 egg/)
+})
+
+test('closing puts back what a workstation has, and drops nothing that has room', async () => {
+  const { connection, client, at, sent } = playing('anvil', [[CURSOR, { name: 'stick', count: 3 }], [{ container: 'anvil_input', slot: 1 }, { name: 'diamond', count: 1 }]])
+  await client.close()
+  assert.deepEqual([at(own(0)), at(own(1)), at(CURSOR), client.window], ['3 stick', '1 diamond', undefined, undefined])
+  assert.deepEqual([sent(), connection.names().at(-1)], [[['place'], ['place']], 'container_close'])
+})
+
+test('closing stops when the server closes the screen first', async () => {
+  const { connection, client } = playing('anvil', [[CURSOR, { name: 'stick', count: 3 }]])
+  connection.accepts = false
+  const closing = client.close()
+  await settled()
+  connection.receive('container_close', { window_id: 5 })
+  connection.answer(-1, [['horse_equip', 99, 0, 0]])
+  await closing
+  assert.ok(!connection.names().includes('container_close'))
+})
+
+test('an entity: the player looks at it, points at it and clicks it', async () => {
+  const { connection, client } = joined()
+  connection.receive('add_entity', { runtime_id: 9n, unique_id: 90n, entity_type: 'minecraft:villager_v2', position: { x: 0.5, y: 101.62, z: 9 } })
+  const opening = client.openEntity(9n)
+  await settled()
+  assert.deepEqual(connection.names(), ['player_auth_input', 'interact', 'inventory_transaction'])
+  connection.receive('update_trade', { window_id: 6, window_type: 'trading', villager_unique_id: 90n, offers: root({}) })
+  assert.equal((await opening).type, 'trading')
+  assert.equal(client.state.rotation.yaw + 0, 0)
+  client.clickEntity(10n) // one that is not known is not looked at
+  assert.deepEqual(connection.names().slice(3), ['interact', 'inventory_transaction'])
+})
+
+test('a click on a block before 1.19 comes with a player_action, and is made again when nothing is answered', async () => {
+  const { connection, client, clock } = joined('1.18.30')
+  const opening = assert.rejects(client.openBlock(BLOCK), /Waited 100 ticks for the block at 1 100 2 to open/)
+  await settled()
+  const click = ['player_auth_input', 'inventory_transaction', 'player_action']
+  assert.deepEqual(connection.names(), click)
+  await clock.tick(client.limits.click + client.limits.clickAgain)
+  assert.deepEqual(connection.names(), [...click, ...click])
+  await clock.tick(client.limits.answer)
+  await opening
+})
+
+test('a click is not made again when the screen has opened late, or the connection has ended', async () => {
+  const { connection, client, clock } = joined()
+  const opening = client.openBlock(BLOCK)
+  await settled()
+  await clock.tick(client.limits.click + 1)
+  connection.receive('container_open', { window_id: 3, window_type: 'anvil', coordinates: BLOCK, runtime_entity_id: -1n })
+  await clock.tick(client.limits.clickAgain)
+  assert.equal((await opening).type, 'anvil')
+  assert.equal(connection.names().filter(n => n === 'inventory_transaction').length, 1)
+  const other = joined()
+  const ended = assert.rejects(other.client.openBlock(BLOCK), /closed/)
+  await settled()
+  other.connection.emit('close')
+  await ended
+})
+
+test('the item in the hand: another one is taken, and used', () => {
+  const { connection, client } = joined()
+  client.select(4)
+  client.useItem()
+  assert.deepEqual([client.state.selected, connection.names()], [4, ['mob_equipment', 'inventory_transaction']])
+})
+
+test('wait: so many ticks', async () => {
+  const { client, clock } = joined()
+  let waited = false
+  void client.wait(2).then(() => { waited = true })
+  await clock.tick()
+  assert.equal(waited, false)
+  await clock.tick()
+  assert.equal(waited, true)
+})

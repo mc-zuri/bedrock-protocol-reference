@@ -79,8 +79,8 @@ All limits are in ticks, so with a `ManualClock` a test waits for nothing.
 
 A case with a `note` and without `actions` is something that this client does not do. Only its packets are checked.
 
-The other tests: `test/versions/writable.test.ts` writes every other packet on every version. `test/handlers` gives a handler a
-state and a packet. `test/client.test.ts` has the order of requests, refusals and limits. `test/e2e` uses every screen on real servers.
+The other tests: each file of `src` has its unit test beside it, such as `src/client.ts` and `src/client.test.ts`.
+`test/versions/writable.test.ts` writes every other packet on every version. `test/e2e` uses every screen on real servers.
 
 ### Import recordings
 

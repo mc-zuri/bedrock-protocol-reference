@@ -1,0 +1,9 @@
+{
+  // a file's tests are shown under it
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.test.ts",
+    "package.json": "package-lock.json"
+  }
+}

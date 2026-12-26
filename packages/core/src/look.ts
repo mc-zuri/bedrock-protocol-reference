@@ -1,6 +1,5 @@
 import type { Vec3 } from './protocol/index.ts'
 
-const EYES = 1.62
 /** Down, up, north, south, west, east: the numbers of a block's faces. */
 const FACES: Vec3[] = [{ x: 0, y: -1, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }, { x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }]
 
@@ -18,6 +17,3 @@ export function rotationTo (eyes: Vec3, { x, y, z }: Vec3): { pitch: number, yaw
   const across = Math.hypot(x - eyes.x, z - eyes.z)
   return { pitch: -Math.atan2(y - eyes.y, across) * 180 / Math.PI, yaw: across ? -Math.atan2(x - eyes.x, z - eyes.z) * 180 / Math.PI : 0 }
 }
-
-/** The block's position under the player's feet. */
-export const feet = ({ x, y, z }: Vec3): Vec3 => ({ x: Math.floor(x), y: Math.floor(y - EYES + 0.01), z: Math.floor(z) })

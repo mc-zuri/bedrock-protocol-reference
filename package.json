@@ -15,7 +15,8 @@
   ],
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "test": "node --test \"packages/*/test/**/!(e2e)/*.test.ts\" \"packages/*/test/*.test.ts\"",
+    "test": "node --test \"packages/*/src/**/*.test.ts\" \"packages/*/test/versions/*.test.ts\"",
+    "coverage": "node scripts/coverage.ts",
     "test:e2e": "node --test --test-concurrency=3 \"packages/*/test/e2e/*.test.ts\"",
     "typecheck": "tsc",
     "types": "node scripts/types.ts",

@@ -27,6 +27,7 @@ npm test
 | Command | |
 | --- | --- |
 | `npm test` | All tests without a server, about 10 seconds |
+| `npm run coverage` | The same tests: fails when a line, a branch or a function of `src` is in none of them |
 | `npm run validate` | What a change of minecraft-data fixes and breaks: [how](docs/validate.md) |
 | `BEDROCK_SERVERS=<folder> npm run test:e2e` | Real servers: the folder has one for each build, such as `1.21.93.1` |
 | `npm run typecheck` | The strictest checks of TypeScript |

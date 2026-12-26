@@ -48,7 +48,7 @@ export function versionInfo (version: string): VersionInfo {
   if (known) return known
   const { protocol, types } = schemaOf(version)
   const requestType = types['ItemStackRequest'] ?? types['ItemStackRequests']
-  const text = (name: string) => JSON.stringify(types[name] ?? null)
+  const text = (name: string) => JSON.stringify(types[name])
   const request = JSON.stringify(requestType)
   const actions = new Set(Object.values(enumOf(findField(requestType, 'type_id'))))
   const legacy = LEGACY_ACTIONS.flatMap(name => name === 'non_implemented' ? [...[...actions].filter(a => !LEGACY_ACTIONS.includes(a)), name] : name) // where newer ones went in

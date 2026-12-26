@@ -4,12 +4,12 @@ export function cover (packets: Map<string, string[]>, had: ReadonlySet<string> 
   const missing = new Set([...packets.values()].flat().filter(form => !had.has(form)))
   const chosen: string[] = []
   while (missing.size) {
-    let best = '', most = 0
+    let best = '', most = 0, gone: string[] = []
     for (const [hex, forms] of packets) {
       const n = new Set(forms.filter(f => missing.has(f))).size
-      if (n > most || (n === most && n > 0 && hex.length < best.length)) { best = hex; most = n }
+      if (n > most || (n === most && n > 0 && hex.length < best.length)) { best = hex; most = n; gone = forms }
     }
-    for (const form of packets.get(best) ?? []) missing.delete(form)
+    for (const form of gone) missing.delete(form)
     chosen.push(best)
   }
   return chosen

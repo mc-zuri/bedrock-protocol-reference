@@ -1,0 +1,39 @@
+// Fails when a line, a branch or a function of packages/*/src is in no offline test: npm run coverage
+import { spawnSync } from 'node:child_process'
+import { globSync, mkdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..'), report = join(root, 'out/coverage/lcov.info')
+/** Only with a real server: npm run test:e2e. */
+const EXCEPT = 'packages/testing/src/server.ts'
+const SOURCES = 'packages/*/src/**/*.ts', TESTS = 'packages/*/src/**/*.test.ts'
+mkdirSync(join(root, 'out/coverage'), { recursive: true })
+
+const { status } = spawnSync(process.execPath, [
+  '--test', '--experimental-test-coverage', `--test-coverage-include=${SOURCES}`, ...[TESTS, '**/*.d.ts', EXCEPT].map(files => `--test-coverage-exclude=${files}`),
+  '--test-coverage-lines=100', '--test-coverage-branches=100', '--test-coverage-functions=100',
+  '--test-reporter=dot', '--test-reporter-destination=stdout', '--test-reporter=lcov', `--test-reporter-destination=${report}`,
+  TESTS, 'packages/*/test/versions/*.test.ts'
+], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
+
+const missing: string[] = [], loaded = new Set<string>()
+let file = '', source: string[] = []
+for (const line of readFileSync(report, 'utf8').split('\n')) {
+  const [, key, value = ''] = /^(\w+):(.*)$/.exec(line.trim()) ?? []
+  if (key === 'SF') {
+    file = value.replaceAll('\\', '/').replace(/^.*?(?=packages\/)/, '')
+    source = readFileSync(join(root, file), 'utf8').split('\n')
+    loaded.add(file)
+  }
+  const [at = '', ...rest] = value.split(','), hits = rest.at(-1)
+  if (key === 'FNDA' && at === '0') missing.push(`${file}  function ${rest.join(',')}`)
+  if ((key === 'DA' || key === 'BRDA') && (hits === '0' || hits === '-')) missing.push(`${file}:${at}  ${source[Number(at) - 1]?.trim().slice(0, 120)}`)
+}
+// node leaves out what no test loads; a file of types only has nothing to run
+for (const path of globSync(SOURCES, { cwd: root }).map(path => path.replaceAll('\\', '/'))) {
+  const code = readFileSync(join(root, path), 'utf8')
+  if (!/\.(test|d)\.ts$/.test(path) && path !== EXCEPT && !loaded.has(path) && /^(export )?(default |async )?(const|function|class|let)\b/m.test(code)) missing.push(`${path}  is loaded by no test`)
+}
+for (const line of new Set(missing)) console.log(line)
+console.log(missing.length ? `${new Set(missing).size} not covered` : `100% of ${loaded.size} files`)
+if (missing.length || status !== 0) process.exitCode = 1
