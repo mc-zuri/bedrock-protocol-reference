@@ -31,14 +31,19 @@
     "validate": "node scripts/validate.ts",
     "pretest": "node scripts/docs.ts --check",
     "import:inventory": "node scripts/inventory/import.ts",
-    "import:world": "node scripts/world/import.ts"
+    "import:world": "node scripts/world/import.ts",
+    "observer:scan": "node scripts/observer/scan.ts",
+    "observer:physics": "node scripts/observer/replay-physics.ts",
+    "observer:interactions": "node scripts/observer/replay-interactions.ts"
   },
   "dependencies": {
     "bedrock-protocol": "*",
     "minecraft-data": "*",
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
     "prismarine-chunk": "github:mc-zuri/prismarine-chunk#938261a480240b7afac7b1736c016c83148c0830",
-    "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa"
+    "prismarine-physics": "github:mc-zuri/prismarine-physics#2d4284c27d64ddc80a1207a70568fe2a1bd7c208",
+    "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa",
+    "vec3": "^0.2.0"
   },
   "overrides": {
     "prismarine-block": "$prismarine-block",

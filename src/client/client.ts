@@ -95,6 +95,7 @@ export class Client {
     this.chunkCache = chunkCache
     this.limits = { spawn: 600, answer: 100, click: 20, clickAgain: 6, ...limits }
     this.state = createState(createGlobals(version))
+    this.physics?.attach?.(this.state)
     this.world = new World(this)
     this.inventory = new Inventory(this)
     this.input = new Input(this)

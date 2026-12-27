@@ -5,6 +5,8 @@ import type { LatchedInput } from '../state/input.ts'
 import type { ClientState } from '../state/state.ts'
 
 export interface PhysicsEngine {
+  /** Called once when attached to a Client, giving the engine access to the version registry and world state. */
+  attach?: (state: ClientState) => void
   /** Called for each inbound server packet during Phase 1 (after applyPacket) so rewind/prediction state stays in sync. */
   handlePacket?: (packet: PacketIn) => void
   /** Runs one 50 ms simulation step during Phase 3 using latched hardware input, returning computed movement fields. */

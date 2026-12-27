@@ -79,7 +79,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     input_data: inputData,
     input_mode: 'mouse',
     play_mode: 'screen',
-    interaction_model: 'crosshair',
+    interaction_model: 'touch',
     interact_rotation: input?.camera?.interactRotation ?? physics?.interact_rotation ?? { x: pitch, z: yaw },
     tick,
     ...(actions.length && { block_action: actions }),
@@ -97,6 +97,12 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
   }
 }
 
+const FLAG_SINCE_PROTOCOL: Readonly<Record<string, number>> = {
+  block_breaking_delay_enabled: 685, // 1.21.0
+  vertical_collision: 729, // 1.21.30
+  horizontal_collision: 729 // 1.21.30
+}
+
 function collectFlags ({ version, teleported, hasBlockAction, hasItemInteract, input, physics }: {
   version: AuthInputContext['globals']['version']
   teleported: boolean
@@ -106,7 +112,7 @@ function collectFlags ({ version, teleported, hasBlockAction, hasItemInteract, i
   physics?: AuthInputPhysics | undefined
 }): string[] {
   const active = new Set<string>(physics ? physics.input_data : ['block_breaking_delay_enabled', 'vertical_collision'])
-  if (teleported) active.add('handled_teleport')
+  if (teleported && !physics) active.add('handled_teleport')
   if (hasBlockAction) active.add('block_action')
   if (hasItemInteract) active.add('item_interact')
   if (input && !physics) {
@@ -125,7 +131,10 @@ function collectFlags ({ version, teleported, hasBlockAction, hasItemInteract, i
     if (pressedEdges.sprint) active.add('sprint_down')
     for (const [name, on] of Object.entries(raw ?? {})) if (on) active.add(name)
   }
-  return [...active].filter(flag => version.inputFlags.has(flag))
+  return [...active].filter(flag => {
+    const since = FLAG_SINCE_PROTOCOL[flag]
+    return version.inputFlags.has(flag) && (since === undefined || version.protocol >= since)
+  })
 }
 
 function moveVectorOf (held: InputSnapshot['held'] | undefined): { x: number, z: number } {
