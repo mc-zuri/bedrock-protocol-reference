@@ -13,6 +13,21 @@ test('the item in the hand: another one is taken, and used', () => {
   assert.deepEqual([client.state.player.selected, connection.names()], [4, ['mob_equipment', 'inventory_transaction']])
 })
 
+test('the server hears of the hand only when it is another item', async () => {
+  const { connection, clock, client } = joined(), told = () => connection.names().filter(name => name === 'mob_equipment').length
+  connection.emit('spawn')
+  await clock.tick(3)
+  assert.equal(told(), 1)
+  client.interaction.select(0)
+  assert.equal(told(), 1)
+  client.interaction.select(3)
+  await clock.tick()
+  assert.equal(told(), 2)
+  client.state.inventory.apply([['inventory 3', { name: 'diamond', count: 1, metadata: 0, stackId: 9 }]])
+  await clock.tick(2)
+  assert.equal(told(), 3)
+})
+
 test('lookAt updates rotation without sending mid-tick player_auth_input; clickBlock uses vanilla sequence', async () => {
   const { connection, clock, client } = joined('1.21.42')
   connection.emit('spawn')
@@ -20,7 +35,7 @@ test('lookAt updates rotation without sending mid-tick player_auth_input; clickB
   client.interaction.lookAt({ x: 0.5, y: 101.62, z: 9 })
   assert.deepEqual([client.state.player.rotation.yaw + 0, client.state.player.tick, connection.names()], [0, 0n, []])
   await clock.tick()
-  assert.deepEqual([client.state.player.tick, connection.names()], [1n, ['player_auth_input']])
+  assert.deepEqual([client.state.player.tick, connection.names()], [1n, ['mob_equipment', 'player_auth_input']])
 
   connection.sent.length = 0
   client.interaction.clickBlock({ x: 1, y: 100, z: 2 }, BlockFace.Up, SwingSource.Build)

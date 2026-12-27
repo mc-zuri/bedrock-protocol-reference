@@ -7,6 +7,9 @@ export const IGNORED: ReadonlySet<string> = new Set([
   'client_cache_status', 'client_cache_blob_status', 'subchunk_request', 'tick_sync', 'network_stack_latency', 'serverbound_diagnostics'
 ])
 
+/** They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early. */
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n }
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
 
@@ -58,14 +61,15 @@ export function packetDifferences (ticks: readonly Tick[]): string[] {
       if (same >= 0) mine.splice(same, 1)
       return same < 0
     })
-    if (!mine.length && !theirs.length && at.ours.some(({ bytes }, i) => !bytes.equals(at.vanilla[i]!.bytes))) found.add(`order of ${at.vanilla.map(labelOf).join(', ')}`)
+    const [first, second] = [at.ours, at.vanilla].map(all => all.filter(({ name }) => !(name in BY_FRAME))) as [Sent[], Sent[]]
+    if (!mine.length && !theirs.length && first.some(({ bytes }, i) => !bytes.equals(second[i]!.bytes))) found.add(`order of ${at.vanilla.map(labelOf).join(', ')}`)
     vanilla.push(...theirs.map(sent => ({ ...sent, tick: at.tick })))
     ours.push(...mine.map(sent => ({ ...sent, tick: at.tick })))
   }
   const take = (is: (sent: Sent) => boolean) => { const at = ours.findIndex(is); return at < 0 ? undefined : ours.splice(at, 1)[0] }
   const left = vanilla.filter(sent => {
     const same = take(({ bytes }) => bytes.equals(sent.bytes))
-    if (same) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
+    if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[sent.name] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
     return !same
   })
   for (const sent of left) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)

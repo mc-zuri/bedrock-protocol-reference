@@ -27,6 +27,19 @@ test('a loading screen until the server has said that it is done and the column 
   assert.deepEqual([said(), client.state.player.travel], [['1 3', 'dimension_change_ack', '2 3'], undefined])
 })
 
+test('from 1.21.70 the aim assist is cleared with it', async () => {
+  const { connection, clock } = sent('1.26.60', { loading_screen_id: 0 }, { loading: { world: () => loaded } }), cleared = () => connection.names().filter(name => name === 'client_camera_aim_assist').length
+  let loaded = false
+  await clock.tick(2)
+  assert.equal(cleared(), 0)
+  connection.receive('move_player', { runtime_id: 1, position: { x: 4, y: 20, z: 4 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'reset', on_ground: true, ridden_runtime_id: 0, tick: 1n })
+  await clock.tick(2)
+  assert.equal(cleared(), 1)
+  loaded = true
+  await clock.tick(3)
+  assert.equal(cleared(), 2)
+})
+
 test('without a screen before 1.21.20, and before 1.19.50 the server says nothing', async () => {
   for (const [version, speaks] of [['1.20.80', true], ['1.18.30', false]] as const) {
     const { clock, client, said, arrive } = sent(version)

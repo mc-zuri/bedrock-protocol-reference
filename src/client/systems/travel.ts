@@ -1,4 +1,5 @@
 import type { Client } from '../client.ts'
+import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
 import { dimensionChangeAck } from '../../protocol/codecs/player_action.ts'
 import { loadingScreen } from '../../protocol/codecs/serverbound_loading_screen.ts'
 import { LoadingScreenType } from '../../protocol/enums.ts'
@@ -23,11 +24,11 @@ export const LOADING: Loading = {
 export function travel (client: Client, loading: Loading): void {
   const { state, state: { player } } = client, { travel: way } = player
   if (!way) return
-  const { screen, stage } = way
+  const { screen, stage } = way, acknowledges = stage === 'loading' && loading.world(client)
   if (stage === 'new') {
     if (screen !== undefined) client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.Start, screen))
     way.stage = 'loading'
-  } else if (stage === 'loading' && loading.world(client)) {
+  } else if (acknowledges) {
     client.send('player_action', dimensionChangeAck(state))
     if (screen === undefined) player.travel = undefined
     else way.stage = 'acknowledged'
@@ -35,4 +36,7 @@ export function travel (client: Client, loading: Loading): void {
     client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.End, screen!))
     player.travel = undefined
   }
+  const aim = way.moved || acknowledges ? clearAimAssist(state.globals) : undefined
+  way.moved = false
+  if (aim) client.send('client_camera_aim_assist', aim)
 }

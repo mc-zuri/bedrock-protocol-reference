@@ -1,9 +1,11 @@
 // What the player does with the hand.
+import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { add, directionOf, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { lookAtEntity } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity, releaseItem } from '../protocol/codecs/inventory_transaction.ts'
+import type { Item } from '../protocol/items.ts'
 import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
@@ -16,6 +18,8 @@ const CHARGED = 10n
 
 export class Interaction {
   private readonly client: Client
+  /** What the server has been told of the hand. */
+  private held: { slot: HotbarSlot, item: Item | undefined } = { slot: 0, item: undefined }
 
   constructor (client: Client) { this.client = client }
 
@@ -72,8 +76,15 @@ export class Interaction {
 
   /** Takes a hotbar slot into the hand. */
   select (slot: HotbarSlot): void {
-    const { client } = this
-    client.send('mob_equipment', selectSlot(client.state, slot))
-    client.state.player.selected = slot
+    this.client.state.player.selected = slot
+    this.hold()
+  }
+
+  /** Internal: says what is in the hand when it has changed: another slot, or another item in it. */
+  hold (): void {
+    const { client, client: { state }, held } = this, { selected: slot } = state.player, item = inHand(state)
+    if (slot === held.slot && isDeepStrictEqual(item, held.item)) return
+    this.held = { slot, item }
+    client.send('mob_equipment', selectSlot(state, slot))
   }
 }
