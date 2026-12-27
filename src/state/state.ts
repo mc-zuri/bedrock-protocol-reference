@@ -34,7 +34,7 @@ export interface Globals extends Context {
   gameMode: GameMode
   recipes: Recipe[]
   creative: CreativeEntry[]
-  /** Item tags sent by the server in item_component (without minecraft: namespace). */
+  /** Item tags sent by the server in item_component or item_registry (without minecraft: namespace). */
   itemTags: Map<string, Set<string>>
 }
 

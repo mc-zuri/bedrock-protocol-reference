@@ -15,6 +15,16 @@ export interface ActiveEffect {
   duration: number
 }
 
+/** Server-restated local player actor flags from `set_entity_data`. */
+export interface PlayerActorFlags {
+  sneaking: boolean
+  sprinting: boolean
+  gliding: boolean
+  swimming: boolean
+  spinAttack: boolean
+  crawling: boolean
+}
+
 export interface ReportedMove {
   readonly position: Vec3
   readonly pitch: number
@@ -26,6 +36,8 @@ export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
   uniqueId: bigint
+  /** Whether the server has sent `play_status` with `player_spawn`. */
+  spawned: boolean
   gameMode: GameMode
   /** Of the eyes. */
   position: Vec3
@@ -47,12 +59,19 @@ export interface PlayerState {
   attributes: Map<string, number>
   /** Active mob effects by effect id. */
   effects: Map<number, ActiveEffect>
+  /** Active server movement effects by type (e.g., `GLIDE_BOOST`, `GEYSER_BOOST`) -> ticks (`-1` = infinite). */
+  movementEffects: Map<string | number, number>
+  /** Local player actor flags restated by the server in `set_entity_data`. */
+  flags: PlayerActorFlags
+  /** Local player bounding box height when restated by `set_entity_data`. */
+  boundingBoxHeight?: number | undefined
   digging?: Digging | undefined
 }
 
 export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => ({
   entityId: 0n,
   uniqueId: 0n,
+  spawned: false,
   gameMode: 'survival',
   position: { x: 0, y: 0, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
@@ -65,5 +84,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   selected: 0,
   attributes: new Map(),
   effects: new Map(),
+  movementEffects: new Map(),
+  flags: { sneaking: false, sprinting: false, gliding: false, swimming: false, spinAttack: false, crawling: false },
   ...known
 })

@@ -10,8 +10,13 @@ test('a block', () => {
 
 test('what was in the last screen is forgotten', () => {
   const item = { name: 'stick', count: 1, metadata: 0, stackId: 5 }
-  const { inventory } = after('container_open', { window_id: 2, window_type: 'anvil', coordinates: POSITION, runtime_entity_id: -1n }, { window: windowOf('container'), inventory: new InventoryState([['open 0', item], ['inventory 0', item]]) })
-  assert.deepEqual([...inventory.slots.keys()], ['inventory 0'])
+  const { inventory, screen } = after('container_open', { window_id: 2, window_type: 'anvil', coordinates: POSITION, runtime_entity_id: -1n }, {
+    window: windowOf('container'),
+    enchantOptions: [{} as never],
+    offers: [{}],
+    inventory: new InventoryState([['open 0', item], ['inventory 0', item]])
+  })
+  assert.deepEqual([[...inventory.slots.keys()], screen.enchantOptions, screen.offers], [['inventory 0'], [], []])
 })
 
 test('an entity', () => {

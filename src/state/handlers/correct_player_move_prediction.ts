@@ -1,8 +1,10 @@
 import type { Handler } from './handler.ts'
 
+/** Server movement prediction correction: updates tick, and updates player kinematics for player (not vehicle) predictions. */
 export const correctPlayerMovePrediction: Handler<'correct_player_move_prediction'> = ({ player }, packet) => {
+  if (packet.tick !== undefined && packet.tick > player.tick) player.tick = packet.tick
+  if (packet.prediction_type === 'vehicle' || packet.prediction_type === 1) return
   player.position = packet.position
   if (packet.delta) player.velocity = packet.delta
   if (packet.on_ground !== undefined) player.onGround = packet.on_ground
-  if (packet.tick !== undefined && packet.tick > player.tick) player.tick = packet.tick
 }
