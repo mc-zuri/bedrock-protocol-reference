@@ -7,6 +7,7 @@
 //   entities   the ones around the player
 //   world      the blocks around the player
 //   requests   the item stack requests, and their answers
+import type { MapsState } from './maps.ts'
 import minecraftData from 'minecraft-data/data.js'
 import prismarineRegistry from 'prismarine-registry'
 import type { Registry } from 'prismarine-registry'
@@ -81,6 +82,7 @@ export interface ClientState {
   chat: ChatState
   forms: FormsState
   packs: PacksState
+  maps: MapsState
   /** What a handler has failed at. */
   problems: Error[]
 }
@@ -107,6 +109,7 @@ export function createState (globals: Globals): ClientState {
     chat: createChat(),
     forms: createForms(),
     packs: createPacks(),
+    maps: { known: new Set(), wanted: [] },
     problems
   }
 }

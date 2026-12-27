@@ -10,6 +10,7 @@ import { changeDimension } from './change_dimension.ts'
 import { clientCacheMissResponse } from './client_cache_miss_response.ts'
 import { clientboundCloseForm } from './clientbound_close_form.ts'
 import { commandOutput } from './command_output.ts'
+import { clientboundMapItemData } from './clientbound_map_item_data.ts'
 import { containerClose } from './container_close.ts'
 import { containerOpen } from './container_open.ts'
 import { containerSetData } from './container_set_data.ts'
@@ -74,6 +75,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   client_cache_miss_response: clientCacheMissResponse,
   clientbound_close_form: clientboundCloseForm,
   command_output: commandOutput,
+  clientbound_map_item_data: clientboundMapItemData,
   container_close: containerClose,
   container_open: containerOpen,
   container_set_data: containerSetData,

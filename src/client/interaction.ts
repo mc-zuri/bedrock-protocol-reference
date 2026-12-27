@@ -116,6 +116,9 @@ export class Interaction {
     if (version.protocol >= TELLS_TRIGGER) this.building = { last, since: last ? Number(tick) : -Infinity, from: position }
   }
 
+  /** Internal: the use key is held, and what is in the hand is not in use. */
+  get isTrying (): boolean { return this.building !== undefined && !this.client.state.player.using }
+
   /** Internal: with the use key held, tries to build at the crosshair, on from the last block. The cell has to be free of the player. */
   build (): void {
     const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), tick = Number(player.tick)
@@ -123,12 +126,12 @@ export class Interaction {
     const { last, since, from } = building, rest = player.flags.sneaking ? REST.sneaking : isDeepStrictEqual(from, player.position) ? REST.standing : REST.moving
     building.from = player.position
     const { block: aimed } = lookedAt(state)
-    if (!item?.blockId || !aimed || tick - since < rest || takesClick(state, aimed.position)) return
+    if (!item || !this.isTrying || !aimed || tick - since < rest || takesClick(state, aimed.position)) return
     const cell = add(aimed.position, directionOf(aimed.face)), on = last && faceTowards(last, cell)
     const position = on === undefined ? aimed.position : last!, face = on ?? aimed.face, at = this.pointOn({ ...aimed, position })
-    const fails = !isSolid(world, item.blockId) || !this.isIn(cell) ? undefined : 'failure' as const
+    const fails = item.blockId && (!isSolid(world, item.blockId) || !this.isIn(cell)) ? undefined : 'failure' as const
     const click = (told?: Told) => { client.send('inventory_transaction', clickBlock(state, { position, face, at, block: client.world.runtimeIdAt(position)! }, told, fails, 'simulation_tick')) }
-    if (fails) {
+    if (fails || !item.blockId) {
       click()
       // a try that fails uses an id up too
       state.requests.last -= 2

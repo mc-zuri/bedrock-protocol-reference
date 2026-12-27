@@ -14,6 +14,8 @@ import { connect, type Connection, type ConnectionOptions } from './connection.t
 import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
+import { askForMap } from '../protocol/codecs/maps.ts'
+import { wantedMaps } from '../state/maps.ts'
 import { Writing } from './writing.ts'
 import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
@@ -219,7 +221,8 @@ export class Client {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) {
-      this.interaction.hold()
+      // the key that is held tries again before the client says what is in the hand
+      if (!this.interaction.isTrying) this.interaction.hold()
       this.interaction.eat()
     }
     this.input.runTickHooks()
@@ -275,6 +278,7 @@ export class Client {
     for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', registerPlayer(this.state.player, boss))
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
+    for (const id of wantedMaps(this.state)) this.send('map_info_request', askForMap(id))
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
     this.interaction.release(this.state.player.tick)
   }

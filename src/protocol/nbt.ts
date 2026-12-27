@@ -18,6 +18,8 @@ export function enchantmentIn (nbt: NBT | undefined, id: number): number {
 
 /** The number in a tag; undefined for other tags. */
 export const numberIn = (tag: Tag | undefined): number | undefined => typeof tag?.value === 'number' ? tag.value : undefined
+/** A long is a bigint, or its high and its low half. */
+export const longIn = (tag: Tag | undefined): bigint | undefined => tag?.type !== 'long' ? undefined : typeof tag.value === 'bigint' ? tag.value : BigInt(tag.value[0]) << 32n | BigInt(tag.value[1] >>> 0)
 export const stringIn = (tag: Tag | undefined): string | undefined => typeof tag?.value === 'string' ? tag.value : undefined
 export const compoundIn = (tag: Tag | undefined): Tagged | undefined => tag?.type === 'compound' ? tag.value : undefined
 export const compoundsIn = (tag: Tag | undefined): Tagged[] => tag?.type === 'list' && tag.value.type === 'compound' ? tag.value.value as Tagged[] : []

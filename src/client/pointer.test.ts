@@ -5,7 +5,7 @@ import { draftOf } from '../actions/index.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { ItemLike } from '../protocol/items.ts'
 import { compound, compounds, int, root, short, string } from '../protocol/nbt.ts'
-import type { NBT } from '../protocol/packets.ts'
+import type { NBT, Tag } from '../protocol/packets.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { blockKey } from '../state/world.ts'
 import { playing, recipe } from '../../test/support/fake.ts'
@@ -380,4 +380,18 @@ test('the screen of a lectern closes with its page, and the server does not answ
   }
   const book = root({ page: int(2), totalPages: int(6) })
   assert.deepEqual([await page(), await page(book), await page(book, 4)], [[[0, 0]], [[2, 6]], [[4, 6]]])
+})
+
+test('a glass pane beside a map makes a locked copy of it', () => {
+  const map: ItemLike = { name: 'filled_map', count: 1, nbt: root({ map_uuid: { type: 'long', value: [-2, 26] } as Tag }) }, pane = { name: 'glass_pane', count: 1 }
+  const lock = { ...recipe(9, '', [], [], { kind: 'multi' }), uuid: '5343c1ca-e434-2260-4b02-70ffebb1b78b' }
+  const { client: { pointer }, connection, at, sent } = playing('cartography', [[CARTOGRAPHY.input, map], [CURSOR, pane], [own(1), sticks(1)]], { recipes: [lock] })
+  const copies = () => connection.sent.flatMap(p => p.name === 'map_create_locked_copy' ? [p.params.original_map_id] : [])
+  pointer.click(CARTOGRAPHY.additional)
+  assert.deepEqual([copies(), connection.names().at(-1)], [[-8589934566n], 'item_stack_request'], 'before the request')
+  pointer.takeResult()
+  assert.deepEqual([at(CURSOR), sent().at(-1)?.[0], copies().length], ['1 filled_map', 'optional', 1])
+  const unknown = playing('cartography', [[CARTOGRAPHY.input, { name: 'filled_map', count: 1 }], [CURSOR, pane]])
+  unknown.client.pointer.click(CARTOGRAPHY.additional)
+  assert.ok(!unknown.connection.names().includes('map_create_locked_copy'), 'a map without an id')
 })
