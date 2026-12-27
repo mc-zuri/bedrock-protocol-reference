@@ -1,6 +1,6 @@
 # Long-Term Roadmap
 
-This document turns the findings in [review.md](../../review.md) into a phased, incremental engineering plan serving both goals:
+This document turns the findings of a code review into a phased, incremental engineering plan serving both goals:
 
 1. **Goal A — `minecraft-data` Protocol & Data Validation:** Prove wire-level correctness across all 54 Bedrock versions (`1.16.201`–`1.26.70`) and catch regressions like [PrismarineJS/minecraft-data#1372](https://github.com/PrismarineJS/minecraft-data/pull/1372) before merge.
 2. **Goal B — Fast Headless E2E Framework for Behavior & Resource Packs:** Provide a type-complete, deterministic TypeScript library to spin up Bedrock Dedicated Server (BDS) with custom packs, drive one or more headless players, and assert world/inventory/UI/script/pack behavior in seconds.
