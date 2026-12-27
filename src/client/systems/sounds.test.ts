@@ -32,9 +32,9 @@ const landing = (fallen: number, block?: string, more: Partial<PlayerState> = {}
 test('it lands, or falls when it hurts, where the tick started', () => {
   const [said] = moving('1.18.30', [{ position: at(101), onGround: true }], 'stone', { position: at(101.5), onGround: false, fallen: 1 })
   assert.deepEqual([said?.sound_id, said?.position.y.toFixed(3), said?.entity_type], ['Land', '101.500', 'minecraft:player'])
-  assert.deepEqual([landing(2.4), landing(2.6), landing(2.6, 'slime')], [['Land'], ['Fall'], ['Land']])
+  assert.deepEqual([landing(2.9), landing(3.1), landing(3.1, 'slime')], [['Land'], ['Fall'], ['Land']])
   assert.deepEqual(landing(1, 'stone', {}, '1.16.201'), [35])
-  assert.deepEqual(landing(2.6, 'stone', { effects: new Map([[8, { amplifier: 1, duration: 100 }]]) }), ['Land'])
+  assert.deepEqual(landing(3.1, 'stone', { effects: new Map([[8, { amplifier: 1, duration: 100 }]]) }), ['Land'])
 })
 
 test('nothing is said of a fall that something has slowed down, but for scaffolding', () => {
@@ -44,11 +44,17 @@ test('nothing is said of a fall that something has slowed down, but for scaffold
 })
 
 test('it splashes: until 1.20.0 where it has come to, and then in the tick after', () => {
-  const into = [{ position: at(100.5), velocity: { x: 0, y: -0.7, z: 0 } }, {}, { position: at(103) }, { position: at(100.5) }], start = { position: at(103), onGround: false, velocity: { x: 0, y: -0.5, z: 0 } }
+  const wet = { position: at(100.5), middle: { x: 0.5, y: 101.4, z: 0.5 } }
+  const into = [{ ...wet, velocity: { x: 0, y: -0.7, z: 0 } }, {}, { position: at(103) }, wet], start = { position: at(103), onGround: false, velocity: { x: 0, y: -0.5, z: 0 } }
   const loud = (version: string) => moving(version, into, 'water', start).map(({ sound_id: sound, ...said }) => [sound, said.position.y.toFixed(1), 'extra_data' in said && said.extra_data])
   assert.deepEqual(loud('1.18.30'), [['Splash', '101.4', 0.1 * 2 ** 24 | 0], ['Splash', '101.4', 0.14 * 2 ** 24 | 0]])
   assert.deepEqual(loud('1.20.10'), [['Splash', '101.4', 0.14 * 2 ** 24 | 0]])
   assert.deepEqual([loud('1.16.201'), loud('1.20.80')], [[], []])
+})
+
+test('the splash is as loud as the push of the water makes it, in the middle of the body', () => {
+  const [said] = moving('1.18.30', [{ position: at(100.5), middle: { x: 0.5, y: 101.4, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, pushed: { x: 0, y: 0, z: 0.014 } }], 'water', { position: { ...at(100.5), y: 110 }, onGround: false })
+  assert.deepEqual([said?.position.y, said && 'extra_data' in said && said.extra_data], [101.4, 21008])
 })
 
 test('it does not splash in a column that the server has not sent', () => {

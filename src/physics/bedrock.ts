@@ -1,5 +1,5 @@
 // BedrockPhysicsEngine: wraps prismarine-physics' Bedrock engine and BedrockSession behind PhysicsEngine.
-import prismarinePhysics, { type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineWorld } from 'prismarine-physics'
+import prismarinePhysics, { type Box, type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineWorld } from 'prismarine-physics'
 import { Vec3 as Vector3 } from 'vec3'
 import type { AuthInputPhysics } from '../protocol/codecs/player_auth_input.ts'
 import { Enchantment } from '../protocol/enums.ts'
@@ -14,6 +14,7 @@ import { Entities, seatOf } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
+const middleOf = ({ minX, minY, minZ, maxX, maxY, maxZ }: Box): Vec3 => ({ x: f(f(minX + maxX) * 0.5), y: f(f(minY + maxY) * 0.5), z: f(f(minZ + maxZ) * 0.5) })
 
 /** An angle as the packets of moves have it: a byte, toward zero. */
 function quantiseAngle (degrees: number): number {
@@ -236,6 +237,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
     state.player.onGround = Boolean(this.body.onGround)
     state.player.fallen = this.body.bedrock!.fallDistance
+    state.player.inWater = this.body.isInWater === true
+    state.player.middle = middleOf(this.body.bedrock!.aabb)
+    state.player.pushed = this.body.bedrock!.entryFlow
     return fields
   }
 

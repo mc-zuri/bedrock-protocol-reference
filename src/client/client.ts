@@ -23,7 +23,7 @@ import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
-import { sendInput } from './systems/input.ts'
+import { sendInput, sendMoves } from './systems/input.ts'
 import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
 import { LOADING, travel, type Loading } from './systems/travel.ts'
@@ -243,6 +243,7 @@ export class Client {
     if (this.spawned) {
       const heard = this.physics && this.sounds()
       const simulated = this.physics?.step(this.state, latched)
+      sendMoves(this, simulated?.input_data)
       heard?.()
       sendInput(this, latched, simulated)
       this.interaction.point()

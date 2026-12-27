@@ -31,14 +31,20 @@ export function stopItemUseOn (state: PlayerActionContext, { position }: { posit
 /** What the player begins and ends, by the flag of the input that says so from 1.16.210 on. */
 const MOVES = {
   start_sprinting: 'start_sprint', stop_sprinting: 'stop_sprint', start_sneaking: 'start_sneak', stop_sneaking: 'stop_sneak',
-  start_swimming: 'swimming', stop_swimming: 'stop_swimming', start_gliding: 'start_glide', stop_gliding: 'stop_glide', start_jumping: 'jump'
+  start_swimming: 'swimming', stop_swimming: 'stop_swimming', start_gliding: 'start_glide', stop_gliding: 'stop_glide', start_jumping: 'jump',
+  stop_spin_attack: 'stop_spin_attack'
 } as const
 
-/** Before 1.16.210 the input has no flags for what the player begins and ends: each is an action. */
+/** What the player begins and ends is an action where the input has no flag for it: all before 1.16.210, and the end of a spin until 1.21.50. */
 export function moveActions (state: PlayerActionContext, flags: readonly string[]): Array<PacketsOut['player_action']> {
-  if (state.globals.version.inputFlags.has('start_jumping')) return []
-  return Object.entries(MOVES).filter(([flag]) => flags.includes(flag)).map(([, action]) =>
-    ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action, position: ZERO, face: BlockFace.Down }))
+  return Object.entries(MOVES).filter(([flag]) => flags.includes(flag) && !state.globals.version.inputFlags.has(flag)).map(([, action]) =>
+    ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action, position: ZERO, result_position: ZERO, face: BlockFace.Down }))
+}
+
+/** A trident with Riptide takes the player with it: until 1.21.50 said before the trident is let go. */
+export function startSpin (state: PlayerActionContext): PacketsOut['player_action'] | undefined {
+  if (state.globals.version.inputFlags.has('start_spin_attack')) return undefined
+  return { runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'start_spin_attack', position: ZERO, result_position: ZERO, face: BlockFace.Down }
 }
 
 /** The player lives again. */

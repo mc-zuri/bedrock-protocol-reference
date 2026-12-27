@@ -1,6 +1,7 @@
 import type { Client } from '../client.ts'
 import { breaksNow, destroysBlock, digActions } from '../../protocol/codecs/digging.ts'
 import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
+import { flies } from '../../protocol/codecs/flying.ts'
 import { itemStackRequest } from '../../protocol/codecs/item_stack_request.ts'
 import { leaveVehicle } from '../../protocol/codecs/interact.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
@@ -19,6 +20,13 @@ function sameMove (a: ReportedMove, b: ReportedMove): boolean {
     a.pitch === b.pitch && a.yaw === b.yaw && a.onGround === b.onGround
 }
 
+/** What the player begins and ends in a tick, where the input cannot say it: this comes before the sounds of the tick. */
+export function sendMoves (client: Client, flags: readonly string[] = []): void {
+  for (const action of moveActions(client.state, flags)) client.send('player_action', action)
+  const flight = flies(client.state, flags)
+  if (flight) client.send(flight.name, flight.params)
+}
+
 /** The player's input of a tick: player_auth_input under server authority, or move_player under client authority. */
 export function sendInput (client: Client, input: LatchedInput, physics?: AuthInputPhysics): void {
   const { state } = client, { player, globals } = state, { digging } = player
@@ -32,7 +40,6 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     for (const action of digActions(state)) client.send('player_action', action)
     if (breaksNow(state)) client.send('inventory_transaction', breakBlock(state, digging))
   }
-  for (const action of moveActions(state, physics?.input_data ?? [])) client.send('player_action', action)
   const landed = !player.wasOnGround && player.onGround
 
   if (player.movementAuthority === 'client') {

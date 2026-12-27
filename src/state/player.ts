@@ -1,7 +1,7 @@
 // The player itself.
 import type { Digging } from '../protocol/codecs/digging.ts'
 import type { HotbarSlot } from '../protocol/enums.ts'
-import type { GameMode, Vec3 } from '../protocol/packets.ts'
+import type { GameMode, PacketsIn, Vec3 } from '../protocol/packets.ts'
 import type { ItemUse } from './using.ts'
 
 export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
@@ -133,6 +133,14 @@ export interface PlayerState {
   rocket: boolean
   /** The level of Riptide on the trident that the player has let go since the last input, 0 without one. */
   riptide: number
+  /** The middle of the body, where most of its sounds are. */
+  middle: Vec3
+  /** The push of the water that the player has come into in the last tick. */
+  pushed?: Vec3 | undefined
+  /** The body touched water in the last tick. */
+  inWater: boolean
+  /** What the server has set in `adventure_settings`, until 1.19.0. */
+  settings?: PacketsIn['adventure_settings'] | undefined
   riding?: Riding | undefined
   /** Where the player sits in a vehicle, from its position. */
   seat?: Vec3 | undefined
@@ -152,6 +160,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   position: { x: 0, y: 0, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
   onGround: true,
+  middle: { x: 0, y: 0, z: 0 },
   fallen: 0,
   wasOnGround: true,
   metadata: new Map(),
@@ -162,6 +171,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   rideChanged: false,
   rocket: false,
   riptide: 0,
+  inWater: false,
   tick: 0n,
   selected: 0,
   attributes: new Map(),

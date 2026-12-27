@@ -12,7 +12,8 @@ import { clickAir, clickBlock, clickEntity, dropItem, releaseItem, type Told } f
 import type { Item } from '../protocol/items.ts'
 import { holdOffhand, selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { pickBlock, pickEntity } from '../protocol/codecs/pick_request.ts'
-import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
+import { playerSound, wearSound } from '../protocol/codecs/level_sound_event.ts'
+import { startSpin, interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
@@ -21,6 +22,7 @@ import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
+import { feet } from './systems/sounds.ts'
 import { changeBlock } from '../state/world.ts'
 
 /**
@@ -35,6 +37,8 @@ const HIT_BETWEEN = 898
 /** The protocol of 1.26.30, from which a hit says where the crosshair is on the entity. */
 const HIT_SAYS_WHERE = 1001
 const HALF_WIDTH = 0.3
+/** Their slot among the armor. */
+const BOOTS = 3
 
 /** The use key is held: the block that was built last, since when the next one waits, and where the player was. */
 interface Building { last?: Vec3 | undefined, since: number, from: Vec3 }
@@ -220,7 +224,11 @@ export class Interaction {
     }
     if (isThrown(inHand(state))) client.send('animate', swingArm(player.entityId, SwingSource.ThrowItem))
     if (isNewBook(inHand(state))) for (const page of [0, 1]) client.send('book_edit', replacePage(player.selected, page, ''))
-    this.tell(usedInAir(state), told => client.send('inventory_transaction', clickAir(state, told)))
+    const changes = usedInAir(state), worn = changes.find(({ place }) => place.container === 'armor')
+    if (worn?.after && state.globals.version.playerSounds.wears) {
+      client.send('level_sound_event', playerSound(wearSound(worn.after.name), worn.place.slot === BOOTS ? { ...player.position, y: feet(player.position.y) } : player.middle, -1, true))
+    }
+    this.tell(changes, told => client.send('inventory_transaction', clickAir(state, told)))
     startUse(state)
     if (held && !this.building) this.holdKey()
   }
@@ -229,6 +237,8 @@ export class Interaction {
   releaseItem (): void {
     const { client: { state, state: { player } } } = this, { using } = player
     if (using?.item.name === 'trident' && player.tick - using.since >= CHARGED) player.riptide = enchantmentIn(inHand(state)?.nbt, Enchantment.Riptide)
+    const spin = player.riptide > 0 && player.inWater ? startSpin(state) : undefined
+    if (spin) this.client.send('player_action', spin)
     this.tell(shot(state), told => this.client.send('inventory_transaction', releaseItem(state, told)))
     player.using = undefined
   }

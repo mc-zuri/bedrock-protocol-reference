@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { test, type TestContext } from 'node:test'
 import { Client, type ClientOptions } from './client.ts'
 import { ManualClock, TimeoutError } from './clock.ts'
+import type { PhysicsEngine } from '../physics/types.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
 
@@ -14,6 +15,21 @@ function joined (version = '1.21.42', options: ClientOptions = {}) {
   connection.receive('start_game', START)
   return { connection, clock, client }
 }
+
+/** Physics that go half a block south in each tick, with these flags. */
+const walks = (...flags: string[]): PhysicsEngine['step'] => ({ player: { position } }, { camera: { pitch, yaw } }) => ({
+  pitch,
+  yaw,
+  head_yaw: yaw,
+  position: { ...position, z: position.z + 0.5 },
+  delta: { x: 0, y: 0, z: 0.5 },
+  move_vector: { x: 0, z: 1 },
+  analogue_move_vector: { x: 0, z: 1 },
+  raw_move_vector: { x: 0, z: 1 },
+  camera_orientation: { x: 0, y: 0, z: 1 },
+  interact_rotation: { x: pitch, z: yaw },
+  input_data: flags
+})
 
 test('packets wait for the tick, and come into the state in their order', async () => {
   const { connection, clock, client } = joined(), seen: string[] = []
@@ -181,19 +197,7 @@ test('physics engine receives inbound packets before stepping, and client-author
   const { connection, clock } = joined('1.21.42', {
     physics: {
       handlePacket: packet => { seen.push(packet.name) },
-      step: (state, latched) => ({
-        pitch: latched.camera.pitch,
-        yaw: latched.camera.yaw,
-        head_yaw: latched.camera.yaw,
-        position: { ...state.player.position, z: state.player.position.z + 0.5 },
-        delta: { x: 0, y: 0, z: 0.5 },
-        move_vector: { x: 0, z: 1 },
-        analogue_move_vector: { x: 0, z: 1 },
-        raw_move_vector: { x: 0, z: 1 },
-        camera_orientation: { x: 0, y: 0, z: 1 },
-        interact_rotation: { x: latched.camera.pitch, z: latched.camera.yaw },
-        input_data: ['up', 'vertical_collision']
-      })
+      step: walks('up', 'vertical_collision')
     }
   })
   connection.emit('spawn')
@@ -258,4 +262,13 @@ test('the bar of a boss that the client knows is answered', () => {
   client.step()
   assert.ok(connection.names().includes('boss_event'))
   assert.deepEqual(client.state.player.bosses, [])
+})
+
+test('until 1.20.30 a player that begins to fly asks for it before its input', async () => {
+  const { connection, clock } = joined('1.19.80', { physics: { step: walks('start_flying') } })
+  await clock.tick()
+  connection.emit('spawn')
+  connection.sent.length = 0
+  await clock.tick()
+  assert.deepEqual(connection.names(), ['request_ability', 'player_auth_input'])
 })
