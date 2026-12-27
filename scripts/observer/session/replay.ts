@@ -177,9 +177,10 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   if (!transaction) return undefined
   const { transaction_type: type, transaction_data: use } = transaction
   if (type === 'item_release') return () => { interaction.releaseItem() }
-  if (type === 'item_use' && use?.action_type === 'click_air') return () => { interaction.useItem() }
-  // the key that stays down clicks again by itself
-  if (type === 'item_use' && use?.action_type === 'click_block' && use.trigger_type !== 'simulation_tick' && use.client_prediction !== 'failure') return () => { interaction.clickBlock(use.block_position!, use.face, { held: true }) }
+  if (type === 'item_use' && use?.action_type === 'click_air') return () => { interaction.useItem({ held: true }) }
+  // the key that stays down clicks again by itself: how often depends on the frames, and each click takes an id
+  if (type === 'item_use' && use?.trigger_type === 'simulation_tick') return () => {}
+  if (type === 'item_use' && use?.action_type === 'click_block' && use.client_prediction !== 'failure') return () => { interaction.clickBlock(use.block_position!, use.face, { held: true }) }
   if (type === 'item_use_on_entity' && use?.action_type === 'attack') return () => { interaction.attack(BigInt(use.entity_runtime_id!)) }
   if (type === 'item_use_on_entity' && use?.action_type === 'interact') return () => { interaction.clickEntity(BigInt(use.entity_runtime_id!)) }
   const changes = changesIn(transaction)
@@ -245,7 +246,7 @@ export function replay (session: Session): SessionResult {
   /** The id of the first request that the vanilla client has sent since the last input. */
   let request: number | undefined
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
-  let closing = false, placed = false, closed: object | undefined
+  let closing = false, placed = false, using = false, closed: object | undefined
   const steps = new Steps(client), did = (does: () => void): void => {
     const stop = client.input.onTick(() => {
       stop()
@@ -297,6 +298,7 @@ export function replay (session: Session): SessionResult {
       } else if (type === undefined) steps.note(entry.log)
       else if (type === 'auto-jump') physics.autoJump = enabled === true
       else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
+      else if (type === 'input' && key === 'use' && down === false) { if (!using) did(() => { client.interaction.release() }) }
       else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
       else if (type === 'lockstep') physics.drawsFrames = state !== 'on'
@@ -317,6 +319,7 @@ export function replay (session: Session): SessionResult {
     }
     if (name !== 'player_auth_input') {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
+      if (name === 'player_action' && /^(start|stop)_item_use_on$/.test(String(params.action))) using = params.action === 'start_item_use_on'
       if (name === 'player_action' && params.action === 'dimension_change_ack') loaded.world = true
       if (name === 'serverbound_loading_screen' && params.type === 2) loaded.screen = true
       for (const { request_id: id } of requestsOf(entry)) asked.add(id)

@@ -68,3 +68,11 @@ test('packetDifferences: what is said in each frame counts once, and how an anvi
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [wear(1)], ours: [] }, { tick: 2n, vanilla: [], ours: [wear(0)] }]), [])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [wear(1)], ours: [wear(1, 5)] }]), ['differs anvil_damage'])
 })
+
+test('packetDifferences: how often the held key tries to build in a tick does not count', () => {
+  const click = (trigger: string, prediction: string) => sent('inventory_transaction', trigger.charCodeAt(0) + prediction.charCodeAt(0), { transaction: { transaction_type: 'item_use', transaction_data: { action_type: 'click_block', trigger_type: trigger, client_prediction: prediction } } })
+  const press = click('player_input', 'failure'), fails = click('simulation_tick', 'failure'), builds = click('simulation_tick', 'success')
+  const compared = (vanilla: Sent[], ours: Sent[]) => packetDifferences([{ tick: 1n, vanilla, ours }])
+  assert.deepEqual([compared([fails, fails], [fails]), compared([press, fails], [press]), compared([builds, fails], [builds])], [[], [], []])
+  assert.deepEqual([compared([fails], []), compared([builds], [fails])], [['missing inventory_transaction item_use click_block'], ['differs inventory_transaction item_use click_block']])
+})

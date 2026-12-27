@@ -2,8 +2,8 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { Glides } from './glides.ts'
-import { directionTo, lookedAt, pointsAt, type Hit } from './crosshair.ts'
-import { add, directionOf, middleOf } from './look.ts'
+import { directionTo, isSolid, lookedAt, pointsAt, type Hit } from './crosshair.ts'
+import { add, directionOf, faceTowards, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { eating } from '../protocol/codecs/entity_event.ts'
 import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
@@ -17,6 +17,20 @@ import type { Vec3 } from '../protocol/packets.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { dropped, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
+import { EYE_HEIGHT } from '../state/player.ts'
+import { changeBlock } from '../state/world.ts'
+
+/**
+ * The ticks from one block to the next with the use key held. The time that a block comes late counts for the next one.
+ * Mojang's BuildActionSimulationRate.md says 300 ms, 200 ms and up to 180 ms; who walked built after 2 to 2.5 ticks.
+ */
+const REST = { sneaking: 6, standing: 4, moving: 2.5 }
+/** The protocol from which a click says that the held key has made it. */
+const TELLS_TRIGGER = 712
+const HALF_WIDTH = 0.3
+
+/** The use key is held: the block that was built last, since when the next one waits, and where the player was. */
+interface Building { last?: Vec3 | undefined, since: number, from: Vec3 }
 
 /** The ticks after which a trident is ready to be thrown. */
 const CHARGED = 10n
@@ -39,6 +53,8 @@ export class Interaction {
   /** The use key is down on a block, and the cell before it. */
   private pressed: { cell: Vec3, tick?: bigint } | undefined
 
+  private building: Building | undefined
+
   /** The tick before which the client has last said what the player points at. */
   private pointed: bigint | undefined
   /** When it was first seen that a hand has another item. */
@@ -51,7 +67,7 @@ export class Interaction {
 
   /**
    * Uses the item in the hand on a block: press, swing, use, and in the next tick release. A block that already is under the crosshair is
-   * clicked there, another one in the middle of the face. With `held` the key stays down until `release`.
+   * clicked there, another one in the middle of the face. With `held` the key stays down until `release`, and builds on.
    */
   clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, { source, held = false }: { source?: SwingSource, held?: boolean } = {}): void {
     const { client, client: { state } } = this, front = add(position, directionOf(face)), aimed = lookedAt(state).block
@@ -71,6 +87,7 @@ export class Interaction {
     // one press of the key is used up by a placement from 1.26.70 only
     if (places && state.globals.version.protocol < 2259) client.send('inventory_transaction', clickAir(state))
     this.pressed = { cell, ...(!held && { tick: state.player.tick }) }
+    if (held && places) this.holdKey(cell)
     const action = interactBlock(state, { position, face })
     if (action && opens) client.send('player_action', action)
   }
@@ -84,10 +101,50 @@ export class Interaction {
   /** The use key goes up after a click on a block. With `before`, only when it went down in a tick before that one. */
   release (before?: bigint): void {
     const { client, pressed } = this
+    if (before === undefined) this.building = undefined
     if (!pressed || (before !== undefined && (pressed.tick === undefined || pressed.tick >= before))) return
     this.pressed = undefined
     const stop = stopItemUseOn(client.state, { position: pressed.cell })
     if (stop) client.send('player_action', stop)
+  }
+
+  private holdKey (last?: Vec3): void {
+    const { state: { player: { tick, position }, globals: { version } } } = this.client
+    if (version.protocol >= TELLS_TRIGGER) this.building = { last, since: last ? Number(tick) : -Infinity, from: position }
+  }
+
+  /** Internal: with the use key held, tries to build at the crosshair, on from the last block. The cell has to be free of the player. */
+  build (): void {
+    const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), tick = Number(player.tick)
+    if (!building) return
+    const { last, since, from } = building, rest = player.flags.sneaking ? REST.sneaking : isDeepStrictEqual(from, player.position) ? REST.standing : REST.moving
+    building.from = player.position
+    const { block: aimed } = lookedAt(state)
+    if (!item?.blockId || !aimed || tick - since < rest || takesClick(state, aimed.position)) return
+    const cell = add(aimed.position, directionOf(aimed.face)), on = last && faceTowards(last, cell)
+    const position = on === undefined ? aimed.position : last!, face = on ?? aimed.face, at = this.pointOn({ ...aimed, position })
+    const fails = !isSolid(world, item.blockId) || !this.isIn(cell) ? undefined : 'failure' as const
+    const click = (told?: Told) => { client.send('inventory_transaction', clickBlock(state, { position, face, at, block: client.world.runtimeIdAt(position)! }, told, fails, 'simulation_tick')) }
+    if (fails) {
+      click()
+      // a try that fails uses an id up too
+      state.requests.last -= 2
+      return
+    }
+    const start = this.pressed ? undefined : startItemUseOn(state, { position, result: cell, face })
+    if (start) client.send('player_action', start)
+    client.send('animate', swingArm(player.entityId, SwingSource.Build))
+    this.tell(usedOnBlock(state, position).changes, click)
+    changeBlock(world, cell, item.blockId)
+    this.pressed = { cell }
+    this.building = { last: cell, since: last ? Math.max(since + rest, tick - rest) : tick, from: player.position }
+  }
+
+  /** Whether the player's body is in a cell. */
+  private isIn (cell: Vec3): boolean {
+    const { position: { x, y, z }, flags } = this.client.state.player, feet = y - EYE_HEIGHT
+    return x + HALF_WIDTH > cell.x && x - HALF_WIDTH < cell.x + 1 && z + HALF_WIDTH > cell.z && z - HALF_WIDTH < cell.z + 1 &&
+      feet + (flags.sneaking ? 1.5 : 1.8) > cell.y && feet < cell.y + 1
   }
 
   /** Throws one of the item in the hand away, or all. */
@@ -123,8 +180,8 @@ export class Interaction {
     client.send('inventory_transaction', clickEntity(client.state, entityId, 'attack'))
   }
 
-  /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. */
-  useItem (): void {
+  /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. With `held` the key stays down until `release`: a block is built where that becomes possible. */
+  useItem ({ held = false }: { held?: boolean } = {}): void {
     const { client, client: { state, state: { player } } } = this, { block: aimed } = lookedAt(state)
     // it is tried on the block under the crosshair first
     if (aimed && inHand(state)) {
@@ -138,6 +195,7 @@ export class Interaction {
     if (isThrown(inHand(state))) client.send('animate', swingArm(player.entityId, SwingSource.ThrowItem))
     this.tell(usedInAir(state), told => client.send('inventory_transaction', clickAir(state, told)))
     startUse(state)
+    if (held && !this.building) this.holdKey()
   }
 
   /** Lets the item go that is in use: a bow shoots, and who eats stops. */

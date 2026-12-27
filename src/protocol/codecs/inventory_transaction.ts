@@ -24,8 +24,8 @@ const THROWN_LAST = 860
 const ZERO: Vec3 = { x: 0, y: 0, z: 0 }
 
 /** Uses the item in the hand on a block, which it names by its runtime id. `at` is where on the block, from 0 to 1. */
-export function clickBlock (state: HeldContext, { position, face, at, block }: { position: Vec3, face: BlockFace, at: Vec3, block: number }, told?: Told, prediction: 'success' | 'failure' = 'success'): Out {
-  return useItem(state, { action_type: 'click_block', block_position: position, face, click_pos: at, block_runtime_id: block, client_prediction: prediction }, told)
+export function clickBlock (state: HeldContext, { position, face, at, block }: { position: Vec3, face: BlockFace, at: Vec3, block: number }, told?: Told, prediction: 'success' | 'failure' = 'success', trigger: 'player_input' | 'simulation_tick' = 'player_input'): Out {
+  return useItem(state, { action_type: 'click_block', block_position: position, face, click_pos: at, block_runtime_id: block, client_prediction: prediction, trigger_type: trigger }, told)
 }
 
 /** Uses the item in the hand in the air: it wears armor, for example. */

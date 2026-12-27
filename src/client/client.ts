@@ -220,6 +220,7 @@ export class Client {
       this.interaction.eat()
     }
     this.input.runTickHooks()
+    if (this.spawned) this.interaction.build()
     const latched = latchInput(this.state.input)
     endUse(this.state)
     // 3. Step optional physics engine & send player input

@@ -1,5 +1,6 @@
 import type { BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import { blockKey } from '../state/world.ts'
 
 /** Down, up, north, south, west, east: the normals of a block's faces. */
 const FACES: Readonly<Record<BlockFace, Vec3>> = {
@@ -12,6 +13,10 @@ const FACES: Readonly<Record<BlockFace, Vec3>> = {
 }
 
 export const directionOf = (face: BlockFace): Vec3 => FACES[face]
+
+/** The face of a block that looks at a cell next to it. */
+export const faceTowards = (block: Vec3, cell: Vec3): BlockFace | undefined =>
+  ([0, 1, 2, 3, 4, 5] as const).find(face => blockKey(add(block, directionOf(face))) === blockKey(cell))
 
 /** The middle of a block's face, from 0 to 1 on the block. */
 export function middleOf (face: BlockFace): Vec3 {
