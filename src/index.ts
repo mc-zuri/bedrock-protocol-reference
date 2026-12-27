@@ -29,5 +29,5 @@ export type { ActionFormButton, FormPayload, ModalFormField, OpenForm } from './
 export { ControlKey, type CameraState, type HeldKeys, type InputState, type LatchedInput } from './state/input.ts'
 export { CURSOR, OFFHAND, own, type Match, type Place, type Stack } from './state/inventory.ts'
 export type { Experiment, PackInfo } from './state/packs.ts'
-export { EYE_HEIGHT, type ActiveEffect, type MovementAuthority } from './state/player.ts'
+export { EYE_HEIGHT, type ActiveEffect, type MovementAuthority, type PlayerActorFlags } from './state/player.ts'
 export type { Recipe } from './state/recipes.ts'

@@ -8,4 +8,9 @@ test('the player is where the server says, updating velocity, ground state, and 
   // does not rewind tick backwards when server tick is behind
   const behind = after('correct_player_move_prediction', { position: POSITION, tick: 2n }, { player: { tick: 10n } }).player
   assert.equal(behind.tick, 10n)
+  // vehicle prediction updates tick without overwriting player kinematics
+  const vehicle = after('correct_player_move_prediction', { prediction_type: 'vehicle', position: POSITION, delta: { x: 1, y: 2, z: 3 }, on_ground: false, tick: 20n }, { player: { tick: 10n } }).player
+  assert.deepEqual([vehicle.position, vehicle.onGround, vehicle.tick], [{ x: 0, y: 0, z: 0 }, true, 20n])
+  const vehicleNum = after('correct_player_move_prediction', { prediction_type: 1, position: POSITION, tick: 25n }, { player: { tick: 20n } }).player
+  assert.deepEqual([vehicleNum.position, vehicleNum.tick], [{ x: 0, y: 0, z: 0 }, 25n])
 })

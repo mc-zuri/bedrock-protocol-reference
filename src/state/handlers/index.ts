@@ -27,13 +27,16 @@ import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
 import { modalFormRequest } from './modal_form_request.ts'
 import { movePlayer } from './move_player.ts'
+import { movementEffect } from './movement_effect.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
+import { playStatus } from './play_status.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
 import { removeEntity } from './remove_entity.ts'
 import { resourcePackStack } from './resource_pack_stack.ts'
 import { resourcePacksInfo } from './resource_packs_info.ts'
 import { respawn } from './respawn.ts'
+import { setEntityData } from './set_entity_data.ts'
 import { setEntityMotion } from './set_entity_motion.ts'
 import { setMovementAuthority } from './set_movement_authority.ts'
 import { setPlayerGameType } from './set_player_game_type.ts'
@@ -77,13 +80,16 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   mob_equipment: mobEquipment,
   modal_form_request: modalFormRequest,
   move_player: movePlayer,
+  movement_effect: movementEffect,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
+  play_status: playStatus,
   player_enchant_options: playerEnchantOptions,
   player_hotbar: playerHotbar,
   remove_entity: removeEntity,
   resource_pack_stack: resourcePackStack,
   resource_packs_info: resourcePacksInfo,
   respawn,
+  set_entity_data: setEntityData,
   set_entity_motion: setEntityMotion,
   set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,

@@ -1,3 +1,4 @@
+import { MoveMode } from '../enums.ts'
 import type { PacketsOut, Vec3 } from '../packets.ts'
 
 export interface MovePlayerContext {
@@ -14,7 +15,11 @@ export interface MovePlayerOverrides {
   readonly pitch?: number
   readonly yaw?: number
   readonly headYaw?: number
+  /** Server-bound mode: `normal` on foot, `rotation` (`OnlyHeadRot`) while riding a vehicle. */
+  readonly mode?: MoveMode
   readonly onGround?: boolean
+  /** Vehicle runtime entity id from `set_entity_link` when riding, or `0` on foot. */
+  readonly riddenRuntimeId?: number
   readonly tick?: bigint
 }
 
@@ -28,9 +33,9 @@ export function movePlayer ({ player }: MovePlayerContext, overrides: MovePlayer
     pitch,
     yaw,
     head_yaw: overrides.headYaw ?? yaw,
-    mode: 'normal',
+    mode: overrides.mode ?? MoveMode.Normal,
     on_ground: overrides.onGround ?? player.onGround,
-    ridden_runtime_id: 0,
+    ridden_runtime_id: overrides.riddenRuntimeId ?? 0,
     tick: overrides.tick ?? 0n
   }
 }
