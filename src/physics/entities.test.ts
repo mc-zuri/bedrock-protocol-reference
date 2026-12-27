@@ -127,6 +127,29 @@ test('a horse that rears takes its rider up and back', async () => {
   near(player.position.y, 3)
 })
 
+test('a rider is moved back from where the horse that rears looks', async () => {
+  const { player, add, link, ticks } = await onFloor()
+  add('horse', { x: 4, y: 1, z: 4 }, { rearing: true }, { yaw: -90 })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(2)
+  await ticks(20)
+  near(player.position.x, 3.3)
+  near(player.position.z, 4)
+})
+
+test('a rider turns with the entity as it is shown, not as the server last said', async () => {
+  const { player, add, move, link, ticks } = await onFloor()
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 1, z: 1 }
+  link(1)
+  await ticks(4)
+  move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw: 90, head_yaw: 90 } })
+  await ticks(2)
+  assert.ok(player.position.x > 3.1 && player.position.x < 3.95, JSON.stringify(player.position))
+  await ticks(20)
+  near(player.position.x, 3)
+})
+
 test('where the server moves the horse it rears by itself when its rider lets go a jump, until its next flags', async () => {
   const { player, client, connection, add, link, ticks } = await onFloor('1.18.30')
   add('horse', { x: 4, y: 1, z: 4 }, { can_power_jump: true, tamed: true, saddled: true })
