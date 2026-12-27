@@ -95,10 +95,10 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
 /**
  * This client asks with the next input what the vanilla client has asked for before it. So an answer comes after that input: the
  * answer to a request of the same tick, and one that the vanilla client had not read when it called a stack by the id of the request.
- * So does a move of what the player has just left: it got off where that was before.
+ * So does a move of what the player has just left: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
 function inTheOrderRead (all: Read[]): Read[] {
-  const read: Read[] = [], held = new Map<number, Read[]>()
+  const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
   let asked = new Set<number>(), left: string | undefined
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
   /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
@@ -115,11 +115,15 @@ function inTheOrderRead (all: Read[]): Read[] {
   for (const [i, entry] of all.entries()) {
     for (const { request_id: id } of requestsOf(entry)) asked.add(id)
     const ids = answersOf(entry).map(({ request_id: id }) => id), unread = ids.length ? askedUnread(i, ids) ?? (ids.some(id => asked.has(id)) ? i : undefined) : undefined
+    if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
-    if (left !== undefined && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
+    if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
     else if (unread === undefined) read.push(entry)
     else {
       const input = inputAfter(unread)
+      // what the server says of the slots comes with its answer
+      const slots = read.splice(read.findLastIndex(before => !('packet' in before && before.packet.name === 'inventory_slot')) + 1)
+      held.set(input, [...held.get(input) ?? [], ...slots])
       held.set(input, [...held.get(input) ?? [], entry])
     }
     if (isInput(entry)) {
@@ -274,7 +278,7 @@ export function replay (session: Session): SessionResult {
 
   for (const entry of all) {
     if ('log' in entry) {
-      const { type, name, enabled, state, word, key, down } = entry.log
+      const { type, name, enabled, state, word, alpha, key, down } = entry.log
       if (type === 'test-case-start') {
         last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
@@ -297,6 +301,8 @@ export function replay (session: Session): SessionResult {
       // the observer's client draws no frames while it steps the ticks itself
       else if (type === 'lockstep') physics.drawsFrames = state !== 'on'
       else if (type === 'big-wave-roll' && typeof word === 'number') physics.waves.push(Math.fround(word * 2 ** -32))
+      // the ticks of one frame have none between them
+      else if (type === 'frame' && typeof alpha === 'number') physics.frames.push(alpha, ...Array<undefined>(Number(entry.log['ticks']) - 1).fill(undefined))
       continue
     }
     const { serverbound, packet: { name, params }, bytes } = entry

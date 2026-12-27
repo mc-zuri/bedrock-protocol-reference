@@ -26,6 +26,8 @@ export interface View {
   before: Vec3
   turn: Turn
   turnBefore: Turn
+  /** The yaw that the last frame had it at. */
+  drawnYaw: number
   onGround: boolean
   follower: PredictedMovement
   /** How far a horse has reared, now and before this tick. */
@@ -46,7 +48,7 @@ export interface EntityRules {
 }
 
 export const kindOf = ({ type }: Entity): string => type.replace(/^minecraft:/, '')
-const isSet = ({ metadata }: Entity, flag: string): boolean => (metadata.get('flags') as Record<string, unknown> | undefined)?.[flag] === true
+const isSet = ({ metadata }: Entity, flag: string, among = 'flags'): boolean => (metadata.get(among) as Record<string, unknown> | undefined)?.[flag] === true
 const numberOf = ({ metadata }: Entity, key: string, other: number): number => { const value = metadata.get(key); return typeof value === 'number' ? value : other }
 const touches = (a: Box, b: Box): boolean => a.maxX > b.minX && a.minX < b.maxX && a.maxY > b.minY && a.minY < b.maxY && a.maxZ > b.minZ && a.minZ < b.maxZ
 
@@ -55,7 +57,7 @@ export class Entities {
   private readonly state: ClientState
   private readonly rules: EntityRules
   private readonly sequence = { next: 0 }
-  /** The boats as the tick found them: the player does not collide with where they go in it. */
+  /** What is solid, the boats and what the server says is, as the tick found it: the player does not collide with where it goes in the tick. */
   private solid: Box[] = []
 
   constructor (state: ClientState, rules: EntityRules) {
@@ -72,13 +74,21 @@ export class Entities {
     else if (name === 'motion_prediction_hints') this.push(BigInt(params.entity_runtime_id), params.velocity, params.on_ground, vehicle)
   }
 
-  /** The step of all entities, before the player's. `letGo`: the rider has just let go a jump. */
-  step (vehicle: EngineVehicle | undefined, letGo: boolean): void {
-    this.solid = [...this.views].flatMap(([id, view]) => BOATS.has(kindOf(this.entity(id))) ? [this.boatBox(id, view)] : [])
+  /** The step of all entities, before the player's. `letGo`: the rider has just let go a jump. `drawnAt`: how far into the tick before the last frame was drawn, which is known when `framed`. */
+  step (vehicle: EngineVehicle | undefined, letGo: boolean, drawnAt: number | undefined, framed: boolean): void {
+    this.solid = [...this.views].flatMap(([id, view]) => {
+      const entity = this.entity(id)
+      if (BOATS.has(kindOf(entity))) return [this.boatBox(id, view)]
+      return isSet(entity, 'collidable', 'flags_extended') ? [boxAt(view.position, numberOf(entity, 'boundingbox_width', 1), numberOf(entity, 'boundingbox_height', 1))] : []
+    })
     for (const [id, view] of this.views) {
       view.before = view.position
+      if (drawnAt !== undefined) view.drawnYaw = between(view.turnBefore.y, view.turn.y, drawnAt)
       view.turnBefore = view.turn
-      if (steers(vehicle, id)) continue
+      if (steers(vehicle, id)) {
+        if (framed) vehicle!.renderYaw = view.drawnYaw
+        continue
+      }
       const { pos, rot } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
       view.position = pos
       view.turn = rot
@@ -98,7 +108,10 @@ export class Entities {
   predict (tick: bigint, vehicle: EngineVehicle | undefined): void {
     for (const [id, view] of this.views) {
       const ridden = vehicle?.entityId === id, steered = ridden && vehicle.predicted
-      if (steered) view.position = plain(vehicle.pos)
+      if (steered) {
+        view.position = plain(vehicle.pos)
+        view.turn = { x: vehicle.pitch, y: vehicle.yaw }
+      }
       if (this.rules.history || steered) {
         const { setPos, setRot } = view.follower.tick(Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
         if (setPos) view.position = plain(setPos)
@@ -142,6 +155,7 @@ export class Entities {
       angularVelocity: f(angularVelocity),
       buoyancyData: typeof buoyancy === 'string' ? buoyancy : undefined,
       onGround: entity.onGround,
+      serverAuthOnlyDismount: isSet(entity, 'does_server_auth_only_dismount', 'flags_extended'),
       predicted: driver && this.rules.steers && (BOATS.has(kind) || (horse && isSet(entity, 'tamed') && isSet(entity, 'saddled'))),
       ...(entity.metadata.has('boundingbox_width') && { width: numberOf(entity, 'boundingbox_width', 0) }),
       ...(entity.metadata.has('boundingbox_height') && { height: numberOf(entity, 'boundingbox_height', 0) }),
@@ -149,8 +163,8 @@ export class Entities {
     }
   }
 
-  /** The boats that a box touches: the engine does not ask while the player rides. */
-  boatsIn (box: Box): Box[] {
+  /** The solid entities that a box touches: the engine does not ask while the player rides. */
+  solidIn (box: Box): Box[] {
     return this.solid.filter(boat => touches(boat, box))
   }
 
@@ -176,7 +190,7 @@ export class Entities {
     if (!entity) return
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
-      position, before: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, onGround: !MINECARTS.has(kind) && kind !== 'arrow', rearing: 0, rearedBefore: 0,
+      position, before: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', rearing: 0, rearedBefore: 0,
       follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: this.rules.steers || !BOATS.has(kind) })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)
@@ -201,6 +215,11 @@ export class Entities {
 
 /** The client moves it itself, and does not listen to the server. */
 const steers = (vehicle: EngineVehicle | undefined, id: bigint): boolean => vehicle?.entityId === id && vehicle.predicted
+/** An angle on the short way from one to another. */
+const between = (from: number, to: number, part: number): number => {
+  const turn = f(f(f(to - from) + 180) % 360)
+  return f(f(f((turn < 0 ? f(turn + 360) : turn) - 180) * f(part)) + from)
+}
 const plain = ({ x, y, z }: Vec3): Vec3 => ({ x, y, z })
 
 /** A box that stands at a position. */
@@ -218,11 +237,14 @@ function rear (view: View, entity: Entity): void {
 }
 
 /** Where the rider of a vehicle sits that the server moves: where the client shows it before the tick's step. `turned`: its frames are drawn. */
-export function seatOf ({ seat }: EngineVehicle, { before, turnBefore, rearedBefore }: View, turned: boolean, eyeHeight: number): Vec3 {
-  const radians = f((turned ? turnBefore.y : 0) * f(0.017453292)), sin = f(Math.sin(radians)), cos = f(Math.cos(radians))
+export function seatOf ({ seat }: EngineVehicle, { before, drawnYaw, rearedBefore }: View, turned: boolean, eyeHeight: number): Vec3 {
+  const radians = f((turned ? drawnYaw : 0) * f(0.017453292)), sin = f(Math.sin(radians)), cos = f(Math.cos(radians))
   const at = { x: f(f(seat.x * cos) - f(seat.z * sin)), z: f(f(seat.x * sin) + f(seat.z * cos)) }
   const y = f(before.y + f(seat.y))
-  const back = f(f(0.7) * rearedBefore)
-  if (rearedBefore > 0) return { x: f(before.x + f(sin * back)), y: f(f(y + f(f(0.15) * rearedBefore)) - f(eyeHeight)), z: f(before.z - f(cos * back)) }
+  if (rearedBefore > 0) {
+    // the client takes these from a table of a turn in 65,536 parts
+    const back = f(f(0.7) * rearedBefore), part = f(radians * f(10430.378)), sine = (index: number) => f(Math.sin((index & 65535) * Math.PI / 32768))
+    return { x: f(before.x + f(sine(Math.trunc(part)) * back)), y: f(f(y + f(f(0.15) * rearedBefore)) - f(eyeHeight)), z: f(before.z - f(sine(Math.trunc(f(part + 16384))) * back)) }
+  }
   return { x: f(before.x + f(at.x)), y: f(y - f(eyeHeight)), z: f(f(at.z) + before.z) }
 }
