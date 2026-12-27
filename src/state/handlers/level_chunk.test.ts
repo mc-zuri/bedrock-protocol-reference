@@ -31,3 +31,9 @@ test('a column with a blob waits for it', () => {
   after('client_cache_miss_response', { blobs: [{ hash: 7n, payload: BIOMES }] }, state)
   assert.equal(state.waiting.length, 0)
 })
+
+test('a corrupt column payload is recorded as a problem', () => {
+  const state = emptyWorld()
+  after('level_chunk', { ...column, sub_chunk_count: 1, payload: Buffer.from([0xff]) }, state)
+  assert.equal(state.problems.length, 1)
+})

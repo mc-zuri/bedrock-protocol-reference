@@ -1,9 +1,10 @@
 // Reads columns and sections, with their blobs from the cache.
+import { Dimension, toDimension } from '../protocol/enums.ts'
 import type { PacketsIn } from '../protocol/packets.ts'
 import { columnAt, columnKey, hashOf, type Waiting, type WorldState } from './world.ts'
 
 /** The nether and the end begin at section 0, and this is how many they have. */
-const SECTIONS: Partial<Record<number, number>> = { 1: 8, 2: 16 }
+const SECTIONS: Partial<Record<Dimension, number>> = { [Dimension.Nether]: 8, [Dimension.End]: 16 }
 
 export function blobsIn ({ blobs = [] }: PacketsIn['level_chunk']): bigint[] {
   return (Array.isArray(blobs) ? blobs : blobs.hashes).map(hashOf)
@@ -25,7 +26,8 @@ const asks = (packet: PacketsIn['level_chunk']): boolean => packet.sub_chunk_cou
 
 /** What the column says of its sections: which the client has to ask for, and which are only air. */
 export function expectSections (packet: PacketsIn['level_chunk'], world: WorldState): void {
-  const { x, z, dimension = world.dimension, highest_subchunk_count: highest, sub_chunk_count: sent } = packet
+  const { x, z, dimension: rawDimension, highest_subchunk_count: highest, sub_chunk_count: sent } = packet
+  const dimension = toDimension(rawDimension, world.dimension)
   const column = columnAt(world, x, z)
   const lowest = SECTIONS[dimension] === undefined ? column.minCY : 0
   const count = !asks(packet) ? sent : highest === undefined ? SECTIONS[dimension] ?? column.maxCY - lowest : highest + 1
@@ -42,7 +44,13 @@ export function readColumn (waiting: Extract<Waiting, { kind: 'column' }>, world
   if (blobs.length && column.minCY === 0) {
     // before 1.18 a blob is as the world saves it: the names of the blocks, not their runtime ids
     reading(column.networkDecode(hashes, { has: hash => world.blobs.has(hash), get: hash => ({ buffer: world.blobs.get(hash) }) }, packet.payload), world)
-  } else column.networkDecodeNoCache(Buffer.concat([...blobs, packet.payload]), asks(packet) ? -1 : packet.sub_chunk_count)
+  } else {
+    try {
+      column.networkDecodeNoCache(Buffer.concat([...blobs, packet.payload]), asks(packet) ? -1 : packet.sub_chunk_count)
+    } catch (error) {
+      world.problems.push(error as Error)
+    }
+  }
 }
 
 export function readSection (waiting: Extract<Waiting, { kind: 'section' }>, world: WorldState): void {

@@ -2,7 +2,7 @@
 //   1. takes them into the state, in the order they came,
 //   2. runs the systems: the client's own sends, first the player's input,
 //   3. wakes whoever waits.
-import { RealClock, TimeoutError, type Clock } from './clock.ts'
+import { RealClock, type Clock } from './clock.ts'
 import { connect, type Connection, type ConnectionOptions } from './connection.ts'
 import { Interaction } from './interaction.ts'
 import { Inventory } from './inventory.ts'
@@ -10,8 +10,10 @@ import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
 import { sendInput } from './systems/input.ts'
+import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts'
+import type { BlockFace } from '../protocol/enums.ts'
 import type { PacketsOut, Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
 import type { ScreenKind, ScreenOf } from '../screens/index.ts'
@@ -59,7 +61,7 @@ export class Client {
   private readonly connection: Connection
   private readonly packets: PacketIn[] = []
   private readonly systems: System[] = []
-  private readonly waiting = new Set<() => void>()
+  private readonly waiters = new WaitQueue()
   private readonly stopTicking: () => void
 
   constructor (connection: Connection, version: string, { clock = new RealClock(), limits }: ClientOptions = {}) {
@@ -108,6 +110,13 @@ export class Client {
     this.connection.close()
   }
 
+  [Symbol.dispose] (): void { this.disconnect() }
+
+  [Symbol.asyncDispose] (): Promise<void> {
+    this.disconnect()
+    return Promise.resolve()
+  }
+
   /** It runs in every tick from now on, after the ones that were added before it. */
   addSystem (system: System): void { this.systems.push(system) }
 
@@ -120,7 +129,7 @@ export class Client {
 
   openInventory (): Promise<ScreenOf<'inventory'>> { return this.screens.openInventory() }
   /** Clicks a block and gives its screen: `openBlock(at, 'anvil')`. A `container` is any screen. */
-  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face?: number): Promise<ScreenOf<Kind>> { return this.screens.openBlock(position, kind, face) }
+  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face?: BlockFace): Promise<ScreenOf<Kind>> { return this.screens.openBlock(position, kind, face) }
   openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind): Promise<ScreenOf<Kind>> { return this.screens.openEntity(entityId, kind) }
 
   // Time
@@ -132,32 +141,17 @@ export class Client {
       try { system() } catch (error) { this.problems.push(error as Error) }
     }
     this.problems.push(...this.state.problems.splice(0))
-    for (const check of [...this.waiting]) check()
+    this.waiters.notify()
   }
 
   /** Waits for the next tick: what came before it is in the state then. */
   tick (): Promise<void> { return this.wait(1) }
 
-  async wait (ticks: number): Promise<void> {
-    let left = ticks
-    await this.until(() => left-- === 0, `${ticks} ticks`, Infinity)
-  }
+  wait (ticks: number): Promise<void> { return this.waiters.wait(ticks) }
 
   /** Waits until `test` gives a value: it is tried now, and in each of the next `ticks` ticks. */
   until<T> (test: () => T | undefined | false | null, what: string, ticks = this.limits.answer): Promise<T> {
-    return new Promise((resolve, reject) => {
-      let left = ticks
-      const fail = (error: unknown) => { this.waiting.delete(check); reject(error as Error) }
-      const check = () => {
-        try {
-          const value = test()
-          if (value) { this.waiting.delete(check); resolve(value) } else if (this.closed) fail(this.closed)
-          else if (left-- === 0) fail(new TimeoutError(`Waited ${ticks} ticks for ${what}`))
-        } catch (error) { fail(error) }
-      }
-      this.waiting.add(check)
-      check()
-    })
+    return this.waiters.until(test, what, ticks)
   }
 
   private takePackets (): void { for (const packet of this.packets.splice(0)) applyPacket(this.state, packet) }
@@ -175,6 +169,6 @@ export class Client {
     this.stopTicking()
     this.takePackets()
     this.closed = new Error(reason)
-    for (const check of [...this.waiting]) check()
+    this.waiters.close(this.closed)
   }
 }
