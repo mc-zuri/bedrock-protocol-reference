@@ -298,3 +298,12 @@ test('who eats walks slowly', async () => {
   }
   assert.ok(await walked(true) < await walked(false) / 2)
 })
+
+test('in 1.16.201 a jump is a packet of its own before the input', async () => {
+  const { client, connection, ticks } = await onFloor('1.16.201')
+  connection.sent.length = 0
+  client.input.setKey(ControlKey.Jump, true)
+  await ticks(1)
+  const [first, second] = connection.sent
+  assert.deepEqual([first?.name === 'player_action' && first.params.action, second?.name], ['jump', 'player_auth_input'])
+})

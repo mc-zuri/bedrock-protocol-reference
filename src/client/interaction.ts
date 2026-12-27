@@ -15,7 +15,7 @@ import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { OFFHAND, slotKey } from '../state/inventory.ts'
-import { dropped, isThrown, shot, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
+import { dropped, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 
 /** The ticks after which a trident is ready to be thrown. */
@@ -58,7 +58,9 @@ export class Interaction {
     let at = middleOf(face)
     if (aimed && aimed.face === face && AXES.every(axis => aimed.position[axis] === position[axis])) at = this.pointOn(aimed)
     else this.lookAt(add(position, at))
-    const { changes, places } = usedOnBlock(state, position), block = client.world.runtimeIdAt(position) ?? 0
+    const { changes, places } = usedOnBlock(state, position), known = client.world.runtimeIdAt(position), block = known ?? 0
+    // where the block is not known it may open
+    const opens = known === undefined || takesClick(state, position)
     const start = startItemUseOn(state, { position, result: cell, face })
     if (start) client.send('player_action', start)
     client.send('animate', swingArm(state.player.entityId, source ?? (places ? SwingSource.Build : SwingSource.Interact)))
@@ -68,7 +70,7 @@ export class Interaction {
     if (places && state.globals.version.protocol < 2259) client.send('inventory_transaction', clickAir(state))
     this.pressed = { cell, ...(!held && { tick: state.player.tick }) }
     const action = interactBlock(state, { position, face })
-    if (action) client.send('player_action', action)
+    if (action && opens) client.send('player_action', action)
   }
 
   /** Where on a block the crosshair is, from 0 to 1. */

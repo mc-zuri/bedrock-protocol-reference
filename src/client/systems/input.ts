@@ -3,6 +3,7 @@ import { breaksNow, destroysBlock, digActions } from '../../protocol/codecs/digg
 import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
 import { leaveVehicle } from '../../protocol/codecs/interact.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
+import { moveActions } from '../../protocol/codecs/player_action.ts'
 import { movePlayer } from '../../protocol/codecs/move_player.ts'
 import { playerAuthInput, type AuthInputPhysics } from '../../protocol/codecs/player_auth_input.ts'
 import type { LatchedInput } from '../../state/input.ts'
@@ -25,6 +26,11 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   const headYaw = input.camera.headYaw ?? physics?.head_yaw ?? yaw
   const destroys = destroysBlock(state)
   if (destroys) client.send('player_action', destroys)
+  if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
+    for (const action of digActions(state)) client.send('player_action', action)
+    if (breaksNow(state)) client.send('inventory_transaction', breakBlock(state, digging))
+  }
+  for (const action of moveActions(state, physics?.input_data ?? [])) client.send('player_action', action)
   const landed = !player.wasOnGround && player.onGround
 
   if (player.movementAuthority === 'client') {
@@ -42,10 +48,6 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }) }))
     const aim = clearAimAssist(globals)
     if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || player.rideChanged)) client.send('client_camera_aim_assist', aim)
-  }
-  if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
-    for (const action of digActions(state)) client.send('player_action', action)
-    if (breaksNow(state)) client.send('inventory_transaction', breakBlock(state, digging))
   }
   const stage = digging && NEXT[digging.stage]
   player.digging = stage && { ...digging, stage }
