@@ -133,3 +133,39 @@ test('before the server tells of the boost, a glide is pushed while the rocket i
   assert.deepEqual(boosts('1.20.80', life), [false, true, true, true, false])
   assert.deepEqual(boosts('1.26.70', life), [false, false, false, false, false])
 })
+
+/** A player at y 50 of a column of air, who has made some ticks. */
+function inAir (more: object = {}) {
+  const connection = new FakeConnection(), client = new Client(connection, '1.26.60', { clock: new ManualClock(), physics: new BedrockPhysicsEngine(), loading: { world: () => false } }), { state } = client
+  connection.receive('start_game', { runtime_entity_id: 1n, entity_id: 1n, player_gamemode: 'creative', world_gamemode: 'survival', player_position: { x: 0.5, y: 50, z: 0.5 }, rotation: { x: 0, z: 0 }, dimension: 0, movement_authority: 'server_with_rewind', ...more } as never)
+  connection.emit('spawn')
+  columnAt(state.world, 0, 0)
+  for (let y = 30; y < 60; y++) setBlock(state.world, { x: 0, y, z: 0 }, state.globals.registry.blocksByName['air']!.defaultState!)
+  const last = () => connection.sent.findLast(({ name }) => name === 'player_auth_input')!.params as unknown as { delta: { y: number }, input_data: string[] | Record<string, boolean> }
+  return { connection, client, state, last }
+}
+
+test('who may not fly any more falls, also when an effect of an earlier tick comes with it', () => {
+  const { connection, client, state, last } = inAir()
+  state.player.abilities.flying = true
+  for (let i = 0; i < 5; i++) client.step()
+  assert.equal(last().delta.y, 0)
+  connection.receive('mob_effect', { runtime_entity_id: 1n, event_id: 'add', effect_id: 1, amplifier: 1, particles: false, duration: 200, tick: state.player.tick - 2n, ambient: false } as never)
+  connection.receive('update_player_game_type', { gamemode: 'survival', player_unique_id: 1n, tick: 1n } as never)
+  client.step()
+  assert.ok(last().delta.y < 0)
+})
+
+const flagsIn = (data: string[] | Record<string, boolean>): string[] => Array.isArray(data) ? data : Object.keys(data).filter(flag => data[flag])
+
+test('a correction that comes with the way to another dimension: the player touches nothing there', () => {
+  const touches = (between: boolean) => {
+    const { connection, client, last } = inAir()
+    connection.receive('change_dimension', { dimension: 2, position: { x: 100, y: 50, z: 0 }, respawn: false, loading_screen_id: 1 } as never)
+    if (between) client.step()
+    connection.receive('correct_player_move_prediction', { prediction_type: 'player', position: { x: 100, y: 51.62, z: 0 }, delta: { x: 0, y: 0, z: 0 }, rotation: { x: 0, z: 0 }, on_ground: true, tick: 0n } as never)
+    client.step()
+    return flagsIn(last().input_data).includes('vertical_collision')
+  }
+  assert.deepEqual([touches(false), touches(true)], [false, true])
+})

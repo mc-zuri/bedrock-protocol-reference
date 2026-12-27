@@ -18,6 +18,9 @@ export interface Loading {
 /** From 1.19.50 the server says first that the player is there. Before that the client does so at once, and stands until it has the blocks. */
 const serverSays = ({ globals }: ClientState): boolean => !globals.registry.version['<']('1.19.50')
 
+/** From 1.26.60 who comes back to life in another dimension, which has no screen, stands for a tick more. */
+const lingers = ({ globals }: ClientState): boolean => globals.registry.version['>=']('1.26.60')
+
 /** The ticks from the blocks around the player to its first move. */
 const SETTLED = 2n
 
@@ -41,8 +44,10 @@ export function travel (client: Client, loading: Loading): void {
   }
   if (acknowledges) {
     client.send('player_action', dimensionChangeAck(state))
-    if (screen === undefined && serverSays(state)) player.travel = undefined
+    if (screen === undefined && serverSays(state) && !lingers(state)) player.travel = undefined
     else way.stage = 'acknowledged'
+  } else if (stage === 'acknowledged' && screen === undefined && lingers(state)) {
+    player.travel = undefined
   } else if (stage === 'acknowledged' && screen === undefined) {
     const { x, y, z } = player.position
     if (runtimeIdAt(state.world, { x: Math.floor(x), y: Math.floor(y - EYE_HEIGHT), z: Math.floor(z) }) !== undefined) way.loaded ??= player.tick

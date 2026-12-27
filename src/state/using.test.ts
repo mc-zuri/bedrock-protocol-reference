@@ -15,9 +15,9 @@ function using (name: string | undefined, more: Partial<Item> = {}) {
   return { state, hold, at }
 }
 
-test('what lasts: food and a potion for a time, a bow until it is let go, and other items not at all', () => {
+test('what lasts: food and a potion for a time, a bow until it is let go, a crossbow until it is loaded, and other items not at all', () => {
   const lasts = (name?: string) => { const { player: { using: use } } = using(name).state; return use && (use.until === undefined ? 'held' : Number(use.until - use.since)) }
-  assert.deepEqual(['apple', 'cooked_beef', 'rabbit_stew', 'dried_kelp', 'potion', 'bow', 'snowball', undefined].map(lasts), [32, 32, 32, 16, 32, 'held', undefined, undefined])
+  assert.deepEqual(['apple', 'cooked_beef', 'rabbit_stew', 'dried_kelp', 'potion', 'bow', 'crossbow', 'snowball', undefined].map(lasts), [32, 32, 32, 16, 32, 'held', 'held', undefined, undefined])
 })
 
 test('it is over when its time is', () => {

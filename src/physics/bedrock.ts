@@ -94,6 +94,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private jumped?: 'off' | 'told' | undefined
   /** Where the feet are when the tick begins. */
   private feet = 0
+  private hasRocket = false
   private hadRocket = false
   /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
   private readonly early: PacketIn[] = []
@@ -140,7 +141,12 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.entities!.handlePacket(packet, this.body.vehicle)
     if (packet.name === 'set_entity_link' && packet.params.link.rider_entity_id === this.state!.player.uniqueId) this.jumped &&= 'told'
     // the player stands where it is put until it is there
-    if (this.state!.player.travel && PLACES.has(packet.name)) return
+    const { travel } = this.state!.player
+    if (travel && PLACES.has(packet.name)) {
+      // one that comes with the way there
+      if (packet.name === 'correct_player_move_prediction' && travel.stage === 'new') this.body.isCollidedVertically = false
+      return
+    }
     if (packet.name === 'start_game') {
       this.startGame = packet.params
       const raw = packet.params as Record<string, unknown>
@@ -179,11 +185,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (!this.physics || !this.session) this.attach(state)
     const physics = this.physics!, session = this.session!
     if (state.player.travel) return this.stand(state, input)
-    this.body.gameMode = String(state.player.gameMode)
-    this.takeAbilities(state)
-    this.takeEquipment(state)
-    this.takeUse(state)
-    this.body.autoJump = this.autoJump
+    this.take(state)
+    const { usingItem, itemUseStarted, fireworkUsed, riptideLaunch } = this.body
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
@@ -206,9 +209,16 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.jumped = jumpsOff ? 'off' : undefined
     const waves = this.waves.splice(0)
     this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
+    const t = Number(state.player.tick)
+    // what the server corrects brings the player back as it was then: what it can do now comes after that
+    session.schedule(() => { this.take(state) }, t)
     session.tick(this.body, {
-      t: Number(state.player.tick),
+      t,
       control,
+      usingItem,
+      itemUseStarted,
+      fireworkUsed,
+      riptideLaunch,
       bedrockYaw: input.camera.yaw,
       bedrockPitch: input.camera.pitch
     })
@@ -217,6 +227,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       const { x, y, z } = seatOf(vehicle!, view, this.drawsFrames, physics.eyeHeight)
       this.body.pos.set(x, y, z)
     }
+    this.hadRocket = this.hasRocket
     entities.predict(player.tick, vehicle)
     if (this.body.bedrock?.flying !== undefined) state.player.abilities.flying = this.body.bedrock.flying
     const fields = physics.playerAuthInput(this.body)
@@ -258,6 +269,14 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     player.rideChanged = vehicle !== undefined || next !== undefined
   }
 
+  private take (state: ClientState): void {
+    this.body.gameMode = String(state.player.gameMode)
+    this.body.autoJump = this.autoJump
+    this.takeAbilities(state)
+    this.takeEquipment(state)
+    this.takeUse(state)
+  }
+
   private takeAbilities ({ player: { abilities: { flying, mayFly, noClip, instantBuild, flySpeed, verticalFlySpeed } } }: ClientState): void {
     Object.assign(this.body, { flying, mayFly, noClip, instabuild: instantBuild, flySpeed, verticalFlySpeed })
   }
@@ -269,7 +288,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       const until = globals.registry.version['<']('1.20.0')
       const has = entities.values().some(({ type, metadata, burst }) => type === 'minecraft:fireworks_rocket' && metadata.get(ROCKET_OWNER) === uniqueId && !(until && burst))
       body.fireworkRocketDuration = has || (this.hadRocket && !until) ? -1 : 0
-      this.hadRocket = has
+      this.hasRocket = has
       rocket = false
     }
     Object.assign(body, { usingItem: using !== undefined, itemUseStarted: using?.since === tick, fireworkUsed: rocket, riptideLaunch: body.isInWater ? riptide : 0 })

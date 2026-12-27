@@ -11,8 +11,8 @@ export interface ItemUse {
   readonly until?: bigint
 }
 
-const TICKS: Readonly<Record<string, number>> = { dried_kelp: 16, goat_horn: 20, crossbow: 25, honey_bottle: 40, brush: 200, potion: 32, milk_bucket: 32, ominous_bottle: 32 }
-const HELD: ReadonlySet<string> = new Set(['bow', 'trident', 'shield', 'spyglass'])
+const TICKS: Readonly<Record<string, number>> = { dried_kelp: 16, goat_horn: 20, honey_bottle: 40, brush: 200, potion: 32, milk_bucket: 32, ominous_bottle: 32 }
+const HELD: ReadonlySet<string> = new Set(['bow', 'crossbow', 'trident', 'shield', 'spyglass'])
 const FOOD = /^(apple|baked_potato|beef|beetroot|bread|carrot|chicken|chorus_fruit|cod|cooked_\w+|cookie|enchanted_golden_apple|glow_berries|golden_apple|golden_carrot|melon_slice|mutton|poisonous_potato|porkchop|potato|pufferfish|pumpkin_pie|rabbit|rotten_flesh|salmon|spider_eye|sweet_berries|tropical_fish|\w+_(soup|stew))$/
 
 export const isFood = ({ name }: Item): boolean => name === 'dried_kelp' || FOOD.test(name)
@@ -31,7 +31,7 @@ export function startUse (state: ClientState): void {
   else if (HELD.has(name)) player.using = { item, since }
 }
 
-/** It is over when its time is, or when the item in the hand is another one, or has changed: a crossbow is loaded. */
+/** It is over when its time is, or when the item in the hand is another one, or has changed: the server loads a crossbow. */
 export function endUse (state: ClientState): void {
   const { player, player: { using } } = state, item = inHand(state)
   if (using && ((using.until !== undefined && player.tick >= using.until) || !same(item, using.item))) player.using = undefined
