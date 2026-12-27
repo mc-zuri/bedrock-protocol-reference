@@ -10,7 +10,7 @@ import { OFFHAND, own, type Place } from '../../../src/state/inventory.ts'
 import type { Recipe } from '../../../src/state/recipes.ts'
 
 /** What the vanilla client sends when it does a step: the first of them says when it did. */
-export const OF_STEPS: ReadonlySet<string> = new Set(['item_stack_request', 'container_close', 'drag start', 'drag stop', 'serverbound_stonecutter_set_recipe', 'toggle_crafter_slot_request', 'lectern_update', 'block_entity_data'])
+export const OF_STEPS: ReadonlySet<string> = new Set(['item_stack_request', 'container_close', 'drag start', 'drag stop', 'serverbound_stonecutter_set_recipe', 'toggle_crafter_slot_request', 'lectern_update', 'block_entity_data', 'book_edit'])
 
 const SLOTS: Readonly<Record<string, Place>> = {
   anvil_input_items: ANVIL.input, anvil_material_items: ANVIL.material, beacon_payment_items: BEACON.payment,
@@ -54,6 +54,9 @@ export class Steps {
   private text: string | undefined
   private slot: Place | undefined
   private effect: BeaconPrimaryEffect | undefined
+  /** What has been typed into the book that is open, until it is said. */
+  private words: string | undefined
+  private writes = false
 
   constructor (client: Client) { this.client = client }
 
@@ -87,6 +90,10 @@ export class Steps {
       let gives = true
       return [{ by: 'item_stack_request', does: () => { pointer.giveBack(); gives = false } }, { by: 'container_close', does: () => { pointer.leave({ gives }) } }]
     }
+    const typed = /^type '(.*)'$/.exec(text)?.[1]
+    if (typed !== undefined && this.writes) { this.words = typed; return [] }
+    const inBook = this.book(text)
+    if (inBook) return inBook
     const [, dragged, cells, over = ''] = /^(left|right) drag over (\d+) cells of ([a-z0-9_]+)$/.exec(text) ?? []
     // the text that is typed next is not in the log
     if (/^left click at /.test(text) && this.client.state.screen.window?.type === 'anvil') { this.named = true; return [] }
@@ -122,6 +129,9 @@ export class Steps {
     this.named = false
   }
 
+  /** The title that the vanilla client signs a book with: it is not in the log. */
+  titled (title: string): void { this.words = title }
+
   /** A click in the recipe book: the step does not say what comes of it. */
   craft ({ recipe: item, matched, mode, collection, all, expect, set, sets, type }: CraftLog): Part[] {
     const { client, client: { pointer, state } } = this, name = expect?.recipe_id?.replace('minecraft:', '')
@@ -134,6 +144,27 @@ export class Steps {
       if (mode === 'auto') pointer.craft(recipe, { all: all === true })
       else pointer.select(recipe, { all: all === true || Number(sets) > 1, take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
     } }]
+  }
+
+  /** The observer writes on the first page, and turns to the next ones; its clicks in the list of the pages are at fixed points. */
+  private book (text: string): Part[] | undefined {
+    const { writing } = this.client, part = (does: () => void): Part[] => [{ by: 'book_edit', does }]
+    if (text === 'left click page_text') { this.writes = true; return [] }
+    if (!this.writes) return undefined
+    switch (text) {
+      case 'left click next_button': {
+        const { words } = this
+        this.words = undefined
+        // said when the text is left, and when the page is turned
+        return part(() => { if (words === undefined) writing.page(2, ''); else for (let i = 0; i < 2; i++) writing.page(0, words) })
+      }
+      case 'left click edit_page': case 'left click sign_button': case 'left click title_text_box': return []
+      case 'left click at -84,65.5': return part(() => { writing.addPage(4) })
+      case 'left click at -44.5,65.5': return part(() => { writing.swapPages(4, 5) })
+      case 'left click at -66,65.5': return part(() => { writing.deletePage(4) })
+      case 'left click finalize_button': { this.writes = false; return part(() => { writing.signBook(this.words ?? '') }) }
+      default: return undefined
+    }
   }
 
   private press (at: () => Place, button: 'left' | 'right'): Part[] {

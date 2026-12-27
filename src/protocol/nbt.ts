@@ -9,6 +9,8 @@ export const short = (value: number) => ({ type: 'short', value }) as Tag
 export const string = (value: string) => ({ type: 'string', value }) as Tag
 export const compound = (value: Tagged) => ({ type: 'compound', value }) as Tag
 export const compounds = (value: Tagged[]) => ({ type: 'list', value: { type: 'compound', value } }) as Tag
+/** A list without entries has no type. */
+export const pagesOf = (pages: string[]) => pages.length ? compounds(pages.map(text => ({ photoname: string(''), text: string(text) }))) : ({ type: 'list', value: { type: 'end', value: [] } }) as unknown as Tag
 
 /** The level of an enchantment on an item, 0 without it. */
 export function enchantmentIn (nbt: NBT | undefined, id: number): number {

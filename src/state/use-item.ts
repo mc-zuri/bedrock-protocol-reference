@@ -1,4 +1,5 @@
 // What using the item in the hand does to the player's slots: the client says it with the use, and does not wait for the server.
+import { isNewBook, withPages } from './book.ts'
 import { inHand } from './using.ts'
 import type { Place } from './inventory.ts'
 import type { ClientState } from './state.ts'
@@ -27,11 +28,12 @@ export const isHung = (item: Item | undefined): boolean => item !== undefined &&
 
 export const isThrown = (item: Item | undefined): boolean => item !== undefined && THROWN.test(item.name)
 
-/** Armor goes on when nothing is worn there, and what is thrown is gone. */
+/** Armor goes on when nothing is worn there, what is thrown is gone, and a new book opens. */
 export function usedInAir (state: ClientState): SlotChange[] {
   const item = inHand(state)
   if (!item) return []
   if (isThrown(item)) return isEndless(state) ? [] : inHandTurns(state, item, one(item))
+  if (isNewBook(item)) return inHandTurns(state, item, withPages(item, []))
   const slot = WORN.findIndex(name => name.test(item.name)), place: Place = { container: 'armor', slot }
   if (slot < 0 || state.inventory.at(place)) return []
   return [...inHandTurns(state, item, undefined), { place, before: undefined, after: item }]

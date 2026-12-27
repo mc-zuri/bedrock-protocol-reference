@@ -40,6 +40,9 @@ export function releaseItem (state: HeldContext, told?: Told): Out {
 /** Throws what `told` takes from the hand out into the world. */
 export const dropItem = (state: HeldContext, thrown: Item, told: Told): Out => transaction(state.globals, 'normal', undefined, { ...told, thrown })
 
+/** A book is written on: the old one is given up for one from nowhere. An id only when it has become another item. */
+export const changeBook = (globals: Context, told: Told): Out => transaction(globals, 'normal', undefined, { ...told, traded: true })
+
 /** Asks the server to say again what is in the slots. */
 export const mismatch = (globals: Context): Out => transaction(globals, 'inventory_mismatch', undefined)
 
@@ -62,15 +65,16 @@ const hand = (state: HeldContext) => ({
   player_pos: state.player.position
 })
 
-function transaction ({ version, items }: Context, type: 'normal' | 'inventory_mismatch' | 'item_use' | 'item_use_on_entity' | 'item_release', data: Data | undefined, { id, changes, thrown }: Told & { thrown?: Item } = { id: 0, changes: [] }): Out {
+function transaction ({ version, items }: Context, type: 'normal' | 'inventory_mismatch' | 'item_use' | 'item_use_on_entity' | 'item_release', data: Data | undefined, { id, changes, thrown, traded }: Told & { thrown?: Item, traded?: boolean } = { id: 0, changes: [] }): Out {
   const { transactionForm: form, inventoryContainer, protocol } = version, what = { transaction_type: type, ...(data && { transaction_data: data }) }
   const write = (item: Item | undefined) => items.writeHeld(item, 'change')
   const slots = changes.flatMap(({ place, before, after }) => place.container === 'armor' ? [] : [{
     source_type: 'container', window_id: 0, inventory_id: form === 'flat' ? 0 : 'inventory', slot: place.slot, old_item: write(before), new_item: write(after)
   }])
   const out = thrown ? [{ source_type: 'world_interaction', flags: 0, slot: 0, old_item: write(undefined), new_item: write(thrown) }] : []
-  const actions = protocol >= THROWN_LAST ? [...slots, ...out] : [...out, ...slots]
-  const by = Map.groupBy(changes.filter(({ after }) => after), ({ place }) => place.container === 'armor' ? ARMOR : inventoryContainer)
+  const creative = traded ? changes.flatMap(({ before, after }) => [[undefined, before], [after, undefined]].map(([old, now], slot) => ({ source_type: 'creative', slot, old_item: write(old), new_item: write(now) }))) : []
+  const actions = protocol >= THROWN_LAST ? [...slots, ...out, ...creative] : [...out, ...slots, ...creative]
+  const by = Map.groupBy(changes.filter(({ after }) => after && id), ({ place }) => place.container === 'armor' ? ARMOR : inventoryContainer)
   // the server needs the id for the stacks that are left only
   const legacy = by.size ? { legacy_request_id: id, legacy_transactions: [...by].map(([container_id, all]) => ({ container_id, changed_slots: all.map(({ place }) => ({ slot_id: place.slot })) })) } : { legacy_request_id: 0 }
   if (form === 'flat') return { transaction: { ...legacy, network_ids: false, inventory_actions: actions, ...what } } as Out
