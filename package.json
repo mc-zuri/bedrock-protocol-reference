@@ -34,7 +34,8 @@
     "import:world": "node scripts/world/import.ts",
     "observer:scan": "node scripts/observer/scan.ts",
     "observer:physics": "node scripts/observer/replay-physics.ts",
-    "observer:interactions": "node scripts/observer/replay-interactions.ts"
+    "observer:interactions": "node scripts/observer/replay-interactions.ts",
+    "observer:features": "node scripts/observer/replay-features.ts"
   },
   "dependencies": {
     "bedrock-protocol": "*",
