@@ -13,6 +13,7 @@ import { hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
 import { detailOf, IGNORED, inputDifferences, packetDifferences, type Sent, type Tick } from './compare.ts'
+import { OF_STEPS, Steps, type CraftLog, type Part } from './steps.ts'
 import { press } from './input.ts'
 import { readBlob, type Session } from './paths.ts'
 
@@ -37,6 +38,8 @@ export interface SessionResult extends Session {
   cases: CaseResult[]
   /** The packets that minecraft-data can not read, and how many. */
   unread: Record<string, number>
+  /** The steps on screens that can not be played yet, and how many. */
+  unplayed?: Record<string, number>
   missingBlobs: number
   /** Why it was not played. */
   skipped?: string
@@ -85,8 +88,8 @@ function usesItem (params: object): 'useItem' | 'releaseItem' | undefined {
 }
 
 export function replay (session: Session): SessionResult {
-  const { file } = session, unread: Record<string, number> = {}
-  const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, missingBlobs: 0 }
+  const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
+  const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
   const first = recording(file).find(({ serverbound }) => serverbound)?.id
   const version = first === 1 || first === 193 ? versionOf(file) : undefined
   if (!version) return { ...result, skipped: 'it has no login' }
@@ -111,15 +114,49 @@ export function replay (session: Session): SessionResult {
     try { return { ...packet, bytes: wire.write(packet) } } catch (error) { return { ...packet, bytes: Buffer.from(`can not be written: ${(error as Error).message}`) } }
   }
 
+  /** What is left to do of the last step on a screen: each part waits for the moment in which the vanilla client did it. */
+  let parts: Part[] = [], details: CraftLog = {}
+  /** The id of the first request that the vanilla client has sent since the last input. */
+  let request: number | undefined
+  /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
+  let closing = false, closed: object | undefined
+  const steps = new Steps(client), did = (does: () => void): void => {
+    const stop = client.input.onTick(() => {
+      stop()
+      // one step that differs does not make all requests after it differ
+      if (request !== undefined) client.state.requests.last = request + 2
+      request = undefined
+      try { does() } catch (error) { client.problems.push(error as Error) }
+    })
+  }
+  const before: Array<() => void> = []
+  const play = (name: string): void => {
+    // closing gives back only what there is
+    const at = parts.findIndex(({ by }) => by ? by === name : name !== 'drag stop')
+    if (at < 0) return
+    const [part] = parts.splice(0, at + 1).slice(-1)
+    // the button goes up before anything else that the tick does
+    if (part && name === 'drag stop') before.push(part.does)
+    else if (part) did(part.does)
+  }
+
   for (const entry of all) {
     if ('log' in entry) {
       const { type, name, enabled, state, word, key, down } = entry.log
       if (type === 'test-case-start') {
         last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
+        details = entry.log
         ticks.set(open, [])
       } else if (type === 'test-case-end') open = undefined
-      else if (type === 'auto-jump') physics.autoJump = enabled === true
+      else if (type === 'step') {
+        const text = String(entry.log['text']), next = steps.read(text)
+        // the vanilla client has sent nothing for the last one
+        if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }
+        const kind = text.replace(/\d+/g, '#')
+        if (!next) unplayed[kind] = (unplayed[kind] ?? 0) + 1
+      } else if (type === 'craft-start') { parts = steps.craft({ ...details, ...entry.log })
+      } else if (type === 'auto-jump') physics.autoJump = enabled === true
       else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
       else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
@@ -129,6 +166,8 @@ export function replay (session: Session): SessionResult {
     }
     const { serverbound, packet: { name, params }, bytes } = entry
     if (!serverbound) {
+      // the server may answer before the next input: this client has yet to close it then
+      if (name === 'container_close' && closing) { closed = params; continue }
       connection.receive(name as keyof PacketsIn, params)
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
       if (name === 'play_status' && params.status === 'player_spawn') { connection.emit('spawn'); spawned = true }
@@ -138,6 +177,12 @@ export function replay (session: Session): SessionResult {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
       if (name === 'player_action' && params.action === 'dimension_change_ack') loaded.world = true
       if (name === 'serverbound_loading_screen' && params.type === 2) loaded.screen = true
+      if (name === 'item_stack_request') request ??= (params as { requests?: Array<{ request_id: number }> }).requests?.[0]?.request_id
+      const [named] = (params as { requests?: Array<{ custom_names: string[] }> }).requests?.[0]?.custom_names ?? []
+      if (named !== undefined) steps.typed(named)
+      const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
+      if (OF_STEPS.has(moment)) play(moment)
+      if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
       const use = usesItem(params)
       if (use) { const stop = client.input.onTick(() => { stop(); client.interaction[use]() }) }
@@ -153,7 +198,12 @@ export function replay (session: Session): SessionResult {
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
     connection.sent.length = 0
+    for (const does of before.splice(0)) does()
     client.step()
+    closing = false
+    if (closed) connection.receive('container_close', closed)
+    closed = undefined
+    request = undefined
     const sent = connection.sent.map(packet => packet as PacketOut), at = sent.findIndex(packet => packet.name === 'player_auth_input')
     const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
     tick.tick = BigInt(params.tick)

@@ -6,6 +6,10 @@ import { ItemStackResult } from '../protocol/results.ts'
 import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
 import type { ClientState } from './state.ts'
 
+/** Whether two stacks can be one. */
+export const sameItem = (a: Item, b: ItemLike): boolean =>
+  a.name === b.name && a.metadata === (b.metadata ?? 0) && isDeepStrictEqual(a.nbt?.value ?? {}, b.nbt?.value ?? {})
+
 /** One request: every action changes the draft's slots, so that the next ones name the stacks as the server will. */
 export class Draft {
   readonly id: number
@@ -41,7 +45,7 @@ export class Draft {
 
   /** A slot this request has changed has the request's id as its stack id until the server answers. */
   private ref (place: Place): SlotRef {
-    return { ...place, stackId: this.changes.has(slotKey(place)) ? this.id : this.state.inventory.at(place)?.stackId ?? 0 }
+    return { ...place, stackId: this.changes.has(slotKey(place)) ? this.id : this.state.inventory.stackId(place) }
   }
 
   private change (place: Place, item: Item | undefined): void {
@@ -56,11 +60,11 @@ export class Draft {
   }
 
   /** Moves items onto an empty slot or the same items; all of them without a count. */
-  move (from: Place, to: Place, count = this.at(from)?.count ?? 0): this {
+  move (from: Place, to: Place, count = this.at(from)?.count ?? 0, type: 'take' | 'place' = to.container === 'cursor' ? 'take' : 'place'): this {
     const source = this.ref(from), destination = this.ref(to)
     const item = this.remove(from, count)
     this.change(to, { ...item, count: (this.at(to)?.count ?? 0) + count })
-    this.actions.push({ type: to.container === 'cursor' ? 'take' : 'place', count, source, destination })
+    this.actions.push({ type, count, source, destination })
     return this
   }
 
@@ -130,11 +134,11 @@ export class Draft {
     return this
   }
 
-  /** Moves a stack into the player's slots, and drops what they have no room for. */
-  putBack (from: Place): this {
+  /** Moves a stack into the player's slots, and drops what they have no room for, or leaves it. */
+  putBack (from: Place, drops = true): this {
     for (let item = this.at(from); item; item = this.at(from)) {
       const place = this.roomFor(item)
-      if (!place) return this.drop(from)
+      if (!place) return drops ? this.drop(from) : this
       this.move(from, { container: 'hotbar_and_inventory', slot: place.slot }, Math.min(item.count, this.state.globals.items.stackSize(item.name) - (this.at(place)?.count ?? 0)))
     }
     return this
@@ -142,7 +146,7 @@ export class Draft {
 
   /** A slot with the same item that is not full, or an empty one. */
   private roomFor (item: ItemLike, first?: Place): Place | undefined {
-    const same = (i: Item) => i.name === item.name && i.metadata === (item.metadata ?? 0) && isDeepStrictEqual(i.nbt?.value ?? {}, item.nbt?.value ?? {}) && i.count < this.state.globals.items.stackSize(item.name)
+    const same = (i: Item) => sameItem(i, item) && i.count < this.state.globals.items.stackSize(item.name)
     const held = first && this.at(first)
     if (first && (!held || same(held))) return first
     const [stack] = this.own(same)

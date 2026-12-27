@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { PacketsIn } from '../protocol/packets.ts'
-import { matches, readRecipes, recipeFor, recipeOf } from './recipes.ts'
+import { matches, readRecipes, recipeFor, recipeOf, stoneRecipes } from './recipes.ts'
 import { ITEMS, globalsOf, recipe, stack, stateOf } from '../../test/support/fake.ts'
 
 const { items } = globalsOf('1.21.42')
@@ -54,4 +54,10 @@ test('matches: an item with its metadata or any, by an alias or a tag', () => {
   assert.deepEqual([is('oak_planks', tag('minecraft:planks')), is('stick', tag('minecraft:planks')), is('stick', tag('mod:unknown'))], [true, false, false])
   assert.deepEqual([is('crimson_stem', tag('minecraft:logs')), is('crimson_stem', tag('minecraft:logs_that_burn')), is('oak_log', tag('minecraft:logs_that_burn'))], [true, false, true])
   assert.deepEqual([is('stick', { type: 'empty', count: 0 }), is('stick', undefined)], [false, false])
+})
+
+test('stoneRecipes: those of the stonecutter for an item, in the order of the server', () => {
+  const recipes = [recipe(1, 'stonecutter', ['planks'], []), recipe(2, 'crafting_table', ['planks'], []), recipe(3, 'stonecutter', ['stick'], []), recipe(4, 'stonecutter', ['planks'], [])]
+  const state = stateOf({ recipes }), planks = { name: 'planks', count: 1, metadata: 0, stackId: 1 }
+  assert.deepEqual([stoneRecipes(state, planks).map(({ id }) => id), stoneRecipes(state, undefined)], [[1, 4], []])
 })

@@ -59,9 +59,9 @@ export class FakeServer extends FakeConnection {
 
   override queue<Name extends keyof PacketsOut> (name: Name, params: PacketsOut[Name]): void {
     super.queue(name, params)
-    const id = this.requests().at(-1)?.request_id
+    const ids = name === 'item_stack_request' && 'requests' in params ? (params.requests as Array<{ request_id: number }>).map(r => r.request_id) : []
     // a slot that nothing is in: the client keeps what it expects
-    if (this.accepts && name === 'item_stack_request' && id !== undefined) queueMicrotask(() => this.answer(id, [['horse_equip', 99, 0, 0]]))
+    if (this.accepts) for (const id of ids) queueMicrotask(() => this.answer(id, [['horse_equip', 99, 0, 0]]))
     if (this.accepts && name === 'container_close') queueMicrotask(() => this.receive('container_close', params))
   }
 

@@ -1,0 +1,259 @@
+// The mouse on the open screen: what it does is sent at once, as the vanilla client sends it.
+import { materialsUsed } from '../actions/anvil.ts'
+import { allocate } from '../actions/craft.ts'
+import type { Button } from '../actions/click.ts'
+import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
+import { LOOM_PATTERNS } from '../actions/loom.ts'
+import { LENT, STONECUTTER } from '../actions/slots.ts'
+import type { Client } from './client.ts'
+import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
+import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
+import { containerClose } from '../protocol/codecs/container_close.ts'
+import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
+import { chooseStone } from '../protocol/codecs/serverbound_stonecutter_set_recipe.ts'
+import type { PlayerSlot } from '../protocol/enums.ts'
+import type { Item } from '../protocol/items.ts'
+import { Draft, sameItem } from '../state/draft.ts'
+import { best, cellsFor, recipeInGrid } from '../state/grid.ts'
+import { CURSOR, own, slotKey, type Place } from '../state/inventory.ts'
+import { stoneRecipes, type Recipe } from '../state/recipes.ts'
+
+/** The recipes whose results only the game knows, by their UUIDs: for more of the same the client goes on with them. */
+const FOR_MORE: Readonly<Record<string, string>> = {
+  firework_rocket: '00000000-0000-0000-0200-000000000000',
+  firework_star: '00000000-0000-0000-0200-000000000000',
+  decorated_pot: '4e4a2ec4-2a74-5a68-5b8e-c93fb85eea88',
+  empty_map: '4b43944b-9422-cdae-2793-2cbb99446786'
+}
+const INPUT = slotKey(STONECUTTER.input)
+
+/** The button is down and spreads what was on the cursor. */
+interface Drag {
+  button: Button
+  item: Item
+  /** It has only taken another item for the one on the cursor. */
+  swaps: boolean
+  /** The slots it has gone over that took something, and how many they had before. */
+  cells: Array<{ at: Place, before: number }>
+}
+
+export class Pointer {
+  private readonly client: Client
+  private drag: Drag | undefined
+  /** The button goes up in the next tick. */
+  private lifting = false
+  private leaving = false
+
+  constructor (client: Client) { this.client = client }
+
+  /** A slot of an open chest and the like. A barrel and a shulker box have names of their own, which only their blocks tell. */
+  open (slot: number): Place {
+    const { client } = this, at = client.state.screen.window?.position, block = (at && client.world.blockAt(at)) ?? ''
+    return { container: block.startsWith('barrel') ? 'barrel' : block.includes('shulker_box') ? 'shulker' : 'container', slot }
+  }
+
+  /** Takes what is in a slot, puts down what is on the cursor, or swaps them; the right button takes half, or puts one down. */
+  click (at: Place, button: Button = 'left'): void {
+    this.press(at, button)
+    this.lifting = true
+  }
+
+  /** The button goes down on a slot. With something on the cursor it can go `over` others until `release`. */
+  press (at: Place, button: Button = 'left'): void {
+    this.release()
+    const { inventory, globals: { version } } = this.client.state, item = inventory.at(CURSOR), there = inventory.at(at)
+    if (!item) { this.act('clickSlot', { at, button }); return }
+    if (version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('start'))
+    const swaps = there !== undefined && !sameItem(there, item)
+    this.drag = { button, item, cells: [], swaps }
+    if (swaps) this.act('clickSlot', { at, button })
+    else this.over(at)
+  }
+
+  /** The mouse goes over a slot with the button down: right puts one there, left shares the stack among all of them. */
+  over (at: Place): void {
+    const { drag, client: { state: { inventory } } } = this, there = inventory.at(at)
+    if (!drag || drag.swaps || (there && !sameItem(there, drag.item)) || drag.cells.some(cell => slotKey(cell.at) === slotKey(at))) return
+    const { cells, button, item: { count: total } } = drag, each = Math.floor(total / (cells.length + 1))
+    if (button === 'right' || !cells.length) this.act('clickSlot', { at, button })
+    else {
+      const moves: Array<{ from: Place, to: Place, count: number }> = []
+      const extra = cells.map(({ at: from, before }) => ({ from, count: (inventory.at(from)?.count ?? 0) - before - each }))
+      // the second slot makes the client take the first one's share up, and put it down again
+      const [only, second] = extra
+      if (only && !second) moves.push({ from: only.from, to: CURSOR, count: only.count + each }, { from: CURSOR, to: only.from, count: only.count + each })
+      let need = each
+      for (const { from, count } of extra) {
+        const given = Math.min(count, need)
+        need -= given
+        moves.push({ from, to: at, count: given }, { from, to: CURSOR, count: count - given })
+      }
+      moves.push({ from: CURSOR, to: at, count: need })
+      this.send(...moves.filter(({ count }) => count > 0).map(({ from, to, count }) => () => new Draft(this.client.state).move(from, to, count, 'place')))
+    }
+    cells.push({ at, before: there?.count ?? 0 })
+  }
+
+  /** The second click of two: gathers the other stacks of what is on the cursor. */
+  gather (): void {
+    const { state, state: { inventory, globals: { items } } } = this.client, held = inventory.at(CURSOR)
+    if (!held) return
+    const places = [...inventory.slots].flatMap(([key, item]) => {
+      const [area, slot] = key.split(' '), number = Number(slot)
+      if (!sameItem(item, held) || (area !== 'inventory' && area !== 'open')) return []
+      return [area === 'inventory' ? own(number as PlayerSlot) : this.open(number)]
+    })
+    this.send(...places.map(from => () => {
+      const draft = new Draft(state), count = Math.min(draft.need(from).count, items.stackSize(held.name) - draft.need(CURSOR).count)
+      return count > 0 ? draft.move(from, CURSOR, count) : draft
+    }))
+  }
+
+  /** Clicks beside the screen: drops what is on the cursor, or one of it. */
+  drop (button: Button = 'left'): void {
+    const { client, client: { state: { inventory, player } } } = this, held = inventory.at(CURSOR)
+    if (!held) return
+    client.send('animate', swingArm(player.entityId, SwingSource.DropItem))
+    this.act('drop', { from: CURSOR, count: button === 'right' ? 1 : held.count })
+  }
+
+  /** The button goes up. */
+  release (): void {
+    if (this.drag && this.client.state.globals.version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('stop'))
+    this.drag = undefined
+    this.lifting = false
+  }
+
+  /** With the shift key: the stack goes from a slot of the screen to the player's slots. */
+  shiftClick (from: Place): void { this.act('sendHome', { from }) }
+
+  /** Does one of the actions of src/actions at once, such as the button of an enchanting table or a beacon. */
+  act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): void { this.send(() => draftOf(name, args, this.client.state)) }
+
+  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, or a pattern of the loom. */
+  choose (index: number): void {
+    const { client, client: { state: { screen, globals } } } = this
+    screen.chosen = index
+    if (globals.version.choosesStone && screen.window?.type === 'stonecutter') client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, index))
+  }
+
+  /** Clicks the result that a workstation shows: onto the cursor, or with the shift key to the player's slots. */
+  takeResult (shift = false): void {
+    const { state } = this.client, { screen, inventory } = state, to = shift ? {} : { to: CURSOR }, repeats = state.globals.version.repeats.has('craft_recipe')
+    switch (screen.window?.type ?? 'inventory') {
+      case 'stonecutter': {
+        const recipe = stoneRecipes(state, inventory.at(STONECUTTER.input))[screen.chosen ?? -1]
+        const count = shift ? inventory.at(STONECUTTER.input)?.count ?? 0 : 1, times = repeats ? Math.min(count, recipe ? this.inStack(recipe) : 1) : 1
+        if (recipe) this.send(...Array.from({ length: repeats ? 1 : count }, () => () => draftOf('cutStone', { recipe: recipe.id, times, ...to }, state)))
+        break
+      }
+      case 'loom': {
+        const pattern = LOOM_PATTERNS[screen.chosen ?? -1]
+        if (pattern) this.act('applyPattern', { pattern, ...to })
+        break
+      }
+      case 'inventory': case 'workbench': {
+        if (shift) this.craftAll()
+        else {
+          const recipe = recipeInGrid(state)
+          if (recipe) this.act('craftFromGrid', { recipe: recipe.id, ...to })
+        }
+        break
+      }
+      case 'anvil':
+        // until 1.26.30 the client rolls for how the anvil wears: this one never does
+        if (state.globals.version.protocol < 2168 && screen.window?.position) this.client.send('anvil_damage', anvilDamage(screen.window.position))
+        // from 1.19.50 it goes to the player's slots with every click
+        this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...(state.globals.version.protocol < 560 && to) })
+        break
+      case 'cartography': this.act('drawMap', to); break
+      case 'grindstone': this.act('grind', to); break
+      case 'smithing_table': this.act('smithItem', to); break
+      default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
+    }
+  }
+
+  /** Clicks a recipe in the recipe book. `all` makes as many as there are ingredients for, up to a stack. */
+  craft (like: Recipe, { all = false }: { all?: boolean } = {}): void {
+    const { state } = this.client, recipe = this.variantOf(like)
+    for (let times = all ? this.inStack(recipe) : 1; times > 0; times--) if (allocate(state.inventory.own(), recipe, times)) { this.act('craftFromBook', { recipe: recipe.id, times }); return }
+  }
+
+  /** Puts the ingredients of a recipe from the recipe book into the grid; with `take` it also takes the result, as the search does. */
+  select (like: Recipe, { all = false, take = false }: { all?: boolean, take?: boolean } = {}): void {
+    const { state } = this.client, recipe = this.variantOf(like), cells = cellsFor(state, recipe)
+    if (!cells) return
+    const stacks = state.inventory.own(), only = { ...recipe, ingredients: cells.map(({ ingredient }) => ingredient) }
+    const fits = (times: number) => {
+      const uses = allocate(stacks, only, times)
+      return uses?.every(of => of.reduce((sum, { count }) => sum + count, 0) <= Math.min(...of.map(({ item }) => state.globals.items.stackSize(item.name)))) ? uses : undefined
+    }
+    let times = all ? 64 : 1, uses = fits(times)
+    while (!uses && times > 1) uses = fits(--times)
+    if (!uses) return
+    const moves = uses.flatMap((of, i) => of.map(({ place, count }) => ({ from: { container: 'hotbar_and_inventory' as const, slot: place.slot }, to: cells[i]!.cell, count })))
+    this.send(...moves.map(({ from, to, count }) => () => new Draft(state).move(from, to, count)),
+      ...(take ? [() => draftOf('craftFromGrid', { recipe: recipe.id, to: CURSOR }, state)] : []))
+  }
+
+  /** Puts what the screen has lent back to the player: to the slots, or on the ground when they are full. */
+  giveBack (): void {
+    this.release()
+    const { state } = this.client
+    this.send(...LENT.filter(from => state.inventory.at(from)).map(from => () => draftOf('putBack', { from }, state)))
+  }
+
+  /** Closes the screen in the next tick. What it has lent goes back first; the client does not wait for the answer. */
+  leave (): void {
+    this.giveBack()
+    this.leaving = true
+  }
+
+  /** Internal: the button of a click goes up in the tick after. */
+  lift (): void { if (this.lifting) this.release() }
+
+  /** Internal: the screen closes when the server knows what is in the hand. */
+  finish (): void {
+    const { client, client: { state: { screen: { window } } } } = this
+    if (this.leaving && window) client.send('container_close', containerClose(window))
+    this.leaving = false
+  }
+
+  /** Of the recipes for the same item, the one that the recipe book takes: it fits the grid, and the player has what it needs. */
+  private variantOf (like: Recipe): Recipe {
+    const { state } = this.client, own = state.inventory.own(), [made] = like.results
+    return best(state.globals.recipes.filter(recipe => recipe.station === like.station && recipe.results[0]?.name === made?.name && recipe.results[0]?.metadata === made?.metadata &&
+      cellsFor(state, recipe) && allocate(own, recipe, 1))) ?? like
+  }
+
+  /** How often a recipe fills one stack. */
+  private inStack ({ results: [made] }: Recipe): number {
+    return made ? Math.max(1, Math.floor(this.client.state.globals.items.stackSize(made.name) / made.count)) : 1
+  }
+
+  /** Makes what the grid makes until something in it is used up: a stack with each request. */
+  private craftAll (): void {
+    const { state, state: { globals: { recipes } } } = this.client
+    let more = false
+    const make = (): Draft => {
+      const recipe = recipeInGrid(state), counts = LENT.flatMap(cell => cell.container === 'crafting_input' ? state.inventory.at(cell)?.count ?? [] : [])
+      const times = recipe && state.globals.version.repeats.has('craft_recipe') ? Math.min(...counts, this.inStack(recipe)) : 1
+      if (!recipe) return new Draft(state)
+      const other = more ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined
+      more = true
+      return draftOf('craftFromGrid', { recipe: other?.id ?? recipe.id, like: other && recipe.id, times }, state)
+    }
+    this.send(...Array.from({ length: 64 }, () => make))
+  }
+
+  private send (...makes: Array<() => Draft>): void {
+    const { client, client: { state: { screen, inventory, globals: { version } } } } = this, before = inventory.at(STONECUTTER.input)?.name
+    // what is in the stonecutter decides on its list: the client says the first recipe for the slot, and for the list
+    const changes = screen.window?.type === 'stonecutter' ? makes[0]?.().changes : undefined
+    if (screen.window && changes?.has(INPUT) && changes.get(INPUT)?.name !== before) {
+      screen.chosen = undefined
+      if (version.choosesStone) for (let i = 0; i < 2; i++) client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, 0))
+    }
+    client.stacks.predict(...makes)
+  }
+}

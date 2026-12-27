@@ -13,6 +13,7 @@ import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
 import { Inventory } from './inventory.ts'
+import { Pointer } from './pointer.ts'
 import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
@@ -73,6 +74,7 @@ export class Client {
   readonly interaction: Interaction
   readonly stacks: StackRequests
   readonly screens: Screens
+  readonly pointer: Pointer
   readonly commands: Commands
   readonly chat: Chat
   readonly forms: Forms
@@ -112,6 +114,7 @@ export class Client {
     this.interaction = new Interaction(this)
     this.stacks = new StackRequests(this)
     this.screens = new Screens(this)
+    this.pointer = new Pointer(this)
     this.commands = new Commands(this)
     this.chat = new Chat(this)
     this.forms = new Forms(this)
@@ -182,6 +185,8 @@ export class Client {
     // 1. Drain inbound server packets in FIFO order
     this.takePackets()
     // 2. Run pre-physics steering hooks and latch hardware input
+    this.pointer.lift()
+    if (this.spawned) this.interaction.hold()
     this.input.runTickHooks()
     const latched = latchInput(this.state.input)
     endUse(this.state)
@@ -189,6 +194,9 @@ export class Client {
     if (this.spawned) {
       travel(this, this.loading)
       this.interaction.hold()
+    }
+    this.pointer.finish()
+    if (this.spawned) {
       this.mine()
       const simulated = this.physics?.step(this.state, latched)
       sendInput(this, latched, simulated)
@@ -216,6 +224,8 @@ export class Client {
     for (const packet of this.packets.splice(0)) {
       this.physics?.beforePacket?.(packet)
       applyPacket(this.state, packet)
+      // in its place among the slots that the server says
+      if (packet.name === 'item_stack_response') this.stacks.settle()
       this.physics?.handlePacket?.(packet)
     }
   }

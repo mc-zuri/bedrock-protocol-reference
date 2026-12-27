@@ -4,7 +4,9 @@ import type { Client } from './client.ts'
 import { itemStackRequest } from '../protocol/codecs/item_stack_request.ts'
 import type { Response } from '../protocol/requests.ts'
 import { ItemStackResult, resultName } from '../protocol/results.ts'
+import type { Item } from '../protocol/items.ts'
 import { accept, type Draft } from '../state/draft.ts'
+import { slotKey, type Place } from '../state/inventory.ts'
 
 export class RequestError extends Error {
   readonly status: number
@@ -20,6 +22,8 @@ const typesOf = (draft: Draft) => draft.actions.map(a => a.type).join(', ')
 export class StackRequests {
   private readonly client: Client
   private turn: Promise<unknown> = Promise.resolve()
+  /** What is done before the server has answered, by request id, and what was in the slots before. */
+  private readonly guesses = new Map<number, { draft: Draft, before: Array<[string, Item | undefined]> }>()
 
   constructor (client: Client) { this.client = client }
 
@@ -42,6 +46,47 @@ export class StackRequests {
     const result = this.turn.then(run)
     this.turn = result.catch(() => {})
     return result
+  }
+
+  /**
+   * Sends requests in one packet and does not wait, as the vanilla client does what the mouse asks for: the inventory changes at once, and
+   * goes back if the server refuses. Each one sees what the one before it has done; one without an action is left out.
+   */
+  predict (...makes: Array<() => Draft>): void {
+    const { inventory, requests } = this.client.state, drafts: Draft[] = []
+    try {
+      for (const make of makes) {
+        const draft = make()
+        if (!draft.actions.length) continue
+        drafts.push(draft)
+        requests.last = draft.id
+        this.guesses.set(draft.id, { draft, before: [...draft.changes.keys()].map(key => [key, inventory.slots.get(key)]) })
+        inventory.apply(draft.changes)
+        for (const [key, item] of draft.changes) if (!item) inventory.emptied.set(key, draft.id)
+      }
+    } finally {
+      // what is done is done, also when the next one can not be
+      const [first, ...more] = drafts
+      if (first) this.client.send('item_stack_request', itemStackRequest(first, ...more))
+    }
+  }
+
+  /** Whether the server has yet to answer what `predict` has done to a slot. */
+  isOpen (place: Place): boolean { return [...this.guesses.values()].some(({ draft }) => draft.changes.has(slotKey(place))) }
+
+  /** Internal: takes the answers to what `predict` has done. */
+  settle (): void {
+    const { inventory, requests: { responses } } = this.client.state
+    for (const [id, { before }] of this.guesses) {
+      const response = responses.get(id)
+      if (!response) continue
+      this.guesses.delete(id)
+      responses.delete(id)
+      for (const [key, by] of inventory.emptied) if (by === id) inventory.emptied.delete(key)
+      if (response.status === ItemStackResult.Success && response.slots.length) inventory.confirm(response)
+      // what another request has changed since is not this one's any more
+      else inventory.apply(before.filter(([key]) => ![...this.guesses.values()].some(({ draft }) => draft.changes.has(key))))
+    }
   }
 
   /** Does one of the actions of src/actions. */

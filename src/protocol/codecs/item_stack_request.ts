@@ -7,4 +7,5 @@ export interface RequestDraft {
   readonly state: { readonly globals: Context }
 }
 
-export const itemStackRequest = (draft: RequestDraft): PacketsOut['item_stack_request'] => writeRequests([draft.request], draft.state.globals)
+export const itemStackRequest = (first: RequestDraft, ...more: RequestDraft[]): PacketsOut['item_stack_request'] =>
+  writeRequests([first, ...more].map(({ request }) => request), first.state.globals)

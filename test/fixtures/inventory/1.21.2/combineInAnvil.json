@@ -66,8 +66,8 @@
             "name": "iron_sword",
             "count": 1,
             "stackId": 3430,
-            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":76}}},
-            "request": -4849
+            "request": -4849,
+            "nbt": {"type":"compound","name":"","value":{"Damage":{"type":"int","value":76},"RepairCost":{"type":"int","value":1}}}
           },
           "ui 1": null,
           "ui 2": null
@@ -139,12 +139,16 @@
             "name": "iron_sword",
             "count": 1,
             "stackId": 3549,
+            "request": -5191,
             "nbt": {
               "type": "compound",
               "name": "",
-              "value": {"Damage":{"type":"int","value":0},"display":{"type":"compound","value":{"Name":{"type":"string","value":"Iron Swordfixture"}}}}
-            },
-            "request": -5191
+              "value": {
+                "Damage": {"type":"int","value":0},
+                "RepairCost": {"type":"int","value":0},
+                "display": {"type":"compound","value":{"Name":{"type":"string","value":"Iron Swordfixture"}}}
+              }
+            }
           },
           "ui 1": null
         }
