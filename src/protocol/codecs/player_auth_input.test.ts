@@ -80,3 +80,7 @@ test('it says what the player digs; to a server that leaves it to the client, th
     [['continue_break,predict_break', undefined], ['stop_break,crack_break', 'break_block'], ['crack_break', undefined], [undefined, undefined]])
   assert.deepEqual(said('1.16.201', false, 'end'), [undefined, undefined])
 })
+
+test('the interaction model is the crosshair until 1.19.40', () => {
+  assert.deepEqual(['1.19.40', '1.19.50'].map(version => input(version).interaction_model), ['crosshair', 'touch'])
+})

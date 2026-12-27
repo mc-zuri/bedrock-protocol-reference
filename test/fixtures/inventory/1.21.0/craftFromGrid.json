@@ -6905,7 +6905,7 @@
       ],
       "after": {
         "slots": {
-          "inventory 0": {"metadata":0,"name":"decorated_pot","count":64,"stackId":1756,"blockId":340115056,"nbt":{"type":"compound","name":"","value":{}},"request":-2133},
+          "inventory 0": {"metadata":0,"name":"decorated_pot","count":64,"stackId":1756,"blockId":340115056,"request":-2133},
           "ui 33": null,
           "ui 35": null,
           "ui 37": null,

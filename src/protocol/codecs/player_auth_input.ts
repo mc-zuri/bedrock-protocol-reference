@@ -84,7 +84,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     input_data: inputData,
     input_mode: 'mouse',
     play_mode: 'screen',
-    interaction_model: 'touch',
+    interaction_model: version.protocol < 560 ? 'crosshair' : 'touch',
     interact_rotation: input?.camera?.interactRotation ?? physics?.interact_rotation ?? { x: pitch, z: yaw },
     tick,
     ...(actions.length && { block_action: actions }),

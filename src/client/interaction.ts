@@ -14,7 +14,7 @@ import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
-import { OFFHAND, slotKey } from '../state/inventory.ts'
+import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { dropped, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 
@@ -39,8 +39,10 @@ export class Interaction {
   /** The use key is down on a block, and the cell before it. */
   private pressed: { cell: Vec3, tick?: bigint } | undefined
 
-  /** The last tick in which the hand has changed by a click, or the server had yet to answer one. */
-  private told: bigint | undefined
+  /** The tick before which the client has last said what the player points at. */
+  private pointed: bigint | undefined
+  /** When it was first seen that a hand has another item. */
+  private readonly noticed: { main?: bigint | undefined, off?: bigint | undefined } = {}
 
   constructor (client: Client) { this.client = client }
 
@@ -98,13 +100,11 @@ export class Interaction {
 
   /** Sends a use with what it does to the slots, and does it. */
   private tell (changes: SlotChange[], send: (told: Told) => void): void {
-    const { requests, inventory, player } = this.client.state, id = requests.last - 2
+    const { requests, inventory } = this.client.state, id = requests.last - 2
     send({ id, changes })
     if (!changes.length) return
     if (changes.some(({ after }) => after)) requests.last = id
     inventory.apply(changes.map(({ place, after }) => [slotKey(place), after]))
-    // what is in the hand then is said with the next input
-    this.told = player.tick - 1n
   }
 
   clickEntity (entityId: bigint): void {
@@ -152,7 +152,8 @@ export class Interaction {
   eat (): void {
     const { client, client: { state: { player, player: { using, tick }, globals } } } = this
     if (!using || !isFood(using.item)) return
-    const ticks = tick - using.since
+    // until 1.19.0 an input later
+    const ticks = tick - using.since - (globals.version.protocol < 534 ? 1n : 0n)
     if (ticks >= 7n && ticks % 4n === 3n) client.send('entity_event', eating(player.entityId, globals, using.item))
   }
 
@@ -164,6 +165,7 @@ export class Interaction {
     this.over = found
     if (found?.entityId === over?.entityId) return
     client.send('interact', found ? lookAtEntity(found.entityId, found.at) : lookAway())
+    this.pointed = client.state.player.tick
   }
 
   /** Internal: the server says that the player's arm swings, as when an entity takes a click: the client says it back. */
@@ -179,7 +181,7 @@ export class Interaction {
   /** Says what is in the off hand when that has changed. */
   private holdOff (): void {
     const { client, client: { state } } = this, item = state.inventory.at(OFFHAND)
-    if (client.stacks.isOpen(OFFHAND) || alike(item, this.heldOff)) return
+    if (!this.maySay('off', OFFHAND, !alike(item, this.heldOff)) || alike(item, this.heldOff)) return
     this.heldOff = item
     client.send('mob_equipment', holdOffhand(state))
   }
@@ -196,18 +198,21 @@ export class Interaction {
     this.holdOff()
   }
 
+  /** What a click on a screen has done to a hand the server has to say first, and until 1.19.0 the client says another item an input later. */
+  private maySay (hand: 'main' | 'off', place: Place, changed: boolean): boolean {
+    const { client: { stacks, state: { player: { tick }, globals: { version } } }, noticed } = this, open = stacks.isOpen(place)
+    if (open || !changed) noticed[hand] = undefined
+    return !open && (!changed || version.protocol >= 534 || tick > (noticed[hand] ??= tick))
+  }
+
   private holdMain (): void {
-    const { client, client: { state }, held } = this, { selected: slot, tick } = state.player, item = inHand(state)
-    // the server has to say first what a click on a screen has done
-    if (client.stacks.isOpen({ container: 'hotbar', slot })) { this.told = tick; return }
-    // and until 1.19.0 the client says it an input later
-    if (this.told === undefined || state.globals.version.protocol >= 534) this.told = undefined
-    else if (tick <= this.told + 1n) return
+    const { client, client: { state }, held } = this, { selected: slot } = state.player, item = inHand(state)
+    if (!this.maySay('main', { container: 'hotbar', slot }, slot === held.slot && !alike(item, held.item))) return
     if (slot === held.slot && alike(item, held.item)) return
     const { item: before } = held
     this.held = { slot, item }
-    // an item that only wears, or a stack that grows, does not change what the player points at
-    if (!(item && before && item.name === before.name && item.metadata === before.metadata)) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
+    // an item that only wears, or a stack that grows, does not change what the player points at, and it is not said twice
+    if (this.pointed !== state.player.tick && !(item && before && item.name === before.name && item.metadata === before.metadata)) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }
