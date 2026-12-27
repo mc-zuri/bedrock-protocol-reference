@@ -1,6 +1,9 @@
 import { MoveMode } from '../../protocol/enums.ts'
-import { EYE_HEIGHT } from '../player.ts'
+import { EYE_HEIGHT, forgetHistory } from '../player.ts'
 import type { Handler } from './handler.ts'
+
+/** Blocks from which the client doesn't go back to before a teleport. */
+const FAR = 16
 
 /**
  * MovePlayer (0x13): mirrors native Player::move / HandleMovePlayer mode semantics.
@@ -22,6 +25,8 @@ export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet)
     return
   }
   if (packet.pitch !== undefined && packet.yaw !== undefined) player.rotation = { pitch: packet.pitch, yaw: packet.yaw }
+  const { x, y, z } = player.position, far = Math.hypot(packet.position.x - x, packet.position.y - y, packet.position.z - z) >= FAR
+  if (mode === MoveMode.Reset || (mode === MoveMode.Teleport && far && !player.riding)) forgetHistory(player)
   player.position = packet.position
   if (player.travel) player.travel.moved = true
   if (mode === MoveMode.Teleport) {

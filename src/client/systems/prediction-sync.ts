@@ -9,5 +9,7 @@ export function syncPrediction (client: Client): void {
   const { state, state: { player, globals: { version: { predictionSync: at } } } } = client, { sync } = player
   if (!sync || at === undefined || player.tick % EVERY !== at || sync.since === player.tick) return
   player.sync = sync.left > 1 ? { ...sync, left: sync.left - 1 } : undefined
-  if (!player.sync) client.send('client_movement_prediction_sync', predictionSync(state, player.moves))
+  if (player.sync) return
+  client.send('client_movement_prediction_sync', predictionSync(state, player.moves))
+  if (sync.asked === player.tick) player.sync = { ...sync, left: 10, since: player.tick }
 }
