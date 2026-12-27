@@ -10,7 +10,7 @@ export interface PlayerActionContext {
   readonly globals: Pick<Context, 'version'>
 }
 
-/** Goes with a click on a block before 1.19; undefined on a version that has no such action. */
+/** Goes with a click on a block that does something itself, such as a chest, before 1.19; undefined on a version that has no such action. */
 export function interactBlock (state: PlayerActionContext, { position, face }: { position: Vec3, face: BlockFace }): PacketsOut['player_action'] | undefined {
   if (!state.globals.version.interactBlock) return undefined
   return { runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'interact_block', position, face }
@@ -26,6 +26,19 @@ export function startItemUseOn (state: PlayerActionContext, { position, result, 
 export function stopItemUseOn (state: PlayerActionContext, { position }: { position: Vec3 }): PacketsOut['player_action'] | undefined {
   if (!state.globals.version.itemUseActions) return undefined
   return { runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'stop_item_use_on', position, result_position: ZERO, face: BlockFace.Down }
+}
+
+/** What the player begins and ends, by the flag of the input that says so from 1.16.210 on. */
+const MOVES = {
+  start_sprinting: 'start_sprint', stop_sprinting: 'stop_sprint', start_sneaking: 'start_sneak', stop_sneaking: 'stop_sneak',
+  start_swimming: 'swimming', stop_swimming: 'stop_swimming', start_gliding: 'start_glide', stop_gliding: 'stop_glide', start_jumping: 'jump'
+} as const
+
+/** Before 1.16.210 the input has no flags for what the player begins and ends: each is an action. */
+export function moveActions (state: PlayerActionContext, flags: readonly string[]): Array<PacketsOut['player_action']> {
+  if (state.globals.version.inputFlags.has('start_jumping')) return []
+  return Object.entries(MOVES).filter(([flag]) => flags.includes(flag)).map(([, action]) =>
+    ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action, position: ZERO, face: BlockFace.Down }))
 }
 
 /** The client is ready in another dimension. */

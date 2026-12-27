@@ -57,7 +57,8 @@ export const destroysBlock = ({ player: { entityId, digging, gameMode }, globals
 /** The same as packets of their own; crack_break has another name there, and what breaks at once has no cracks. */
 export function digActions (state: DiggingContext): Array<PacketsOut['player_action']> {
   const { player: { entityId, gameMode, digging }, globals } = state
-  const actions = blockActions(state).filter(({ action }) => digging?.stage !== 'at once' || (action !== 'crack_break' && !(gameMode === 'creative' && action === 'start_break')))
+  const creative = gameMode === 'creative'
+  const actions = blockActions(state).filter(({ action }) => digging?.stage === 'at once' ? action !== 'crack_break' && !(creative && action === 'start_break') : !(creative && action === 'abort_break'))
   return actions.map(({ action, position, face }) => (
-    { runtime_entity_id: runtimeId(entityId, globals), action: action === 'crack_break' ? 'continue_break' : action, position, face: action === 'stop_break' ? 0 : face }))
+    { runtime_entity_id: runtimeId(entityId, globals), action: action === 'crack_break' ? 'continue_break' : action, position: action === 'stop_break' ? { x: 0, y: 0, z: 0 } : position, face: action === 'stop_break' ? 0 : face }))
 }

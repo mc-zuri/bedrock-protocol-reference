@@ -169,3 +169,12 @@ test('the arm swings back when the server swings it, where a swing has a source'
   const { connection, clock } = aiming('1.26.70', 'stick'), swings = async (params: object) => { connection.sent.length = 0; connection.emit('packet', { data: { name: 'animate', params: { action_id: 'swing_arm', data: 0, ...params } } }); await clock.tick(); return connection.names().filter(name => name === 'animate').length }
   assert.deepEqual([await swings({ runtime_entity_id: 1n, swing_source: 'interact' }), await swings({ runtime_entity_id: 1n }), await swings({ runtime_entity_id: 2n, swing_source: 'interact' })], [1, 0, 0])
 })
+
+test('before 1.19 a block that opens takes an action besides, and one that is built on does not', () => {
+  for (const [block, sent] of [['crafting_table', true], ['stone', false]] as const) {
+    const { connection, client, state } = aiming('1.18.30', 'stone'), position = { x: 0, y: 99, z: 0 }
+    setBlock(state.world, position, state.globals.registry.blocksByName[block]!.defaultState!)
+    client.interaction.clickBlock(position)
+    assert.equal(connection.sent.some(({ name, params }) => name === 'player_action' && 'action' in params && params.action === 'interact_block'), sent, block)
+  }
+})

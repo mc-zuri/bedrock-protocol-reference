@@ -34,14 +34,22 @@ export function usedInAir (state: ClientState): SlotChange[] {
   return [...inHandTurns(state, item, undefined), { place, before: undefined, after: item }]
 }
 
+/** Whether the block does something itself when it is clicked, such as a chest that opens. */
+export const takesClick = ({ world, player }: ClientState, position: Vec3): boolean => TAKES_CLICKS.test(nameAt(world, position)) && !player.flags.sneaking
+
+const nameAt = (world: ClientState['world'], position: Vec3): string => {
+  const id = runtimeIdAt(world, position)
+  return id === undefined ? '' : blockName(world, id).replace(/^minecraft:|\[.*/g, '')
+}
+
 /** What a click on a block does to the hand; `places` when the item goes into the world. */
 export function usedOnBlock (state: ClientState, position: Vec3): { changes: SlotChange[], places: boolean } {
-  const item = inHand(state), { world, player } = state
+  const item = inHand(state)
   if (!item) return { changes: [], places: false }
-  const id = runtimeIdAt(world, position), block = id === undefined ? '' : blockName(world, id).replace(/^minecraft:|\[.*/g, '')
+  const block = nameAt(state.world, position)
   const turns = (after: Item | undefined, places: boolean) => ({ changes: isEndless(state) ? [] : inHandTurns(state, item, after), places })
   if ((block === 'jukebox' && item.name.startsWith('music_disc_')) || (block === 'lectern' && /^(writable|written)_book$/.test(item.name))) return turns(one(item), false)
-  if (TAKES_CLICKS.test(block) && !player.flags.sneaking) return { changes: [], places: false }
+  if (takesClick(state, position)) return { changes: [], places: false }
   const { nbt: _nbt, ...plain } = item
   if (item.name === 'water_bucket' || item.name === 'lava_bucket') return turns({ ...plain, name: 'bucket' }, true)
   if (item.name === 'bucket' && /^(water|lava)$/.test(block) && item.count === 1) return turns({ ...plain, name: `${block}_bucket` }, true)

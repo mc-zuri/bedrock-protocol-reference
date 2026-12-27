@@ -14,5 +14,7 @@ test('as packets of their own in 1.16.201, with its name for the cracks', () => 
 
 test('at once in 1.16.201: no cracks, and creative has a packet of its own for the start', () => {
   const said = (gameMode: 'survival' | 'creative') => { const known = state('at once'); known.player.gameMode = gameMode; return [destroysBlock(known), ...digActions(known)].map(a => a && `${a.action} ${a.face}`) }
+  const letGo = (gameMode: 'survival' | 'creative') => { const known = state('let go'); known.player.gameMode = gameMode; return digActions(known).length }
+  assert.deepEqual([letGo('survival'), letGo('creative')], [1, 0])
   assert.deepEqual([said('survival'), said('creative'), destroysBlock(state('start'))], [[undefined, 'start_break 1', 'stop_break 0'], ['creative_player_destroy_block 1', 'stop_break 0'], undefined])
 })
