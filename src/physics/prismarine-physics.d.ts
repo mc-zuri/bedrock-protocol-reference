@@ -114,6 +114,10 @@ export interface EngineFrame {
   control: EngineControl
   bedrockYaw: number
   bedrockPitch: number
+  usingItem?: boolean | undefined
+  itemUseStarted?: boolean | undefined
+  fireworkUsed?: boolean | undefined
+  riptideLaunch?: number | undefined
 }
 
 export interface BedrockPhysics {
@@ -129,6 +133,8 @@ export interface BedrockPhysics {
 export interface BedrockSession {
   handlePacket: (name: string, params: unknown) => boolean
   tick: (body: EngineBody, frame: EngineFrame) => EngineBody
+  /** Runs it in the tick `at`, after what the packets before it do. */
+  schedule: (run: () => void, at: number) => void
 }
 
 export interface PrismarinePhysicsModule {

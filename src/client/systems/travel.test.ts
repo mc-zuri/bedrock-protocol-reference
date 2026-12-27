@@ -68,3 +68,15 @@ test('the one who has the client can say when it is loaded', async () => {
   await clock.tick()
   assert.deepEqual(said(), ['1 0', 'dimension_change_ack', '2 0'])
 })
+
+test('from 1.26.60 who has no screen stands for a tick more', async () => {
+  const stands = async (version: string) => {
+    const { clock, client, arrive } = sent(version)
+    columnAt(client.state.world, 0, 0)
+    arrive()
+    const first = client.state.player.travel !== undefined
+    await clock.tick()
+    return [first, client.state.player.travel !== undefined]
+  }
+  assert.deepEqual([await stands('1.26.40'), await stands('1.26.60')], [[false, false], [true, false]])
+})
