@@ -9,9 +9,9 @@ export const IGNORED: ReadonlySet<string> = new Set([
 
 /**
  * They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early.
- * A craft is said in the frame of the click, and its request after the input of the tick.
+ * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, 'interact mouse_over_entity': 1n }
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -60,7 +60,9 @@ const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 function alike (a: Sent, b: Sent): boolean {
   if (a.bytes.equals(b.bytes)) return true
   const label = labelOf(a)
-  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event)$/.test(label)) return false
+  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage)$/.test(label)) return false
+  // whether the anvil wears is a roll of the dice
+  if (label === 'anvil_damage') return isRecord(a.params) && isRecord(b.params) && json(a.params['position']) === json(b.params['position'])
   const sound = label === 'level_sound_event'
   if (sound && isRecord(a.params) && a.params['sound_id'] !== 'Splash') return false
   const same = (one: unknown, other: unknown, far = 0): boolean => {
@@ -74,6 +76,9 @@ function alike (a: Sent, b: Sent): boolean {
 
 /** The other packets of a case, by the tick before whose input they are sent. */
 export interface Tick { tick: bigint, vanilla: Sent[], ours: Sent[] }
+
+/** Said in each frame: by who mines, and by who is dead with the game rule for the respawn. */
+const OFTEN: ReadonlySet<string> = new Set(['animate swing_arm', 'respawn'])
 
 const TARGET = 'interact mouse_over_entity'
 
@@ -104,7 +109,7 @@ function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Se
 export function packetDifferences (all: readonly Tick[]): string[] {
   const [theirs, own] = [betweenTicks(all, 'vanilla'), betweenTicks(all, 'ours')]
   // who mines swings in each frame: twice or more in a tick
-  const swings = new Set<string>(), once = (sent: Sent): boolean => labelOf(sent) !== 'animate swing_arm' || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
+  const swings = new Set<string>(), once = (sent: Sent): boolean => !OFTEN.has(labelOf(sent)) || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
   const of = (packets: Sent[], frames: Set<Sent>): Sent[] => { swings.clear(); return packets.filter(sent => !frames.has(sent) && once(sent)) }
   const ticks = all.map(({ tick, vanilla, ours }) => ({ tick, vanilla: of(vanilla, theirs), ours: of(ours, own) }))
   const found = new Set<string>()

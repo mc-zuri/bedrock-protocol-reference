@@ -78,7 +78,7 @@ export class StackRequests {
       for (const { actions } of drafts) {
         const craft = actions.find(({ type }) => type === 'craft_recipe' || type === 'craft_recipe_auto'), made = actions.find(({ type }) => type === 'results_deprecated')
         const recipe = craft && 'recipe' in craft && recipes.find(({ id }) => id === craft.recipe), [result] = made && 'items' in made ? made.items : []
-        if (recipe && recipe.uuid && recipe.station === 'crafting_table' && result && made && 'times' in made) {
+        if (recipe && recipe.uuid && (recipe.station === 'crafting_table' || recipe.kind === 'multi') && result && made && 'times' in made) {
           client.send('crafting_event', craftingEvent(items, recipe.uuid, { ...result, count: result.count * made.times }, screen.window?.type === 'workbench'))
         }
       }

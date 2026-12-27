@@ -68,6 +68,8 @@ export interface Travel {
   arrived: boolean
   /** The server has put the player at another place there, since the last input. */
   moved?: boolean
+  /** Since when the client has the blocks where the player stands. */
+  loaded?: bigint
   /** What the client has said. */
   stage: 'new' | 'loading' | 'acknowledged'
 }
@@ -76,6 +78,8 @@ export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
   uniqueId: bigint
+  /** The bosses whose bars the server has shown, until the client has answered. */
+  bosses: Array<{ id: bigint, title: string }>
   /** Whether the server has sent `play_status` with `player_spawn`. */
   spawned: boolean
   gameMode: GameMode
@@ -115,6 +119,8 @@ export interface PlayerState {
   /** Whether the last input had a key to move. */
   moves: boolean
   travel?: Travel | undefined
+  /** The player is dead, has asked for the respawn, or the server has put it at its place. No input is sent then. */
+  dead?: 'dead' | 'asked' | 'placed' | undefined
   digging?: Digging | undefined
   using?: ItemUse | undefined
   /** The player has used a rocket in the air since the last input. */
@@ -133,6 +139,7 @@ export interface PlayerState {
 export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => ({
   entityId: 0n,
   uniqueId: 0n,
+  bosses: [],
   spawned: false,
   gameMode: 'survival',
   abilities: abilitiesIn('survival'),

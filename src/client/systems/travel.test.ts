@@ -40,14 +40,23 @@ test('from 1.21.70 the aim assist is cleared with it', async () => {
   assert.equal(cleared(), 2)
 })
 
-test('without a screen before 1.21.20, and before 1.19.50 the server says nothing', async () => {
-  for (const [version, speaks] of [['1.20.80', true], ['1.18.30', false]] as const) {
-    const { clock, client, said, arrive } = sent(version)
-    columnAt(client.state.world, 0, 0)
-    if (speaks) arrive()
-    await clock.tick(3)
-    assert.deepEqual([said(), client.state.player.travel], [['dimension_change_ack'], undefined], version)
-  }
+test('without a screen before 1.21.20', async () => {
+  const { clock, client, said, arrive } = sent('1.20.80')
+  columnAt(client.state.world, 0, 0)
+  arrive()
+  await clock.tick(3)
+  assert.deepEqual([said(), client.state.player.travel], [['dimension_change_ack'], undefined])
+})
+
+test('before 1.19.50 the client says it at once, and the player stands until the blocks are there', async () => {
+  const { clock, client, said } = sent('1.18.30')
+  await clock.tick(5)
+  assert.deepEqual([said(), client.state.player.travel?.stage], [['dimension_change_ack'], 'acknowledged'])
+  client.state.world.air.set('0 0', new Set([0]))
+  await clock.tick(2)
+  assert.ok(client.state.player.travel)
+  await clock.tick()
+  assert.equal(client.state.player.travel, undefined)
 })
 
 test('the one who has the client can say when it is loaded', async () => {

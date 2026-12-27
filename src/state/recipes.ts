@@ -65,9 +65,14 @@ export function recipeOf (state: ClientState, id: number): Recipe {
 }
 
 /** The recipe of a workstation that takes these items, in this order. */
-export function recipeFor (state: ClientState, station: string, used: Item[], result: (item: Item) => boolean = () => true): Recipe {
-  const recipe = state.globals.recipes.find(({ station: s, ingredients, results: [first] }) => s === station && ingredients.length === used.length &&
+export function findRecipe (state: ClientState, station: string, used: Item[], result: (item: Item) => boolean = () => true): Recipe | undefined {
+  return state.globals.recipes.find(({ station: s, ingredients, results: [first] }) => s === station && ingredients.length === used.length &&
     used.every((item, i) => matches(item, ingredients[i], state.globals.itemTags)) && (!first || result(first)))
+}
+
+/** The same; an error when there is none. */
+export function recipeFor (state: ClientState, station: string, used: Item[], result?: (item: Item) => boolean): Recipe {
+  const recipe = findRecipe(state, station, used, result)
   if (!recipe) throw new Error(`The server has no recipe of the ${station} for ${used.map(i => i.name).join(', ')}`)
   return recipe
 }

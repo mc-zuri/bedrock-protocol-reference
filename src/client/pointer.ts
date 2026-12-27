@@ -5,7 +5,7 @@ import { isBundle } from '../actions/bundle.ts'
 import type { Button } from '../actions/click.ts'
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
-import { cellsOf, lentTo, STONECUTTER, TRADE } from '../actions/slots.ts'
+import { CARTOGRAPHY, cellsOf, lentTo, SMITHING, STONECUTTER, TRADE } from '../actions/slots.ts'
 import { offersOf, paid } from '../actions/trading.ts'
 import type { Client } from './client.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
@@ -18,7 +18,7 @@ import type { Item } from '../protocol/items.ts'
 import { Draft, sameItem } from '../state/draft.ts'
 import { best, cellsFor, recipeInGrid } from '../state/grid.ts'
 import { CURSOR, own, slotKey, type Place } from '../state/inventory.ts'
-import { stoneRecipes, type Recipe } from '../state/recipes.ts'
+import { findRecipe, stoneRecipes, type Recipe } from '../state/recipes.ts'
 
 /** The recipes whose results only the game knows, by their UUIDs: for more of the same the client goes on with them. */
 const FOR_MORE: Readonly<Record<string, string>> = {
@@ -187,9 +187,10 @@ export class Pointer {
         // from 1.19.50 it goes to the player's slots with every click
         this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...(state.globals.version.protocol < 560 && to) })
         break
-      case 'cartography': this.act('drawMap', to); break
+      case 'cartography': if (this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
       case 'grindstone': this.act('grind', to); break
-      case 'smithing_table': this.act('smithItem', to); break
+      // before 1.18.10 the server may not list these recipes
+      case 'smithing_table': if (state.globals.version.protocol < 486 || this.makes('smithing_table', SMITHING.template, SMITHING.input, SMITHING.material)) this.act('smithItem', to); break
       default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
     }
   }
@@ -264,6 +265,12 @@ export class Pointer {
     const { state } = this.client, own = state.inventory.own(), [made] = like.results
     return best(state.globals.recipes.filter(recipe => recipe.station === like.station && recipe.results[0]?.name === made?.name && recipe.results[0]?.metadata === made?.metadata &&
       cellsFor(state, recipe) && allocate(own, recipe, 1))) ?? like
+  }
+
+  /** Whether a workstation shows a result for what is in its slots. */
+  private makes (station: string, ...places: Place[]): boolean {
+    const { state } = this.client
+    return findRecipe(state, station, places.flatMap(place => state.inventory.at(place) ?? [])) !== undefined
   }
 
   /** How often a recipe fills one stack. */

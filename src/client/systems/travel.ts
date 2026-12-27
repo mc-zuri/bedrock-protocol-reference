@@ -3,7 +3,9 @@ import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.t
 import { dimensionChangeAck } from '../../protocol/codecs/player_action.ts'
 import { loadingScreen } from '../../protocol/codecs/serverbound_loading_screen.ts'
 import { LoadingScreenType } from '../../protocol/enums.ts'
-import { columnKey } from '../../state/world.ts'
+import { EYE_HEIGHT } from '../../state/player.ts'
+import type { ClientState } from '../../state/state.ts'
+import { columnKey, runtimeIdAt } from '../../state/world.ts'
 
 /** How long the client loads another dimension. */
 export interface Loading {
@@ -13,10 +15,15 @@ export interface Loading {
   screen: (client: Client) => boolean
 }
 
+/** From 1.19.50 the server says first that the player is there. Before that the client does so at once, and stands until it has the blocks. */
+const serverSays = ({ globals }: ClientState): boolean => !globals.registry.version['<']('1.19.50')
+
+/** The ticks from the blocks around the player to its first move. */
+const SETTLED = 2n
+
 export const LOADING: Loading = {
-  world: ({ state: { world, player: { position: { x, z }, travel }, globals } }) =>
-    // from 1.19.50 the server says it first
-    (travel?.arrived === true || globals.registry.version['<']('1.19.50')) && world.columns.has(columnKey(Math.floor(x) >> 4, Math.floor(z) >> 4)),
+  world: ({ state, state: { world, player: { position: { x, z }, travel } } }) =>
+    !serverSays(state) || (travel?.arrived === true && world.columns.has(columnKey(Math.floor(x) >> 4, Math.floor(z) >> 4))),
   screen: () => true
 }
 
@@ -28,15 +35,24 @@ export function travel (client: Client, loading: Loading): void {
   if (stage === 'new') {
     if (screen !== undefined) client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.Start, screen))
     way.stage = 'loading'
-  } else if (acknowledges) {
+    // without a screen it is there as soon as the world is
+    if (screen === undefined) travel(client, loading)
+    return
+  }
+  if (acknowledges) {
     client.send('player_action', dimensionChangeAck(state))
-    if (screen === undefined) player.travel = undefined
+    if (screen === undefined && serverSays(state)) player.travel = undefined
     else way.stage = 'acknowledged'
+  } else if (stage === 'acknowledged' && screen === undefined) {
+    const { x, y, z } = player.position
+    if (runtimeIdAt(state.world, { x: Math.floor(x), y: Math.floor(y - EYE_HEIGHT), z: Math.floor(z) }) !== undefined) way.loaded ??= player.tick
+    if (way.loaded !== undefined && player.tick - way.loaded >= SETTLED) player.travel = undefined
   } else if (stage === 'acknowledged' && loading.screen(client)) {
     client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.End, screen!))
     player.travel = undefined
   }
-  const aim = way.moved || acknowledges ? clearAimAssist(state.globals) : undefined
+  // the dead see nothing
+  const aim = player.dead ? undefined : way.moved || acknowledges ? clearAimAssist(state.globals) : undefined
   way.moved = false
   if (aim) client.send('client_camera_aim_assist', aim)
 }

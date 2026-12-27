@@ -6,6 +6,7 @@ import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
 import type { FormHandle, ModalValue } from '../../../src/client/forms.ts'
 import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
+import { openInventory } from '../../../src/protocol/codecs/interact.ts'
 import type { BlockFace, HotbarSlot } from '../../../src/protocol/enums.ts'
 import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
 import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
@@ -136,6 +137,7 @@ interface Sayings {
     inventory_actions?: Change[]
   }
   action?: string
+  action_id?: string
   selected_slot?: HotbarSlot
   window_id?: string
   windows_id?: string
@@ -149,8 +151,10 @@ function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayin
 
 /** What the user did when the client says this, played by the methods that a user of this client has. */
 function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
-  const { interaction, commands, forms } = client, { transaction, command, data, action, selected_slot: slot, window_id: named, windows_id: windowId = named } = params as Sayings
+  const { interaction, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named } = params as Sayings
   if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
+  if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.respawn() }
+  if (name === 'interact' && actionId === 'open_inventory') return () => { client.send('interact', openInventory(client.state)) }
   if (name === 'modal_form_response') return () => { answer(forms.current, data) }
   if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
   if (name === 'mob_equipment' && windowId === 'inventory' && slot !== undefined) return slot === client.state.player.selected ? undefined : () => { interaction.select(slot) }
@@ -176,6 +180,20 @@ function answer (form: FormHandle | undefined, data: string | undefined): void {
   else form?.submit(said as ModalValue[])
 }
 
+/** Who is dead sends no input: one that comes after the death was on its way when the vanilla client read of it. */
+function deathsAsRead (all: Read[]): Read[] {
+  const read = [...all], start = all.flatMap(entry => 'packet' in entry && entry.packet.name === 'start_game' ? [entry.packet.params.runtime_entity_id] : [])[0]
+  const is = (entry: Read, name: string, serverbound: boolean) => 'packet' in entry && entry.serverbound === serverbound && entry.packet.name === name
+  for (const entry of all) {
+    if (!is(entry, 'entity_event', false) || !('packet' in entry)) continue
+    const { event_id: event, runtime_entity_id: id } = entry.packet.params as { event_id?: string, runtime_entity_id?: bigint }
+    if (event !== 'death_animation' || String(id) !== String(start)) continue
+    const at = read.indexOf(entry), asks = read.findIndex((other, i) => i > at && is(other, 'respawn', true)), last = read.findLastIndex((other, i) => i < asks && isInput(other))
+    if (last > at) read.splice(last, 0, ...read.splice(at, 1))
+  }
+  return read
+}
+
 export function replay (session: Session): SessionResult {
   const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
   const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
@@ -184,7 +202,7 @@ export function replay (session: Session): SessionResult {
   if (!version) return { ...result, skipped: 'it has no login' }
   result.version = version
 
-  const wire = new Wire(version), all = inTheOrderRead(read(file, version, unread, wire))
+  const wire = new Wire(version), all = deathsAsRead(inTheOrderRead(read(file, version, unread, wire)))
   const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), loaded = { world: false, screen: false }
   // how long the client loads is not in what the server says
   const client = new Client(connection, version, { clock: new ManualClock(), physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
@@ -220,6 +238,16 @@ export function replay (session: Session): SessionResult {
       request = undefined
       try { does() } catch (error) { client.problems.push(error as Error) }
     })
+  }
+  /** Who is dead has no input that says when: a tick for each thing that the vanilla client does. */
+  let dead = false, rested = false
+  const DEAD: ReadonlySet<unknown> = new Set(['respawn', 'dimension_change_ack', 'serverbound_loading_screen'])
+  const rest = (does?: () => void): void => {
+    rested = true
+    connection.sent.length = 0
+    client.step()
+    does?.()
+    tick.ours.push(...connection.sent.map(packet => packet as PacketOut).filter(({ name }) => !IGNORED.has(name)).map(bytesOf))
   }
   const before: Array<() => void> = [], unanswered: number[] = []
   const play = (name: string): void => {
@@ -264,6 +292,7 @@ export function replay (session: Session): SessionResult {
       // the server may answer before the next input: this client has yet to close it then
       if (name === 'container_close' && closing) { closed = params; continue }
       connection.receive(name as keyof PacketsIn, params)
+      if (name === 'entity_event' && params.event_id === 'death_animation' && BigInt(params.runtime_entity_id) === player.entityId) dead = true
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
       if (name === 'play_status' && params.status === 'player_spawn') { connection.emit('spawn'); spawned = true }
       continue
@@ -280,7 +309,13 @@ export function replay (session: Session): SessionResult {
       if (OF_STEPS.has(moment)) play(moment)
       if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
-      const deed = deedOf(client, name, params), { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
+      const deed = deedOf(client, name, params)
+      if (dead && DEAD.has(name === 'player_action' ? params.action : name)) {
+        rest(name === 'respawn' ? deed : undefined)
+        if (name === 'player_action' && params.action === 'respawn') dead = false
+        continue
+      }
+      const { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
       // the use in the air that goes with a placement is not another one of the user's
       const goesWith = placed && transaction?.transaction_data?.action_type === 'click_air'
       placed ||= transaction?.transaction_data?.action_type === 'click_block' && changesIn(transaction).length > 0
@@ -297,7 +332,8 @@ export function replay (session: Session): SessionResult {
     // the client counts its ticks from when it was started
     if (!started) { started = true; player.tick = BigInt(params.tick) }
     // no input while the player is dead in another dimension, but the ticks go on
-    else if (BigInt(params.tick) > lastTick + 1n) player.tick += BigInt(params.tick) - lastTick - 1n
+    else if (rested || BigInt(params.tick) > lastTick + 1n) player.tick = BigInt(params.tick)
+    rested = false
     lastTick = BigInt(params.tick)
 
     const vanilla = params as unknown as Record<string, unknown>

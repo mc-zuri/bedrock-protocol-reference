@@ -59,3 +59,10 @@ test('packetDifferences: a command has an id that the client makes up', () => {
   const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])
   assert.deepEqual([compared(command(id('1')), command(id('2'))), compared(command(id('1')), command(id('2'), '/yy'))], [[], ['differs command_request']])
 })
+
+test('packetDifferences: what is said in each frame counts once, and how an anvil wears is a roll of the dice', () => {
+  const respawn = sent('respawn'), wear = (damage: number, x = 0) => sent('anvil_damage', damage + x, { damage, position: { x, y: 0, z: 0 } })
+  assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [respawn, respawn, respawn], ours: [respawn] }]), [])
+  assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [wear(1)], ours: [] }, { tick: 2n, vanilla: [], ours: [wear(0)] }]), [])
+  assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [wear(1)], ours: [wear(1, 5)] }]), ['differs anvil_damage'])
+})
