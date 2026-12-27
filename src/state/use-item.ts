@@ -22,6 +22,9 @@ const one = (item: Item): Item | undefined => item.count > 1 ? { ...item, count:
 const inHandTurns = (state: ClientState, before: Item, after: Item | undefined): SlotChange[] => [{ place: own(state.player.selected), before, after }]
 const isEndless = ({ player }: ClientState): boolean => player.gameMode === 'creative'
 
+/** A sign and a painting: not blocks as items, but they are placed. */
+export const isHung = (item: Item | undefined): boolean => item !== undefined && PLACED.test(item.name)
+
 export const isThrown = (item: Item | undefined): boolean => item !== undefined && THROWN.test(item.name)
 
 /** Armor goes on when nothing is worn there, and what is thrown is gone. */
@@ -42,6 +45,8 @@ const nameAt = (world: ClientState['world'], position: Vec3): string => {
   return id === undefined ? '' : blockName(world, id).replace(/^minecraft:|\[.*/g, '')
 }
 
+export const isLiquid = ({ world }: ClientState, position: Vec3): boolean => /^(water|lava)$/.test(nameAt(world, position))
+
 /** What a click on a block does to the hand; `places` when the item goes into the world. */
 export function usedOnBlock (state: ClientState, position: Vec3): { changes: SlotChange[], places: boolean } {
   const item = inHand(state)
@@ -53,7 +58,7 @@ export function usedOnBlock (state: ClientState, position: Vec3): { changes: Slo
   const { nbt: _nbt, ...plain } = item
   if (item.name === 'water_bucket' || item.name === 'lava_bucket') return turns({ ...plain, name: 'bucket' }, true)
   if (item.name === 'bucket' && /^(water|lava)$/.test(block) && item.count === 1) return turns({ ...plain, name: `${block}_bucket` }, true)
-  return item.blockId || PLACED.test(item.name) ? turns(one(item), true) : { changes: [], places: false }
+  return item.blockId || isHung(item) ? turns(one(item), true) : { changes: [], places: false }
 }
 
 /** A drawn bow takes the first arrow, and wears. */

@@ -76,6 +76,12 @@ export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: stri
   return undefined
 }
 
+/** Where the crosshair goes into a cell, whatever is in it. */
+export function intoCell ({ player: { position: from }, input: { camera } }: ClientState, position: Vec3): Hit | undefined {
+  const into = enters(from, directionTo(camera), position, CUBE)
+  return into && { position, ...into }
+}
+
 function boxOf ({ type, metadata }: Entity): Boxes {
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
   // the position of a boat is above its floor

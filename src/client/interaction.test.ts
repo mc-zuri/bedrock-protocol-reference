@@ -102,8 +102,8 @@ test('a rocket in the air, and a trident with Riptide that is held for long enou
 })
 
 /** A client that stands on stone and looks down at it, with this in its first slot. */
-function aiming (version: string, item: string, count = 2) {
-  const { connection, clock, client } = joined(version, {}, [item]), { state } = client
+function aiming (version: string, item: string, count = 2, more: string[] = []) {
+  const { connection, clock, client } = joined(version, {}, [item, ...more]), { state } = client
   columnAt(state.world, 0, 0)
   setBlock(state.world, { x: 0, y: 99, z: 0 }, state.globals.registry.blocksByName['stone']!.defaultState!)
   state.inventory.apply([['inventory 0', { name: item, count, metadata: 0, stackId: 1, ...(item === 'stone' && { blockId: 1 }) }]])
@@ -299,4 +299,23 @@ test('who sneaks has room for a block above the head, and who stands has not', a
     client.interaction.useItem({ held: true })
     assert.deepEqual(await at(0.5, 100.4), [`0 103 0 0 ${said}`])
   }
+})
+
+test('a sign names the cell that it goes to, and as a painting it is not used in the air besides', () => {
+  for (const [item, cell] of [['oak_sign', 100], ['painting', 99]] as const) {
+    const { client, connection, transactions } = aiming('1.26.60', item, 1)
+    client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
+    assert.deepEqual([connection.sent.flatMap(p => p.name === 'player_action' ? [p.params.result_position?.y] : []), transactions()], [[cell], ['click_block']], item)
+  }
+})
+
+test('a bucket takes the water that the crosshair goes through, and names the block behind it', () => {
+  const { client, connection, state } = aiming('1.26.70', 'bucket', 1, ['water_bucket']), water = { x: 0, y: 100, z: 0 }
+  setBlock(state.world, water, state.globals.registry.blocksByName['water']!.defaultState!)
+  client.interaction.clickBlock(water)
+  assert.deepEqual(connection.sent.flatMap(p => p.name === 'player_action' ? [p.params.position.y, p.params.result_position?.y] : []), [99, 100])
+  assert.equal(state.input.camera.pitch, 90)
+  state.input.camera.pitch = -90
+  client.interaction.clickBlock(water)
+  assert.notEqual(state.input.camera.pitch, -90, 'who looks elsewhere turns to it')
 })

@@ -5,7 +5,9 @@ import { draftOf } from '../actions/index.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { ItemLike } from '../protocol/items.ts'
 import { compound, compounds, int, root, short, string } from '../protocol/nbt.ts'
+import type { NBT } from '../protocol/packets.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
+import { blockKey } from '../state/world.ts'
 import { playing, recipe } from '../../test/support/fake.ts'
 
 const DRAG = '1.26.60'
@@ -350,4 +352,32 @@ test('the client says once that the server has written into a slot that the wind
   connection.receive('inventory_slot', { window_id: 5, slot: 1, item: { network_id: 0 } })
   const [first, ...more] = connection.sent
   assert.deepEqual([first?.name === 'inventory_transaction' && first.params.transaction.transaction_type, more.filter(({ name }) => name === 'inventory_transaction')], ['inventory_mismatch', []])
+})
+
+test('an empty slot of a crafter is shut with a click, and opened again', () => {
+  const { client: { pointer, state }, connection, sent } = playing('crafter', [[own(0), sticks(5)], [chest(1), sticks(1)]]), at = { x: 1, y: 100, z: 2 }
+  state.screen.window!.position = at
+  const toggles = () => connection.sent.flatMap(p => p.name === 'toggle_crafter_slot_request' ? [`${p.params.slot} ${p.params.disabled}`] : [])
+  pointer.click(chest(3))
+  state.world.blockEntities.set(blockKey(at), root({ disabled_slots: short(0b1000) }))
+  pointer.click(chest(3))
+  pointer.click(own(5))
+  assert.deepEqual([toggles(), sent().length], [['3 true', '3 false'], 0])
+  pointer.click(chest(1))
+  assert.deepEqual([toggles().length, sent().length], [2, 1], 'what is in a slot is taken')
+})
+
+test('the screen of a lectern closes with its page, and the server does not answer', async () => {
+  const page = async (nbt?: NBT, chosen?: number) => {
+    const { client, client: { pointer, state }, connection, clock } = playing('lectern', []), at = { x: 1, y: 100, z: 2 }
+    state.screen.window!.position = at
+    if (nbt) state.world.blockEntities.set(blockKey(at), nbt)
+    if (chosen !== undefined) pointer.choose(chosen)
+    pointer.leave()
+    await clock.tick()
+    assert.deepEqual([client.state.screen.window, connection.names().includes('container_close')], [undefined, false])
+    return connection.sent.flatMap(p => p.name === 'lectern_update' ? [[p.params.page, p.params.page_count]] : [])
+  }
+  const book = root({ page: int(2), totalPages: int(6) })
+  assert.deepEqual([await page(), await page(book), await page(book, 4)], [[[0, 0]], [[2, 6]], [[4, 6]]])
 })

@@ -35,6 +35,7 @@ import { moveEntityDelta } from './move_entity_delta.ts'
 import { movePlayer } from './move_player.ts'
 import { movementEffect } from './movement_effect.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
+import { openSign } from './open_sign.ts'
 import { playStatus } from './play_status.ts'
 import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
@@ -97,6 +98,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   move_player: movePlayer,
   movement_effect: movementEffect,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
+  open_sign: openSign,
   play_status: playStatus,
   player_action: playerAction,
   player_enchant_options: playerEnchantOptions,
