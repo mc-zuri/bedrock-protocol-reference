@@ -24,4 +24,8 @@ const TAGS: Readonly<Record<string, RegExp>> = {
   trim_materials: /^(amethyst_shard|copper_ingot|diamond|emerald|gold_ingot|iron_ingot|lapis_lazuli|netherite_ingot|quartz|redstone|resin_brick)$/
 }
 
-export const hasItemTag = (itemName: string, tag: string): boolean => TAGS[shortName(tag)]?.test(shortName(itemName)) ?? false
+export function hasItemTag (itemName: string, tag: string, customTags?: ReadonlyMap<string, ReadonlySet<string>>): boolean {
+  const item = shortName(itemName), plainTag = shortName(tag)
+  if (customTags?.get(item)?.has(plainTag)) return true
+  return TAGS[plainTag]?.test(item) ?? false
+}

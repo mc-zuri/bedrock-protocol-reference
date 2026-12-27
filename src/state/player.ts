@@ -5,6 +5,16 @@ import type { GameMode, Vec3 } from '../protocol/packets.ts'
 
 export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
 
+/** Standing eye height above feet (vanilla Bedrock float): positions on the wire are eye coordinates. */
+export const EYE_HEIGHT = 1.6200100183486938
+
+export type MovementAuthority = 'client' | 'server' | 'server_with_rewind'
+
+export interface ActiveEffect {
+  amplifier: number
+  duration: number
+}
+
 export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
@@ -12,13 +22,20 @@ export interface PlayerState {
   gameMode: GameMode
   /** Of the eyes. */
   position: Vec3
+  velocity: Vec3
+  onGround: boolean
   rotation: { pitch: number, yaw: number }
+  movementAuthority: MovementAuthority
   /** The server has moved the player, and the next input says that the client has followed. */
   teleported: boolean
   /** The number of the next input. */
   tick: bigint
   /** The hotbar slot that is in the hand. */
   selected: HotbarSlot
+  /** Current attribute values by name (e.g., `minecraft:movement`, `minecraft:health`). */
+  attributes: Map<string, number>
+  /** Active mob effects by effect id. */
+  effects: Map<number, ActiveEffect>
   digging?: Digging | undefined
 }
 
@@ -27,9 +44,14 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   uniqueId: 0n,
   gameMode: 'survival',
   position: { x: 0, y: 0, z: 0 },
+  velocity: { x: 0, y: 0, z: 0 },
+  onGround: true,
   rotation: { pitch: 0, yaw: 0 },
+  movementAuthority: 'server',
   teleported: false,
   tick: 0n,
   selected: 0,
+  attributes: new Map(),
+  effects: new Map(),
   ...known
 })

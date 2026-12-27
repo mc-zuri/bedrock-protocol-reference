@@ -64,16 +64,16 @@ export function recipeOf (state: ClientState, id: number): Recipe {
 /** The recipe of a workstation that takes these items, in this order. */
 export function recipeFor (state: ClientState, station: string, used: Item[], result: (item: Item) => boolean = () => true): Recipe {
   const recipe = state.globals.recipes.find(({ station: s, ingredients, results: [first] }) => s === station && ingredients.length === used.length &&
-    used.every((item, i) => matches(item, ingredients[i])) && (!first || result(first)))
+    used.every((item, i) => matches(item, ingredients[i], state.globals.itemTags)) && (!first || result(first)))
   if (!recipe) throw new Error(`The server has no recipe of the ${station} for ${used.map(i => i.name).join(', ')}`)
   return recipe
 }
 
-export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'name' | 'metadata' | 'variant'>, ingredient: Ingredient | undefined): boolean {
+export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'name' | 'metadata' | 'variant'>, ingredient: Ingredient | undefined, customTags?: ReadonlyMap<string, ReadonlySet<string>>): boolean {
   switch (ingredient?.type) {
     case 'item': return name === ingredient.name && (ingredient.metadata === undefined || variant === ingredient.metadata)
     case 'alias': return name === ingredient.name
-    case 'tag': return hasItemTag(name, ingredient.tag)
+    case 'tag': return hasItemTag(name, ingredient.tag, customTags)
     default: return false
   }
 }
