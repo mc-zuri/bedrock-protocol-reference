@@ -21,7 +21,7 @@ export interface VersionInfo {
   loadingScreen: boolean
   /** From 1.21.70 the client clears camera aim assist at spawn. */
   aimAssist: boolean
-  /** The input flags that player_auth_input supports in this version. */
+  /** The input flags that player_auth_input supports in this version, in the order of their bits. */
   inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
   smallIds: boolean

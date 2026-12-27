@@ -39,7 +39,19 @@ export interface Globals extends Context {
 }
 
 export interface CreativeEntry { id: number, item: Item }
-export interface Entity { type: string, uniqueId: bigint, position: Vec3 }
+export interface Entity {
+  type: string
+  uniqueId: bigint
+  /** Where the last packet has it, not where the client shows it. */
+  position: Vec3
+  rotation: { pitch: number, yaw: number, headYaw: number }
+  velocity: Vec3
+  onGround: boolean
+  /** By name: "minecraft:movement". */
+  attributes: Map<string, number>
+  /** By key: "flags", "boundingbox_width". */
+  metadata: Map<string, unknown>
+}
 
 export interface RequestsState {
   /** The id of the last request: they are negative and go down by 2. */

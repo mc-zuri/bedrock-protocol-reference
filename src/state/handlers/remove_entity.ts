@@ -1,5 +1,9 @@
 import type { Handler } from './handler.ts'
 
-export const removeEntity: Handler<'remove_entity'> = ({ entities }, packet) => {
-  for (const [id, { uniqueId }] of entities) if (uniqueId === packet.entity_id_self) entities.delete(id)
+export const removeEntity: Handler<'remove_entity'> = ({ entities, player }, packet) => {
+  for (const [id, { uniqueId }] of entities) {
+    if (uniqueId !== packet.entity_id_self) continue
+    entities.delete(id)
+    if (player.riding?.entityId === id) player.riding = undefined
+  }
 }

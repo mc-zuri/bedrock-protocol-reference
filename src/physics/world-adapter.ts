@@ -4,7 +4,8 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 import type { EngineWorld } from './prismarine-physics.d.ts'
 import { Vec3 } from 'vec3'
 import { BlockLayer } from '../protocol/enums.ts'
-import { columnKey, runtimeIdAt, type WorldState } from '../state/world.ts'
+import { numberIn, stringIn } from '../protocol/nbt.ts'
+import { blockKey, columnKey, runtimeIdAt, type WorldState } from '../state/world.ts'
 
 const LIQUID = /water|lava/
 
@@ -12,7 +13,7 @@ const LIQUID = /water|lava/
  * Creates an EngineWorld backed by `world`, caching prismarine-block prototypes by runtime state id and attaching layer-1 liquid.
  * A section that the server has not sent is not air: it is a floor under `feet`, so that the player stands where it is until it comes.
  */
-export function createWorldAdapter (world: WorldState, feet: () => number = () => -Infinity): EngineWorld {
+export function createWorldAdapter (world: WorldState, feet: () => number = () => -Infinity): Pick<EngineWorld, 'getBlock'> & Required<Pick<EngineWorld, 'pistonProgress'>> {
   const Block = prismarineBlock(world.registry)
   const cache = new Map<number, EngineBlock>()
 
@@ -20,12 +21,18 @@ export function createWorldAdapter (world: WorldState, feet: () => number = () =
     let block = cache.get(stateId)
     if (!block) {
       block = Block.fromStateId(stateId, 0)
+      // what has a shape collides: prismarine-block calls snow layers 'empty'
+      block.boundingBox = block.shapes?.length ? 'block' : 'empty'
       cache.set(stateId, block)
     }
     return block
   }
 
   return {
+    pistonProgress (x, y, z) {
+      const nbt = world.blockEntities.get(blockKey({ x, y, z }))
+      return stringIn(nbt?.value['id']) === 'PistonArm' ? numberIn(nbt?.value['Progress']) : undefined
+    },
     getBlock (pos) {
       const at = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) }
       const stateId = runtimeIdAt(world, at, BlockLayer.Normal)

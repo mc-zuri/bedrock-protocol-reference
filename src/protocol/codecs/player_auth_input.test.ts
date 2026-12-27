@@ -8,14 +8,14 @@ import { POSITION } from '../../../test/support/receive.ts'
 
 const input = (version: string, known: Partial<PlayerState> = {}) => playerAuthInput(stateOf({ player: known }, version))
 
-test('what is pressed: a flag each, or a list from 1.26.40, gated by schema support', () => {
+test('what is pressed: a flag each, or a list from 1.26.40 in the order of the bits, gated by schema support', () => {
   const flags = (version: string, teleported: boolean) => {
     const { input_data: data } = input(version, { teleported })
     return !Array.isArray(data) && data && 'handled_teleport' in data && [data.handled_teleport, 'vertical_collision' in data ? data.vertical_collision : undefined, 'block_breaking_delay_enabled' in data ? data.block_breaking_delay_enabled : undefined, data.sneaking]
   }
   assert.deepEqual([flags('1.21.42', true), flags('1.21.42', false)], [[true, true, true, false], [false, true, true, false]])
   assert.deepEqual(flags('1.20.80', false), [false, undefined, undefined, false])
-  assert.deepEqual([input('1.26.70').input_data, input('1.26.70', { teleported: true }).input_data], [['block_breaking_delay_enabled', 'vertical_collision'], ['block_breaking_delay_enabled', 'vertical_collision', 'handled_teleport']])
+  assert.deepEqual([input('1.26.70').input_data, input('1.26.70', { teleported: true }).input_data], [['block_breaking_delay_enabled', 'vertical_collision'], ['handled_teleport', 'block_breaking_delay_enabled', 'vertical_collision']])
   assert.deepEqual(['1.16.201', '1.16.210'].map(version => { const { input_data: data } = input(version); return data && '_value' in data && data._value }), [0, 0n])
 })
 
@@ -65,6 +65,8 @@ test('uses physics-computed movement fields when provided', () => {
   }
   const out = playerAuthInput(stateOf({}, '1.26.70'), { physics })
   assert.deepEqual([out.position, out.delta, out.head_yaw, out.input_data], [physics.position, physics.delta, 12, ['up', 'vertical_collision']])
+  const { vehicle_rotation: turn, predicted_vehicle: vehicle } = playerAuthInput(stateOf({}, '1.26.70'), { physics: { ...physics, vehicle_rotation: { x: 0, z: 90 }, predicted_vehicle: 90n } })
+  assert.deepEqual([turn, vehicle, 'predicted_vehicle' in out], [{ x: 0, z: 90 }, 90n, false])
 })
 
 test('it says what the player digs; to a server that leaves it to the client, the end has the item use that breaks the block', () => {

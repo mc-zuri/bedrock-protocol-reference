@@ -6,14 +6,14 @@ import { flagsOf } from './compare.ts'
 
 const KEYS: Readonly<Record<ControlKey, string>> = { forward: 'up', back: 'down', left: 'left', right: 'right', jump: 'jump_down', sneak: 'sneak_down', sprint: 'sprint_down' }
 const RAW = [
-  ...Object.values(KEYS), 'ascend', 'descend', 'change_height', 'want_up_slow', 'want_down_slow', 'sneak_toggle_down', 'up_left', 'up_right', 'down_left', 'down_right'
+  'ascend', 'descend', 'change_height', 'want_up_slow', 'want_down_slow', 'sneak_toggle_down', 'up_left', 'up_right', 'down_left', 'down_right'
 ].map(flag => [flag, flag.replace(/_(.)/g, (_all, letter: string) => letter.toUpperCase())] as const)
 
 interface Look { pitch: number, yaw: number, head_yaw: number, interact_rotation?: { x: number, z: number }, camera_orientation?: Vec3 }
 
 export function press ({ state: { input } }: Client, params: Readonly<Record<string, unknown>>): void {
   const flags = flagsOf(params['input_data']), look = params as unknown as Look
-  for (const [key, flag] of Object.entries(KEYS)) setKey(input, key as ControlKey, flags.has(flag))
+  for (const [key, flag] of Object.entries(KEYS)) setKey(input, key as ControlKey, flags.has(flag) || (key === 'sneak' && flags.has('sneak_current_raw')))
   input.raw = Object.fromEntries(RAW.map(([flag, name]) => [name, flags.has(flag)]))
   setLook(input, look)
   // the camera is where the last frame had it, and nothing in a recording says when the frames were

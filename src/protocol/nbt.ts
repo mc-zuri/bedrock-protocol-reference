@@ -10,6 +10,12 @@ export const string = (value: string) => ({ type: 'string', value }) as Tag
 export const compound = (value: Tagged) => ({ type: 'compound', value }) as Tag
 export const compounds = (value: Tagged[]) => ({ type: 'list', value: { type: 'compound', value } }) as Tag
 
+/** The level of an enchantment on an item, 0 without it. */
+export function enchantmentIn (nbt: NBT | undefined, id: number): number {
+  const found = compoundsIn(nbt?.value['ench']).find(one => numberIn(one['id']) === id)
+  return numberIn(found?.['lvl']) ?? 0
+}
+
 /** The number in a tag; undefined for other tags. */
 export const numberIn = (tag: Tag | undefined): number | undefined => typeof tag?.value === 'number' ? tag.value : undefined
 export const stringIn = (tag: Tag | undefined): string | undefined => typeof tag?.value === 'string' ? tag.value : undefined

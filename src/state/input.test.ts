@@ -33,3 +33,9 @@ test('camera look and incremental turnBy accumulate deltas and clamp pitch', () 
   assert.deepEqual([latched.camera.pitch, latched.camera.yaw, latched.camera.deltaPitch, latched.camera.deltaYaw], [-90, 55, -90, 55])
   assert.deepEqual([input.camera.deltaPitch, input.camera.deltaYaw], [0, 0])
 })
+
+test('getting off is for one tick', () => {
+  const input = createInput()
+  input.dismount = true
+  assert.deepEqual([latchInput(input).dismount, latchInput(input).dismount], [true, undefined])
+})

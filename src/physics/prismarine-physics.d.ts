@@ -6,6 +6,53 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 
 export interface EngineWorld {
   getBlock: (pos: { x: number, y: number, z: number }) => EngineBlock | null
+  /** The boats near a box: they are solid. */
+  solidEntityBoxes?: (query: Box) => Box[]
+  dolphinsNear?: (query: Box) => boolean
+  /** How far a piston's arm is out, 0 to 1. */
+  pistonProgress?: (x: number, y: number, z: number) => number | undefined
+}
+
+export interface Box { minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number }
+
+export interface EngineVehicle {
+  /** The unique id. */
+  id: bigint
+  /** The runtime id: the engine does not read it. */
+  entityId: bigint
+  kind: string
+  pos: Vector3
+  vel: Vector3
+  posPrev?: { x: number, y: number, z: number }
+  yaw: number
+  pitch: number
+  /** The client moves it, and not the server. */
+  predicted: boolean
+  controlling: boolean
+  seat: { x: number, y: number, z: number }
+  angularVelocity: number
+  buoyancyData: string | undefined
+  onGround?: boolean
+  width?: number
+  height?: number
+  movementSpeed?: number | undefined
+  jumpStrength?: number | undefined
+  canPowerJump?: boolean
+}
+
+interface At { x: number, y: number, z: number }
+interface Turn { x: number, y: number }
+export interface Interpolator { pos: At, rot: Turn, headYaw: number, positionSteps: number, rotationSteps: number, headYawSteps: number }
+
+/** How the client follows an entity. Times are in nanoseconds. */
+export interface PredictedMovement {
+  readonly accepting: boolean
+  readonly interpolator: Interpolator
+  addActor: (pos: At, rot: Turn, headYaw: number, velocity: At, time: number) => void
+  addMove: (pos: At, rot: Turn, headYaw: number, full: boolean, time: number) => void
+  addMotion: (velocity: At, onGround: boolean, time: number) => void
+  tick: (now: number, entity: { pos: At, rot: Turn, headYaw?: number, onGround?: boolean }, clientPredicted: boolean, playerControl: boolean) => { setPos?: At, setRot?: Turn }
+  step: (pos: At, rot: Turn) => { pos: At, rot: Turn }
 }
 
 export interface EngineControl {
@@ -33,8 +80,18 @@ export interface EngineBody {
   autoJump?: boolean
   flying?: boolean
   mayFly?: boolean
+  noClip?: boolean
+  instabuild?: boolean
+  flySpeed?: number | undefined
+  verticalFlySpeed?: number | undefined
+  elytraEquipped?: boolean
+  leatherBoots?: boolean
+  depthStrider?: number
+  soulSpeed?: number
+  swiftSneak?: number
   attributes?: Record<string, unknown>
-  bedrock?: unknown
+  vehicle?: EngineVehicle | undefined
+  bedrock?: { flying?: boolean, wasJumping?: boolean, jumpRidingTicks?: number }
 }
 
 export interface EngineFrame {
@@ -42,12 +99,18 @@ export interface EngineFrame {
   control: EngineControl
   bedrockYaw: number
   bedrockPitch: number
+  /** What the client drew for each big wave under a boat, 0 to 1. */
+  bigWaveRolls?: number[] | undefined
 }
 
 export interface BedrockPhysics {
   readonly eyeHeight: number
   simulatePlayer: (body: EngineBody, world: EngineWorld) => EngineBody
   playerAuthInput: (body: EngineBody) => AuthInputPhysics
+  /** Puts the rider next to its vehicle. */
+  dismount: (body: EngineBody, world: EngineWorld, byRider: boolean) => void
+  /** Farmland or mud that becomes a whole block lifts who stands in it. */
+  blockReplaced: (body: EngineBody, at: { x: number, y: number, z: number }, before: string) => void
 }
 
 export interface BedrockSession {
@@ -57,6 +120,7 @@ export interface BedrockSession {
 
 export interface PrismarinePhysicsModule {
   Physics: (registry: Registry, world: EngineWorld) => BedrockPhysics
+  PredictedMovement: new (options: { time: number, sequence: { next: number }, interpolates: boolean }) => PredictedMovement
   BedrockSession: new (options: { physics: BedrockPhysics, world: EngineWorld }) => BedrockSession
 }
 

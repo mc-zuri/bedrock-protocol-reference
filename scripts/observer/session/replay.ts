@@ -105,13 +105,17 @@ export function replay (session: Session): SessionResult {
 
   for (const entry of all) {
     if ('log' in entry) {
-      const { type, name, enabled } = entry.log
+      const { type, name, enabled, state, word, key, down } = entry.log
       if (type === 'test-case-start') {
         last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
         ticks.set(open, [])
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'auto-jump') physics.autoJump = enabled === true
+      else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
+      // the observer's client draws no frames while it steps the ticks itself
+      else if (type === 'lockstep') physics.drawsFrames = state !== 'on'
+      else if (type === 'big-wave-roll' && typeof word === 'number') physics.waves.push(Math.fround(word * 2 ** -32))
       continue
     }
     const { serverbound, packet: { name, params }, bytes } = entry
