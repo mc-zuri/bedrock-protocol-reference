@@ -115,7 +115,9 @@ export interface PlayerState {
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
   /** The client owes the server a client_movement_prediction_sync: after so many counts, from the tick after `since`. */
-  sync?: { readonly left: number, readonly since: bigint } | undefined
+  sync?: { readonly left: number, readonly since: bigint, readonly goesBack: bigint, readonly asked: bigint } | undefined
+  /** The oldest tick the client can go back to: a far teleport makes it forget the ones before. */
+  historyFrom: bigint
   /** Whether the last input had a key to move. */
   moves: boolean
   travel?: Travel | undefined
@@ -159,11 +161,26 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   tick: 0n,
   selected: 0,
   attributes: new Map(),
+  historyFrom: 0n,
   effects: new Map(),
   movementEffects: new Map(),
   flags: { sneaking: false, sprinting: false, gliding: false, swimming: false, spinAttack: false, crawling: false },
   ...known
 })
 
-/** The server has changed how the player moves: the client says what it goes by 10 counts later, unless it already will. */
-export function owesSync (player: PlayerState): void { player.sync ??= { left: 10, since: player.tick } }
+/**
+ * The server has changed how the player moved in a tick. The client goes back to it, if it still knows it, and says
+ * what it goes by 10 counts later, unless it already will.
+ */
+export function owesSync (player: PlayerState, tick: bigint | number | undefined): void {
+  if (!tick || tick < player.historyFrom) return
+  // what is said of the newest tick waits for the next one
+  const { tick: since } = player, goesBack = BigInt(tick) + 1n >= since ? since + 1n : since
+  player.sync = player.sync ? { ...player.sync, asked: since } : { left: 10, since, goesBack, asked: since }
+}
+
+/** The client forgets the ticks before this one, and what it would have gone back for. */
+export function forgetHistory (player: PlayerState): void {
+  player.historyFrom = player.tick
+  if (player.sync && player.sync.goesBack >= player.tick) player.sync = undefined
+}

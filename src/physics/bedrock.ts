@@ -84,6 +84,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private low = false
   /** The jump key has gone down, and gets the player off in the next tick. */
   private leaves = false
+  /** The player has jumped off in the last tick, and whether the server has said so since. */
+  private jumped?: 'off' | 'told' | undefined
   /** Where the feet are when the tick begins. */
   private feet = 0
   /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
@@ -126,6 +128,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   handlePacket (packet: PacketIn): void {
     if (!this.session || !this.physics) return
     this.entities!.handlePacket(packet, this.body.vehicle)
+    if (packet.name === 'set_entity_link' && packet.params.link.rider_entity_id === this.state!.player.uniqueId) this.jumped &&= 'told'
     // the player stands where it is put until it is there
     if (this.state!.player.travel && PLACES.has(packet.name)) return
     if (packet.name === 'start_game') {
@@ -175,10 +178,14 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
     entities.step(this.body.vehicle, !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0)
-    const getsOff = this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true || this.leaves)
+    const jumpsOff = this.body.vehicle !== undefined && this.leaves, getsOff = jumpsOff || (this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true))
     this.leaves = input.pressedEdges.jump === true && leavesByJump(state)
     if (getsOff) player.riding = undefined
     this.ride(player, getsOff)
+    // for who jumps off the aim assist is cleared only when the server answers within a tick
+    if (jumpsOff) player.rideChanged = false
+    if (this.jumped === 'told') player.rideChanged = true
+    this.jumped = jumpsOff ? 'off' : undefined
     session.tick(this.body, {
       t: Number(state.player.tick),
       control,

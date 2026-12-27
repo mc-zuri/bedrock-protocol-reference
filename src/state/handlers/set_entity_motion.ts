@@ -5,5 +5,5 @@ import type { Handler } from './handler.ts'
 export const setEntityMotion: Handler<'set_entity_motion'> = ({ player }, packet) => {
   if (BigInt(packet.runtime_entity_id) !== player.entityId) return
   player.velocity = packet.velocity
-  if (packet.tick) owesSync(player)
+  owesSync(player, packet.tick)
 }

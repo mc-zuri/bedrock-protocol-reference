@@ -176,6 +176,24 @@ test('the player gets off: it says where it stands, and clears the aim assist', 
   assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
 })
 
+test('who jumps off clears the aim assist only when the server answers within a tick', async () => {
+  const clears = async (answersAfter: number) => {
+    const { client, connection, add, link, ticks } = await onFloor()
+    add('llama', { x: 4, y: 1, z: 4 }, { tamed: true })
+    link(1)
+    await ticks(2)
+    connection.sent.length = 0
+    client.input.setKey(ControlKey.Jump, true)
+    for (let tick = 0; tick < 6; tick++) {
+      await ticks(1)
+      if (connection.names().filter(name => name === 'interact').length && answersAfter-- === 0) link(0)
+    }
+    assert.ok(connection.names().includes('interact'))
+    return connection.names().includes('client_camera_aim_assist')
+  }
+  assert.deepEqual([await clears(0), await clears(1)], [true, false])
+})
+
 test('before 1.21.30 the player gets off a thousandth lower', async () => {
   const heightAfter = async (version: string) => {
     const { client, connection, add, link, ticks } = await onFloor(version)
