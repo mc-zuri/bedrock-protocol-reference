@@ -6,6 +6,8 @@ import { blockEntityData } from './block_entity_data.ts'
 import { blockEvent } from './block_event.ts'
 import { changeDimension } from './change_dimension.ts'
 import { clientCacheMissResponse } from './client_cache_miss_response.ts'
+import { clientboundCloseForm } from './clientbound_close_form.ts'
+import { commandOutput } from './command_output.ts'
 import { containerClose } from './container_close.ts'
 import { containerOpen } from './container_open.ts'
 import { containerSetData } from './container_set_data.ts'
@@ -23,17 +25,23 @@ import { levelChunk } from './level_chunk.ts'
 import { levelEvent } from './level_event.ts'
 import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
+import { modalFormRequest } from './modal_form_request.ts'
 import { movePlayer } from './move_player.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
 import { removeEntity } from './remove_entity.ts'
+import { resourcePackStack } from './resource_pack_stack.ts'
+import { resourcePacksInfo } from './resource_packs_info.ts'
 import { respawn } from './respawn.ts'
 import { setEntityMotion } from './set_entity_motion.ts'
 import { setMovementAuthority } from './set_movement_authority.ts'
 import { setPlayerGameType } from './set_player_game_type.ts'
+import { setTitle } from './set_title.ts'
 import { startGame } from './start_game.ts'
 import { subchunk } from './subchunk.ts'
+import { text } from './text.ts'
+import { toastRequest } from './toast_request.ts'
 import { updateAttributes } from './update_attributes.ts'
 import { updateBlock } from './update_block.ts'
 import { updateBlockSynced } from './update_block_synced.ts'
@@ -49,6 +57,8 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   block_event: blockEvent,
   change_dimension: changeDimension,
   client_cache_miss_response: clientCacheMissResponse,
+  clientbound_close_form: clientboundCloseForm,
+  command_output: commandOutput,
   container_close: containerClose,
   container_open: containerOpen,
   container_set_data: containerSetData,
@@ -65,17 +75,23 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   level_event: levelEvent,
   mob_effect: mobEffect,
   mob_equipment: mobEquipment,
+  modal_form_request: modalFormRequest,
   move_player: movePlayer,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
   player_enchant_options: playerEnchantOptions,
   player_hotbar: playerHotbar,
   remove_entity: removeEntity,
+  resource_pack_stack: resourcePackStack,
+  resource_packs_info: resourcePacksInfo,
   respawn,
   set_entity_motion: setEntityMotion,
   set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,
+  set_title: setTitle,
   start_game: startGame,
   subchunk,
+  text,
+  toast_request: toastRequest,
   update_attributes: updateAttributes,
   update_block: updateBlock,
   update_block_synced: updateBlockSynced,

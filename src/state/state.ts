@@ -13,8 +13,12 @@ import { ItemCodec, type Context, type Item } from '../protocol/items.ts'
 import type { GameMode, Vec3 } from '../protocol/packets.ts'
 import type { Response } from '../protocol/requests.ts'
 import { versionInfo } from '../protocol/version-info.ts'
+import { createChat, type ChatState } from './chat.ts'
+import { createCommands, type CommandsState } from './commands.ts'
+import { createForms, type FormsState } from './forms.ts'
 import { createInput, type InputState } from './input.ts'
 import { InventoryState } from './inventory.ts'
+import { createPacks, type PacksState } from './packs.ts'
 import { createPlayer, type PlayerState } from './player.ts'
 import type { Recipe } from './recipes.ts'
 import type { ScreenState } from './screen.ts'
@@ -54,6 +58,10 @@ export interface ClientState {
   entities: Map<bigint, Entity>
   world: WorldState
   requests: RequestsState
+  commands: CommandsState
+  chat: ChatState
+  forms: FormsState
+  packs: PacksState
   /** What a handler has failed at. */
   problems: Error[]
 }
@@ -74,6 +82,10 @@ export function createState (globals: Globals): ClientState {
     entities: new Map(),
     world: createWorld(globals.registry, problems),
     requests: { last: 1, responses: new Map() },
+    commands: createCommands(),
+    chat: createChat(),
+    forms: createForms(),
+    packs: createPacks(),
     problems
   }
 }

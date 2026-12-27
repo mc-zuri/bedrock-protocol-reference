@@ -1,0 +1,59 @@
+// Server-driven UI forms (@minecraft/server-ui ActionFormData, MessageFormData, ModalFormData).
+
+export interface ActionFormButton {
+  text: string
+  image?: { type: string, data: string } | undefined
+}
+
+export type ModalFormField =
+  | { type: 'label', text: string }
+  | { type: 'header', text: string }
+  | { type: 'divider' }
+  | { type: 'toggle', text: string, default?: boolean }
+  | { type: 'slider', text: string, min: number, max: number, step?: number, default?: number }
+  | { type: 'step_slider', text: string, steps: string[], default?: number }
+  | { type: 'dropdown', text: string, options: string[], default?: number }
+  | { type: 'input', text: string, placeholder?: string, default?: string }
+
+export type FormPayload =
+  | { type: 'form', title: string, content: string, buttons: ActionFormButton[] }
+  | { type: 'modal', title: string, content: string, button1: string, button2: string }
+  | { type: 'custom_form', title: string, content: ModalFormField[] }
+
+export interface OpenForm {
+  id: number
+  raw: string
+  payload: FormPayload
+}
+
+export interface FormsState {
+  /** Currently open form, or undefined if closed/answered. */
+  current?: OpenForm | undefined
+  /** Every form received during the session (in arrival order). */
+  history: OpenForm[]
+}
+
+export const createForms = (): FormsState => ({ history: [] })
+
+/** Parses the JSON body of a modal_form_request into a typed FormPayload. */
+export function parseForm (id: number, raw: string): OpenForm {
+  const parsed = JSON.parse(raw) as Record<string, unknown>
+  const type = parsed['type']
+  const title = typeof parsed['title'] === 'string' ? parsed['title'] : ''
+  if (type === 'form') {
+    const content = typeof parsed['content'] === 'string' ? parsed['content'] : ''
+    const buttons = Array.isArray(parsed['buttons']) ? parsed['buttons'] as ActionFormButton[] : []
+    return { id, raw, payload: { type: 'form', title, content, buttons } }
+  }
+  if (type === 'modal') {
+    const content = typeof parsed['content'] === 'string' ? parsed['content'] : ''
+    const button1 = typeof parsed['button1'] === 'string' ? parsed['button1'] : ''
+    const button2 = typeof parsed['button2'] === 'string' ? parsed['button2'] : ''
+    return { id, raw, payload: { type: 'modal', title, content, button1, button2 } }
+  }
+  if (type === 'custom_form') {
+    const content = Array.isArray(parsed['content']) ? parsed['content'] as ModalFormField[] : []
+    return { id, raw, payload: { type: 'custom_form', title, content } }
+  }
+  throw new Error(`Unknown modal form type: ${String(type)}`)
+}
