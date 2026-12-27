@@ -3,10 +3,17 @@ import { damageOf, tagsOf, withTags } from './result.ts'
 import { GRINDSTONE } from './slots.ts'
 import type { Item } from '../protocol/items.ts'
 import { compounds, compoundsIn, int, numberIn } from '../protocol/nbt.ts'
+import type { Draft } from '../state/draft.ts'
 
 /** The enchantments that stay: binding and vanishing. */
 const CURSES = new Set([27, 28])
 const curses = (item: Item | undefined) => compoundsIn(item?.nbt?.value['ench']).filter(({ id }) => CURSES.has(numberIn(id) ?? -1))
+
+/** Whether there is nothing to repair and nothing to take off: the grindstone shows no result. */
+export function grindsNothing (draft: Draft): boolean {
+  const { items } = draft.state.globals, input = draft.at(GRINDSTONE.input) ?? draft.at(GRINDSTONE.additional)
+  return !input || (!items.durability(input.name) && !input.nbt?.value['ench'])
+}
 
 /** Takes the enchantments off the item, or repairs it with the second one. */
 export const grind: Build<To> = (draft, { to }) => {
