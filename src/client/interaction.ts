@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { Glides } from './glides.ts'
-import { directionTo, isSolid, lookedAt, pointsAt, type Hit } from './crosshair.ts'
+import { directionTo, intoCell, isSolid, lookedAt, pointsAt, type Hit } from './crosshair.ts'
 import { add, directionOf, faceTowards, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { eating } from '../protocol/codecs/entity_event.ts'
@@ -15,7 +15,7 @@ import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
-import { dropped, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
+import { dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
 import { changeBlock } from '../state/world.ts'
@@ -72,20 +72,23 @@ export class Interaction {
   clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, { source, held = false }: { source?: SwingSource, held?: boolean } = {}): void {
     const { client, client: { state } } = this, front = add(position, directionOf(face)), aimed = lookedAt(state).block
     this.release()
-    const item = inHand(state), cell = item && !item.blockId ? position : front
+    const item = inHand(state), cell = item && !item.blockId && !item.name.endsWith('_sign') ? position : front
+    // a bucket takes the water that the crosshair goes through
+    const wet = isLiquid(state, position) ? intoCell(state, position) : undefined
     let at = middleOf(face)
-    if (aimed && aimed.face === face && AXES.every(axis => aimed.position[axis] === position[axis])) at = this.pointOn(aimed)
+    if (wet) at = this.pointOn(wet)
+    else if (aimed && aimed.face === face && AXES.every(axis => aimed.position[axis] === position[axis])) at = this.pointOn(aimed)
     else this.lookAt(add(position, at))
     const { changes, places } = usedOnBlock(state, position), known = client.world.runtimeIdAt(position), block = known ?? 0
     // where the block is not known it may open
     const opens = known === undefined || takesClick(state, position)
-    const start = startItemUseOn(state, { position, result: cell, face })
+    const start = startItemUseOn(state, { ...(aimed && wet ? aimed : { position, face }), result: cell })
     if (start) client.send('player_action', start)
     client.send('animate', swingArm(state.player.entityId, source ?? (places ? SwingSource.Build : SwingSource.Interact)))
     // the server does not take a click that names another block
     this.tell(changes, told => client.send('inventory_transaction', clickBlock(state, { position, face, at, block }, told)))
     // one press of the key is used up by a placement from 1.26.70 only
-    if (places && state.globals.version.protocol < 2259) client.send('inventory_transaction', clickAir(state))
+    if (places && !isHung(item) && state.globals.version.protocol < 2259) client.send('inventory_transaction', clickAir(state))
     this.pressed = { cell, ...(!held && { tick: state.player.tick }) }
     if (held && places) this.holdKey(cell)
     const action = interactBlock(state, { position, face })

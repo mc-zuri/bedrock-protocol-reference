@@ -24,6 +24,8 @@ export interface ScreenState {
   chosen?: number | undefined
   /** What is typed in the name box of the anvil. */
   typed?: string | undefined
+  /** The sign that the player writes on. */
+  sign?: { readonly position: Vec3, readonly front: boolean } | undefined
   /** What the enchanting table offers. */
   enchantOptions: EnchantOption[]
   /** What the open villager offers: the recipes of update_trade's NBT. */

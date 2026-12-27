@@ -14,6 +14,7 @@ import { connect, type Connection, type ConnectionOptions } from './connection.t
 import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
+import { Writing } from './writing.ts'
 import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
 import { Packs } from './packs.ts'
@@ -86,6 +87,7 @@ export class Client {
   readonly chat: Chat
   readonly forms: Forms
   readonly packs: Packs
+  readonly writing: Writing
   /** The server has let the player into the world. */
   spawned = false
   /** Why the connection has ended. */
@@ -129,6 +131,7 @@ export class Client {
     this.chat = new Chat(this)
     this.forms = new Forms(this)
     this.packs = new Packs(this)
+    this.writing = new Writing(this)
     this.addSystem(() => askForChunks(this))
     connection.on('packet', ({ data }) => {
       this.packets.push(data)

@@ -13,12 +13,16 @@ import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
 import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
+import { lecternPage } from '../protocol/codecs/lectern_update.ts'
+import { toggleCrafterSlot } from '../protocol/codecs/toggle_crafter_slot_request.ts'
 import { chooseStone } from '../protocol/codecs/serverbound_stonecutter_set_recipe.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
+import { numberIn } from '../protocol/nbt.ts'
+import type { Vec3 } from '../protocol/packets.ts'
 import { Draft, sameItem } from '../state/draft.ts'
 import { best, cellsFor, recipeInGrid } from '../state/grid.ts'
-import { CURSOR, own, slotKey, type Place } from '../state/inventory.ts'
+import { CURSOR, isOwn, own, slotKey, type Place } from '../state/inventory.ts'
 import { findRecipe, stoneRecipes, type Recipe } from '../state/recipes.ts'
 
 /** The recipes whose results only the game knows, by their UUIDs: for more of the same the client goes on with them. */
@@ -73,12 +77,20 @@ export class Pointer {
       this.act('fillBundle', isBundle(there) ? { bundle: at, from: CURSOR } : { bundle: CURSOR, from: at })
       return
     }
+    if (!item && !there && !isOwn(at) && this.client.state.screen.window?.type === 'crafter') { this.toggle(at.slot); return }
     if (!item) { this.act('clickSlot', { at, button }); return }
     if (version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('start'))
     const swaps = there !== undefined && !sameItem(there, item)
     this.drag = { button, item, cells: [], swaps }
     if (swaps) this.act('clickSlot', { at, button })
     else this.over(at)
+  }
+
+  /** An empty slot of a crafter is shut, or opened again. */
+  private toggle (slot: number): void {
+    const { client } = this, at = client.state.screen.window!.position!
+    const shut = numberIn(client.world.blockEntityAt(at)?.value['disabled_slots']) ?? 0
+    client.send('toggle_crafter_slot_request', toggleCrafterSlot(at, slot, !(shut >> slot & 1)))
   }
 
   /** The mouse goes over a slot with the button down: right puts one there, left shares the stack among all of them. */
@@ -147,7 +159,7 @@ export class Pointer {
   /** Does one of the actions of src/actions at once, such as the button of an enchanting table or a beacon. */
   act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): void { this.send(() => draftOf(name, args, this.client.state)) }
 
-  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, or an offer of a villager. */
+  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, an offer of a villager, or a page on a lectern. */
   choose (index: number): void {
     const { client, client: { state: { screen, globals } } } = this
     screen.chosen = index
@@ -246,8 +258,16 @@ export class Pointer {
   /** Internal: the screen closes when the server knows what is in the hand. */
   finish (): void {
     const { client, client: { state: { screen: { window } } } } = this
-    if (this.leaving && window) client.send('container_close', containerClose(window))
+    if (this.leaving && window?.type === 'lectern') this.leaveLectern(window.position!)
+    else if (this.leaving && window) client.send('container_close', containerClose(window))
     this.leaving = false
+  }
+
+  /** The server does not say that this screen is closed. */
+  private leaveLectern (at: Vec3): void {
+    const { client, client: { state: { screen } } } = this, { page, totalPages } = client.world.blockEntityAt(at)?.value ?? {}
+    client.send('lectern_update', lecternPage(at, screen.chosen ?? numberIn(page) ?? 0, numberIn(totalPages) ?? 0))
+    screen.window = undefined
   }
 
   /** Puts what is in a slot back to the player: a request for each of the slots it goes to. */
