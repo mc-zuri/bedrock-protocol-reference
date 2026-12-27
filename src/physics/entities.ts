@@ -29,6 +29,8 @@ export interface View {
   /** The yaw that the last frame had it at. */
   drawnYaw: number
   onGround: boolean
+  /** The ticks since it came. */
+  age: number
   follower: PredictedMovement
   /** How far a horse has reared, now and before this tick. */
   rearing: number
@@ -42,6 +44,8 @@ export interface EntityRules {
   history: boolean
   /** The client moves the boat, or the tame horse, that the player steers. The server moves all others, such as a minecart. */
   steers: boolean
+  /** Before 1.20.60: what the player steers is the client's own, and the server is only told where it is. */
+  owns: boolean
   /** Before 1.21.130 (seen up to 1.21.124, not on 1.26.10) who takes the reins starts where the vehicle was going, and not where it is shown. */
   startsAhead: boolean
   /** When a packet has come, or else the tick, in nanoseconds: when something else than the ticks tells the time. */
@@ -115,11 +119,13 @@ export class Entities {
   /** After the player's step: where each entity goes next. */
   predict (tick: bigint, vehicle: EngineVehicle | undefined): void {
     for (const [id, view] of this.views) {
+      view.age++
       const ridden = vehicle?.entityId === id, steered = ridden && vehicle.predicted
       if (steered) {
         view.position = plain(vehicle.pos)
         view.turn = { x: vehicle.pitch, y: vehicle.yaw }
       }
+      if (steered && this.rules.owns) continue
       if (this.rules.history || steered) {
         const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
         if (setPos) view.position = plain(setPos)
@@ -138,6 +144,15 @@ export class Entities {
     vehicle.pos.set(at.x, at.y, at.z)
     vehicle.yaw = going ? target.rot.y : view.turn.y
     vehicle.posPrev = { ...view.before }
+  }
+
+  /** What the server has said of a vehicle until the player steers it is played to its end: the client moves it on from there. */
+  pull (vehicle: EngineVehicle, tick: bigint): void {
+    const view = this.views.get(vehicle.entityId)!
+    const { setPos } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: 0, onGround: view.onGround }, false, false)
+    if (!setPos || view.follower.items.length < 2) return
+    vehicle.pos.set(setPos.x, setPos.y, setPos.z)
+    vehicle.box = undefined
   }
 
   /** Before 1.21.30 who gets off does so from where the last input had it. */
@@ -175,6 +190,7 @@ export class Entities {
       angularVelocity: f(angularVelocity),
       buoyancyData: typeof buoyancy === 'string' ? buoyancy : undefined,
       onGround: entity.onGround,
+      age: this.rules.owns ? view.age : undefined,
       serverAuthOnlyDismount: isSet(entity, 'does_server_auth_only_dismount', 'flags_extended'),
       predicted,
       ...(entity.metadata.has('boundingbox_width') && { width: numberOf(entity, 'boundingbox_width', 0) }),
@@ -210,8 +226,8 @@ export class Entities {
     if (!entity) return
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
-      position, before: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', rearing: 0, rearedBefore: 0,
-      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: this.rules.steers || !BOATS.has(kind) })
+      position, before: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
+      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: (this.rules.steers && !this.rules.owns) || !BOATS.has(kind) })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)
     this.views.set(id, view)

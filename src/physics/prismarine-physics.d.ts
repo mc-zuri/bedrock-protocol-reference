@@ -35,6 +35,10 @@ export interface EngineVehicle {
   /** The rider only asks to get off: the server takes it off. */
   serverAuthOnlyDismount?: boolean
   angularVelocity: number
+  /** How many ticks the client has had it, where its paddles and waves go by that. */
+  age?: number | undefined
+  /** Where it collides: from its position when there is none. */
+  box?: Box | undefined
   buoyancyData: string | undefined
   onGround?: boolean
   width?: number
@@ -52,6 +56,8 @@ export interface Interpolator { pos: At, rot: Turn, headYaw: number, positionSte
 export interface PredictedMovement {
   readonly accepting: boolean
   readonly interpolator: Interpolator
+  /** What it still goes by: the last one alone when it has got there. */
+  readonly items: readonly unknown[]
   addActor: (pos: At, rot: Turn, headYaw: number, velocity: At, time: number) => void
   addMove: (pos: At, rot: Turn, headYaw: number, full: boolean, time: number) => void
   addMotion: (velocity: At, onGround: boolean, time: number) => void

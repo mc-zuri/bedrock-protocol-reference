@@ -298,6 +298,32 @@ test('before 1.21.30 who gets off a moving entity does so from where the last in
   assert.ok(await leavesAt('1.21.30') > 0.1)
 })
 
+test('before 1.20.60 a boat is the client\'s own: the input only says where its rider was seen', async () => {
+  const { client, connection, state, player, add, move, link, ticks, said } = await onFloor('1.20.50'), water = state.globals.registry.blocksByName['water']!.defaultState!
+  for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 3; y++) setBlock(state.world, { x, y, z }, water)
+  add('boat', { x: 4, y: 3, z: 4 })
+  await ticks(2)
+  for (let i = 1; i <= 4; i++) { move({ x: 4 + i / 5, y: 3, z: 4 }); if (i < 4) await ticks(1) }
+  link(1)
+  // what the server has said until now is still played, but for the last of it
+  const seen: number[] = []
+  for (let i = 0; i < 8; i++) { await ticks(1); seen.push(player.position.x) }
+  const x = seen.at(-1)!
+  assert.ok(x > seen[0]! + 0.05 && x < 4.75, seen.join())
+  move({ x: 9, y: 3, z: 4 })
+  await ticks(4)
+  near(player.position.x, x)
+  client.input.setKey(ControlKey.Forward, true)
+  await ticks(6)
+  const { delta, input_data: flags, position } = said()
+  assert.deepEqual([delta, Array.isArray(flags) && flags.includes('client_predicted_vehicle')], [STILL, false])
+  assert.ok(Math.hypot(position.x - x, position.z - 4) > 0.3, `${position.x} ${position.z}`)
+  // it goes away under its rider
+  connection.receive('remove_entity', { entity_id_self: 90n })
+  await ticks(1)
+  assert.ok(!player.riding)
+})
+
 test('a boat goes by what the client draws for its big waves', async () => {
   const heights = async (roll: number) => {
     const { physics, state, add, link, ticks, said } = await onFloor(), water = state.globals.registry.blocksByName['water']!.defaultState!

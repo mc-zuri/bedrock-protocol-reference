@@ -229,6 +229,8 @@ function deathsAsRead (all: Read[]): Read[] {
 
 /** From when the client takes a packet until the observer writes it, in nanoseconds. */
 const READING = 2_000_000
+/** What a big wave changes the height of a boat by, at least. */
+const WAVE = 0.001
 /** Less than what moves goes in a tick. */
 const NEAR = 0.1
 const isNear = (a: object, b: object): boolean => Object.entries(b).every(([key, value]) => Math.abs((a as Record<string, number>)[key]! - value) <= NEAR)
@@ -325,7 +327,7 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
   const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
-  let ticked = 0, place: Vec3 | undefined, rode = false
+  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
@@ -469,6 +471,10 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
     if (!saysWaves && player.riding && /boat/.test(client.state.entities.get(player.riding.entityId)?.type ?? '')) {
       const [theirs, mine] = [vanilla, sent[at]?.params].map(said => (said as { delta?: Vec3 } | undefined)?.delta?.y)
       if (theirs !== mine) result.wave ??= Number(params.tick)
+      // the client's own boat is told only by the place of its rider: where it was before the tick, which the wave of the last one has moved
+      const apart = Math.abs(params.position.y - (sent[at]!.params as { position: Vec3 }).position.y)
+      if (inStep && apart > WAVE) result.wave ??= Number(params.tick) - 2
+      inStep = apart < WAVE / 4
     }
     for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
