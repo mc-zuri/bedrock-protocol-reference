@@ -147,11 +147,184 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		z: number;
 	};
 	export type MetadataDictionary = {
-		key: "index" | "health" | "variant" | "color" | "nametag" | "owner_eid" | "target_eid" | "air" | "potion_color" | "potion_ambient" | "jump_duration" | "hurt_time" | "hurt_direction" | "paddle_time_left" | "paddle_time_right" | "experience_value" | "minecart_display_block" | "minecart_display_offset" | "minecart_has_display" | "old_swell" | "swell_dir" | "charge_amount" | "enderman_held_runtime_id" | "entity_age" | "player_flags" | "player_index" | "player_bed_position" | "fireball_power_x" | "fireball_power_y" | "fireball_power_z" | "aux_power" | "fish_x" | "fish_z" | "fish_angle" | "potion_aux_value" | "lead_holder_eid" | "scale" | "interactive_tag" | "npc_skin_id" | "url_tag" | "max_airdata_max_air" | "mark_variant" | "container_type" | "container_base_size" | "container_extra_slots_per_strength" | "block_target" | "wither_invulnerable_ticks" | "wither_target_1" | "wither_target_2" | "wither_target_3" | "aerial_attack" | "boundingbox_width" | "boundingbox_height" | "fuse_length" | "rider_seat_position" | "rider_rotation_locked" | "rider_max_rotation" | "rider_min_rotation" | "area_effect_cloud_radius" | "area_effect_cloud_waiting" | "area_effect_cloud_particle_id" | "shulker_peek_id" | "shulker_attach_face" | "shulker_attached" | "shulker_attach_pos" | "trading_player_eid" | "trading_career" | "has_command_block" | "command_block_command" | "command_block_last_output" | "command_block_track_output" | "controlling_rider_seat_number" | "strength" | "max_strength" | "spell_casting_color" | "limited_life" | "armor_stand_pose_index" | "ender_crystal_time_offset" | "always_show_nametag" | "color_2" | "name_author" | "score_tag" | "balloon_attached_entity" | "pufferfish_size" | "bubble_time" | "agent" | "sitting_amount" | "sitting_amount_previous" | "eating_counter" | "flags_extended" | "laying_amount" | "laying_amount_previous" | "duration" | "spawn_time" | "change_rate" | "change_on_pickup" | "pickup_count" | "interact_text" | "trade_tier" | "max_trade_tier" | "trade_experience" | "skin_id" | "spawning_frames" | "command_block_tick_delay" | "command_block_execute_on_first_tick" | "ambient_sound_interval" | "ambient_sound_interval_range" | "ambient_sound_event_name" | "fall_damage_multiplier" | "name_raw_text" | "can_ride_target" | "low_tier_cured_discount" | "high_tier_cured_discount" | "nearby_cured_discount" | "nearby_cured_discount_timestamp" | "hitbox" | "is_buoyant" | "buoyancy_data" | number | "flags" | "horse_type" | "creeper_swell" | "creeper_swell_direction" | "wither_aerial_attack" | "rider_seat_rotation_offset" | "evoker_spell_casting_color" | "area_effect_cloud_duration" | "area_effect_cloud_spawn_time" | "area_effect_cloud_change_rate" | "area_effect_cloud_change_on_pickup" | "area_effect_cloud_pickup_count" | "goat_horn_count" | "freezing_effect_strength" | "base_runtime_id" | "define_properties" | "update_properties" | "movement_sound_distance_offset" | "heartbeat_interval_ticks" | "heartbeat_sound_event" | "player_last_death_position" | "player_last_death_dimension" | "player_has_died" | "collision_box" | "visible_mob_effects" | "filtered_name" | "bed_enter_position" | "seat_third_person_camera_radius" | "seat_camera_relax_distance_smoothing" | "aim_assist_priority_preset_id" | "aim_assist_priority_category_id" | "aim_assist_priority_actor_id" | "arrow_shooter_id" | "firework_direction" | "firework_shooter_id" | "reserved_139" | "nameplate_render_distance_max";
+		key: "flags" | "health" | "variant" | "color" | "nametag" | "owner_eid" | "target_eid" | "air" | "potion_color" | "potion_ambient" | "jump_duration" | "hurt_time" | "hurt_direction" | "paddle_time_left" | "paddle_time_right" | "experience_value" | "minecart_display_block" | "minecart_display_offset" | "minecart_has_display" | "old_swell" | "swell_dir" | "charge_amount" | "enderman_held_runtime_id" | "entity_age" | "player_flags" | "player_index" | "player_bed_position" | "fireball_power_x" | "fireball_power_y" | "fireball_power_z" | "aux_power" | "fish_x" | "fish_z" | "fish_angle" | "potion_aux_value" | "lead_holder_eid" | "scale" | "interactive_tag" | "npc_skin_id" | "url_tag" | "max_airdata_max_air" | "mark_variant" | "container_type" | "container_base_size" | "container_extra_slots_per_strength" | "block_target" | "wither_invulnerable_ticks" | "wither_target_1" | "wither_target_2" | "wither_target_3" | "aerial_attack" | "boundingbox_width" | "boundingbox_height" | "fuse_length" | "rider_seat_position" | "rider_rotation_locked" | "rider_max_rotation" | "rider_min_rotation" | "area_effect_cloud_radius" | "area_effect_cloud_waiting" | "area_effect_cloud_particle_id" | "shulker_peek_id" | "shulker_attach_face" | "shulker_attached" | "shulker_attach_pos" | "trading_player_eid" | "trading_career" | "has_command_block" | "command_block_command" | "command_block_last_output" | "command_block_track_output" | "controlling_rider_seat_number" | "strength" | "max_strength" | "spell_casting_color" | "limited_life" | "armor_stand_pose_index" | "ender_crystal_time_offset" | "always_show_nametag" | "color_2" | "name_author" | "score_tag" | "balloon_attached_entity" | "pufferfish_size" | "bubble_time" | "agent" | "sitting_amount" | "sitting_amount_previous" | "eating_counter" | "flags_extended" | "laying_amount" | "laying_amount_previous" | "duration" | "spawn_time" | "change_rate" | "change_on_pickup" | "pickup_count" | "interact_text" | "trade_tier" | "max_trade_tier" | "trade_experience" | "skin_id" | "spawning_frames" | "command_block_tick_delay" | "command_block_execute_on_first_tick" | "ambient_sound_interval" | "ambient_sound_interval_range" | "ambient_sound_event_name" | "fall_damage_multiplier" | "name_raw_text" | "can_ride_target" | "low_tier_cured_discount" | "high_tier_cured_discount" | "nearby_cured_discount" | "nearby_cured_discount_timestamp" | "hitbox" | "is_buoyant" | "buoyancy_data" | number | "horse_type" | "creeper_swell" | "creeper_swell_direction" | "wither_aerial_attack" | "rider_seat_rotation_offset" | "evoker_spell_casting_color" | "area_effect_cloud_duration" | "area_effect_cloud_spawn_time" | "area_effect_cloud_change_rate" | "area_effect_cloud_change_on_pickup" | "area_effect_cloud_pickup_count" | "goat_horn_count" | "freezing_effect_strength" | "base_runtime_id" | "define_properties" | "update_properties" | "movement_sound_distance_offset" | "heartbeat_interval_ticks" | "heartbeat_sound_event" | "player_last_death_position" | "player_last_death_dimension" | "player_has_died" | "collision_box" | "visible_mob_effects" | "filtered_name" | "bed_enter_position" | "seat_third_person_camera_radius" | "seat_camera_relax_distance_smoothing" | "aim_assist_priority_preset_id" | "aim_assist_priority_category_id" | "aim_assist_priority_actor_id" | "arrow_shooter_id" | "firework_direction" | "firework_shooter_id" | "reserved_139" | "nameplate_render_distance_max";
 		type: "byte" | "short" | "int" | "float" | "string" | "compound" | "vec3i" | "long" | "vec3f" | number;
-		value?: number | string | NBT | vec3i | bigint | vec3f | MetadataFlags1 | MetadataFlags2 | undefined;
+		value?: MetadataFlags1 | MetadataFlags2 | number | string | NBT | vec3i | bigint | vec3f | undefined;
 		legacy_type?: number | undefined;
 	}[];
+	export type MetadataFlags1 = {
+		_value: bigint;
+		onfire: boolean;
+		sneaking: boolean;
+		riding: boolean;
+		sprinting: boolean;
+		action: boolean;
+		invisible: boolean;
+		tempted: boolean;
+		inlove: boolean;
+		saddled: boolean;
+		powered: boolean;
+		ignited: boolean;
+		baby: boolean;
+		converting: boolean;
+		critical: boolean;
+		can_show_nametag: boolean;
+		always_show_nametag: boolean;
+		no_ai: boolean;
+		silent: boolean;
+		wallclimbing: boolean;
+		can_climb: boolean;
+		swimmer: boolean;
+		can_fly: boolean;
+		walker: boolean;
+		resting: boolean;
+		sitting: boolean;
+		angry: boolean;
+		interested: boolean;
+		charged: boolean;
+		tamed: boolean;
+		orphaned: boolean;
+		leashed: boolean;
+		sheared: boolean;
+		gliding: boolean;
+		elder: boolean;
+		moving: boolean;
+		breathing: boolean;
+		chested: boolean;
+		stackable: boolean;
+		showbase: boolean;
+		rearing: boolean;
+		vibrating: boolean;
+		idling: boolean;
+		evoker_spell: boolean;
+		charge_attack: boolean;
+		wasd_controlled: boolean;
+		can_power_jump: boolean;
+		linger: boolean;
+		has_collision: boolean;
+		affected_by_gravity: boolean;
+		fire_immune: boolean;
+		dancing: boolean;
+		enchanted: boolean;
+		show_trident_rope: boolean;
+		container_private: boolean;
+		transforming: boolean;
+		spin_attack: boolean;
+		swimming: boolean;
+		bribed: boolean;
+		pregnant: boolean;
+		laying_egg: boolean;
+		rider_can_pick: boolean;
+		transition_sitting: boolean;
+		eating: boolean;
+		laying_down: boolean;
+		/** Versions: 1.19.50 – 1.26.70 */
+		can_dash?: boolean | undefined;
+	};
+	export type MetadataFlags2 = {
+		_value: bigint;
+		sneezing: boolean;
+		trusting: boolean;
+		rolling: boolean;
+		scared: boolean;
+		in_scaffolding: boolean;
+		over_scaffolding: boolean;
+		fall_through_scaffolding: boolean;
+		blocking: boolean;
+		transition_blocking: boolean;
+		blocked_using_shield: boolean;
+		blocked_using_damaged_shield: boolean;
+		sleeping: boolean;
+		wants_to_wake: boolean;
+		trade_interest: boolean;
+		door_breaker: boolean;
+		breaking_obstruction: boolean;
+		door_opener: boolean;
+		illager_captain: boolean;
+		stunned: boolean;
+		roaring: boolean;
+		delayed_attacking: boolean;
+		avoiding_mobs: boolean;
+		avoiding_block: boolean;
+		facing_target_to_range_attack: boolean;
+		hidden_when_invisible: boolean;
+		is_in_ui: boolean;
+		stalking: boolean;
+		emoting: boolean;
+		celebrating: boolean;
+		admiring: boolean;
+		celebrating_special: boolean;
+		/** Versions: 1.17.0 – 1.26.70 */
+		unknown95?: boolean | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		ram_attack?: boolean | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		playing_dead?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		in_ascendable_block?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		over_descendable_block?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		croaking?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		eat_mob?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		jump_goal_jump?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		emerging?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		sniffing?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		digging?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		sonic_boom?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		has_dash_cooldown?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		push_towards_closest_space?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		scenting?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		rising?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		feeling_happy?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		searching?: boolean | undefined;
+		/** Versions: 1.20.10 – 1.26.70 */
+		crawling?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_1?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_2?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_3?: boolean | undefined;
+		/** Versions: 1.20.80 – 1.26.70 */
+		body_rotation_blocked?: boolean | undefined;
+		/** Versions: 1.21.60 – 1.26.70 */
+		render_when_invisible?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		body_rotation_axis_aligned?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		collidable?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		wasd_air_controlled?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		does_server_auth_only_dismount?: boolean | undefined;
+		/** Versions: 1.21.90 – 1.26.70 */
+		body_rotation_always_follows_head?: boolean | undefined;
+		/** Versions: 1.21.111 – 1.26.70 */
+		can_use_vertical_movement_action?: boolean | undefined;
+		/** Versions: 1.21.130 – 1.26.70 */
+		rotation_locked_to_vehicle?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		uses_legacy_friction?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		uses_uniform_air_drag?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		nameplate_depth_tested?: boolean | undefined;
+		/** Versions: 1.26.40 – 1.26.70 */
+		not_pickable_from_inside?: boolean | undefined;
+	};
 	export type Link = {
 		ridden_entity_id: bigint;
 		rider_entity_id: bigint;
@@ -1222,7 +1395,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_animate = {
 		action_id: "none" | "swing_arm" | "unknown" | "wake_up" | "critical_hit" | "magic_critical_hit" | "row_right" | "row_left" | number;
 		runtime_entity_id: bigint;
-		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111 */
+		/** Versions: 1.16.201 – 1.21.111 */
 		boat_rowing_time?: number | undefined;
 		/** Versions: 1.21.120 – 1.26.70 */
 		data?: number | undefined;
@@ -2202,7 +2375,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		move_vector: vec2f;
 		head_yaw: number;
 		input_data?: InputFlag | InputData[] | undefined;
-		input_mode: "mouse" | "touch" | "game_pad" | "motion_controller" | number | "unknown" | "game_pad_and_mouse";
+		input_mode: "unknown" | "mouse" | "touch" | "game_pad" | "motion_controller" | number | "game_pad_and_mouse";
 		play_mode: "normal" | "teaser" | "screen" | "viewer" | "reality" | "placement" | "living_room" | "exit_level" | "exit_level_living_room" | "num_modes" | number;
 		/** Versions: 1.16.201 – 1.21.30 */
 		gaze_direction?: vec3f | undefined;
@@ -2534,282 +2707,6 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_filter_text_packet = {
 		text: string;
 		from_server: boolean;
-	};
-	/**
-	 * Versions: 1.16.210 – 1.26.70
-	 */
-	export type MetadataFlags1 = {
-		/** Versions: 1.16.210 – 1.26.70 */
-		_value: bigint;
-		/** Versions: 1.16.210 – 1.26.70 */
-		onfire: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sneaking: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		riding: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sprinting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		action: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		invisible: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		tempted: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		inlove: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		saddled: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		powered: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		ignited: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		baby: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		converting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		critical: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_show_nametag: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		always_show_nametag: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		no_ai: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		silent: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wallclimbing: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_climb: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		swimmer: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_fly: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		walker: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		resting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sitting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		angry: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		interested: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		charged: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		tamed: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		orphaned: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		leashed: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sheared: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		gliding: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		elder: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		moving: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		breathing: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		chested: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stackable: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		showbase: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rearing: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		vibrating: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		idling: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		evoker_spell: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		charge_attack: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wasd_controlled: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_power_jump: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		linger: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		has_collision: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		affected_by_gravity: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		fire_immune: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		dancing: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		enchanted: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		show_trident_rope: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		container_private: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transforming: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		spin_attack: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		swimming: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		bribed: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		pregnant: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		laying_egg: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rider_can_pick: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_sitting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		eating: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		laying_down: boolean;
-		/** Versions: 1.19.50 – 1.26.70 */
-		can_dash?: boolean | undefined;
-	};
-	/**
-	 * Versions: 1.16.210 – 1.26.70
-	 */
-	export type MetadataFlags2 = {
-		/** Versions: 1.16.210 – 1.26.70 */
-		_value: bigint;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sneezing: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		trusting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rolling: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		scared: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		in_scaffolding: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		over_scaffolding: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		fall_through_scaffolding: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocking: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_blocking: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocked_using_shield: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocked_using_damaged_shield: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sleeping: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wants_to_wake: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		trade_interest: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		door_breaker: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		breaking_obstruction: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		door_opener: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		illager_captain: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stunned: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		roaring: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		delayed_attacking: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		avoiding_mobs: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		avoiding_block: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		facing_target_to_range_attack: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		hidden_when_invisible: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		is_in_ui: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stalking: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		emoting: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		celebrating: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		admiring: boolean;
-		/** Versions: 1.16.210 – 1.26.70 */
-		celebrating_special: boolean;
-		/** Versions: 1.17.0 – 1.26.70 */
-		unknown95?: boolean | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		ram_attack?: boolean | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		playing_dead?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		in_ascendable_block?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		over_descendable_block?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		croaking?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		eat_mob?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		jump_goal_jump?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		emerging?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		sniffing?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		digging?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		sonic_boom?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		has_dash_cooldown?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		push_towards_closest_space?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		scenting?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		rising?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		feeling_happy?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		searching?: boolean | undefined;
-		/** Versions: 1.20.10 – 1.26.70 */
-		crawling?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_1?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_2?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_3?: boolean | undefined;
-		/** Versions: 1.20.80 – 1.26.70 */
-		body_rotation_blocked?: boolean | undefined;
-		/** Versions: 1.21.60 – 1.26.70 */
-		render_when_invisible?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		body_rotation_axis_aligned?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		collidable?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		wasd_air_controlled?: boolean | undefined;
-		/** Versions: 1.21.80 – 1.26.70 */
-		does_server_auth_only_dismount?: boolean | undefined;
-		/** Versions: 1.21.90 – 1.26.70 */
-		body_rotation_always_follows_head?: boolean | undefined;
-		/** Versions: 1.21.111 – 1.26.70 */
-		can_use_vertical_movement_action?: boolean | undefined;
-		/** Versions: 1.21.130 – 1.26.70 */
-		rotation_locked_to_vehicle?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		uses_legacy_friction?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		uses_uniform_air_drag?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		nameplate_depth_tested?: boolean | undefined;
-		/** Versions: 1.26.40 – 1.26.70 */
-		not_pickable_from_inside?: boolean | undefined;
 	};
 	/**
 	 * Versions: 1.16.210 – 1.26.70
@@ -6990,11 +6887,184 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		z: number;
 	};
 	export type MetadataDictionary = {
-		key: "index" | "health" | "variant" | "color" | "nametag" | "owner_eid" | "target_eid" | "air" | "potion_color" | "potion_ambient" | "jump_duration" | "hurt_time" | "hurt_direction" | "paddle_time_left" | "paddle_time_right" | "experience_value" | "minecart_display_block" | "minecart_display_offset" | "minecart_has_display" | "old_swell" | "swell_dir" | "charge_amount" | "enderman_held_runtime_id" | "entity_age" | "player_flags" | "player_index" | "player_bed_position" | "fireball_power_x" | "fireball_power_y" | "fireball_power_z" | "aux_power" | "fish_x" | "fish_z" | "fish_angle" | "potion_aux_value" | "lead_holder_eid" | "scale" | "interactive_tag" | "npc_skin_id" | "url_tag" | "max_airdata_max_air" | "mark_variant" | "container_type" | "container_base_size" | "container_extra_slots_per_strength" | "block_target" | "wither_invulnerable_ticks" | "wither_target_1" | "wither_target_2" | "wither_target_3" | "aerial_attack" | "boundingbox_width" | "boundingbox_height" | "fuse_length" | "rider_seat_position" | "rider_rotation_locked" | "rider_max_rotation" | "rider_min_rotation" | "area_effect_cloud_radius" | "area_effect_cloud_waiting" | "area_effect_cloud_particle_id" | "shulker_peek_id" | "shulker_attach_face" | "shulker_attached" | "shulker_attach_pos" | "trading_player_eid" | "trading_career" | "has_command_block" | "command_block_command" | "command_block_last_output" | "command_block_track_output" | "controlling_rider_seat_number" | "strength" | "max_strength" | "spell_casting_color" | "limited_life" | "armor_stand_pose_index" | "ender_crystal_time_offset" | "always_show_nametag" | "color_2" | "name_author" | "score_tag" | "balloon_attached_entity" | "pufferfish_size" | "bubble_time" | "agent" | "sitting_amount" | "sitting_amount_previous" | "eating_counter" | "flags_extended" | "laying_amount" | "laying_amount_previous" | "duration" | "spawn_time" | "change_rate" | "change_on_pickup" | "pickup_count" | "interact_text" | "trade_tier" | "max_trade_tier" | "trade_experience" | "skin_id" | "spawning_frames" | "command_block_tick_delay" | "command_block_execute_on_first_tick" | "ambient_sound_interval" | "ambient_sound_interval_range" | "ambient_sound_event_name" | "fall_damage_multiplier" | "name_raw_text" | "can_ride_target" | "low_tier_cured_discount" | "high_tier_cured_discount" | "nearby_cured_discount" | "nearby_cured_discount_timestamp" | "hitbox" | "is_buoyant" | "buoyancy_data" | number | "flags" | "horse_type" | "creeper_swell" | "creeper_swell_direction" | "wither_aerial_attack" | "rider_seat_rotation_offset" | "evoker_spell_casting_color" | "area_effect_cloud_duration" | "area_effect_cloud_spawn_time" | "area_effect_cloud_change_rate" | "area_effect_cloud_change_on_pickup" | "area_effect_cloud_pickup_count" | "goat_horn_count" | "freezing_effect_strength" | "base_runtime_id" | "define_properties" | "update_properties" | "movement_sound_distance_offset" | "heartbeat_interval_ticks" | "heartbeat_sound_event" | "player_last_death_position" | "player_last_death_dimension" | "player_has_died" | "collision_box" | "visible_mob_effects" | "filtered_name" | "bed_enter_position" | "seat_third_person_camera_radius" | "seat_camera_relax_distance_smoothing" | "aim_assist_priority_preset_id" | "aim_assist_priority_category_id" | "aim_assist_priority_actor_id" | "arrow_shooter_id" | "firework_direction" | "firework_shooter_id" | "reserved_139" | "nameplate_render_distance_max";
+		key: "flags" | "health" | "variant" | "color" | "nametag" | "owner_eid" | "target_eid" | "air" | "potion_color" | "potion_ambient" | "jump_duration" | "hurt_time" | "hurt_direction" | "paddle_time_left" | "paddle_time_right" | "experience_value" | "minecart_display_block" | "minecart_display_offset" | "minecart_has_display" | "old_swell" | "swell_dir" | "charge_amount" | "enderman_held_runtime_id" | "entity_age" | "player_flags" | "player_index" | "player_bed_position" | "fireball_power_x" | "fireball_power_y" | "fireball_power_z" | "aux_power" | "fish_x" | "fish_z" | "fish_angle" | "potion_aux_value" | "lead_holder_eid" | "scale" | "interactive_tag" | "npc_skin_id" | "url_tag" | "max_airdata_max_air" | "mark_variant" | "container_type" | "container_base_size" | "container_extra_slots_per_strength" | "block_target" | "wither_invulnerable_ticks" | "wither_target_1" | "wither_target_2" | "wither_target_3" | "aerial_attack" | "boundingbox_width" | "boundingbox_height" | "fuse_length" | "rider_seat_position" | "rider_rotation_locked" | "rider_max_rotation" | "rider_min_rotation" | "area_effect_cloud_radius" | "area_effect_cloud_waiting" | "area_effect_cloud_particle_id" | "shulker_peek_id" | "shulker_attach_face" | "shulker_attached" | "shulker_attach_pos" | "trading_player_eid" | "trading_career" | "has_command_block" | "command_block_command" | "command_block_last_output" | "command_block_track_output" | "controlling_rider_seat_number" | "strength" | "max_strength" | "spell_casting_color" | "limited_life" | "armor_stand_pose_index" | "ender_crystal_time_offset" | "always_show_nametag" | "color_2" | "name_author" | "score_tag" | "balloon_attached_entity" | "pufferfish_size" | "bubble_time" | "agent" | "sitting_amount" | "sitting_amount_previous" | "eating_counter" | "flags_extended" | "laying_amount" | "laying_amount_previous" | "duration" | "spawn_time" | "change_rate" | "change_on_pickup" | "pickup_count" | "interact_text" | "trade_tier" | "max_trade_tier" | "trade_experience" | "skin_id" | "spawning_frames" | "command_block_tick_delay" | "command_block_execute_on_first_tick" | "ambient_sound_interval" | "ambient_sound_interval_range" | "ambient_sound_event_name" | "fall_damage_multiplier" | "name_raw_text" | "can_ride_target" | "low_tier_cured_discount" | "high_tier_cured_discount" | "nearby_cured_discount" | "nearby_cured_discount_timestamp" | "hitbox" | "is_buoyant" | "buoyancy_data" | number | "horse_type" | "creeper_swell" | "creeper_swell_direction" | "wither_aerial_attack" | "rider_seat_rotation_offset" | "evoker_spell_casting_color" | "area_effect_cloud_duration" | "area_effect_cloud_spawn_time" | "area_effect_cloud_change_rate" | "area_effect_cloud_change_on_pickup" | "area_effect_cloud_pickup_count" | "goat_horn_count" | "freezing_effect_strength" | "base_runtime_id" | "define_properties" | "update_properties" | "movement_sound_distance_offset" | "heartbeat_interval_ticks" | "heartbeat_sound_event" | "player_last_death_position" | "player_last_death_dimension" | "player_has_died" | "collision_box" | "visible_mob_effects" | "filtered_name" | "bed_enter_position" | "seat_third_person_camera_radius" | "seat_camera_relax_distance_smoothing" | "aim_assist_priority_preset_id" | "aim_assist_priority_category_id" | "aim_assist_priority_actor_id" | "arrow_shooter_id" | "firework_direction" | "firework_shooter_id" | "reserved_139" | "nameplate_render_distance_max";
 		type: "byte" | "short" | "int" | "float" | "string" | "compound" | "vec3i" | "long" | "vec3f" | number;
-		value?: number | string | NBT | vec3i | bigint | number | vec3f | MetadataFlags1 | MetadataFlags2 | undefined;
+		value?: MetadataFlags1 | MetadataFlags2 | number | string | NBT | vec3i | bigint | number | vec3f | undefined;
 		legacy_type?: number | undefined;
 	}[];
+	export type MetadataFlags1 = {
+		_value?: bigint | undefined;
+		onfire?: boolean | undefined;
+		sneaking?: boolean | undefined;
+		riding?: boolean | undefined;
+		sprinting?: boolean | undefined;
+		action?: boolean | undefined;
+		invisible?: boolean | undefined;
+		tempted?: boolean | undefined;
+		inlove?: boolean | undefined;
+		saddled?: boolean | undefined;
+		powered?: boolean | undefined;
+		ignited?: boolean | undefined;
+		baby?: boolean | undefined;
+		converting?: boolean | undefined;
+		critical?: boolean | undefined;
+		can_show_nametag?: boolean | undefined;
+		always_show_nametag?: boolean | undefined;
+		no_ai?: boolean | undefined;
+		silent?: boolean | undefined;
+		wallclimbing?: boolean | undefined;
+		can_climb?: boolean | undefined;
+		swimmer?: boolean | undefined;
+		can_fly?: boolean | undefined;
+		walker?: boolean | undefined;
+		resting?: boolean | undefined;
+		sitting?: boolean | undefined;
+		angry?: boolean | undefined;
+		interested?: boolean | undefined;
+		charged?: boolean | undefined;
+		tamed?: boolean | undefined;
+		orphaned?: boolean | undefined;
+		leashed?: boolean | undefined;
+		sheared?: boolean | undefined;
+		gliding?: boolean | undefined;
+		elder?: boolean | undefined;
+		moving?: boolean | undefined;
+		breathing?: boolean | undefined;
+		chested?: boolean | undefined;
+		stackable?: boolean | undefined;
+		showbase?: boolean | undefined;
+		rearing?: boolean | undefined;
+		vibrating?: boolean | undefined;
+		idling?: boolean | undefined;
+		evoker_spell?: boolean | undefined;
+		charge_attack?: boolean | undefined;
+		wasd_controlled?: boolean | undefined;
+		can_power_jump?: boolean | undefined;
+		linger?: boolean | undefined;
+		has_collision?: boolean | undefined;
+		affected_by_gravity?: boolean | undefined;
+		fire_immune?: boolean | undefined;
+		dancing?: boolean | undefined;
+		enchanted?: boolean | undefined;
+		show_trident_rope?: boolean | undefined;
+		container_private?: boolean | undefined;
+		transforming?: boolean | undefined;
+		spin_attack?: boolean | undefined;
+		swimming?: boolean | undefined;
+		bribed?: boolean | undefined;
+		pregnant?: boolean | undefined;
+		laying_egg?: boolean | undefined;
+		rider_can_pick?: boolean | undefined;
+		transition_sitting?: boolean | undefined;
+		eating?: boolean | undefined;
+		laying_down?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		can_dash?: boolean | undefined;
+	};
+	export type MetadataFlags2 = {
+		_value?: bigint | undefined;
+		sneezing?: boolean | undefined;
+		trusting?: boolean | undefined;
+		rolling?: boolean | undefined;
+		scared?: boolean | undefined;
+		in_scaffolding?: boolean | undefined;
+		over_scaffolding?: boolean | undefined;
+		fall_through_scaffolding?: boolean | undefined;
+		blocking?: boolean | undefined;
+		transition_blocking?: boolean | undefined;
+		blocked_using_shield?: boolean | undefined;
+		blocked_using_damaged_shield?: boolean | undefined;
+		sleeping?: boolean | undefined;
+		wants_to_wake?: boolean | undefined;
+		trade_interest?: boolean | undefined;
+		door_breaker?: boolean | undefined;
+		breaking_obstruction?: boolean | undefined;
+		door_opener?: boolean | undefined;
+		illager_captain?: boolean | undefined;
+		stunned?: boolean | undefined;
+		roaring?: boolean | undefined;
+		delayed_attacking?: boolean | undefined;
+		avoiding_mobs?: boolean | undefined;
+		avoiding_block?: boolean | undefined;
+		facing_target_to_range_attack?: boolean | undefined;
+		hidden_when_invisible?: boolean | undefined;
+		is_in_ui?: boolean | undefined;
+		stalking?: boolean | undefined;
+		emoting?: boolean | undefined;
+		celebrating?: boolean | undefined;
+		admiring?: boolean | undefined;
+		celebrating_special?: boolean | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		unknown95?: boolean | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		ram_attack?: boolean | undefined;
+		/** Versions: 1.17.0 – 1.26.70 */
+		playing_dead?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		in_ascendable_block?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		over_descendable_block?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		croaking?: boolean | undefined;
+		/** Versions: 1.18.11 – 1.26.70 */
+		eat_mob?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		jump_goal_jump?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		emerging?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		sniffing?: boolean | undefined;
+		/** Versions: 1.18.30 – 1.26.70 */
+		digging?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		sonic_boom?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		has_dash_cooldown?: boolean | undefined;
+		/** Versions: 1.19.50 – 1.26.70 */
+		push_towards_closest_space?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		scenting?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		rising?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		feeling_happy?: boolean | undefined;
+		/** Versions: 1.19.70 – 1.26.70 */
+		searching?: boolean | undefined;
+		/** Versions: 1.20.10 – 1.26.70 */
+		crawling?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_1?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_2?: boolean | undefined;
+		/** Versions: 1.20.40 – 1.26.70 */
+		timer_flag_3?: boolean | undefined;
+		/** Versions: 1.20.80 – 1.26.70 */
+		body_rotation_blocked?: boolean | undefined;
+		/** Versions: 1.21.60 – 1.26.70 */
+		render_when_invisible?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		body_rotation_axis_aligned?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		collidable?: boolean | undefined;
+		/** Versions: 1.21.70 – 1.26.70 */
+		wasd_air_controlled?: boolean | undefined;
+		/** Versions: 1.21.80 – 1.26.70 */
+		does_server_auth_only_dismount?: boolean | undefined;
+		/** Versions: 1.21.90 – 1.26.70 */
+		body_rotation_always_follows_head?: boolean | undefined;
+		/** Versions: 1.21.111 – 1.26.70 */
+		can_use_vertical_movement_action?: boolean | undefined;
+		/** Versions: 1.21.130 – 1.26.70 */
+		rotation_locked_to_vehicle?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		uses_legacy_friction?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		uses_uniform_air_drag?: boolean | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		nameplate_depth_tested?: boolean | undefined;
+		/** Versions: 1.26.40 – 1.26.70 */
+		not_pickable_from_inside?: boolean | undefined;
+	};
 	export type Link = {
 		ridden_entity_id: bigint | number;
 		rider_entity_id: bigint | number;
@@ -8065,7 +8135,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_animate = {
 		action_id: "none" | "swing_arm" | "unknown" | "wake_up" | "critical_hit" | "magic_critical_hit" | "row_right" | "row_left" | number;
 		runtime_entity_id: bigint | number;
-		/** Versions: 1.16.201 – 1.17.30, 1.18.0 – 1.21.111 */
+		/** Versions: 1.16.201 – 1.21.111 */
 		boat_rowing_time?: number | undefined;
 		/** Versions: 1.21.120 – 1.26.70 */
 		data?: number | undefined;
@@ -9045,7 +9115,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		move_vector: vec2f;
 		head_yaw: number;
 		input_data?: InputFlag | InputData[] | undefined;
-		input_mode: "mouse" | "touch" | "game_pad" | "motion_controller" | number | "unknown" | "game_pad_and_mouse";
+		input_mode: "unknown" | "mouse" | "touch" | "game_pad" | "motion_controller" | number | "game_pad_and_mouse";
 		play_mode: "normal" | "teaser" | "screen" | "viewer" | "reality" | "placement" | "living_room" | "exit_level" | "exit_level_living_room" | "num_modes" | number;
 		/** Versions: 1.16.201 – 1.21.30 */
 		gaze_direction?: vec3f | undefined;
@@ -9377,282 +9447,6 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_filter_text_packet = {
 		text: string;
 		from_server: boolean;
-	};
-	/**
-	 * Versions: 1.16.210 – 1.26.70
-	 */
-	export type MetadataFlags1 = {
-		/** Versions: 1.16.210 – 1.26.70 */
-		_value?: bigint | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		onfire?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sneaking?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		riding?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sprinting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		action?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		invisible?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		tempted?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		inlove?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		saddled?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		powered?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		ignited?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		baby?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		converting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		critical?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_show_nametag?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		always_show_nametag?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		no_ai?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		silent?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wallclimbing?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_climb?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		swimmer?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_fly?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		walker?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		resting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sitting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		angry?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		interested?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		charged?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		tamed?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		orphaned?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		leashed?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sheared?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		gliding?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		elder?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		moving?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		breathing?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		chested?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stackable?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		showbase?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rearing?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		vibrating?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		idling?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		evoker_spell?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		charge_attack?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wasd_controlled?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		can_power_jump?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		linger?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		has_collision?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		affected_by_gravity?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		fire_immune?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		dancing?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		enchanted?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		show_trident_rope?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		container_private?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transforming?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		spin_attack?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		swimming?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		bribed?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		pregnant?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		laying_egg?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rider_can_pick?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_sitting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		eating?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		laying_down?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		can_dash?: boolean | undefined;
-	};
-	/**
-	 * Versions: 1.16.210 – 1.26.70
-	 */
-	export type MetadataFlags2 = {
-		/** Versions: 1.16.210 – 1.26.70 */
-		_value?: bigint | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sneezing?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		trusting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		rolling?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		scared?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		in_scaffolding?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		over_scaffolding?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		fall_through_scaffolding?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocking?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		transition_blocking?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocked_using_shield?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		blocked_using_damaged_shield?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		sleeping?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		wants_to_wake?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		trade_interest?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		door_breaker?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		breaking_obstruction?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		door_opener?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		illager_captain?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stunned?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		roaring?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		delayed_attacking?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		avoiding_mobs?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		avoiding_block?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		facing_target_to_range_attack?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		hidden_when_invisible?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		is_in_ui?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		stalking?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		emoting?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		celebrating?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		admiring?: boolean | undefined;
-		/** Versions: 1.16.210 – 1.26.70 */
-		celebrating_special?: boolean | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		unknown95?: boolean | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		ram_attack?: boolean | undefined;
-		/** Versions: 1.17.0 – 1.26.70 */
-		playing_dead?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		in_ascendable_block?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		over_descendable_block?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		croaking?: boolean | undefined;
-		/** Versions: 1.18.11 – 1.26.70 */
-		eat_mob?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		jump_goal_jump?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		emerging?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		sniffing?: boolean | undefined;
-		/** Versions: 1.18.30 – 1.26.70 */
-		digging?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		sonic_boom?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		has_dash_cooldown?: boolean | undefined;
-		/** Versions: 1.19.50 – 1.26.70 */
-		push_towards_closest_space?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		scenting?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		rising?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		feeling_happy?: boolean | undefined;
-		/** Versions: 1.19.70 – 1.26.70 */
-		searching?: boolean | undefined;
-		/** Versions: 1.20.10 – 1.26.70 */
-		crawling?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_1?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_2?: boolean | undefined;
-		/** Versions: 1.20.40 – 1.26.70 */
-		timer_flag_3?: boolean | undefined;
-		/** Versions: 1.20.80 – 1.26.70 */
-		body_rotation_blocked?: boolean | undefined;
-		/** Versions: 1.21.60 – 1.26.70 */
-		render_when_invisible?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		body_rotation_axis_aligned?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		collidable?: boolean | undefined;
-		/** Versions: 1.21.70 – 1.26.70 */
-		wasd_air_controlled?: boolean | undefined;
-		/** Versions: 1.21.80 – 1.26.70 */
-		does_server_auth_only_dismount?: boolean | undefined;
-		/** Versions: 1.21.90 – 1.26.70 */
-		body_rotation_always_follows_head?: boolean | undefined;
-		/** Versions: 1.21.111 – 1.26.70 */
-		can_use_vertical_movement_action?: boolean | undefined;
-		/** Versions: 1.21.130 – 1.26.70 */
-		rotation_locked_to_vehicle?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		uses_legacy_friction?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		uses_uniform_air_drag?: boolean | undefined;
-		/** Versions: 1.26.20 – 1.26.70 */
-		nameplate_depth_tested?: boolean | undefined;
-		/** Versions: 1.26.40 – 1.26.70 */
-		not_pickable_from_inside?: boolean | undefined;
 	};
 	/**
 	 * Versions: 1.16.210 – 1.26.70
