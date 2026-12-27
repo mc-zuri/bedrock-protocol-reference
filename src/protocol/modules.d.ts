@@ -19,6 +19,7 @@ declare module 'prismarine-registry' {
 
   /** What the server has: minecraft-data with the ids of start_game and item_registry. */
   export interface Registry {
+    version: Record<'>=' | '<', (version: string) => boolean>
     items: Record<number, { name: string }>
     itemsByName: Record<string, { id: number, displayName?: string, stackSize?: number, maxDurability?: number }>
     /** `states` are the runtime ids of its states, in their order: numbers, or hashes when the server says so. */

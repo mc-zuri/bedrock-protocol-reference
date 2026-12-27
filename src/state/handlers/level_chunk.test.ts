@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { runtimeIdAt } from '../world.ts'
+import { createGlobals } from '../state.ts'
+import { createWorld, runtimeIdAt } from '../world.ts'
 import { BIOMES, BORDER } from '../../../test/support/chunk-bytes.ts'
 import { after, emptyWorld, id } from '../../../test/support/world.ts'
 
@@ -18,6 +19,12 @@ test('or up to the highest one: over it is only air', () => {
   assert.deepEqual(state.wanted[0]?.sections, [-4, -3, -2, -1])
   assert.equal(runtimeIdAt(state, { x: 0, y: 0, z: 0 }), id('air'))
   assert.equal(runtimeIdAt(state, { x: 0, y: -1, z: 0 }), undefined)
+})
+
+test('highest_subchunk_count is an index from 1.19.20 to 1.26.20, else a count', () => {
+  const highest = (version: string, value: number) =>
+    after('level_chunk', { ...column, sub_chunk_count: -2, highest_subchunk_count: value }, createWorld(createGlobals(version).registry)).wanted[0]?.sections.at(-1)
+  assert.deepEqual([highest('1.18.30', 5), highest('1.19.20', 4), highest('1.26.20', 4), highest('1.26.30', 5)], [0, 0, 0, 0])
 })
 
 test('the nether has 8 sections, from 0', () => {
