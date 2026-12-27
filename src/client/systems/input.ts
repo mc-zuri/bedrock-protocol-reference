@@ -9,6 +9,7 @@ import { movePlayer } from '../../protocol/codecs/move_player.ts'
 import { playerAuthInput, type AuthInputPhysics } from '../../protocol/codecs/player_auth_input.ts'
 import type { LatchedInput } from '../../state/input.ts'
 import type { Digging, ReportedMove } from '../../state/player.ts'
+import { remember } from '../../state/player.ts'
 
 /** What comes after each stage of digging: from 'go on' the one who digs ends it. */
 const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', next: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go' }
@@ -54,6 +55,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   const stage = digging && NEXT[digging.stage]
   player.digging = stage && { ...digging, stage }
   player.wasOnGround = player.onGround
+  remember(player)
   player.tick++
   player.moves = input.held.forward || input.held.back || input.held.left || input.held.right
   player.teleported = false

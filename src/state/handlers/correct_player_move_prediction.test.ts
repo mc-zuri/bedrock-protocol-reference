@@ -14,3 +14,15 @@ test('the player is where the server says, updating velocity, ground state, and 
   const vehicleNum = after('correct_player_move_prediction', { prediction_type: 1, position: POSITION, tick: 25n }, { player: { tick: 20n } }).player
   assert.deepEqual([vehicleNum.position, vehicleNum.tick], [{ x: 0, y: 0, z: 0 }, 25n])
 })
+
+test('a correction that says what the client had after that tick changes nothing', () => {
+  const had = { position: POSITION, velocity: { x: 0, y: -0.0784, z: 0 }, onGround: true }
+  const said = { position: POSITION, delta: { x: 0, y: -0.0784000015258789, z: 0 }, on_ground: true, tick: 8n }
+  const corrected = (more: object) => {
+    const { position, sync } = after('correct_player_move_prediction', { ...said, ...more }, { player: { tick: 10n, position: { x: 9, y: 9, z: 9 }, past: new Map([[8n, had]]) } }).player
+    return [position.x === POSITION.x, sync !== undefined]
+  }
+  assert.deepEqual(corrected({}), [false, false])
+  assert.deepEqual(corrected({ tick: undefined }), [true, false], 'of no tick')
+  for (const other of [{ on_ground: false }, { position: { ...POSITION, x: 1.01 } }, { delta: { x: 0, y: 0, z: 0 } }, { tick: 7n }]) assert.equal(corrected(other)[1], true, Object.keys(other)[0])
+})

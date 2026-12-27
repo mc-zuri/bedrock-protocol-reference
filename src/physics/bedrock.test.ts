@@ -5,7 +5,8 @@ import { Client } from '../client/client.ts'
 import { ManualClock } from '../client/clock.ts'
 import { ControlKey, createInput, latchInput, setKey } from '../state/input.ts'
 import { columnAt, setBlock } from '../state/world.ts'
-import { stateOf } from '../../test/support/fake.ts'
+import { entityOf, stateOf } from '../../test/support/fake.ts'
+import type { Entity } from '../state/state.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
 
 test('BedrockPhysicsEngine simulates standing, gravity, walking, start_game, respawn, and reset', async () => {
@@ -111,4 +112,24 @@ test('on the way to another dimension the player stands where it is put, and fal
   client.step()
   client.step()
   assert.ok(last().delta.y < 0)
+})
+
+test('before the server tells of the boost, a glide is pushed while the rocket is on the player', () => {
+  const boosts = (version: string, steps: Array<(rocket: Entity, entities: Map<bigint, Entity>) => void>) => {
+    const state = stateOf({ player: { uniqueId: 7n } }, version), engine = new BedrockPhysicsEngine(), rocket = entityOf('fireworks_rocket', 2n)
+    rocket.metadata.set('minecart_has_display', 7n)
+    let pushed = false
+    // a player that does not glide loses the boost within the tick
+    Object.defineProperty((engine as unknown as { body: object }).body, 'fireworkRocketDuration', { get: () => 0, set: (ticks: number) => { pushed ||= ticks === -1 } })
+    return steps.map(change => {
+      pushed = false
+      change(rocket, state.entities)
+      engine.step(state, latchInput(createInput()))
+      return pushed
+    })
+  }
+  const life: Parameters<typeof boosts>[1] = [() => {}, (rocket, entities) => { entities.set(2n, rocket) }, rocket => { rocket.burst = true }, (_, entities) => { entities.delete(2n) }, () => {}]
+  assert.deepEqual(boosts('1.19.80', life), [false, true, false, false, false])
+  assert.deepEqual(boosts('1.20.80', life), [false, true, true, true, false])
+  assert.deepEqual(boosts('1.26.70', life), [false, false, false, false, false])
 })

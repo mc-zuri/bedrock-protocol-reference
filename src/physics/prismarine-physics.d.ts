@@ -98,6 +98,8 @@ export interface EngineBody {
   itemUseStarted?: boolean
   /** Used in this tick, in the air. */
   fireworkUsed?: boolean
+  /** The ticks a glide is boosted for, -1 for as long as it is set. */
+  fireworkRocketDuration?: number
   /** The level of Riptide on a trident that is let go in this tick, in water. */
   riptideLaunch?: number
   isInWater?: boolean
