@@ -246,8 +246,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       if (vehicle.predicted) entities.release(vehicle)
       else entities.follow(vehicle, vehicle.controlling)
       physics.dismount(this.body, this.world!, byRider)
+      if (this.low) this.body.pos.y -= 0.001
       const { x, y, z } = this.body.pos
-      if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(this.low ? y - 0.001 : y) + f(physics.eyeHeight)), z: f(z) } }
+      if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(y) + f(physics.eyeHeight)), z: f(z) } }
     }
     const next = player.riding && entities.vehicleOf(player.riding)
     if (next) {
