@@ -8,5 +8,8 @@ export const openInventory = (state: { readonly player: { readonly entityId: big
 /** The client points at an entity before it clicks it. */
 export const lookAtEntity = (entityId: bigint): PacketsOut['interact'] => ({ action_id: 'mouse_over_entity', ...target(entityId), has_position: true, position: { x: 0, y: 0, z: 0 } })
 
+/** It points at no entity any more. */
+export const lookAway = (): PacketsOut['interact'] => ({ action_id: 'mouse_over_entity', ...target(0n), has_position: false, position: { x: 0, y: 0, z: 0 } })
+
 /** The player gets off, and stands at `position`: its eyes. */
 export const leaveVehicle = (entityId: bigint, position: Vec3): PacketsOut['interact'] => ({ action_id: 'leave_vehicle', ...target(entityId), has_position: true, position })

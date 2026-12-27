@@ -21,6 +21,10 @@ export interface VersionInfo {
   loadingScreen: boolean
   /** From 1.21.70 the client clears camera aim assist at spawn. */
   aimAssist: boolean
+  /** From 1.26.60 the client says when it puts down what is on the cursor. */
+  cursorDrag: boolean
+  /** From 1.26.60 the client says which recipe of the stonecutter it has chosen. */
+  choosesStone: boolean
   /** The input flags that player_auth_input supports in this version, in the order of their bits. */
   inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
@@ -94,6 +98,8 @@ export function versionInfo (version: string): VersionInfo {
     inputForm: types['InputData'] ? 'list' : 'flags',
     digsInInput: findField(types['packet_player_auth_input'], 'block_action') !== undefined,
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
+    cursorDrag: types['packet_serverbound_cursor_item_drag'] !== undefined,
+    choosesStone: types['packet_serverbound_stonecutter_set_recipe'] !== undefined,
     aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,
     smallIds: !Array.isArray(transactions),

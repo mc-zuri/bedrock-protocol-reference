@@ -9,6 +9,12 @@ const OLD_DYES: Record<string, number> = { ink_sac: 0, cocoa_beans: 3, lapis_laz
 /** The dyes of 1.16 that are not the item they were: by metadata. */
 const NEW_DYES: Record<number, number> = { 16: 0, 17: 3, 18: 4, 19: 15 }
 
+/** The patterns that the loom shows when no banner pattern item is in it, in the order of their buttons. */
+export const LOOM_PATTERNS: readonly BannerPattern[] = [
+  'bo', 'mc', 'cr', 'ld', 'rud', 'lud', 'rd', 'gra', 'gru', 'hh', 'hhb', 'vh', 'vhr', 'mr', 'ss', 'bl', 'br', 'tl', 'tr', 'sc', 'bs', 'cs',
+  'dls', 'drs', 'ls', 'ms', 'rs', 'ts', 'bt', 'tt', 'bts', 'tts'
+]
+
 /** Adds a pattern to the banner. `pattern` is its code, such as "bo" for a border. */
 export const applyPattern: Build<To & { pattern: BannerPattern }> = (draft, { pattern, to }) => {
   const { name, metadata, nbt } = draft.need(LOOM.input)

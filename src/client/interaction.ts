@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { add, directionOf, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
-import { lookAtEntity } from '../protocol/codecs/interact.ts'
+import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity, releaseItem } from '../protocol/codecs/inventory_transaction.ts'
 import type { Item } from '../protocol/items.ts'
 import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
@@ -11,6 +11,7 @@ import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import { sameItem } from '../state/draft.ts'
 import { inHand, startUse } from '../state/using.ts'
 
 /** The ticks after which a trident is ready to be thrown. */
@@ -20,6 +21,9 @@ export class Interaction {
   private readonly client: Client
   /** What the server has been told of the hand. */
   private held: { slot: HotbarSlot, item: Item | undefined } = { slot: 0, item: undefined }
+
+  /** The last tick in which the server had yet to answer a click. */
+  private told: bigint | undefined
 
   constructor (client: Client) { this.client = client }
 
@@ -82,9 +86,17 @@ export class Interaction {
 
   /** Internal: says what is in the hand when it has changed: another slot, or another item in it. */
   hold (): void {
-    const { client, client: { state }, held } = this, { selected: slot } = state.player, item = inHand(state)
+    const { client, client: { state }, held } = this, { selected: slot, tick } = state.player, item = inHand(state)
+    // the server has to say first what a click on a screen has done
+    if (client.stacks.isOpen({ container: 'hotbar', slot })) { this.told = tick; return }
+    // and until 1.19.0 the client says it an input later
+    if (this.told === undefined || state.globals.version.protocol >= 534) this.told = undefined
+    else if (tick <= this.told + 1n) return
     if (slot === held.slot && isDeepStrictEqual(item, held.item)) return
+    const { item: before } = held
     this.held = { slot, item }
+    // a stack that only grows or shrinks does not change what the player points at
+    if (!(item && before && sameItem(item, before))) client.send('interact', lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }

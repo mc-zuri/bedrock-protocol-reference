@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { settled, TimeoutError } from './clock.ts'
 import { RequestError } from './stack-requests.ts'
-import { CURSOR, own } from '../state/inventory.ts'
+import { Draft } from '../state/draft.ts'
+import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { joined } from '../../test/support/fake.ts'
 
 const sourceOf = (action: object | undefined): unknown => action && 'source' in action && typeof action.source === 'object' && action.source && 'stack_id' in action.source ? action.source.stack_id : undefined
@@ -68,4 +69,35 @@ test('all that waits ends when the connection does', async () => {
     await request
     await assert.rejects(client.stacks.act('move', { from: own(0), to: CURSOR }), message)
   }
+})
+
+test('predict does it at once, in one packet, and each one sees the one before it', () => {
+  const { connection, client } = joined(), { inventory } = client.state
+  const move = (from: Place, to: Place, count?: number) => () => new Draft(client.state).move(from, to, count)
+  client.stacks.predict(move(own(0), CURSOR), () => new Draft(client.state), move(CURSOR, own(1), 4))
+  assert.deepEqual(connection.names(), ['item_stack_request'])
+  assert.deepEqual(connection.requests().map(r => [r.request_id, sourceOf(r.actions[0])]), [[-1, 7], [-3, -1]])
+  // an empty slot is called by the request that has emptied it
+  assert.deepEqual([inventory.at(own(0)), inventory.stackId(own(0)), inventory.at(CURSOR)?.count, inventory.stackId(own(5))], [undefined, -1, 6, 0])
+  assert.deepEqual([own(0), own(1), own(2)].map(place => client.stacks.isOpen(place)), [true, true, false])
+  connection.answer(-1, [['hotbar', 0, 0, 0], ['cursor', 0, 10, 7]])
+  assert.deepEqual([inventory.stackId(own(0)), inventory.at(CURSOR)?.count, client.stacks.isOpen(own(0)), client.stacks.isOpen(CURSOR)], [0, 6, false, true])
+  connection.answer(-3, [['cursor', 0, 6, 7], ['hotbar', 1, 4, 9]])
+  assert.deepEqual([inventory.stackId(CURSOR), inventory.stackId(own(1)), client.stacks.isOpen(CURSOR)], [7, 9, false])
+})
+
+test('what the server refuses goes back, but for the slots that a later request has changed', () => {
+  const { connection, client } = joined(), { inventory } = client.state
+  client.stacks.predict(() => new Draft(client.state).move(own(0), own(1), 4))
+  client.stacks.predict(() => new Draft(client.state).move(own(1), own(2)))
+  connection.answer(-1, [], 49)
+  assert.deepEqual([own(0), own(1), own(2)].map(place => inventory.at(place)?.count), [10, undefined, 4])
+})
+
+test('when one of several can not be made, those before it are sent', () => {
+  const { connection, client } = joined()
+  assert.throws(() => client.stacks.predict(() => new Draft(client.state).move(own(0), CURSOR), () => new Draft(client.state).move(own(5), CURSOR)), /5 is empty|has nothing/)
+  assert.equal(connection.requests().length, 1)
+  assert.throws(() => client.stacks.predict(() => new Draft(client.state).move(own(5), CURSOR)))
+  assert.equal(connection.requests().length, 1)
 })

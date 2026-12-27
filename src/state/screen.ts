@@ -20,6 +20,10 @@ export type EnchantOption = MCProtocol.Bedrock.Read.Types.EnchantOption
 export interface ScreenState {
   /** The server allows requests only while there is one. */
   window?: Window | undefined
+  /** The recipe that is chosen in the stonecutter, an index of `stoneRecipes`. */
+  chosen?: number | undefined
+  /** What is typed in the name box of the anvil. */
+  typed?: string | undefined
   /** What the enchanting table offers. */
   enchantOptions: EnchantOption[]
   /** What the open villager offers: the recipes of update_trade's NBT. */

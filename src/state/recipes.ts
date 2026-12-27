@@ -36,7 +36,7 @@ export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
     const ingredients = (smithing ? [raw.template, raw.base ?? raw.input, raw.addition] : [raw.input]).flat(2).filter(i => i !== undefined)
     return [{
       id: raw.network_id,
-      name: shortName(raw.recipe_id ?? kind),
+      name: shortName(raw.recipe_id ?? raw.uuid ?? kind),
       kind,
       station: smithing ? 'smithing_table' : raw.block ?? '',
       ingredients: ingredients.map(i => items.readIngredient(i)).filter(i => !smithing || i.type !== 'empty'),
@@ -77,3 +77,7 @@ export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'nam
     default: return false
   }
 }
+
+/** What the stonecutter shows for an item: the recipes in the order in which the server lists them. */
+export const stoneRecipes = ({ globals: { recipes, itemTags } }: ClientState, item: Item | undefined): Recipe[] =>
+  item ? recipes.filter(({ station, ingredients: [first] }) => station === 'stonecutter' && matches(item, first, itemTags)) : []

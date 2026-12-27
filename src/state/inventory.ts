@@ -41,10 +41,15 @@ export const emptySlots = (at: (place: Place) => Item | undefined): Place[] => P
 export class InventoryState {
   /** By `slotKey`. */
   readonly slots: Map<string, Item>
+  /** The empty slots that a request without an answer has emptied, and its id. */
+  readonly emptied = new Map<string, number>()
 
   constructor (slots: Iterable<[string, Item]> = []) { this.slots = new Map(slots) }
 
   readonly at = (place: Place): Item | undefined => this.slots.get(slotKey(place))
+
+  /** What a request calls the stack in a slot. */
+  stackId (place: Place): number { return this.at(place)?.stackId ?? this.emptied.get(slotKey(place)) ?? 0 }
 
   setSlot (area: WindowArea, slot: number, item: Item | undefined): void { this.apply([[`${area} ${slot}`, item]]) }
 
