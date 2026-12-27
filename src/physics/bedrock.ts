@@ -26,6 +26,9 @@ function quantiseAngle (degrees: number): number {
 const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Globals): boolean =>
   inputFlags.has('client_predicted_vehicle') && (version['<']('1.21.130') || version['>=']('1.26.10'))
 
+/** Before that the vehicle is the client's own: it tells the server where it goes, and the input only where the rider is seen. */
+const ownsVehicles = ({ registry: { version } }: Globals): boolean => version['<']('1.20.61')
+
 /** The packets that put the player somewhere. */
 const PLACES: ReadonlySet<string> = new Set(['move_player', 'correct_player_move_prediction'])
 /** The flags that are not of what the player does. */
@@ -92,6 +95,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private startGame: unknown
   /** Before 1.21.30 who gets off is not told to be a thousandth above the floor. */
   private low = false
+  private owns = false
   /** Before 1.21.120 who gets on something stops in that tick, and not in the next. */
   private sitsStill = false
   /** The jump key has gone down, and gets the player off in the next tick. */
@@ -118,10 +122,12 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.state = state
     const { version } = state.globals.registry
     this.low = version['<']('1.21.30')
+    this.owns = ownsVehicles(state.globals)
     this.sitsStill = version['<']('1.21.120')
     const entities = this.entities = new Entities(state, {
       history: version['<']('1.26.60'),
-      steers: steersVehicles(state.globals),
+      steers: this.owns || steersVehicles(state.globals),
+      owns: this.owns,
       startsAhead: version['<']('1.21.130'),
       time: packet => this.time(packet),
       follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20') }),
@@ -211,6 +217,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const framed = this.frames.length > 0
     entities.step(ridden, letGo, framed ? this.frames.shift() : 1, framed)
     if (!getsOff) this.ride(player, false)
+    if (this.owns && this.body.vehicle?.predicted) entities.pull(this.body.vehicle, player.tick)
     // for who jumps off the aim assist is cleared only when the server answers within a tick
     if (jumpsOff) player.rideChanged = false
     if (this.jumped === 'told') player.rideChanged = true
@@ -230,7 +237,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       bedrockYaw: input.camera.yaw,
       bedrockPitch: input.camera.pitch
     })
-    const { vehicle } = this.body, view = vehicle && !vehicle.predicted ? entities.views.get(vehicle.entityId) : undefined
+    const { vehicle } = this.body, owned = this.owns && vehicle?.predicted === true, view = vehicle && (owned || !vehicle.predicted) ? entities.views.get(vehicle.entityId) : undefined
     if (view) {
       const { x, y, z } = seatOf(vehicle!, view, this.drawsFrames, physics.eyeHeight)
       this.body.pos.set(x, y, z)
@@ -238,7 +245,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.hadRocket = this.hasRocket
     entities.predict(player.tick, vehicle)
     if (this.body.bedrock?.flying !== undefined) state.player.abilities.flying = this.body.bedrock.flying
+    if (owned) vehicle.predicted = false
     const fields = physics.playerAuthInput(this.body)
+    if (owned) vehicle.predicted = true
     for (const { name, params } of this.early.splice(0)) session.handlePacket(name, params)
     state.player.position = fields.position
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
