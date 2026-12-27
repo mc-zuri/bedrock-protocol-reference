@@ -82,7 +82,7 @@ test('an entity is hit once for each press, and a dig that goes on is left alone
   client.input.attack(true)
   await clock.tick(3)
   const hits = connection.sent.flatMap(({ name, params }) => name === 'inventory_transaction' ? [(params as { transaction: { transaction_data: { action_type: string } } }).transaction.transaction_data.action_type] : [])
-  assert.deepEqual([hits, swings(), said()], [['attack'], ['attack'], []])
+  assert.deepEqual([hits, swings(), said()], [['attack'], ['attack', 'attack'], []])
   entities.clear()
   player.digging = { position: FAR, face: 1, stage: 'go on' }
   await clock.tick()

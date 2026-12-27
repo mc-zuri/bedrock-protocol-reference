@@ -1,9 +1,13 @@
 {
   "1.16.201.2/reduced_book_shift_one/book_shift_one.inventory.shulker_box_shulker_box_color_block_15_0_0": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
   "1.16.201.2/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks.",
+  "1.18.30.4/interactions/ia_instant_break_survival": "Whether the block is let go in the input that breaks it or in the next one is between the ticks: in one recording both happen.",
   "1.18.30.4/reduced_book_cursor/book_cursor.crafting_table.painting_cobblestone_recipe_id": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
   "1.18.30.4/reduced_book_shift_one/book_shift_one.inventory.banner_pattern_bricks": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
   "1.18.30.4/reduced_book_shift_stack/book_shift_stack.crafting_table.painting_cobblestone_recipe_id": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
   "1.20.80.5/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks.",
-  "1.21.93.1/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks."
+  "1.21.93.1/interactions/ia_instant_break_survival": "Whether the block is let go in the input that breaks it or in the next one is between the ticks: in one recording both happen.",
+  "1.21.93.1/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks.",
+  "1.26.60.5/interactions/ia_instant_break_survival": "Whether the block is let go in the input that breaks it or in the next one is between the ticks: in one recording both happen.",
+  "1.26.70.3/interactions/ia_instant_break_creative": "Whether the block is let go in the input that breaks it or in the next one is between the ticks: in one recording both happen."
 }

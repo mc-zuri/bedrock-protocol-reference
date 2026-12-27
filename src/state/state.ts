@@ -59,6 +59,10 @@ export interface Entity {
   attributes: Map<string, number>
   /** By key: "flags", "boundingbox_width". */
   metadata: Map<string, unknown>
+  /** From its position, where its metadata does not say how large it is. */
+  box?: readonly number[]
+  /** Another player: the tick in which it has come. */
+  since?: bigint
 }
 
 export interface RequestsState {

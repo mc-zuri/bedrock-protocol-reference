@@ -82,7 +82,8 @@ export function intoCell ({ player: { position: from }, input: { camera } }: Cli
   return into && { position, ...into }
 }
 
-function boxOf ({ type, metadata }: Entity): Boxes {
+function boxOf ({ type, metadata, box }: Entity): Boxes {
+  if (box) return [box.map((side, i) => side + (i < 3 ? -MARGIN : MARGIN))]
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
   // the position of a boat is above its floor
   const floor = BOAT.test(type) ? -0.375 : 0

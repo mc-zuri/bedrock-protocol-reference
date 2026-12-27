@@ -1,6 +1,7 @@
 // A request in the making.
 import { isDeepStrictEqual } from 'node:util'
 import type { Item, ItemLike } from '../protocol/items.ts'
+import { numberIn } from '../protocol/nbt.ts'
 import type { Action, Cause, Request, Response, SlotRef } from '../protocol/requests.ts'
 import { ItemStackResult } from '../protocol/results.ts'
 import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
@@ -65,6 +66,14 @@ export class Draft {
     const item = this.remove(from, count)
     this.change(to, { ...item, count: (this.at(to)?.count ?? 0) + count })
     this.actions.push({ type, count, source, destination })
+    return this
+  }
+
+  /** The tool in a hotbar slot breaks a block, and wears. */
+  mine (slot: number, tool: Item): this {
+    const place: Place = { container: 'hotbar', slot }, { stackId } = this.ref(place)
+    this.actions.push({ type: 'mine_block', hotbarSlot: slot, durability: numberIn(tool.nbt?.value['Damage'])!, stackId })
+    this.change(place, tool)
     return this
   }
 

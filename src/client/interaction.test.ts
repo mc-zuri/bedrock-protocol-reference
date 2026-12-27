@@ -354,3 +354,53 @@ test('the middle button asks for the item of the entity under the crosshair, or 
   client.interaction.pick()
   assert.deepEqual(asked(), [])
 })
+
+test('a hit: two swings around it, and where the crosshair is, both by version', async () => {
+  for (const [version, order, where] of [['1.21.42', ['animate', 'animate', 'inventory_transaction'], 0], ['1.21.130', ['animate', 'inventory_transaction', 'animate'], 0], ['1.26.70', ['animate', 'inventory_transaction', 'animate'], 1.95]] as const) {
+    const { connection, clock, client } = joined(version), { state } = client
+    const at = { x: 2.5, y: 101, z: 0.5 }
+    const hit = () => {
+      connection.sent.length = 0
+      client.interaction.attack(9n)
+      const [data] = connection.sent.flatMap(({ name, params }) => name === 'inventory_transaction' ? [(params as { transaction: { transaction_data: { click_pos: { x: number } } } }).transaction.transaction_data] : [])
+      return [connection.names(), Number(data?.click_pos.x.toFixed(2))]
+    }
+    state.entities.set(9n, entityOf('pig', 9n, { position: at, metadata: new Map([['boundingbox_width', 0.9], ['boundingbox_height', 0.9]]) }))
+    assert.deepEqual(hit(), [order, where && 2.5], `${version}, one that is not looked at`)
+    connection.emit('spawn')
+    client.interaction.lookAt(at)
+    await clock.tick(2)
+    assert.deepEqual(hit(), [order, where], version)
+  }
+})
+
+test('a player who has just come is looked at a tick later, a painting at once', async () => {
+  const { connection, clock, client } = joined(), { state } = client
+  connection.emit('spawn')
+  await clock.tick(2)
+  client.interaction.lookAt({ x: 2.5, y: 101.62, z: 0.5 })
+  await clock.tick()
+  /** What it looks at in the tick of a packet, or in the next one. */
+  const looks = async (name?: 'add_player' | 'add_painting', params = {}) => {
+    connection.sent.length = 0
+    if (name) connection.receive(name, params)
+    else await clock.tick()
+    return connection.sent.flatMap(({ name, params }) => name === 'interact' ? [Number(params.target_entity_id ?? params.target_runtime_entity_id)] : [])
+  }
+  assert.deepEqual(await looks('add_player', { runtime_id: 9n, unique_id: 90n, position: { x: 2.5, y: 100, z: 0.5 }, pitch: 0, yaw: 0, head_yaw: 0, metadata: [{ key: 'boundingbox_width', type: 'float', value: 0.6 }, { key: 'boundingbox_height', type: 'float', value: 1.8 }] }), [0])
+  assert.deepEqual(await looks(), [9])
+  state.entities.clear()
+  await clock.tick()
+  assert.deepEqual(await looks('add_painting', { entity_id_self: 80n, runtime_entity_id: 8n, coordinates: { x: 2.5, y: 101.5, z: 0.5 }, direction: 1, title: 'Kebab' }), [8])
+})
+
+test('the screen of a villager that is killed closes', async () => {
+  const { connection, clock, client } = joined(), { state } = client
+  connection.emit('spawn')
+  state.entities.set(9n, entityOf('villager_v2', 9n, { uniqueId: 90n }))
+  state.entities.set(8n, entityOf('pig', 8n, { uniqueId: 80n }))
+  connection.receive('update_trade', { window_id: 6, window_type: 'trading', villager_unique_id: 90n, offers: root({}) })
+  await clock.tick()
+  const closes = async (id: bigint) => { connection.receive('entity_event', { runtime_entity_id: id, event_id: 'death_animation', data: 0 }); await clock.tick(2); return connection.names().includes('container_close') }
+  assert.deepEqual([await closes(8n), await closes(9n)], [false, true])
+})

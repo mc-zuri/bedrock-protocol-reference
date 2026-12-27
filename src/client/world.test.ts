@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import { Client } from './client.ts'
 import { ManualClock } from './clock.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
+import { itemStates } from '../../test/support/fake.ts'
 import { VERSION } from '../../test/support/world.ts'
+import { int } from '../protocol/nbt.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 
 function playing () {
@@ -56,6 +58,26 @@ test('dig: the server says how long it takes, and breaks the block', async () =>
   await clock.tick()
   await done
   assert.equal(client.state.player.digging, undefined)
+})
+
+test('dig: a tool wears, and the hand is said when the server has answered', async () => {
+  const { connection, clock, client, breaks } = digging('1.26.70', { server_authoritative_block_breaking: true })
+  client.state.globals.items.register(itemStates(['iron_pickaxe']))
+  client.state.inventory.apply([['inventory 0', { name: 'iron_pickaxe', count: 1, metadata: 0, stackId: 5 }]])
+  await clock.tick()
+  connection.sent.length = 0
+  const done = client.world.dig(AT)
+  await clock.tick()
+  breaks(2)
+  await clock.tick(2)
+  const inputs = connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' && 'item_stack_request' in params ? [params] : [])
+  assert.deepEqual(inputs.map(({ item_stack_request: request }) => request?.actions), [[{ type_id: 'mine_block', legacy_type_id: 11, hotbar_slot: 0, predicted_durability: 1, network_id: 5 }]])
+  assert.equal(connection.names().includes('mob_equipment'), false)
+  connection.receive('item_stack_response', { responses: [{ status: 'ok', request_id: inputs[0]!.item_stack_request!.request_id, containers: [{ slot_type: { container_id: 'hotbar' }, slots: [{ slot: 0, hotbar_slot: 0, count: 1, item_stack_id: 5, custom_name: '', filtered_custom_name: '', durability_correction: 1 }] }] }] })
+  connection.receive('update_block', { position: AT, coordinates: AT, block_runtime_id: client.state.globals.registry.blocksByName['air']!.defaultState! })
+  await clock.tick()
+  await done
+  assert.deepEqual([connection.names().includes('mob_equipment'), client.state.inventory.slots.get('inventory 0')?.nbt?.value['Damage']], [true, int(1)])
 })
 
 test('dig: the client breaks the block when the server leaves it to the client', async () => {
