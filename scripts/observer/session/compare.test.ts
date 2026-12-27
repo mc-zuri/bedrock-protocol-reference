@@ -30,3 +30,10 @@ test('packetDifferences: each kind once', () => {
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [], ours: [a] }, { tick: 2n, vanilla: [a], ours: [] }]), ['early a'])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [a], ours: [sent('a', 9)] }]), ['differs a'])
 })
+
+test('packetDifferences: what goes with the frames may be 2 ticks away', () => {
+  const aim = sent('client_camera_aim_assist', 1), a = sent('a', 2)
+  const sentAt = (tick: bigint) => packetDifferences([{ tick: 1n, vanilla: [aim], ours: [] }, { tick, vanilla: [], ours: [aim] }])
+  assert.deepEqual([sentAt(3n), sentAt(4n)], [[], ['late client_camera_aim_assist']])
+  assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [aim, a], ours: [a, aim] }]), [])
+})

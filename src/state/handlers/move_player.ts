@@ -18,6 +18,7 @@ export const movePlayer: Handler<'move_player'> = ({ player }, packet) => {
   }
   if (packet.pitch !== undefined && packet.yaw !== undefined) player.rotation = { pitch: packet.pitch, yaw: packet.yaw }
   player.position = packet.position
+  if (player.travel) player.travel.moved = true
   if (mode === MoveMode.Teleport) {
     player.velocity = { x: 0, y: 0, z: 0 }
     player.teleported = true

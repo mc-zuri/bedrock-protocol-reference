@@ -66,6 +66,8 @@ export interface Travel {
   readonly screen?: number | undefined
   /** The server has said that it is done. */
   arrived: boolean
+  /** The server has put the player at another place there, since the last input. */
+  moved?: boolean
   /** What the client has said. */
   stage: 'new' | 'loading' | 'acknowledged'
 }

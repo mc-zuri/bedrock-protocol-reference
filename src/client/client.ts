@@ -188,6 +188,7 @@ export class Client {
     // 3. Step optional physics engine & send player input
     if (this.spawned) {
       travel(this, this.loading)
+      this.interaction.hold()
       this.mine()
       const simulated = this.physics?.step(this.state, latched)
       sendInput(this, latched, simulated)
