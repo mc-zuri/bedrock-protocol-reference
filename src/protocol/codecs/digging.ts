@@ -2,20 +2,24 @@
 import { runtimeId } from './runtime-id.ts'
 import type { BlockFace } from '../enums.ts'
 import type { Context } from '../items.ts'
-import type { PacketsOut, Vec3 } from '../packets.ts'
+import type { GameMode, PacketsOut, Vec3 } from '../packets.ts'
 
-export type DigStage = 'start' | 'go on' | 'end' | 'at once' | 'let go'
+export type DigStage = 'start' | 'next' | 'go on' | 'end' | 'at once' | 'let go'
 
 /** A block that the player breaks. */
 export interface Digging {
   position: Vec3
   face: BlockFace
-  /** What the next input says: 'at once' is the start and the end in one. */
+  /** What the next input says: 'next' is the start of a block right after another one, 'at once' the start and the end in one. */
   stage: DigStage
+  /** Of the next block: the one before it. */
+  last?: Vec3 | undefined
+  /** Of a block that is let go before its end: how much of it is broken, 0 to 1. */
+  progress?: number | undefined
 }
 
 export interface DiggingContext {
-  readonly player: { readonly entityId: bigint, readonly digging?: Digging | undefined }
+  readonly player: { readonly entityId: bigint, readonly gameMode: GameMode, readonly digging?: Digging | undefined }
   readonly globals: Pick<Context, 'version'> & { readonly serverBreaks: boolean }
 }
 
@@ -24,23 +28,36 @@ export interface BlockAction { action: Name, position: Vec3, face: BlockFace }
 
 /** To a server that breaks blocks itself: it only has to hear when the client thinks that the block is broken. */
 const SERVER_BREAKS: Record<DigStage, Name[]> = {
-  start: ['start_break'], 'go on': [], end: ['continue_break', 'predict_break'], 'at once': ['start_break', 'predict_break'], 'let go': ['abort_break']
+  start: ['start_break'], next: ['continue_break'], 'go on': [], end: ['continue_break', 'predict_break'], 'at once': ['start_break', 'predict_break'], 'let go': ['abort_break']
 }
 /** To one that leaves it to the client: the end goes with an inventory transaction that breaks the block. */
 const CLIENT_BREAKS: Record<DigStage, Name[]> = {
-  start: ['start_break', 'crack_break'], 'go on': ['crack_break'], end: ['stop_break', 'crack_break'], 'at once': ['start_break', 'stop_break', 'crack_break'], 'let go': ['abort_break']
+  start: ['start_break', 'crack_break'], next: ['abort_break', 'start_break', 'crack_break'], 'go on': ['crack_break'], end: ['stop_break', 'crack_break'], 'at once': ['start_break', 'stop_break', 'crack_break'], 'let go': ['abort_break']
 }
 
 export function blockActions ({ player: { digging }, globals: { serverBreaks } }: DiggingContext): BlockAction[] {
   if (!digging) return []
-  const { position, face, stage } = digging
-  return (serverBreaks ? SERVER_BREAKS : CLIENT_BREAKS)[stage].map(action => ({ action, position, face }))
+  const { position, face, last = position, stage, progress = 0 } = digging
+  return (serverBreaks ? SERVER_BREAKS : CLIENT_BREAKS)[stage].map(action => action === 'abort_break'
+    // it has the progress in percent in place of the face
+    ? { action, position: last, face: Math.floor(progress * 100) as BlockFace }
+    : { action, position, face })
 }
 
 /** Whether the client breaks the block itself now. */
 export const breaksNow = ({ player: { digging }, globals: { serverBreaks } }: DiggingContext): boolean =>
   !serverBreaks && (digging?.stage === 'end' || digging?.stage === 'at once')
 
-/** The same as packets of their own; crack_break has another name there. */
-export const digActions = (state: DiggingContext): Array<PacketsOut['player_action']> => blockActions(state).map(({ action, position, face }) => (
-  { runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: action === 'crack_break' ? 'continue_break' : action, position, face }))
+/** What creative has besides, before the input that breaks the block. */
+export const destroysBlock = ({ player: { entityId, digging, gameMode }, globals }: DiggingContext): PacketsOut['player_action'] | undefined =>
+  gameMode === 'creative' && digging?.stage === 'at once'
+    ? { runtime_entity_id: runtimeId(entityId, globals), action: 'creative_player_destroy_block', position: digging.position, result_position: { x: 0, y: 0, z: 0 }, face: digging.face }
+    : undefined
+
+/** The same as packets of their own; crack_break has another name there, and what breaks at once has no cracks. */
+export function digActions (state: DiggingContext): Array<PacketsOut['player_action']> {
+  const { player: { entityId, gameMode, digging }, globals } = state
+  const actions = blockActions(state).filter(({ action }) => digging?.stage !== 'at once' || (action !== 'crack_break' && !(gameMode === 'creative' && action === 'start_break')))
+  return actions.map(({ action, position, face }) => (
+    { runtime_entity_id: runtimeId(entityId, globals), action: action === 'crack_break' ? 'continue_break' : action, position, face: action === 'stop_break' ? 0 : face }))
+}

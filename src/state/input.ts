@@ -36,6 +36,9 @@ export interface InputState {
   /** Extra version-specific raw input flags (e.g., ascend, descend, diagonals). */
   raw?: Readonly<Record<string, boolean>> | undefined
   camera: CameraState
+  /** The attack key is held, and it was pressed since the last tick. */
+  attack?: boolean | undefined
+  attackPressed?: boolean | undefined
   /** The player gets off what it rides: the button of a touch screen, as the sneak key does. */
   dismount?: boolean | undefined
 }

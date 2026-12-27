@@ -31,9 +31,9 @@ export function releaseItem (state: HeldContext): Out {
 /** Breaks a block, on a server that leaves it to the client. */
 export const breakBlock = (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
 
-export function clickEntity (state: HeldContext, entityId: bigint): Out {
+export function clickEntity (state: HeldContext, entityId: bigint, action: 'interact' | 'attack' = 'interact'): Out {
   // the item has the form of the version, which the type cannot tell
-  const data = { ...hand(state), hand: 'main_hand', entity_runtime_id: runtimeId(entityId, state.globals), action_type: 'interact', click_pos: ZERO } as Data
+  const data = { ...hand(state), hand: 'main_hand', entity_runtime_id: runtimeId(entityId, state.globals), action_type: action, click_pos: ZERO } as Data
   return transaction(state.globals, 'item_use_on_entity', data)
 }
 

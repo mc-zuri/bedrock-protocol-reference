@@ -1,5 +1,5 @@
 import type { Client } from '../client.ts'
-import { breaksNow, digActions } from '../../protocol/codecs/digging.ts'
+import { breaksNow, destroysBlock, digActions } from '../../protocol/codecs/digging.ts'
 import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
 import { leaveVehicle } from '../../protocol/codecs/interact.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
@@ -9,7 +9,7 @@ import type { LatchedInput } from '../../state/input.ts'
 import type { Digging, ReportedMove } from '../../state/player.ts'
 
 /** What comes after each stage of digging: from 'go on' the one who digs ends it. */
-const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go' }
+const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', next: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go' }
 
 function sameMove (a: ReportedMove, b: ReportedMove): boolean {
   return a.position.x === b.position.x && a.position.y === b.position.y && a.position.z === b.position.z &&
@@ -23,6 +23,8 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   const pitch = physics?.pitch ?? input.camera.pitch
   const yaw = physics?.yaw ?? input.camera.yaw
   const headYaw = input.camera.headYaw ?? physics?.head_yaw ?? yaw
+  const destroys = destroysBlock(state)
+  if (destroys) client.send('player_action', destroys)
   const landed = !player.wasOnGround && player.onGround
 
   if (player.movementAuthority === 'client') {

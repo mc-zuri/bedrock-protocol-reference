@@ -93,7 +93,9 @@ export function replay (session: Session): SessionResult {
   result.version = version
 
   const wire = new Wire(version), all = read(file, version, unread, wire)
-  const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), client = new Client(connection, version, { clock: new ManualClock(), physics })
+  const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), loaded = { world: false, screen: false }
+  // how long the client loads is not in what the server says
+  const client = new Client(connection, version, { clock: new ManualClock(), physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
   const { player, world } = client.state
   for (const hash of new Set(all.flatMap(entry => 'packet' in entry && !entry.serverbound ? blobHashes(entry.packet) : []))) {
     const blob = readBlob(hash, version)
@@ -103,7 +105,7 @@ export function replay (session: Session): SessionResult {
   const missing = new Set<string>()
   /** What is sent up to the next input. A case that ends before it still has it. */
   let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
-  let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false
+  let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
   const ticks = new Map<CaseResult, Tick[]>()
   const bytesOf = (packet: PacketOut): Sent => {
     try { return { ...packet, bytes: wire.write(packet) } } catch (error) { return { ...packet, bytes: Buffer.from(`can not be written: ${(error as Error).message}`) } }
@@ -119,6 +121,7 @@ export function replay (session: Session): SessionResult {
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'auto-jump') physics.autoJump = enabled === true
       else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
+      else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
       else if (type === 'lockstep') physics.drawsFrames = state !== 'on'
       else if (type === 'big-wave-roll' && typeof word === 'number') physics.waves.push(Math.fround(word * 2 ** -32))
@@ -127,11 +130,14 @@ export function replay (session: Session): SessionResult {
     const { serverbound, packet: { name, params }, bytes } = entry
     if (!serverbound) {
       connection.receive(name as keyof PacketsIn, params)
+      if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
       if (name === 'play_status' && params.status === 'player_spawn') { connection.emit('spawn'); spawned = true }
       continue
     }
     if (name !== 'player_auth_input') {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
+      if (name === 'player_action' && params.action === 'dimension_change_ack') loaded.world = true
+      if (name === 'serverbound_loading_screen' && params.type === 2) loaded.screen = true
       // the user does it before the next input, when the client has read what the server said
       const use = usesItem(params)
       if (use) { const stop = client.input.onTick(() => { stop(); client.interaction[use]() }) }
@@ -140,6 +146,9 @@ export function replay (session: Session): SessionResult {
     if (!spawned) continue
     // the client counts its ticks from when it was started
     if (!started) { started = true; player.tick = BigInt(params.tick) }
+    // no input while the player is dead in another dimension, but the ticks go on
+    else if (BigInt(params.tick) > lastTick + 1n) player.tick += BigInt(params.tick) - lastTick - 1n
+    lastTick = BigInt(params.tick)
 
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)

@@ -60,6 +60,16 @@ export interface Riding {
   angularVelocity: number
 }
 
+/** The way into another dimension: the player stands still until it ends. */
+export interface Travel {
+  /** The loading screen that the client shows, when the server has named one. */
+  readonly screen?: number | undefined
+  /** The server has said that it is done. */
+  arrived: boolean
+  /** What the client has said. */
+  stage: 'new' | 'loading' | 'acknowledged'
+}
+
 export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
@@ -94,6 +104,7 @@ export interface PlayerState {
   flags: PlayerActorFlags
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
+  travel?: Travel | undefined
   digging?: Digging | undefined
   using?: ItemUse | undefined
   /** The player has used a rocket in the air since the last input. */

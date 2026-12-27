@@ -1,6 +1,6 @@
 import { blockActions, breaksNow, type Digging } from './digging.ts'
 import { breakBlock, type HeldContext } from './inventory_transaction.ts'
-import type { PacketsOut, Vec3 } from '../packets.ts'
+import type { GameMode, PacketsOut, Vec3 } from '../packets.ts'
 
 export interface InputSnapshot {
   readonly held: Readonly<{
@@ -44,6 +44,7 @@ export interface AuthInputPhysics {
 export interface AuthInputContext extends HeldContext {
   readonly player: HeldContext['player'] & {
     readonly entityId: bigint
+    readonly gameMode: GameMode
     readonly rotation: { readonly pitch: number, readonly yaw: number }
     readonly tick: bigint
     readonly teleported: boolean

@@ -15,6 +15,13 @@ export class Input {
   /** Holds or releases a movement key (takes effect on the next simulation tick). */
   setKey (key: ControlKey, pressed: boolean): void { setKey(this.client.state.input, key, pressed) }
 
+  /** Holds or releases the attack key: it breaks the blocks that the player looks at. */
+  attack (pressed: boolean): void {
+    const { input } = this.client.state
+    if (pressed) input.attackPressed = true
+    input.attack = pressed
+  }
+
   /** Releases all held movement keys. */
   clearKeys (): void { clearKeys(this.client.state.input) }
 

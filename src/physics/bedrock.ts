@@ -25,6 +25,11 @@ function quantiseAngle (degrees: number): number {
 const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Globals): boolean =>
   inputFlags.has('client_predicted_vehicle') && (version['<']('1.21.130') || version['>=']('1.26.10'))
 
+/** The packets that put the player somewhere. */
+const PLACES: ReadonlySet<string> = new Set(['move_player', 'correct_player_move_prediction'])
+/** The flags that are not of what the player does. */
+const TOUCHES: ReadonlySet<string> = new Set(['vertical_collision', 'horizontal_collision', 'block_breaking_delay_enabled'])
+
 export interface BedrockPhysicsOptions {
   /** Whether Bedrock auto-jump is enabled (vanilla default: true). */
   autoJump?: boolean
@@ -110,6 +115,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   handlePacket (packet: PacketIn): void {
     if (!this.session || !this.physics) return
     this.entities!.handlePacket(packet, this.body.vehicle)
+    // the player stands where it is put until it is there
+    if (this.state!.player.travel && PLACES.has(packet.name)) return
     if (packet.name === 'start_game') {
       this.startGame = packet.params
       const raw = packet.params as Record<string, unknown>
@@ -147,6 +154,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   step (state: ClientState, input: LatchedInput): AuthInputPhysics {
     if (!this.physics || !this.session) this.attach(state)
     const physics = this.physics!, session = this.session!
+    if (state.player.travel) return this.stand(state, input)
     this.body.gameMode = String(state.player.gameMode)
     this.takeAbilities(state)
     this.takeEquipment(state)
@@ -179,6 +187,15 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
     state.player.onGround = Boolean(this.body.onGround)
     return fields
+  }
+
+  /** Nothing moves the player on its way to another dimension, and it touches what it did. */
+  private stand ({ player }: ClientState, { camera: { pitch, yaw } }: LatchedInput): AuthInputPhysics {
+    this.placeEyes(player.position)
+    Object.assign(this.body, { bedrockPitch: pitch, bedrockYaw: yaw })
+    this.early.length = 0
+    const fields = this.physics!.playerAuthInput(this.body)
+    return { ...fields, position: player.position, delta: { x: 0, y: 0, z: 0 }, input_data: fields.input_data.filter(flag => TOUCHES.has(flag)) }
   }
 
   /** Gets the body on what the state says it rides, or off it. */

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { joined } from '../../../test/support/fake.ts'
+import type { ClientOptions } from '../client.ts'
+import { columnAt } from '../../state/world.ts'
+
+/** The server sends the player to the Nether. */
+function sent (version: string, more: object = {}, options: ClientOptions = {}) {
+  const { connection, clock, client } = joined(version, options)
+  connection.emit('spawn')
+  client.step()
+  connection.sent.length = 0
+  connection.receive('change_dimension', { dimension: 1, position: { x: 4, y: 12, z: 4 }, respawn: false, ...more })
+  const said = () => connection.sent.flatMap(({ name, params }) => name === 'player_action' ? [String(params.action)] : name === 'serverbound_loading_screen' ? [`${params.type} ${params.loading_screen_id}`] : [])
+  const arrive = () => { connection.receive('player_action', { runtime_entity_id: 1n, action: 'dimension_change_ack', position: { x: 0, y: 0, z: 0 }, result_position: { x: 0, y: 0, z: 0 }, face: 0 }) }
+  return { connection, clock, client, said, arrive }
+}
+
+test('a loading screen until the server has said that it is done and the column is there', async () => {
+  const { clock, client, said, arrive } = sent('1.21.42', { loading_screen_id: 3 })
+  await clock.tick(2)
+  arrive()
+  await clock.tick(2)
+  assert.deepEqual(said(), ['1 3'])
+  columnAt(client.state.world, 0, 0)
+  await clock.tick(3)
+  assert.deepEqual([said(), client.state.player.travel], [['1 3', 'dimension_change_ack', '2 3'], undefined])
+})
+
+test('without a screen before 1.21.20, and before 1.19.50 the server says nothing', async () => {
+  for (const [version, speaks] of [['1.20.80', true], ['1.18.30', false]] as const) {
+    const { clock, client, said, arrive } = sent(version)
+    columnAt(client.state.world, 0, 0)
+    if (speaks) arrive()
+    await clock.tick(3)
+    assert.deepEqual([said(), client.state.player.travel], [['dimension_change_ack'], undefined], version)
+  }
+})
+
+test('the one who has the client can say when it is loaded', async () => {
+  let screen = false
+  const { clock, said } = sent('1.21.42', { loading_screen_id: 0 }, { loading: { world: () => true, screen: () => screen } })
+  await clock.tick(3)
+  assert.deepEqual(said(), ['1 0', 'dimension_change_ack'])
+  screen = true
+  await clock.tick()
+  assert.deepEqual(said(), ['1 0', 'dimension_change_ack', '2 0'])
+})
