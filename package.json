@@ -44,7 +44,7 @@
     "minecraft-data": "*",
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
     "prismarine-chunk": "github:mc-zuri/prismarine-chunk#938261a480240b7afac7b1736c016c83148c0830",
-    "prismarine-physics": "github:mc-zuri/prismarine-physics#53aba7b6c6d97bafa5576f87cbf9bd4c08886855",
+    "prismarine-physics": "github:mc-zuri/prismarine-physics#bfe76e9f9f777e5f727cadf330758c64206f7902",
     "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa",
     "vec3": "^0.2.0"
   },
