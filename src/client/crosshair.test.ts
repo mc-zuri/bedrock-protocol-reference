@@ -62,6 +62,7 @@ test('an entity before a block, but not the player, what it rides or what lies a
   assert.equal(lookedAt(state).block?.position.z, 4)
   put('player', 1n, 1.5)
   put('item', 2n, 2)
+  put('ender_pearl', 12n, 2)
   put('pig', 3n, 2, new Map())
   put('pig', 4n, 8)
   put('horse', 5n, 2)

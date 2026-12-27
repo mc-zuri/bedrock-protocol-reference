@@ -194,6 +194,19 @@ test('who jumps off clears the aim assist only when the server answers within a 
   assert.deepEqual([await clears(0), await clears(1)], [true, false])
 })
 
+test('who gets on something stops in that tick before 1.21.120, and in the next from then on', async () => {
+  const deltas = async (version: string) => {
+    const { connection, add, link, ticks } = await onFloor(version)
+    await ticks(3)
+    add('minecart', { x: 4, y: 1, z: 4 })
+    link(2)
+    connection.sent.length = 0
+    await ticks(2)
+    return connection.sent.flatMap(p => p.name === 'player_auth_input' ? [Math.fround(p.params.delta.y) === 0] : [])
+  }
+  assert.deepEqual([await deltas('1.21.111'), await deltas('1.21.120')], [[true, true], [false, true]])
+})
+
 test('before 1.21.30 the player gets off a thousandth lower', async () => {
   const heightAfter = async (version: string) => {
     const { client, connection, add, link, ticks } = await onFloor(version)

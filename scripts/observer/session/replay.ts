@@ -84,13 +84,22 @@ const answersOf = (entry: Read): Asks => 'packet' in entry && entry.packet.name 
 
 const isInput = (entry: Read): boolean => 'packet' in entry && entry.packet.name === 'player_auth_input'
 
+/** The entity that the player says it leaves, and the one that the server moves. */
+function leftBy (entry: Read): string | undefined {
+  if (!('packet' in entry) || entry.packet.name !== 'interact') return undefined
+  const { action_id: action, target_entity_id: id } = entry.packet.params as { action_id?: string, target_entity_id?: bigint }
+  return action === 'leave_vehicle' ? String(id) : undefined
+}
+const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move_entity(_delta)?$/.test(entry.packet.name) ? String((entry.packet.params as { runtime_entity_id?: bigint }).runtime_entity_id) : undefined
+
 /**
  * This client asks with the next input what the vanilla client has asked for before it. So an answer comes after that input: the
  * answer to a request of the same tick, and one that the vanilla client had not read when it called a stack by the id of the request.
+ * So does a move of what the player has just left: it got off where that was before.
  */
 function inTheOrderRead (all: Read[]): Read[] {
   const read: Read[] = [], held = new Map<number, Read[]>()
-  let asked = new Set<number>()
+  let asked = new Set<number>(), left: string | undefined
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
   /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
   const askedUnread = (from: number, ids: number[]): number | undefined => {
@@ -106,13 +115,16 @@ function inTheOrderRead (all: Read[]): Read[] {
   for (const [i, entry] of all.entries()) {
     for (const { request_id: id } of requestsOf(entry)) asked.add(id)
     const ids = answersOf(entry).map(({ request_id: id }) => id), unread = ids.length ? askedUnread(i, ids) ?? (ids.some(id => asked.has(id)) ? i : undefined) : undefined
-    if (unread === undefined) read.push(entry)
+    left = leftBy(entry) ?? left
+    if (left !== undefined && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
+    else if (unread === undefined) read.push(entry)
     else {
       const input = inputAfter(unread)
       held.set(input, [...held.get(input) ?? [], entry])
     }
     if (isInput(entry)) {
       asked = new Set()
+      left = undefined
       read.push(...held.get(i) ?? [])
     }
   }

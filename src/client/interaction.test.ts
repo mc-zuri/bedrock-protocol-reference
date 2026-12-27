@@ -149,6 +149,17 @@ test('the off hand is said once when it has changed', async () => {
   assert.deepEqual(connection.sent.flatMap(p => p.name === 'mob_equipment' ? [p.params.window_id] : []), ['offhand'])
 })
 
+test('the player points at an entity where the physics engine shows it, not where the server has it', async () => {
+  const { connection, clock, client } = joined('1.26.70', { physics: { step: () => undefined, shownAt: id => id === 9n ? { x: 0.5, y: 100, z: 2.5 } : undefined } }), { state } = client
+  const box = new Map([['boundingbox_width', 1], ['boundingbox_height', 2]]), far = { x: 0.5, y: 100, z: 40 }
+  connection.emit('spawn')
+  await clock.tick() // what is in the hand is said first, with the target
+  connection.sent.length = 0
+  for (const id of [8n, 9n]) state.entities.set(id, entityOf('pig', id, { position: far, start: far, metadata: box }))
+  await clock.tick(2)
+  assert.deepEqual(connection.sent.flatMap(p => p.name === 'interact' ? [p.params.target_entity_id] : []), [9n])
+})
+
 test('an entity under the crosshair is said again when the server says something of it, and clicked where it is pointed at', async () => {
   const { connection, clock, client, state } = aiming('1.26.70', 'stick'), position = { x: 0.5, y: 100, z: 2.5 }
   state.input.camera.pitch = 0

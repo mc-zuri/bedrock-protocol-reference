@@ -160,7 +160,7 @@ export class Interaction {
   point (): void {
     const { client, over } = this
     this.glides.step(client.state.entities)
-    const found = pointsAt(client.state, this.glides.where)
+    const found = pointsAt(client.state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
     this.over = found
     if (found?.entityId === over?.entityId) return
     client.send('interact', found ? lookAtEntity(found.entityId, found.at) : lookAway())
