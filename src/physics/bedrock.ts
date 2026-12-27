@@ -196,12 +196,13 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (jumpsOff) player.rideChanged = false
     if (this.jumped === 'told') player.rideChanged = true
     this.jumped = jumpsOff ? 'off' : undefined
+    const waves = this.waves.splice(0)
+    this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
     session.tick(this.body, {
       t: Number(state.player.tick),
       control,
       bedrockYaw: input.camera.yaw,
-      bedrockPitch: input.camera.pitch,
-      bigWaveRolls: this.waves.length ? this.waves.splice(0) : undefined
+      bedrockPitch: input.camera.pitch
     })
     const { vehicle } = this.body, view = vehicle && !vehicle.predicted ? entities.views.get(vehicle.entityId) : undefined
     if (view) {

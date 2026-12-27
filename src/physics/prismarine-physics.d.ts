@@ -98,6 +98,8 @@ export interface EngineBody {
   riptideLaunch?: number
   isInWater?: boolean
   vehicle?: EngineVehicle | undefined
+  /** What the client draws for a big wave under a boat, 0 to 1. */
+  bigWaveRoll?: () => number
   bedrock?: { flying?: boolean, fallDistance: number, wasJumping?: boolean, jumpRidingTicks?: number }
 }
 
@@ -106,8 +108,6 @@ export interface EngineFrame {
   control: EngineControl
   bedrockYaw: number
   bedrockPitch: number
-  /** What the client drew for each big wave under a boat, 0 to 1. */
-  bigWaveRolls?: number[] | undefined
 }
 
 export interface BedrockPhysics {

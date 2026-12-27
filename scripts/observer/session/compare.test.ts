@@ -52,6 +52,8 @@ test('packetDifferences: what only the frames decide does not count', () => {
   assert.deepEqual(compared([[swing, swing, swing]], [[swing]]), [])
   assert.deepEqual(compared([[at(5)], [], [], [at(5)]], [[at(5)], [], [], []]), ['missing interact mouse_over_entity'])
   assert.deepEqual(compared([[at(5)], [], []], [[at(6)], [], []]), ['differs interact mouse_over_entity'])
+  assert.deepEqual(compared([[at(5)], [], [at(0)]], [[at(5)], [at(0)], []]), [], 'gone within a tick on one side, and a tick later on the other')
+  assert.deepEqual(compared([[at(5)], [], [], [at(0)]], [[at(5)], [at(0)], [], []]), ['missing interact mouse_over_entity'])
 })
 
 test('packetDifferences: a command has an id that the client makes up', () => {

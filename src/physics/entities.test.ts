@@ -176,6 +176,25 @@ test('the player gets off: it says where it stands, and clears the aim assist', 
   assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
 })
 
+test('a boat goes by what the client draws for its big waves', async () => {
+  const heights = async (roll: number) => {
+    const { physics, state, add, link, ticks, said } = await onFloor(), water = state.globals.registry.blocksByName['water']!.defaultState!
+    for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 3; y++) setBlock(state.world, { x, y, z }, water)
+    add('boat', { x: 4, y: 3, z: 4 }, {}, { metadata: [{ key: 'flags', type: 'long', value: {} }, { key: 'boundingbox_width', type: 'float', value: 1.4 }, { key: 'boundingbox_height', type: 'float', value: 0.455 }] })
+    link(1)
+    const found: number[] = []
+    for (let tick = 0; tick < 12; tick++) {
+      physics.waves.push(roll)
+      await ticks(1)
+      found.push(said().position.y)
+    }
+    return found
+  }
+  const [small, again, big] = [await heights(0.5), await heights(0.5), await heights(0.01)]
+  assert.deepEqual(again, small)
+  assert.notDeepEqual(big, small)
+})
+
 test('who jumps off clears the aim assist only when the server answers within a tick', async () => {
   const clears = async (answersAfter: number) => {
     const { client, connection, add, link, ticks } = await onFloor()
