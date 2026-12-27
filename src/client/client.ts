@@ -94,7 +94,8 @@ export class Client {
   readonly problems: Error[] = []
 
   private readonly connection: Connection
-  private readonly physics: PhysicsEngine | undefined
+  /** Internal: the optional physics engine. */
+  readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
   private readonly mine: () => void

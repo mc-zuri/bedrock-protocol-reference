@@ -82,6 +82,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private startGame: unknown
   /** Before 1.21.30 who gets off is not told to be a thousandth above the floor. */
   private low = false
+  /** Before 1.21.120 who gets on something stops in that tick, and not in the next. */
+  private sitsStill = false
   /** The jump key has gone down, and gets the player off in the next tick. */
   private leaves = false
   /** The player has jumped off in the last tick, and whether the server has said so since. */
@@ -104,6 +106,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.state = state
     const { version } = state.globals.registry
     this.low = version['<']('1.21.30')
+    this.sitsStill = version['<']('1.21.120')
     const entities = this.entities = new Entities(state, {
       history: version['<']('1.26.60'),
       steers: steersVehicles(state.globals),
@@ -124,6 +127,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const at = params.position ?? params.coordinates, before = at && this.world.getBlock(at)
     if (before) this.physics.blockReplaced(this.body, at, before.name)
   }
+
+  shownAt (entityId: bigint): Vec3 | undefined { return this.entities?.views.get(entityId)?.position }
 
   handlePacket (packet: PacketIn): void {
     if (!this.session || !this.physics) return
@@ -177,11 +182,16 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
-    entities.step(this.body.vehicle, !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0)
     const jumpsOff = this.body.vehicle !== undefined && this.leaves, getsOff = jumpsOff || (this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true))
     this.leaves = input.pressedEdges.jump === true && leavesByJump(state)
-    if (getsOff) player.riding = undefined
-    this.ride(player, getsOff)
+    const ridden = this.body.vehicle, letGo = !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0
+    // the player gets off where the vehicle was before it goes on
+    if (getsOff) {
+      player.riding = undefined
+      this.ride(player, true)
+    }
+    entities.step(ridden, letGo)
+    if (!getsOff) this.ride(player, false)
     // for who jumps off the aim assist is cleared only when the server answers within a tick
     if (jumpsOff) player.rideChanged = false
     if (this.jumped === 'told') player.rideChanged = true
@@ -231,7 +241,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(this.low ? y - 0.001 : y) + f(physics.eyeHeight)), z: f(z) } }
     }
     const next = player.riding && entities.vehicleOf(player.riding)
-    if (next) this.body.vehicle = next
+    if (next) {
+      this.body.vehicle = next
+      if (this.sitsStill) this.body.vel.set(0, 0, 0)
+    }
     player.rideChanged = vehicle !== undefined || next !== undefined
   }
 

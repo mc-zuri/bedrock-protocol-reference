@@ -15,7 +15,7 @@ const CUBE: Boxes = [[0, 0, 0, 1, 1, 1]]
 /** They have an outline, and the crosshair goes through them. */
 const THROUGH = /^(.*_)?air$|water|lava|^structure_void$|^light_block/
 /** What lies about or flies is not hit. */
-const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket)$/
+const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket|ender_pearl)$/
 const BOAT = /(boat|raft)$/
 /** The crosshair meets an entity so far before its body. */
 const MARGIN = 0.1
