@@ -52,6 +52,12 @@ export interface VersionInfo {
   interactBlock: boolean
   /** From 1.19.1 a click on a block is bracketed by start_item_use_on and stop_item_use_on. */
   itemUseActions: boolean
+  /** command_request version field: absent (<1.19.60), varint number (1.19.60–1.21.124), or string (1.21.130+). */
+  commandVersionForm: 'none' | 'number' | 'string'
+  /** modal_form_response layout: plain data string (<1.19.20) or optional response + cancel_reason (1.19.20+). */
+  formResponseForm: 'data' | 'optional'
+  /** From 1.21.130 text packets carry a category field. */
+  textCategory: boolean
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -69,6 +75,7 @@ export function versionInfo (version: string): VersionInfo {
   const playerActions = Object.values(enumOf(playerAction === 'Action' ? types['Action'] : playerAction))
   const transactions = types['TransactionActions']
   const subchunkRequest = types['packet_subchunk_request']
+  const commandVersion = findField(types['packet_command_request'], 'version')
   const inputFlag = types['InputFlag']
   const rawFlags = Array.isArray(inputFlag) && isObject(inputFlag[1]) ? inputFlag[1]['flags'] : undefined
   const inputFlags = new Set(
@@ -100,6 +107,9 @@ export function versionInfo (version: string): VersionInfo {
     subchunkRequestForm: !subchunkRequest ? 'none' : !findField(subchunkRequest, 'requests') ? 'single' : findField(subchunkRequest, 'dx') ? 'offsets' : 'coords',
     interactBlock: !playerActions.includes('start_item_use_on'),
     itemUseActions: playerActions.includes('start_item_use_on'),
+    commandVersionForm: commandVersion === undefined ? 'none' : commandVersion === 'string' ? 'string' : 'number',
+    formResponseForm: findField(types['packet_modal_form_response'], 'has_response_data') !== undefined ? 'optional' : 'data',
+    textCategory: findField(types['packet_text'], 'category') !== undefined,
     ...(!slot && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)
