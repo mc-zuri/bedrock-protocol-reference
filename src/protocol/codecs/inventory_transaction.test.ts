@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { breakBlock, clickAir, clickBlock, clickEntity } from './inventory_transaction.ts'
+import { BlockFace } from '../enums.ts'
 import type { PacketsOut } from '../packets.ts'
 import { Wire } from '../wire.ts'
 import { InventoryState } from '../../state/inventory.ts'
@@ -10,7 +11,7 @@ import { toJson } from '../../../test/support/json.ts'
 import { POSITION } from '../../../test/support/receive.ts'
 
 const known = (): Known => ({ player: { selected: 1 }, inventory: new InventoryState([['inventory 1', { name: 'stick', count: 2, metadata: 0, stackId: 5 }]]) })
-const use = { position: POSITION, face: 1, at: { x: 0.5, y: 1, z: 0.5 }, block: 77 }
+const use = { position: POSITION, face: BlockFace.Up, at: { x: 0.5, y: 1, z: 0.5 }, block: 77 }
 /** As the server reads it. */
 const sent = (version: string, make: (state: ClientState) => PacketsOut['inventory_transaction']) => {
   const wire = new Wire(version)

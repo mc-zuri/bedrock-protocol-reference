@@ -1,4 +1,5 @@
 import { BREWING } from '../actions/slots.ts'
+import type { BrewingBottleCount } from '../protocol/enums.ts'
 import { Screen } from './screen.ts'
 import type { Match, Place } from '../state/inventory.ts'
 
@@ -7,7 +8,7 @@ const BREWING_TIME = 500
 
 export class BrewingScreen extends Screen {
   /** Fills the stand, waits until the potions have changed and takes them. */
-  async brew ({ ingredient, bottle, bottles = 1, fuel = 'blaze_powder', limit = BREWING_TIME }: { ingredient: Match, bottle: Match, bottles?: number, fuel?: Match, limit?: number }): Promise<Place[]> {
+  async brew ({ ingredient, bottle, bottles = 1, fuel = 'blaze_powder', limit = BREWING_TIME }: { ingredient: Match, bottle: Match, bottles?: BrewingBottleCount, fuel?: Match, limit?: number }): Promise<Place[]> {
     const used = BREWING.bottles.slice(0, bottles)
     for (const place of used) await this.put(bottle, place, 1)
     await this.put(fuel, BREWING.fuel, 1)

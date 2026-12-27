@@ -1,13 +1,9 @@
 // The player itself.
+import type { Digging } from '../protocol/codecs/digging.ts'
+import type { HotbarSlot } from '../protocol/enums.ts'
 import type { GameMode, Vec3 } from '../protocol/packets.ts'
 
-/** A block that the player breaks. */
-export interface Digging {
-  position: Vec3
-  face: number
-  /** What the next input says: 'at once' is the start and the end in one. */
-  stage: 'start' | 'go on' | 'end' | 'at once' | 'let go'
-}
+export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
 
 export interface PlayerState {
   entityId: bigint
@@ -22,7 +18,7 @@ export interface PlayerState {
   /** The number of the next input. */
   tick: bigint
   /** The hotbar slot that is in the hand. */
-  selected: number
+  selected: HotbarSlot
   digging?: Digging | undefined
 }
 

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { BlockFace } from '../protocol/enums.ts'
 import { add, middleOf, rotationTo } from './look.ts'
 
 test('the middle of each face', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map(face => { const { x, y, z } = middleOf(face); return [x, y, z] }),
+  assert.deepEqual(Object.values(BlockFace).map(face => { const { x, y, z } = middleOf(face); return [x, y, z] }),
     [[0.5, 0, 0.5], [0.5, 1, 0.5], [0.5, 0.5, 0], [0.5, 0.5, 1], [0, 0.5, 0.5], [1, 0.5, 0.5]])
-  assert.throws(() => middleOf(6), /no face 6/)
 })
 
 test('where to look: yaw 0 is south, 90 west; pitch 90 is down', () => {

@@ -2,6 +2,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Item, ItemLike } from '../protocol/items.ts'
 import type { Action, Cause, Request, Response, SlotRef } from '../protocol/requests.ts'
+import { ItemStackResult } from '../protocol/results.ts'
 import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
 import type { ClientState } from './state.ts'
 
@@ -151,7 +152,7 @@ export class Draft {
 
 /** Takes over what a request has done, once the server has answered. One that is refused, or accepted without a slot, has done nothing. */
 export function accept ({ inventory }: ClientState, { changes }: Draft, response: Response): void {
-  if (response.status !== 0 || !response.slots.length) return
+  if (response.status !== ItemStackResult.Success || !response.slots.length) return
   inventory.apply(changes)
   inventory.confirm(response)
 }

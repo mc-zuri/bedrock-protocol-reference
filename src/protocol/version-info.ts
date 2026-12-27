@@ -39,6 +39,8 @@ export interface VersionInfo {
   heldNumber: { click: boolean, select: boolean }
   /** 1.16.201 has its own form of an inventory transaction and of entity ids; 1.16.210 one of the actions in it. */
   transactionForm: 'flat' | 'nested' | 'list'
+  /** Whether the server sends sections on demand: none (≤1.17.30), one per packet (1.17.40–1.18.0), offsets (dx/dy/dz), or coords (x/y/z, 1.26.30+). */
+  subchunkRequestForm: 'none' | 'single' | 'offsets' | 'coords'
   /**
    * Before 1.19 a player_action goes with a click on a block: without it the server opens nothing but chests, shulker boxes
    * and crafting tables.
@@ -60,6 +62,7 @@ export function versionInfo (version: string): VersionInfo {
   const playerAction = findField(types['packet_player_action'], 'action')
   const playerActions = Object.values(enumOf(playerAction === 'Action' ? types['Action'] : playerAction))
   const transactions = types['TransactionActions']
+  const subchunkRequest = types['packet_subchunk_request']
 
   const info: VersionInfo = {
     version,
@@ -77,6 +80,7 @@ export function versionInfo (version: string): VersionInfo {
     stackIdVariant: types['ItemV4NetIdVariant'] !== undefined,
     heldNumber: { click: findField(types['TransactionUseItem'], 'held_item') === 'Item', select: findField(types['packet_mob_equipment'], 'item') === 'Item' },
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
+    subchunkRequestForm: !subchunkRequest ? 'none' : !findField(subchunkRequest, 'requests') ? 'single' : findField(subchunkRequest, 'dx') ? 'offsets' : 'coords',
     interactBlock: !playerActions.includes('start_item_use_on'),
     ...(!slot && { containerNumbers: containerNumbers() })
   }

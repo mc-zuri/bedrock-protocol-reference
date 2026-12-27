@@ -1,5 +1,6 @@
 // What is in each slot.
 import { AREA_OF, type Area, type WindowArea } from '../protocol/containers.ts'
+import type { PlayerSlot } from '../protocol/enums.ts'
 import { shortName, type Item } from '../protocol/items.ts'
 import { compound, compoundIn, int, root, string } from '../protocol/nbt.ts'
 import type { ContainerName } from '../protocol/packets.ts'
@@ -12,7 +13,7 @@ export const CREATED: Place = { container: 'creative_output', slot: 50 }
 export const CURSOR: Place = { container: 'cursor', slot: 0 }
 export const OFFHAND: Place = { container: 'offhand', slot: 1 }
 /** A slot of the player's own 36: 0 to 8 are the hotbar. */
-export const own = (slot: number): Place => ({ container: slot < 9 ? 'hotbar' : 'inventory', slot })
+export const own = (slot: PlayerSlot): Place => ({ container: slot < 9 ? 'hotbar' : 'inventory', slot })
 
 /** Whether it is one of the player's own slots: they have several names. */
 export const isOwn = ({ container }: Place): boolean => AREA_OF[container] === 'inventory'
@@ -30,7 +31,7 @@ const test = (match: Match): (item: Item) => boolean => typeof match === 'string
 /** A place that has an item. */
 export interface Stack { place: Place, item: Item }
 
-const PLAYER = Array.from({ length: 36 }, (_, slot) => own(slot))
+const PLAYER: Place[] = Array.from({ length: 36 }, (_, slot) => own(slot as PlayerSlot))
 
 /** The items of the player's own 36 slots that match, from any view of the slots. */
 export const ownStacks = (at: (place: Place) => Item | undefined, match: Match = () => true): Stack[] =>

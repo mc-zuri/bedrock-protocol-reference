@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { VERSIONS } from '../src/protocol/versions.ts'
+import { isBedrockVersion, VERSIONS } from '../src/protocol/versions.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const data = join(root, 'deps/minecraft-data/data')
@@ -13,7 +13,7 @@ const copy = mkdtempSync(join(tmpdir(), 'bedrock-types-'))
 try {
   mkdirSync(join(copy, 'bedrock'), { recursive: true })
   cpSync(join(data, 'dataPaths.json'), join(copy, 'dataPaths.json'))
-  for (const folder of ['common', ...readdirSync(join(data, 'bedrock')).filter(name => VERSIONS.includes(name))]) {
+  for (const folder of ['common', ...readdirSync(join(data, 'bedrock')).filter(isBedrockVersion)]) {
     mkdirSync(join(copy, 'bedrock', folder))
     for (const file of folder === 'common' ? readdirSync(join(data, 'bedrock', folder)) : ['protocol.json', 'version.json']) cpSync(join(data, 'bedrock', folder, file), join(copy, 'bedrock', folder, file))
   }

@@ -1,6 +1,7 @@
 // The blocks around the player: the columns, and what is known of single blocks.
 import prismarineChunk, { type Column, type ColumnClass } from 'prismarine-chunk'
 import type { BlockState, Registry } from 'prismarine-registry'
+import { BlockLayer, Dimension } from '../protocol/enums.ts'
 import type { NBT, PacketsIn, Vec3 } from '../protocol/packets.ts'
 
 /** A block that is an entity for some time: sand that falls. */
@@ -12,13 +13,13 @@ export type Waiting =
   | { kind: 'section', x: number, y: number, z: number, hashes: string[], payload: Buffer }
 
 /** Sections that the client has to ask for: from 1.18 a column comes without them. */
-export interface Wanted { x: number, z: number, dimension: number, sections: number[] }
+export interface Wanted { x: number, z: number, dimension: Dimension, sections: number[] }
 
 export interface WorldState {
   /** The blocks of the version, by their runtime ids: the session's. */
   registry: Registry
   Column: ColumnClass
-  dimension: number
+  dimension: Dimension
   /** By `columnKey`. */
   columns: Map<string, Column>
   /** The sections of a column with only air, of which the server sends no data: by `columnKey`. */
@@ -44,7 +45,7 @@ export interface WorldState {
 export const createWorld = (registry: Registry, problems: Error[] = []): WorldState => ({
   registry,
   Column: prismarineChunk(registry),
-  dimension: 0,
+  dimension: Dimension.Overworld,
   columns: new Map(),
   air: new Map(),
   blockEntities: new Map(),
@@ -73,12 +74,12 @@ export function columnAt ({ columns, Column }: WorldState, x: number, z: number)
 }
 
 /** Changes a block of a column that is there. Layer 1 has the water of a waterlogged block. */
-export function setBlock ({ columns }: WorldState, { x, y, z }: Vec3, runtimeId: number, layer = 0): void {
+export function setBlock ({ columns }: WorldState, { x, y, z }: Vec3, runtimeId: number, layer: BlockLayer = BlockLayer.Normal): void {
   columns.get(columnKey(x >> 4, z >> 4))?.setBlockStateId({ x: x & 15, y, z: z & 15, l: layer }, runtimeId)
 }
 
 /** The runtime id of a block; undefined where the server has not sent it yet. */
-export function runtimeIdAt ({ columns, air, registry }: WorldState, { x, y, z }: Vec3, layer = 0): number | undefined {
+export function runtimeIdAt ({ columns, air, registry }: WorldState, { x, y, z }: Vec3, layer: BlockLayer = BlockLayer.Normal): number | undefined {
   const key = columnKey(x >> 4, z >> 4)
   const known = columns.get(key)?.getBlockStateId({ x: x & 15, y, z: z & 15, l: layer })
   return known ?? (air.get(key)?.has(y >> 4) ? registry.blocksByName['air']?.defaultState : undefined)
@@ -95,5 +96,5 @@ export function blockState ({ registry }: WorldState, runtimeId: number): BlockS
 export function blockName (world: WorldState, runtimeId: number): string {
   const { name, states } = blockState(world, runtimeId)
   const said = Object.entries(states).map(([key, { value }]) => `${key}=${value}`).sort()
-  return `${name.replace('minecraft:', '')}${said.length ? `[${said}]` : ''}`
+  return `${name.replace('minecraft:', '')}${said.length ? `[${said.join(',')}]` : ''}`
 }

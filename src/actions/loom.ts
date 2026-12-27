@@ -1,3 +1,4 @@
+import type { BannerPattern } from '../protocol/enums.ts'
 import type { Build, To } from './action.ts'
 import { LOOM } from './slots.ts'
 import type { Item } from '../protocol/items.ts'
@@ -9,7 +10,7 @@ const OLD_DYES: Record<string, number> = { ink_sac: 0, cocoa_beans: 3, lapis_laz
 const NEW_DYES: Record<number, number> = { 16: 0, 17: 3, 18: 4, 19: 15 }
 
 /** Adds a pattern to the banner. `pattern` is its code, such as "bo" for a border. */
-export const applyPattern: Build<To & { pattern: string }> = (draft, { pattern, to }) => {
+export const applyPattern: Build<To & { pattern: BannerPattern }> = (draft, { pattern, to }) => {
   const { name, metadata, nbt } = draft.need(LOOM.input)
   const color = colorOf(draft.need(LOOM.dye))
   const { version } = draft.state.globals

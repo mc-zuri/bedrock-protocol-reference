@@ -17,7 +17,7 @@ const files = process.argv.slice(2).flatMap(path => statSync(path).isDirectory()
 /** What is in a section: two layers of 4096 blocks. */
 function sectionOf (world: WorldState, x: number, y: number, z: number): Array<number | undefined> {
   const ids: Array<number | undefined> = []
-  for (let layer = 0; layer < 2; layer++) for (let i = 0; i < 4096; i++) ids.push(runtimeIdAt(world, { x: x * 16 + (i & 15), y: y * 16 + (i >> 8), z: z * 16 + ((i >> 4) & 15) }, layer))
+  for (const layer of [0, 1] as const) for (let i = 0; i < 4096; i++) ids.push(runtimeIdAt(world, { x: x * 16 + (i & 15), y: y * 16 + (i >> 8), z: z * 16 + ((i >> 4) & 15) }, layer))
   return ids
 }
 

@@ -12,8 +12,10 @@ test('what differs between the versions', () => {
 })
 
 test('what the player sends', () => {
-  const of = (version: string) => { const { inputForm, loadingScreen, smallIds } = versionInfo(version); return [inputForm, loadingScreen, smallIds] }
-  assert.deepEqual(['1.16.201', '1.16.210', '1.21.20', '1.26.40'].map(of), [['flags', false, true], ['flags', false, false], ['flags', true, false], ['list', true, false]])
+  const of = (version: string) => { const { inputForm, loadingScreen, smallIds, subchunkRequestForm } = versionInfo(version); return [inputForm, loadingScreen, smallIds, subchunkRequestForm] }
+  assert.deepEqual(['1.16.201', '1.18.0', '1.21.20', '1.26.40'].map(of), [
+    ['flags', false, true, 'none'], ['flags', false, false, 'single'], ['flags', true, false, 'offsets'], ['list', true, false, 'coords']
+  ])
 })
 
 test('a version is read once, and the number of an action is there from 1.26.40', () => {

@@ -3,14 +3,15 @@ import assert from 'node:assert/strict'
 import { suite, test } from 'node:test'
 import { clientCacheBlobStatus } from '../../src/protocol/codecs/client_cache_blob_status.ts'
 import { subchunkRequests } from '../../src/protocol/codecs/subchunk_request.ts'
-import { schemaOf } from '../../src/protocol/schema.ts'
+import { Dimension } from '../../src/protocol/enums.ts'
+import { versionInfo } from '../../src/protocol/version-info.ts'
 import { Wire, type PacketOut } from '../../src/protocol/wire.ts'
 import { hashOf } from '../../src/state/world.ts'
 import { versions } from '../support/versions.ts'
 
 for (const version of versions) {
   suite(version, () => {
-    const wire = new Wire(version)
+    const wire = new Wire(version), info = versionInfo(version)
     const same = (packet: PacketOut) => {
       const bytes = wire.write(packet), read = wire.read(bytes)
       assert.equal(read.name, packet.name)
@@ -24,9 +25,9 @@ for (const version of versions) {
       assert.deepEqual([read.params.missing.map(hashOf), read.params.have.map(hashOf)], [[2n ** 64n - 1n], [1n]])
     })
 
-    if (schemaOf(version).types['packet_subchunk_request'] !== undefined) {
+    if (info.subchunkRequestForm !== 'none') {
       test('subchunk_request', () => {
-        const requests = subchunkRequests({ x: 1, z: -2, dimension: 0, sections: [-4, 19] }, { version })
+        const requests = subchunkRequests({ x: 1, z: -2, dimension: Dimension.Overworld, sections: [-4, 19] }, info)
         const asked = requests.flatMap(params => {
           const read = same({ name: 'subchunk_request', params })
           assert.ok(read.name === 'subchunk_request')

@@ -1,10 +1,15 @@
 // The versions that everything here is for: each has network packets of its own in minecraft-data.
 
-export const VERSIONS: readonly string[] = [
+export const VERSIONS = [
   '1.16.201', '1.16.210', '1.16.220', '1.17.0', '1.17.10', '1.17.30', '1.17.40', '1.18.0', '1.18.11',
   '1.18.30', '1.19.1', '1.19.10', '1.19.20', '1.19.21', '1.19.30', '1.19.40', '1.19.50', '1.19.60',
   '1.19.62', '1.19.70', '1.19.80', '1.20.0', '1.20.10', '1.20.30', '1.20.40', '1.20.50', '1.20.61',
   '1.20.71', '1.20.80', '1.21.0', '1.21.2', '1.21.20', '1.21.30', '1.21.42', '1.21.50', '1.21.60',
   '1.21.70', '1.21.80', '1.21.90', '1.21.93', '1.21.100', '1.21.111', '1.21.120', '1.21.124', '1.21.130',
   '1.26.0', '1.26.10', '1.26.20', '1.26.30', '1.26.40', '1.26.45', '1.26.51', '1.26.60', '1.26.70'
-]
+] as const
+
+export type BedrockVersion = (typeof VERSIONS)[number]
+
+const KNOWN: ReadonlySet<string> = new Set(VERSIONS)
+export const isBedrockVersion = (version: string): version is BedrockVersion => KNOWN.has(version)

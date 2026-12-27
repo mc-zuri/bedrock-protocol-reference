@@ -22,7 +22,7 @@ for (const version of versions) {
       { name: 'inventory_transaction', params: codecs.clickAir(state) },
       { name: 'inventory_transaction', params: codecs.clickEntity(state, 9n) },
       { name: 'mob_equipment', params: codecs.selectSlot(state, 0) },
-      { name: 'container_close', params: codecs.containerClose({ id: 2, type: 'anvil', data: {}, filled: true }) },
+      { name: 'container_close', params: codecs.containerClose({ id: 2 }) },
       ...(action ? [{ name: 'player_action', params: action } as const] : [])
     ]
     for (const [i, packet] of sent.entries()) {

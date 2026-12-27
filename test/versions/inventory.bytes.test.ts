@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { suite, test } from 'node:test'
 import { readRequests, readResponses, writeRequests, type Action } from '../../src/protocol/requests.ts'
-import { VERSIONS } from '../../src/protocol/versions.ts'
+import { VERSIONS, type BedrockVersion } from '../../src/protocol/versions.ts'
 import type { PacketOut } from '../../src/protocol/wire.ts'
 import { ITEMS } from '../support/fake.ts'
 import { setup, type CaseFile } from '../support/inventory-case.ts'
@@ -14,7 +14,7 @@ import { versions } from '../support/versions.ts'
 const hexOf = (text: string) => Buffer.from([text.length, ...Buffer.from(text)]).toString('hex')
 
 for (const version of versions) {
-  const from = (first: string) => VERSIONS.indexOf(version) >= VERSIONS.indexOf(first)
+  const from = (first: BedrockVersion) => VERSIONS.indexOf(version) >= VERSIONS.indexOf(first)
   suite(version, () => {
     const { wire, globals } = setup(version, ITEMS)
     const request = (action: Action) => {
