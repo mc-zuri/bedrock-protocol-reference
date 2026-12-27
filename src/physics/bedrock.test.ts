@@ -64,11 +64,13 @@ test('BedrockPhysicsEngine simulates standing, gravity, walking, start_game, res
   await clock.tick()
   assert.ok(state.player.position.z > 0.5, `expected z > 0.5, got ${state.player.position.z}`)
 
-  // respawn (position object and flat x/y/z) and start_game without position
+  // respawn (position object and flat x/y/z), movement_effect duration compensation, and start_game without position
   connection.receive('respawn', { state: 1, position: { x: 2.5, y: 3 + physics.eyeHeight, z: 2.5 } } as never)
   connection.receive('respawn', { state: 'ready_to_spawn', x: 2.5, y: 3 + physics.eyeHeight, z: 2.5 } as never)
   connection.receive('respawn', { state: 0, position: { x: 9, y: 9, z: 9 } } as never)
   connection.receive('respawn', { state: 1 } as never)
+  connection.receive('movement_effect', { runtime_id: 1n, effect_type: 'GLIDE_BOOST', effect_duration: 25, tick: 1n } as never)
+  connection.receive('movement_effect', { runtime_id: 1n, effect_type: 'GLIDE_BOOST', effect_duration: 0, tick: 2n } as never)
   connection.receive('start_game', { runtime_entity_id: 1n, entity_id: 1n, player_gamemode: 'survival', world_gamemode: 'survival', dimension: 0 } as never)
   await clock.tick()
   // fell slightly from y=3 (air below y=3 down to stone at y=0)

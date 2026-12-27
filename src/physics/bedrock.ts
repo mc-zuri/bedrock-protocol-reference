@@ -74,6 +74,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       const p = packet.params
       const at = p.position ?? (p.x !== undefined && p.y !== undefined && p.z !== undefined ? { x: p.x, y: p.y, z: p.z } : undefined)
       if (at) this.placeEyes(at)
+    } else if (packet.name === 'movement_effect' && packet.params.effect_duration > 0) {
+      // prismarine-physics halves positive movement_effect durations (GLIDE_BOOST_RATE = 2) because older minecraft-data decoded zigzag32 as varint.
+      this.session.handlePacket(packet.name, { ...packet.params, effect_duration: packet.params.effect_duration * 2 })
+      return
     }
     this.session.handlePacket(packet.name, packet.params)
   }
