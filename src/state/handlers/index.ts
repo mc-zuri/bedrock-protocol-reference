@@ -42,6 +42,7 @@ import { movementEffect } from './movement_effect.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
 import { openSign } from './open_sign.ts'
 import { playStatus } from './play_status.ts'
+import { adventureSettings } from './adventure_settings.ts'
 import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
@@ -77,6 +78,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   add_entity: addEntity,
   add_painting: addPainting,
   add_player: addPlayer,
+  adventure_settings: adventureSettings,
   block_entity_data: blockEntityData,
   block_event: blockEvent,
   boss_event: bossEvent,

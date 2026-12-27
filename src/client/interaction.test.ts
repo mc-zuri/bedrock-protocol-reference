@@ -101,6 +101,33 @@ test('a rocket in the air, and a trident with Riptide that is held for long enou
   assert.deepEqual([thrown(9n), thrown(10n)], [0, 3])
 })
 
+test('before 1.21.50 it says that the spin starts, in water', () => {
+  for (const [version, inWater, says] of [['1.20.80', true, true], ['1.20.80', false, false], ['1.21.50', true, false]] as const) {
+    const { connection, client } = joined(version, {}, ['trident']), { player, inventory } = client.state
+    inventory.apply([['inventory 0', { name: 'trident', count: 1, metadata: 0, stackId: 1, nbt: root({ ench: compounds([{ id: short(30), lvl: short(3) }]) }) }]])
+    client.interaction.useItem()
+    player.tick += 10n
+    player.inWater = inWater
+    connection.sent.length = 0
+    client.interaction.releaseItem()
+    assert.deepEqual(connection.names(), [...(says ? ['player_action'] : []), 'inventory_transaction'], version)
+  }
+})
+
+test('armor that the player puts on sounds on 1.19.80: boots at the feet, the rest over them', () => {
+  const sounds = (version: string, name: string) => {
+    const { connection, client } = joined(version, {}, [name]), { player, inventory } = client.state
+    inventory.apply([['inventory 0', { name, count: 1, metadata: 0, stackId: 1 }]])
+    player.position = { x: 0.5, y: 13.62001, z: 0.5 }
+    player.middle = { x: 0.5, y: 12.9, z: 0.5 }
+    connection.sent.length = 0
+    client.interaction.useItem()
+    return connection.sent.flatMap(({ name: packet, params }) => packet === 'level_sound_event' && 'sound_id' in params ? [params.sound_id, params.position.y] : [])
+  }
+  assert.deepEqual([sounds('1.19.80', 'diamond_boots'), sounds('1.19.80', 'elytra'), sounds('1.19.80', 'netherite_helmet'), sounds('1.20.80', 'elytra')],
+    [['ArmorEquipDiamond', 12], ['ArmorEquipElytra', 12.9], ['ArmorEquipGeneric', 12.9], []])
+})
+
 /** A client that stands on stone and looks down at it, with this in its first slot. */
 function aiming (version: string, item: string, count = 2, more: string[] = []) {
   const { connection, clock, client } = joined(version, {}, [item, ...more]), { state } = client

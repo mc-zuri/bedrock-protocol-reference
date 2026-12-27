@@ -29,10 +29,12 @@ export interface VersionInfo {
   craftingEvent: boolean
   /** The client says what it predicts the player with: 200 ticks after a change, or from 1.26.60 in the tenth of the ticks that are this one modulo 20. */
   predictionSync?: 'after 200' | bigint
+  /** From 1.19.1 the client asks the server to let the player fly. */
+  asksToFly: boolean
   /** The server tells how long a firework boosts a glide (`movement_effect`). */
   movementEffects: boolean
-  /** The sounds of the player that the client says itself: falling until 1.20.0, and splashing from 1.17 to 1.20.15. */
-  playerSounds: { falls: boolean, splashes: boolean, named: boolean }
+  /** The sounds of the player that the client says itself: falling until 1.20.0, splashing from 1.17 to 1.20.15, and armor that it puts on (seen on 1.19.80 only). */
+  playerSounds: { falls: boolean, splashes: boolean, wears: boolean, named: boolean }
   /** The input flags that player_auth_input supports in this version, in the order of their bits. */
   inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
@@ -111,9 +113,10 @@ export function versionInfo (version: string): VersionInfo {
     cursorDrag: types['packet_serverbound_cursor_item_drag'] !== undefined,
     choosesStone: types['packet_serverbound_stonecutter_set_recipe'] !== undefined,
     craftingEvent: types['packet_crafting_event'] !== undefined && protocol < 630,
+    asksToFly: types['packet_request_ability'] !== undefined,
     movementEffects: Boolean(types['packet_movement_effect']),
     ...(types['packet_client_movement_prediction_sync'] && { predictionSync: protocol >= 2259 ? 3n : protocol >= 2225 ? 0n : 'after 200' }),
-    playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
+    playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, wears: protocol >= 582 && protocol < 594, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
     aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,
     smallIds: !Array.isArray(transactions),
