@@ -87,6 +87,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.state.player.position = { x: start.position.x, y: f(f(start.position.y) + f(this.physics.eyeHeight)), z: start.position.z }
     this.state.player.velocity = { ...start.velocity }
     this.state.player.onGround = start.onGround
+    this.state.player.wasOnGround = start.onGround
+    this.state.player.lastReported = undefined
   }
 
   step (state: ClientState, input: LatchedInput): AuthInputPhysics {

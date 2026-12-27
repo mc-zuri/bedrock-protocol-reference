@@ -1,10 +1,26 @@
+import { MoveMode } from '../../protocol/enums.ts'
 import type { Handler } from './handler.ts'
 
+/**
+ * MovePlayer (0x13): mirrors native Player::move / HandleMovePlayer mode semantics.
+ * - `rotation` (mode 3): updates pitch only (yaw unchanged) and does not change position.
+ * - `normal` / `reset`: updates position, rotation, and onGround without setting teleported or clearing velocity.
+ * - `teleport` (mode 2): updates position/rotation/onGround, zeroes velocity, and marks `teleported` for the next input.
+ */
 export const movePlayer: Handler<'move_player'> = ({ player }, packet) => {
   if (packet.tick !== undefined && BigInt(packet.tick) > player.tick) player.tick = BigInt(packet.tick)
   if (BigInt(packet.runtime_id) !== player.entityId) return
-  player.position = packet.position
-  if (packet.pitch !== undefined && packet.yaw !== undefined) player.rotation = { pitch: packet.pitch, yaw: packet.yaw }
+  const mode = packet.mode ?? MoveMode.Teleport
   if (packet.on_ground !== undefined) player.onGround = packet.on_ground
-  if (packet.mode !== 'normal') player.teleported = true
+  if (mode === MoveMode.Rotation) {
+    if (packet.pitch !== undefined) player.rotation = { pitch: packet.pitch, yaw: player.rotation.yaw }
+    return
+  }
+  if (packet.pitch !== undefined && packet.yaw !== undefined) player.rotation = { pitch: packet.pitch, yaw: packet.yaw }
+  player.position = packet.position
+  if (mode === MoveMode.Teleport) {
+    player.velocity = { x: 0, y: 0, z: 0 }
+    player.teleported = true
+    if (packet.on_ground !== undefined) player.wasOnGround = packet.on_ground
+  }
 }

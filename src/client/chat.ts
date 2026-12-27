@@ -13,8 +13,8 @@ export class Chat {
   get toasts (): readonly ToastMessage[] { return this.client.state.chat.toasts }
 
   /** Sends a player chat message. */
-  say (message: string, sourceName = ''): void {
-    this.client.send('text', chatMessage(this.client.state.globals, { message, sourceName }))
+  say (message: string, sourceName = '', xuid = ''): void {
+    this.client.send('text', chatMessage(this.client.state.globals, { message, sourceName, xuid }))
   }
 
   /** Waits for a new chat message matching `match` (checked from the current message count onward). */

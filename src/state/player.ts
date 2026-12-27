@@ -15,6 +15,13 @@ export interface ActiveEffect {
   duration: number
 }
 
+export interface ReportedMove {
+  readonly position: Vec3
+  readonly pitch: number
+  readonly yaw: number
+  readonly onGround: boolean
+}
+
 export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
@@ -24,6 +31,10 @@ export interface PlayerState {
   position: Vec3
   velocity: Vec3
   onGround: boolean
+  /** Previous tick's onGround state (detects landing transitions for legacy <1.20.50 move_player). */
+  wasOnGround: boolean
+  /** Last position/rotation sent via move_player (client-authority movement only sends on change). */
+  lastReported?: ReportedMove | undefined
   rotation: { pitch: number, yaw: number }
   movementAuthority: MovementAuthority
   /** The server has moved the player, and the next input says that the client has followed. */
@@ -46,6 +57,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   position: { x: 0, y: 0, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
   onGround: true,
+  wasOnGround: true,
   rotation: { pitch: 0, yaw: 0 },
   movementAuthority: 'server',
   teleported: false,

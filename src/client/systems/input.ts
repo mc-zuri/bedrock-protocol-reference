@@ -2,19 +2,39 @@ import type { Client } from '../client.ts'
 import { breaksNow, digActions } from '../../protocol/codecs/digging.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
 import { movePlayer } from '../../protocol/codecs/move_player.ts'
-import { playerAuthInput, type AuthInputPhysics, type InputSnapshot } from '../../protocol/codecs/player_auth_input.ts'
-import type { Digging } from '../../state/player.ts'
+import { playerAuthInput, type AuthInputPhysics } from '../../protocol/codecs/player_auth_input.ts'
+import type { LatchedInput } from '../../state/input.ts'
+import type { Digging, ReportedMove } from '../../state/player.ts'
 
 /** What comes after each stage of digging: from 'go on' the one who digs ends it. */
 const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go' }
 
+function sameMove (a: ReportedMove, b: ReportedMove): boolean {
+  return a.position.x === b.position.x && a.position.y === b.position.y && a.position.z === b.position.z &&
+    a.pitch === b.pitch && a.yaw === b.yaw && a.onGround === b.onGround
+}
+
 /** The player's input of a tick: player_auth_input under server authority, or move_player under client authority. */
-export function sendInput (client: Client, input?: InputSnapshot, physics?: AuthInputPhysics): void {
+export function sendInput (client: Client, input: LatchedInput, physics?: AuthInputPhysics): void {
   const { state } = client, { player, globals } = state, { digging } = player
+  const position = physics?.position ?? player.position
+  const pitch = physics?.pitch ?? input.camera.pitch
+  const yaw = physics?.yaw ?? input.camera.yaw
+  const headYaw = input.camera.headYaw ?? physics?.head_yaw ?? yaw
+  const landed = !player.wasOnGround && player.onGround
+
   if (player.movementAuthority === 'client') {
-    client.send('move_player', movePlayer(state, player.onGround))
+    const current: ReportedMove = { position, pitch, yaw, onGround: player.onGround }
+    if (!player.lastReported || !sameMove(player.lastReported, current)) {
+      client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: player.onGround }))
+      player.lastReported = current
+    }
   } else {
-    client.send('player_auth_input', playerAuthInput(state, { ...(input && { input }), ...(physics && { physics }) }))
+    // Before 1.20.50 vanilla sends move_player(mode=normal, on_ground=true, tick=0n) right before player_auth_input on landing.
+    if (globals.version.legacyMoveReport && landed) {
+      client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))
+    }
+    client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }) }))
   }
   if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
     for (const action of digActions(state)) client.send('player_action', action)
@@ -22,6 +42,7 @@ export function sendInput (client: Client, input?: InputSnapshot, physics?: Auth
   }
   const stage = digging && NEXT[digging.stage]
   player.digging = stage && { ...digging, stage }
+  player.wasOnGround = player.onGround
   player.tick++
   player.teleported = false
 }
