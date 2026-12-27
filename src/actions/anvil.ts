@@ -14,6 +14,12 @@ export function materialsUsed (draft: Draft): number {
   return Math.max(1, Math.min(material.count, Math.ceil(damageOf(input) / Math.floor(max / 4))))
 }
 
+/** A material does nothing to an item that does not wear out, nor to one that is whole: the anvil shows no result, also with a new name. */
+export function changesNothing (draft: Draft): boolean {
+  const input = draft.at(ANVIL.input), material = draft.at(ANVIL.material)
+  return !input || (material !== undefined && damageOf(input) === 0 && material.name !== 'enchanted_book' && !material.nbt?.value['ench'])
+}
+
 /** What the client expects of the anvil; the server says the exact damage and the name. */
 function worked (draft: Draft, count: number): ItemLike {
   const input = draft.need(ANVIL.input), material = draft.at(ANVIL.material), { items } = draft.state.globals

@@ -77,6 +77,47 @@ function read (file: string, version: string, unread: Record<string, number>, wi
   return found
 }
 
+type Asks = Array<{ request_id: number }>
+const requestsOf = (entry: Read): Asks => 'packet' in entry && entry.packet.name === 'item_stack_request' ? (entry.packet.params as { requests: Asks }).requests : []
+const answersOf = (entry: Read): Asks => 'packet' in entry && entry.packet.name === 'item_stack_response' ? (entry.packet.params as { responses: Asks }).responses : []
+
+const isInput = (entry: Read): boolean => 'packet' in entry && entry.packet.name === 'player_auth_input'
+
+/**
+ * This client asks with the next input what the vanilla client has asked for before it. So an answer comes after that input: the
+ * answer to a request of the same tick, and one that the vanilla client had not read when it called a stack by the id of the request.
+ */
+function inTheOrderRead (all: Read[]): Read[] {
+  const read: Read[] = [], held = new Map<number, Read[]>()
+  let asked = new Set<number>()
+  const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
+  /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
+  const askedUnread = (from: number, ids: number[]): number | undefined => {
+    for (let at = from + 1, inputs = 0; at < all.length && inputs < 3; at++) {
+      const asks = requestsOf(all[at]!)
+      if (isInput(all[at]!)) inputs++
+      if (!asks.length) continue
+      const own = new Set(asks.map(ask => ask.request_id)), said = JSON.stringify(asks, (_, value: unknown) => typeof value === 'bigint' ? String(value) : value)
+      return ids.some(id => !own.has(id) && new RegExp(`"stack_id":${id}\\b`).test(said)) ? at : undefined
+    }
+    return undefined
+  }
+  for (const [i, entry] of all.entries()) {
+    for (const { request_id: id } of requestsOf(entry)) asked.add(id)
+    const ids = answersOf(entry).map(({ request_id: id }) => id), unread = ids.length ? askedUnread(i, ids) ?? (ids.some(id => asked.has(id)) ? i : undefined) : undefined
+    if (unread === undefined) read.push(entry)
+    else {
+      const input = inputAfter(unread)
+      held.set(input, [...held.get(input) ?? [], entry])
+    }
+    if (isInput(entry)) {
+      asked = new Set()
+      read.push(...held.get(i) ?? [])
+    }
+  }
+  return read
+}
+
 /** Whether a section next to the player waits for a blob. A column whose sections the client asks for waits only for its biomes. */
 function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
   const near = (a: number, b: number) => Math.abs(a - Math.floor(b / 16)) <= 1
@@ -143,7 +184,7 @@ export function replay (session: Session): SessionResult {
   if (!version) return { ...result, skipped: 'it has no login' }
   result.version = version
 
-  const wire = new Wire(version), all = read(file, version, unread, wire)
+  const wire = new Wire(version), all = inTheOrderRead(read(file, version, unread, wire))
   const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), loaded = { world: false, screen: false }
   // how long the client loads is not in what the server says
   const client = new Client(connection, version, { clock: new ManualClock(), physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
@@ -153,7 +194,7 @@ export function replay (session: Session): SessionResult {
     if (blob) world.blobs.set(hash, blob)
   }
 
-  const missing = new Set<string>()
+  const asked = new Set<number>(), missing = new Set<string>()
   /** What is sent up to the next input. A case that ends before it still has it. */
   let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
   let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
@@ -180,7 +221,7 @@ export function replay (session: Session): SessionResult {
       try { does() } catch (error) { client.problems.push(error as Error) }
     })
   }
-  const before: Array<() => void> = []
+  const before: Array<() => void> = [], unanswered: number[] = []
   const play = (name: string): void => {
     // closing gives back only what there is
     const at = parts.findIndex(({ by }) => by ? by === name : name !== 'drag stop')
@@ -207,8 +248,10 @@ export function replay (session: Session): SessionResult {
         if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }
         const kind = text.replace(/\d+/g, '#')
         if (!next) unplayed[kind] = (unplayed[kind] ?? 0) + 1
-      } else if (type === 'craft-start') { parts = steps.craft({ ...details, ...entry.log })
-      } else if (type === 'auto-jump') physics.autoJump = enabled === true
+      // a craft without its end is of an older observer
+      } else if (type === 'craft-start' || type === 'craft') { parts = steps.craft({ ...details, ...entry.log })
+      } else if (type === undefined) steps.note(entry.log)
+      else if (type === 'auto-jump') physics.autoJump = enabled === true
       else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
       else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
@@ -229,6 +272,7 @@ export function replay (session: Session): SessionResult {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
       if (name === 'player_action' && params.action === 'dimension_change_ack') loaded.world = true
       if (name === 'serverbound_loading_screen' && params.type === 2) loaded.screen = true
+      for (const { request_id: id } of requestsOf(entry)) asked.add(id)
       if (name === 'item_stack_request') request ??= (params as { requests?: Array<{ request_id: number }> }).requests?.[0]?.request_id
       const [named] = (params as { requests?: Array<{ custom_names: string[] }> }).requests?.[0]?.custom_names ?? []
       if (named !== undefined) steps.typed(named)
@@ -269,6 +313,7 @@ export function replay (session: Session): SessionResult {
     const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
     tick.tick = BigInt(params.tick)
     tick.ours.push(...others(sent.slice(0, at)))
+    for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
       ticks.get(now)!.push(tick)
@@ -286,7 +331,11 @@ export function replay (session: Session): SessionResult {
         }
       }
     }
-    if (!open) last = undefined
+    if (!open) {
+      last = undefined
+      // what the vanilla client has not asked for has no answer, and does not go on into the next case
+      if (unanswered.length) connection.receive('item_stack_response', { responses: unanswered.splice(0).map(id => ({ status: 'error', request_id: id })) })
+    }
     tick = { tick: 0n, vanilla: [], ours: others(sent.slice(at + 1)) }
   }
   for (const [one, of] of ticks) one.packets = packetDifferences(of)

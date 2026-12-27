@@ -6,6 +6,9 @@ export type Area = 'inventory' | 'armor' | 'offhand' | 'ui' | 'open' | 'bundle'
 /** What a window of the server can be. */
 export type WindowArea = Exclude<Area, 'bundle'>
 
+/** The screens whose windows have one slot at most, the payment of a beacon: the client disagrees when the server writes into another. */
+export const WITHOUT_SLOTS: ReadonlySet<WindowType> = new Set(['anvil', 'beacon', 'cartography', 'enchantment', 'grindstone', 'loom', 'smithing_table', 'stonecutter'])
+
 /** Several names can mean the same slot. */
 export const AREA_OF: Readonly<Record<ContainerName, Area>> = {
   hotbar: 'inventory', inventory: 'inventory', hotbar_and_inventory: 'inventory', armor: 'armor', offhand: 'offhand', dynamic: 'bundle',

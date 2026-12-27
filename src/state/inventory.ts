@@ -44,6 +44,9 @@ export class InventoryState {
   /** The empty slots that a request without an answer has emptied, and its id. */
   readonly emptied = new Map<string, number>()
 
+  /** The server has written into a slot that the window does not have. */
+  mismatch = false
+
   constructor (slots: Iterable<[string, Item]> = []) { this.slots = new Map(slots) }
 
   readonly at = (place: Place): Item | undefined => this.slots.get(slotKey(place))

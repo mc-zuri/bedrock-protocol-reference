@@ -126,7 +126,8 @@ export class Draft {
         const key = place === to && place.container === 'hotbar'
         const destination = this.ref(!key && isOwn(place) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
         this.change(place, { metadata: 0, ...result, count: count + (this.at(place)?.count ?? 0), stackId: 0 })
-        this.actions.push({ type: key || place.container === 'cursor' ? 'take' : 'place', count, source: { ...CREATED, stackId: this.id }, destination })
+        const type = place.container === 'cursor' || (key && this.actions[0]?.type !== 'craft_creative') ? 'take' : 'place'
+        this.actions.push({ type, count, source: { ...CREATED, stackId: this.id }, destination })
         left -= count
         stack -= count
       }
@@ -134,9 +135,9 @@ export class Draft {
     return this
   }
 
-  /** Moves a stack into the player's slots, and drops what they have no room for, or leaves it. */
-  putBack (from: Place, drops = true): this {
-    for (let item = this.at(from); item; item = this.at(from)) {
+  /** Moves a stack into the player's slots, or as much of it as goes into one of them, and drops what they have no room for, or leaves it. */
+  putBack (from: Place, { drops = true, once = false }: { drops?: boolean, once?: boolean | undefined } = {}): this {
+    for (let item = this.at(from); item && !(once && this.actions.length); item = this.at(from)) {
       const place = this.roomFor(item)
       if (!place) return drops ? this.drop(from) : this
       this.move(from, { container: 'hotbar_and_inventory', slot: place.slot }, Math.min(item.count, this.state.globals.items.stackSize(item.name) - (this.at(place)?.count ?? 0)))

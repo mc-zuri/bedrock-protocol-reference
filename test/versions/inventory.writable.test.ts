@@ -28,7 +28,7 @@ for (const version of versions) {
       { name: 'inventory_transaction', params: codecs.dropItem(state, stick, { id: 0, changes: [{ place, before: stick, after: undefined }] }) },
       { name: 'mob_equipment', params: codecs.selectSlot(state, 0) },
       { name: 'mob_equipment', params: codecs.holdOffhand(state) },
-      { name: 'container_close', params: codecs.containerClose({ id: 2 }) },
+      { name: 'container_close', params: codecs.containerClose({ id: 2, type: 'container' }) },
       ...(action ? [{ name: 'player_action', params: action } as const] : [])
     ]
     for (const [i, packet] of sent.entries()) {

@@ -1,10 +1,12 @@
 // The mouse on the open screen: what it does is sent at once, as the vanilla client sends it.
-import { materialsUsed } from '../actions/anvil.ts'
+import { changesNothing, materialsUsed } from '../actions/anvil.ts'
 import { allocate } from '../actions/craft.ts'
+import { isBundle } from '../actions/bundle.ts'
 import type { Button } from '../actions/click.ts'
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
-import { LENT, STONECUTTER } from '../actions/slots.ts'
+import { cellsOf, lentTo, STONECUTTER, TRADE } from '../actions/slots.ts'
+import { offersOf, paid } from '../actions/trading.ts'
 import type { Client } from './client.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
@@ -62,6 +64,12 @@ export class Pointer {
   press (at: Place, button: Button = 'left'): void {
     this.release()
     const { inventory, globals: { version } } = this.client.state, item = inventory.at(CURSOR), there = inventory.at(at)
+    // the server knows the bundles by ids of their own
+    if (!item && button === 'right' && isBundle(there)) { this.act('emptyBundle', { bundle: at }); return }
+    if (item && there && button === 'left' && isBundle(item) !== isBundle(there)) {
+      this.act('fillBundle', isBundle(there) ? { bundle: at, from: CURSOR } : { bundle: CURSOR, from: at })
+      return
+    }
     if (!item) { this.act('clickSlot', { at, button }); return }
     if (version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('start'))
     const swaps = there !== undefined && !sameItem(there, item)
@@ -94,8 +102,11 @@ export class Pointer {
     cells.push({ at, before: there?.count ?? 0 })
   }
 
-  /** The second click of two: gathers the other stacks of what is on the cursor. */
-  gather (): void {
+  /**
+   * The second click of two: gathers the other stacks of what is on the cursor. It starts among the slots that the first click
+   * was on, and goes on from the open block to the inventory and the hotbar; full stacks come last.
+   */
+  gather (from: Place = own(0)): void {
     const { state, state: { inventory, globals: { items } } } = this.client, held = inventory.at(CURSOR)
     if (!held) return
     const places = [...inventory.slots].flatMap(([key, item]) => {
@@ -103,8 +114,11 @@ export class Pointer {
       if (!sameItem(item, held) || (area !== 'inventory' && area !== 'open')) return []
       return [area === 'inventory' ? own(number as PlayerSlot) : this.open(number)]
     })
+    const size = items.stackSize(held.name), groups = [undefined, 'inventory', 'hotbar'], group = ({ container }: Place) => groups.indexOf(container) + (groups.includes(container) ? 0 : 1)
+    const after = (at: Place) => (group(at) - group(from) + groups.length) % groups.length, full = (at: Place) => Number(inventory.at(at)!.count >= size)
+    places.sort((a, b) => full(a) - full(b) || after(a) - after(b) || b.slot - a.slot)
     this.send(...places.map(from => () => {
-      const draft = new Draft(state), count = Math.min(draft.need(from).count, items.stackSize(held.name) - draft.need(CURSOR).count)
+      const draft = new Draft(state), count = Math.min(draft.need(from).count, size - draft.need(CURSOR).count)
       return count > 0 ? draft.move(from, CURSOR, count) : draft
     }))
   }
@@ -130,10 +144,11 @@ export class Pointer {
   /** Does one of the actions of src/actions at once, such as the button of an enchanting table or a beacon. */
   act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): void { this.send(() => draftOf(name, args, this.client.state)) }
 
-  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, or a pattern of the loom. */
+  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, or an offer of a villager. */
   choose (index: number): void {
     const { client, client: { state: { screen, globals } } } = this
     screen.chosen = index
+    if (screen.window?.type === 'trading') this.payFor(index)
     if (globals.version.choosesStone && screen.window?.type === 'stonecutter') client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, index))
   }
 
@@ -160,7 +175,13 @@ export class Pointer {
         }
         break
       }
+      case 'trading': {
+        const index = screen.chosen ?? 0, offer = offersOf(state)[index]
+        if (offer && paid(state, offer)) this.act('buy', { offer: index, ...to })
+        break
+      }
       case 'anvil':
+        if (changesNothing(new Draft(state))) break
         // until 1.26.30 the client rolls for how the anvil wears: this one never does
         if (state.globals.version.protocol < 2168 && screen.window?.position) this.client.send('anvil_damage', anvilDamage(screen.window.position))
         // from 1.19.50 it goes to the player's slots with every click
@@ -171,6 +192,13 @@ export class Pointer {
       case 'smithing_table': this.act('smithItem', to); break
       default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
     }
+  }
+
+  /** Clicks an item of the creative inventory, an entry of `globals.creative`: a stack of it, or with the right button one. What is on the cursor is thrown away. */
+  takeCreative (entry: number, { button = 'left', shift = false, to = shift ? undefined : CURSOR }: { button?: Button, shift?: boolean, to?: Place | undefined } = {}): void {
+    const { globals, inventory } = this.client.state, found = globals.creative.find(({ id }) => id === entry)
+    if (inventory.at(CURSOR)) this.act('destroy', { from: CURSOR })
+    else if (found) this.act('createItem', { entry, count: button === 'right' ? 1 : globals.items.stackSize(found.item.name), to })
   }
 
   /** Clicks a recipe in the recipe book. `all` makes as many as there are ingredients for, up to a stack. */
@@ -199,13 +227,12 @@ export class Pointer {
   /** Puts what the screen has lent back to the player: to the slots, or on the ground when they are full. */
   giveBack (): void {
     this.release()
-    const { state } = this.client
-    this.send(...LENT.filter(from => state.inventory.at(from)).map(from => () => draftOf('putBack', { from }, state)))
+    this.send(...lentTo(this.client.state.screen.window?.type).flatMap(from => this.back(from)))
   }
 
-  /** Closes the screen in the next tick. What it has lent goes back first; the client does not wait for the answer. */
-  leave (): void {
-    this.giveBack()
+  /** Closes the screen in the next tick. What it has lent goes back first, if it has not been given back yet; the client does not wait for the answer. */
+  leave ({ gives = true }: { gives?: boolean } = {}): void {
+    if (gives) this.giveBack()
     this.leaving = true
   }
 
@@ -217,6 +244,19 @@ export class Pointer {
     const { client, client: { state: { screen: { window } } } } = this
     if (this.leaving && window) client.send('container_close', containerClose(window))
     this.leaving = false
+  }
+
+  /** Puts what is in a slot back to the player: a request for each of the slots it goes to. */
+  private back (from: Place): Array<() => Draft> {
+    const { state } = this.client
+    return Array.from({ length: state.inventory.at(from)?.count ?? 0 }, () => () => draftOf('putBack', { from, once: true }, state))
+  }
+
+  /** What was in the slots goes back, and then the player's items for the offer go in. */
+  private payFor (index: number): void {
+    const { state } = this.client
+    this.send(...Object.values(TRADE).flatMap(from => this.back(from)),
+      ...(offersOf(state)[index]?.buy ?? []).map(({ name, place }) => () => draftOf('payIn', { name, place }, state)))
   }
 
   /** Of the recipes for the same item, the one that the recipe book takes: it fits the grid, and the player has what it needs. */
@@ -236,7 +276,7 @@ export class Pointer {
     const { state, state: { globals: { recipes } } } = this.client
     let more = false
     const make = (): Draft => {
-      const recipe = recipeInGrid(state), counts = LENT.flatMap(cell => cell.container === 'crafting_input' ? state.inventory.at(cell)?.count ?? [] : [])
+      const recipe = recipeInGrid(state), counts = cellsOf(state.screen.window?.type).flatMap(cell => state.inventory.at(cell)?.count ?? [])
       const times = recipe && state.globals.version.repeats.has('craft_recipe') ? Math.min(...counts, this.inStack(recipe)) : 1
       if (!recipe) return new Draft(state)
       const other = more ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined

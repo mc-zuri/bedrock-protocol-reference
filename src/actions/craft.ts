@@ -1,6 +1,6 @@
 import type { Build, To } from './action.ts'
 import { worn } from './result.ts'
-import { cellAt, gridOf } from './slots.ts'
+import { cellsOf } from './slots.ts'
 import type { Ingredient, Item } from '../protocol/items.ts'
 import { root } from '../protocol/nbt.ts'
 import type { Draft } from '../state/draft.ts'
@@ -68,7 +68,4 @@ function resultsOf ({ kind, results }: Recipe, used: Item[]): Item[] {
   return nbt ? results.map(item => ({ ...item, nbt })) : results
 }
 
-function filledCells (draft: Draft): Place[] {
-  const { first, size } = gridOf(draft.state.screen.window?.type)
-  return Array.from({ length: size * size }, (_, i) => cellAt(first + i)).filter(cell => draft.at(cell))
-}
+const filledCells = (draft: Draft): Place[] => cellsOf(draft.state.screen.window?.type).filter(cell => draft.at(cell))

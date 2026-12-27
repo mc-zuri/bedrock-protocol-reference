@@ -1,5 +1,5 @@
 // Opens and closes screens.
-import { LENT } from '../actions/slots.ts'
+import { lentTo } from '../actions/slots.ts'
 import type { Client } from './client.ts'
 import { openInventory } from '../protocol/codecs/interact.ts'
 import { SCREEN_AREA } from '../protocol/containers.ts'
@@ -51,7 +51,7 @@ export class Screens {
   async close (): Promise<void> {
     const { client } = this, { window } = this
     if (!window) return
-    for (const from of LENT) {
+    for (const from of lentTo(window.type)) {
       if (this.window !== window) return
       if (client.inventory.at(from)) await client.stacks.act('putBack', { from })
     }

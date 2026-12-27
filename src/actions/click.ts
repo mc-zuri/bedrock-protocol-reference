@@ -31,4 +31,4 @@ export const clickSlot: Build<{ at: Place, button?: Button }> = (draft, { at, bu
 }
 
 /** Sends the stack in a slot of the screen to the player's slots, as far as they have room. */
-export const sendHome: Build<{ from: Place }> = (draft, { from }) => { draft.putBack(from, false) }
+export const sendHome: Build<{ from: Place }> = (draft, { from }) => { draft.putBack(from, { drops: false }) }
