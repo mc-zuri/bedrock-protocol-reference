@@ -15,6 +15,8 @@ export function press ({ state: { input } }: Client, params: Readonly<Record<str
   const flags = flagsOf(params['input_data']), look = params as unknown as Look
   for (const [key, flag] of Object.entries(KEYS)) setKey(input, key as ControlKey, flags.has(flag) || (key === 'sneak' && flags.has('sneak_current_raw')))
   input.raw = Object.fromEntries(RAW.map(([flag, name]) => [name, flags.has(flag)]))
+  // only a screen leaves the player sneaking without a key for it
+  input.screen = flags.has('sneaking') && !flags.has('sneak_down') && !flags.has('descend')
   setLook(input, look)
   // the camera is where the last frame had it, and nothing in a recording says when the frames were
   Object.assign(input.camera, { headYaw: look.head_yaw, interactRotation: look.interact_rotation, orientation: look.camera_orientation })

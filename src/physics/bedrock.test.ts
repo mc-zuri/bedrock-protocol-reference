@@ -169,3 +169,11 @@ test('a correction that comes with the way to another dimension: the player touc
   }
   assert.deepEqual([touches(false), touches(true)], [false, true])
 })
+
+test('a screen takes the sneak key: the player stands up, and its input goes on sneaking', () => {
+  const state = stateOf({}, '1.26.70'), physics = new BedrockPhysicsEngine()
+  setKey(state.input, ControlKey.Sneak, true)
+  const sneaks = (screen: boolean) => { state.input.screen = screen; return physics.step(state, latchInput(state.input)).input_data.filter(flag => /sneak/.test(flag)) }
+  sneaks(false)
+  assert.deepEqual([sneaks(false), sneaks(true)], [['sneaking', 'sneak_down', 'sneak_current_raw'], ['sneaking', 'stop_sneaking', 'sneak_current_raw']])
+})

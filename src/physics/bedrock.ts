@@ -188,7 +188,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (state.player.travel) return this.stand(state, input)
     this.take(state)
     const { usingItem, itemUseStarted, fireworkUsed, riptideLaunch } = this.body
-    const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
+    const control: EngineControl = { ...input.held, ...(input.raw && { raw: input.raw }), ...(input.screen && { screen: true }) }
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
     const ridden = this.body.vehicle, presses = ridden !== undefined && (input.pressedEdges.sneak === true || input.dismount === true)

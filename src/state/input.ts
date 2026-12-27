@@ -41,6 +41,8 @@ export interface InputState {
   attackPressed?: boolean | undefined
   /** The player gets off what it rides: the button of a touch screen, as the sneak key does. */
   dismount?: boolean | undefined
+  /** A screen has the keys. It fades in and out by the frames, so not just while the server has one open. */
+  screen?: boolean | undefined
 }
 
 /** Snapshot latched at the start of a simulation tick before physics runs. */
@@ -51,6 +53,7 @@ export interface LatchedInput {
   readonly raw?: Readonly<Record<string, boolean>> | undefined
   readonly camera: Readonly<CameraState>
   readonly dismount?: boolean
+  readonly screen?: boolean
 }
 
 const noKeys = (): HeldKeys => ({ forward: false, back: false, left: false, right: false, jump: false, sneak: false, sprint: false })
@@ -99,6 +102,7 @@ export function latchInput (input: InputState): LatchedInput {
     pressedEdges: { ...input.pressedEdges },
     releasedEdges: { ...input.releasedEdges },
     ...(input.dismount && { dismount: true }),
+    ...(input.screen && { screen: true }),
     ...(input.raw && { raw: { ...input.raw } }),
     camera: { ...input.camera }
   }
