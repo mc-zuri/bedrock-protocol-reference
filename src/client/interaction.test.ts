@@ -44,7 +44,7 @@ test('what a click does to the hand is said when the server has answered, and un
   for (const [version, later] of [['1.21.42', 0], ['1.18.30', 1]] as const) {
     const { connection, clock, client } = joined(version), told = () => connection.names().includes('mob_equipment')
     connection.emit('spawn')
-    await clock.tick()
+    await clock.tick(2)
     connection.sent.length = 0
     client.pointer.click(own(0))
     await clock.tick(2)
@@ -188,4 +188,43 @@ test('before 1.19 a block that opens takes an action besides, and one that is bu
     client.interaction.clickBlock(position)
     assert.equal(connection.sent.some(({ name, params }) => name === 'player_action' && 'action' in params && params.action === 'interact_block'), sent, block)
   }
+})
+
+test('who eats bites every fourth tick, until 1.19.0 a tick later, also with the click that ends it', async () => {
+  for (const [version, bites] of [['1.18.30', [8, 12, 16, 20, 24, 28, 32]], ['1.19.10', [7, 11, 15, 19, 23, 27, 31]]] as const) {
+    const { connection, clock, client, state } = aiming(version, 'apple'), since = state.player.tick, found: number[] = []
+    client.interaction.useItem()
+    for (let i = 0; i <= 36; i++) {
+      const stop = i === 32 ? client.input.onTick(() => { stop!(); client.interaction.useItem() }) : undefined
+      connection.sent.length = 0
+      await clock.tick()
+      if (i <= 32 && connection.names().includes('entity_event')) found.push(Number(state.player.tick - since) - 1)
+    }
+    assert.deepEqual(found, bites, version)
+  }
+})
+
+test('what the off hand has is said until 1.19.0 an input later', async () => {
+  for (const [version, later] of [['1.18.30', 2], ['1.19.10', 1]] as const) {
+    const { connection, clock, state } = aiming(version, 'stick')
+    await clock.tick(2)
+    connection.sent.length = 0
+    state.inventory.apply([['offhand 0', { name: 'stick', count: 1, metadata: 0, stackId: 5 }]])
+    let ticks = 0
+    while (!connection.names().includes('mob_equipment')) { await clock.tick(); ticks++ }
+    assert.equal(ticks, later, version)
+  }
+})
+
+test('that the player no longer points at an entity is said once when the hand changes with it', async () => {
+  const { connection, clock, state } = aiming('1.26.70', 'stick'), position = { x: 0.5, y: 100, z: 2.5 }
+  state.input.camera.pitch = 0
+  state.entities.set(9n, entityOf('pig', 9n, { position, start: position, metadata: new Map([['boundingbox_width', 1], ['boundingbox_height', 2]]) }))
+  await clock.tick(2)
+  connection.sent.length = 0
+  state.entities.delete(9n)
+  await clock.tick()
+  state.inventory.apply([['inventory 0', undefined]])
+  await clock.tick()
+  assert.deepEqual(connection.names().filter(name => name !== 'player_auth_input'), ['interact', 'mob_equipment'])
 })

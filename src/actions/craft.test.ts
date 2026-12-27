@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { cellAt } from './slots.ts'
 import type { ItemLike } from '../protocol/items.ts'
 import { root } from '../protocol/nbt.ts'
-import type { Place } from '../state/inventory.ts'
+import { own, type Place } from '../state/inventory.ts'
 import { recipe } from '../../test/support/fake.ts'
 import { make } from '../../test/support/make.ts'
 
@@ -23,4 +23,10 @@ test('a decorated pot after the first has empty tags', () => {
   const recipes = [recipe(5, 'crafting_table', ['planks'], [{ name: 'decorated_pot', count: 1 }]), recipe(9, 'crafting_table', [], [], { kind: 'multi' })]
   const items: Array<[Place, ItemLike]> = [[cellAt(28), { name: 'planks', count: 1 }]]
   assert.deepEqual([make('craftFromGrid', { recipe: 5 }, items, { recipes }).result?.nbt, make('craftFromGrid', { recipe: 9, like: 5 }, items, { recipes }).result?.nbt], [undefined, root({})])
+})
+
+test('what is crafted onto a stack takes over its tags', () => {
+  const recipes = [recipe(5, 'crafting_table', ['planks'], [{ name: 'decorated_pot', count: 1 }]), recipe(9, 'crafting_table', [], [], { kind: 'multi' })]
+  const { draft } = make('craftFromGrid', { recipe: 9, like: 5 }, [[cellAt(28), { name: 'planks', count: 1 }], [own(0), { name: 'decorated_pot', count: 1 }]], { recipes })
+  assert.deepEqual([draft.at(own(0))?.count, draft.at(own(0))?.nbt], [2, undefined])
 })

@@ -121,11 +121,11 @@ export class Draft {
         }
         const place = (index === 0 && to) || this.roomFor(result, first) || spare.find(cell => !this.at(cell))
         if (!place) throw new Error('The inventory is full')
-        const count = place === to ? stack : Math.min(stack, size - (this.at(place)?.count ?? 0))
+        const there = this.at(place), count = place === to ? stack : Math.min(stack, size - (there?.count ?? 0))
         // Into a hotbar slot that is asked for: what the number keys do. All others of the player's slots have one name in a craft.
         const key = place === to && place.container === 'hotbar'
         const destination = this.ref(!key && isOwn(place) ? { container: 'hotbar_and_inventory', slot: place.slot } : place)
-        this.change(place, { metadata: 0, ...result, count: count + (this.at(place)?.count ?? 0), stackId: 0 })
+        this.change(place, { metadata: 0, ...result, ...(there && { nbt: there.nbt }), count: count + (there?.count ?? 0), stackId: 0 })
         const type = place.container === 'cursor' || (key && this.actions[0]?.type !== 'craft_creative') ? 'take' : 'place'
         this.actions.push({ type, count, source: { ...CREATED, stackId: this.id }, destination })
         left -= count

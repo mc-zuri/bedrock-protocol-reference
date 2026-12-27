@@ -215,7 +215,10 @@ export class Client {
   private act (): void {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
-    if (this.spawned) this.interaction.hold()
+    if (this.spawned) {
+      this.interaction.hold()
+      this.interaction.eat()
+    }
     this.input.runTickHooks()
     const latched = latchInput(this.state.input)
     endUse(this.state)
@@ -226,7 +229,6 @@ export class Client {
     }
     this.pointer.finish()
     if (this.spawned) {
-      this.interaction.eat()
       this.mine()
       syncPrediction(this)
       const heard = this.physics && this.sounds()
