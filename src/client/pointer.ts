@@ -1,6 +1,7 @@
 // The mouse on the open screen: what it does is sent at once, as the vanilla client sends it.
 import { changesNothing, materialsUsed } from '../actions/anvil.ts'
 import { allocate } from '../actions/craft.ts'
+import { locksMap } from '../actions/cartography.ts'
 import { isBundle } from '../actions/bundle.ts'
 import type { Button } from '../actions/click.ts'
 import { grindsNothing } from '../actions/grindstone.ts'
@@ -14,11 +15,12 @@ import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
 import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
 import { lecternPage } from '../protocol/codecs/lectern_update.ts'
+import { lockedCopy } from '../protocol/codecs/maps.ts'
 import { toggleCrafterSlot } from '../protocol/codecs/toggle_crafter_slot_request.ts'
 import { chooseStone } from '../protocol/codecs/serverbound_stonecutter_set_recipe.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
-import { numberIn } from '../protocol/nbt.ts'
+import { longIn, numberIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { Draft, sameItem } from '../state/draft.ts'
 import { best, cellsFor, recipeInGrid } from '../state/grid.ts'
@@ -202,7 +204,7 @@ export class Pointer {
         // from 1.19.50 it goes to the player's slots with every click
         this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...(state.globals.version.protocol < 560 && to) })
         break
-      case 'cartography': if (this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
+      case 'cartography': if (locksMap(inventory.at) || this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
       case 'grindstone': if (!grindsNothing(new Draft(state))) this.act('grind', to); break
       // before 1.18.10 the server may not list these recipes
       case 'smithing_table': if (state.globals.version.protocol < 486 || this.makes('smithing_table', SMITHING.template, SMITHING.input, SMITHING.material)) this.act('smithItem', to); break
@@ -316,6 +318,12 @@ export class Pointer {
     this.send(...Array.from({ length: 64 }, () => make))
   }
 
+  /** The client makes the locked copy as soon as the table shows it. */
+  private lockMap (next: Draft | undefined): void {
+    const id = longIn(next?.at(CARTOGRAPHY.input)?.nbt?.value['map_uuid'])
+    if (next && id !== undefined && locksMap(next.at)) this.client.send('map_create_locked_copy', lockedCopy(id, BigInt(Math.floor(Math.random() * 2 ** 32))))
+  }
+
   private send (...makes: Array<() => Draft>): void {
     const { client, client: { state: { screen, inventory, globals: { version } } } } = this, before = inventory.at(STONECUTTER.input)?.name
     // what is in the stonecutter decides on its list: the client says the first recipe for the slot, and for the list
@@ -324,6 +332,7 @@ export class Pointer {
       screen.chosen = undefined
       if (version.choosesStone) for (let i = 0; i < 2; i++) client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, 0))
     }
+    if (screen.window?.type === 'cartography' && !locksMap(inventory.at)) this.lockMap(makes[0]?.())
     client.stacks.predict(...makes)
   }
 }

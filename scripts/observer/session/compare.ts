@@ -60,9 +60,11 @@ const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 function alike (a: Sent, b: Sent): boolean {
   if (a.bytes.equals(b.bytes)) return true
   const label = labelOf(a)
-  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage)$/.test(label)) return false
+  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage|map_create_locked_copy)$/.test(label)) return false
   // whether the anvil wears is a roll of the dice
   if (label === 'anvil_damage') return isRecord(a.params) && isRecord(b.params) && json(a.params['position']) === json(b.params['position'])
+  // the client makes up the id of the copy
+  if (label === 'map_create_locked_copy') return isRecord(a.params) && isRecord(b.params) && json(a.params['original_map_id']) === json(b.params['original_map_id'])
   const sound = label === 'level_sound_event'
   if (sound && isRecord(a.params) && a.params['sound_id'] !== 'Splash') return false
   const same = (one: unknown, other: unknown, far = 0): boolean => {
@@ -102,11 +104,14 @@ function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Se
   return out
 }
 
-/** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press. */
+/** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press. Without a block in the hand nothing can come of it. */
 function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent> {
   return new Set(ticks.flatMap(({ [side]: packets }) => {
     const clicks = packets.filter(sent => labelOf(sent) === 'inventory_transaction item_use click_block')
-    return clicks.filter(({ params }, i) => i > 0 && /"trigger_type":"simulation_tick".*"client_prediction":"failure"/.test(json(params)))
+    return clicks.filter(({ params }, i) => {
+      const text = json(params)
+      return /"trigger_type":"simulation_tick".*"client_prediction":"failure"/.test(text) && (i > 0 || /"held_item":\{[^{}]*"block_runtime_id":0\b/.test(text))
+    })
   }))
 }
 

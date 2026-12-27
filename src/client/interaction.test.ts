@@ -282,11 +282,16 @@ test('what stops no body is built where the player is', async () => {
   assert.deepEqual([state.input.camera.pitch, await at(0.5)], [90, ['0 99 0 1 success']])
 })
 
-test('the held key does nothing before 1.21.20, without a block in the hand, and on what opens', async () => {
-  for (const held of [['1.20.80'], ['1.26.70', 'stick'], ['1.26.70', 'stone', 'crafting_table']] as const) {
+test('the held key does nothing before 1.21.20, and on what opens; without a block in the hand it fails, and not with food', async () => {
+  for (const held of [['1.20.80'], ['1.26.70', 'stone', 'crafting_table']] as const) {
     const [version, item, floor] = held, { client, at } = holding(version, item, floor)
     client.interaction.useItem({ held: true })
     assert.deepEqual(await at(0.5), [], held.join(' '))
+  }
+  for (const [item, clicks] of [['stick', ['0 99 0 1 failure']], ['apple', []]] as const) {
+    const { client, at } = holding('1.26.70', item)
+    client.interaction.useItem({ held: true })
+    assert.deepEqual(await at(0.5), clicks, item)
   }
 })
 

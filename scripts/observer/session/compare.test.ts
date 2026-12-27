@@ -76,3 +76,11 @@ test('packetDifferences: how often the held key tries to build in a tick does no
   assert.deepEqual([compared([fails, fails], [fails]), compared([press, fails], [press]), compared([builds, fails], [builds])], [[], [], []])
   assert.deepEqual([compared([fails], []), compared([builds], [fails])], [['missing inventory_transaction item_use click_block'], ['differs inventory_transaction item_use click_block']])
 })
+
+test('packetDifferences: without a block in the hand the tries of the held key do not count, and the id of a locked copy is made up', () => {
+  const tries = (block: number) => sent('inventory_transaction', block, { transaction: { transaction_type: 'item_use', transaction_data: { action_type: 'click_block', trigger_type: 'simulation_tick', held_item: { network_id: 5, block_runtime_id: block, extra: {} }, client_prediction: 'failure' } } })
+  const copy = (original: number, id: number) => sent('map_create_locked_copy', original * 16 + id, { original_map_id: original, new_map_id: id })
+  const compared = (vanilla: Sent, ...ours: Sent[]) => packetDifferences([{ tick: 1n, vanilla: [vanilla], ours }])
+  assert.deepEqual([compared(tries(0)), compared(tries(7))], [[], ['missing inventory_transaction item_use click_block']])
+  assert.deepEqual([compared(copy(1, 2), copy(1, 3)), compared(copy(1, 2), copy(2, 2))], [[], ['differs map_create_locked_copy']])
+})
