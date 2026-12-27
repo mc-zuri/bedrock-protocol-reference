@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { joined } from '../../test/support/fake.ts'
+
+test('chat sends messages, exposes titles/toasts, and waits for matching messages', async () => {
+  const { connection, client } = joined('1.26.70')
+  client.chat.say('hello world', 'Tester')
+  client.chat.say('default source')
+  assert.deepEqual(connection.names(), ['text', 'text'])
+
+  const byString = client.chat.waitFor('Quest')
+  const byRegex = client.chat.waitFor(/Quest \d+/)
+  const byFn = client.chat.waitFor(m => m.type === 'system')
+  connection.receive('text', { type: 'system', needs_translation: false, message: 'Quest 42 started', xuid: '', platform_chat_id: '' })
+  assert.deepEqual((await Promise.all([byString, byRegex, byFn])).map(m => m.message), ['Quest 42 started', 'Quest 42 started', 'Quest 42 started'])
+
+  connection.receive('set_title', { type: 'set_title', text: 'Victory', fade_in_time: 0, stay_time: 0, fade_out_time: 0 })
+  connection.receive('toast_request', { title: 'Done', message: 'Saved' })
+  assert.deepEqual([client.chat.title.title, client.chat.toasts], ['Victory', [{ title: 'Done', message: 'Saved' }]])
+})

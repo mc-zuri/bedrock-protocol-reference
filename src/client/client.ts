@@ -5,11 +5,15 @@
 //   3. steps the optional physics engine,
 //   4. runs outbound systems (player input / digging, chunk requests, custom systems),
 //   5. flushes problems and wakes waiters.
+import { Chat } from './chat.ts'
 import { RealClock, type Clock } from './clock.ts'
+import { Commands } from './commands.ts'
 import { connect, type Connection, type ConnectionOptions } from './connection.ts'
+import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
 import { Inventory } from './inventory.ts'
+import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
@@ -63,6 +67,10 @@ export class Client {
   readonly interaction: Interaction
   readonly stacks: StackRequests
   readonly screens: Screens
+  readonly commands: Commands
+  readonly chat: Chat
+  readonly forms: Forms
+  readonly packs: Packs
   /** The server has let the player into the world. */
   spawned = false
   /** Why the connection has ended. */
@@ -93,6 +101,10 @@ export class Client {
     this.interaction = new Interaction(this)
     this.stacks = new StackRequests(this)
     this.screens = new Screens(this)
+    this.commands = new Commands(this)
+    this.chat = new Chat(this)
+    this.forms = new Forms(this)
+    this.packs = new Packs(this)
     this.addSystem(() => askForChunks(this))
     connection.on('packet', ({ data }) => {
       this.packets.push(data)
