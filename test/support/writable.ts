@@ -11,6 +11,7 @@ export function assertWritable (wire: Wire, packet: PacketOut): void {
   const read = wire.read(wire.write(packet))
   assert.equal(read.name, packet.name)
   // a name that the version does not have is written as 0, without an error; a field that it does not have is left out
-  const names = namesIn(read.params).sort(), fields = new Set(names.map(([field]) => field))
-  assert.deepEqual(names, namesIn(packet.params).filter(([field]) => fields.has(field)).sort())
+  const byName = (a: [string, string], b: [string, string]) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])
+  const names = namesIn(read.params).sort(byName), fields = new Set(names.map(([field]) => field))
+  assert.deepEqual(names, namesIn(packet.params).filter(([field]) => fields.has(field)).sort(byName))
 }

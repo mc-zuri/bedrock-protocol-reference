@@ -37,7 +37,7 @@ export async function startServer (build: string, port: number, transport: 'rakn
   }
   if (existsSync(backup)) restore() // the last run was interrupted
   copyFileSync(file, backup)
-  const set: Record<string, unknown> = {
+  const set: Record<string, string | number | boolean> = {
     'server-name': `TEST reference ${build}`,
     'server-port': port,
     'server-portv6': port + 1,

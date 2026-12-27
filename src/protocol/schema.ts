@@ -16,7 +16,7 @@ export const isObject = (json: Json | undefined): json is Record<string, Json> =
 export function enumOf (type: Json | undefined): Record<string, string> {
   const mappings = Array.isArray(type) && isObject(type[1]) ? type[1]['mappings'] : undefined
   if (!isObject(mappings)) throw new Error(`Not a mapper: ${JSON.stringify(type)}`)
-  return Object.fromEntries(Object.entries(mappings).map(([number, name]) => [number, String(name)]))
+  return Object.fromEntries(Object.entries(mappings).map(([number, name]) => [number, String(name as string | number)]))
 }
 
 /** Whether a type has another one in it, at any depth. */

@@ -1,0 +1,80 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "oxc"],
+  "ignorePatterns": ["deps/**", "out/**", "node_modules/**", "src/protocol/generated/**"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          { "from": "package", "package": "node:test", "name": ["test", "suite", "describe", "it"] }
+        ]
+      }
+    ],
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+    "typescript/consistent-type-imports": "error",
+    "import/no-cycle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/protocol/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../state/*", "../../state/*", "../client/*", "../../client/*", "../screens/*", "../../screens/*", "../actions/*", "../../actions/*"],
+                "message": "src/protocol must not depend on state, actions, client, or screens."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/state/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../client/*", "../../client/*", "../screens/*", "../../screens/*"],
+                "message": "src/state must stay pure and not depend on client or screens."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/actions/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../client/*", "../screens/*"],
+                "message": "src/actions must stay pure and not depend on client or screens."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}
