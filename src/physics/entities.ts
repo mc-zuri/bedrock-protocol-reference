@@ -25,6 +25,7 @@ export interface View {
   /** Where it was before this tick. */
   before: Vec3
   turn: Turn
+  turnBefore: Turn
   onGround: boolean
   follower: PredictedMovement
   /** How far a horse has reared, now and before this tick. */
@@ -76,6 +77,7 @@ export class Entities {
     this.solid = [...this.views].flatMap(([id, view]) => BOATS.has(kindOf(this.entity(id))) ? [this.boatBox(id, view)] : [])
     for (const [id, view] of this.views) {
       view.before = view.position
+      view.turnBefore = view.turn
       if (steers(vehicle, id)) continue
       const { pos, rot } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
       view.position = pos
@@ -174,7 +176,7 @@ export class Entities {
     if (!entity) return
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
-      position, before: position, turn: { x: pitch, y: yaw }, onGround: !MINECARTS.has(kind) && kind !== 'arrow', rearing: 0, rearedBefore: 0,
+      position, before: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, onGround: !MINECARTS.has(kind) && kind !== 'arrow', rearing: 0, rearedBefore: 0,
       follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: this.rules.steers || !BOATS.has(kind) })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)
@@ -216,10 +218,11 @@ function rear (view: View, entity: Entity): void {
 }
 
 /** Where the rider of a vehicle sits that the server moves: where the client shows it before the tick's step. `turned`: its frames are drawn. */
-export function seatOf ({ seat, yaw }: EngineVehicle, { before, rearedBefore }: View, turned: boolean, eyeHeight: number): Vec3 {
-  const radians = f(yaw * f(0.017453292)), sin = f(Math.sin(radians)), cos = f(Math.cos(radians))
-  const at = turned ? { x: f(f(seat.x * cos) - f(seat.z * sin)), z: f(f(seat.x * sin) + f(seat.z * cos)) } : seat
+export function seatOf ({ seat }: EngineVehicle, { before, turnBefore, rearedBefore }: View, turned: boolean, eyeHeight: number): Vec3 {
+  const radians = f((turned ? turnBefore.y : 0) * f(0.017453292)), sin = f(Math.sin(radians)), cos = f(Math.cos(radians))
+  const at = { x: f(f(seat.x * cos) - f(seat.z * sin)), z: f(f(seat.x * sin) + f(seat.z * cos)) }
   const y = f(before.y + f(seat.y))
-  if (rearedBefore > 0) return { x: before.x, y: f(f(y + f(f(0.15) * rearedBefore)) - f(eyeHeight)), z: f(before.z - f(f(0.7) * rearedBefore)) }
+  const back = f(f(0.7) * rearedBefore)
+  if (rearedBefore > 0) return { x: f(before.x + f(sin * back)), y: f(f(y + f(f(0.15) * rearedBefore)) - f(eyeHeight)), z: f(before.z - f(cos * back)) }
   return { x: f(before.x + f(at.x)), y: f(y - f(eyeHeight)), z: f(f(at.z) + before.z) }
 }
