@@ -1,10 +1,11 @@
 // The blocks around the player, and what the player does to them.
 import type { Client } from './client.ts'
-import { SwingSource } from '../protocol/codecs/animate.ts'
+import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
 import { add, directionOf, middleOf } from './look.ts'
+import { breaksAtOnce } from './systems/mine.ts'
 import type { Digging } from '../state/player.ts'
 
 export class World {
@@ -30,21 +31,25 @@ export class World {
     if (player.digging) throw new Error(`The player digs already, at ${blockKey(player.digging.position)}`)
     client.interaction.lookAt(add(position, middleOf(face)))
     breaking.delete(key)
-    const is = (stage: Digging['stage']) => { player.digging = { position, face, stage } }
+    const start = player.tick, is = (stage: Digging['stage'], progress?: number) => { player.digging = { position, face, stage, progress } }
+    const speed = () => breaking.get(key) ?? 0
     const isGoing = () => player.digging?.stage === 'go on'
     const gone = () => this.blockAt(position) !== block
+    client.send('animate', swingArm(player.entityId, SwingSource.Mine))
     try {
-      if (player.gameMode === 'creative') is('at once')
+      if (breaksAtOnce(client, this.runtimeIdAt(position)!)) is('at once')
       else {
         is('start')
         await client.until(() => gone() || breaking.has(key), `the server to say how hard ${block} is`)
-        let left = Math.ceil(1 / (breaking.get(key) || 1))
-        await client.until(() => gone() || --left <= 0, block, Infinity)
+        // the client counts from its own start, with that tick
+        const last = start + BigInt(Math.ceil(1 / (speed() || 1))) - 1n
+        await client.until(() => gone() || player.tick >= last, block, Infinity)
         if (!gone()) is('end')
       }
       await client.until(gone, `${block} to break`)
     } finally {
-      if (isGoing()) is('let go')
+      // the tick that lets go does not count
+      if (isGoing()) is('let go', Math.min(1, Number(player.tick - start - 1n) * speed()))
     }
   }
 

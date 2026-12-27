@@ -27,3 +27,7 @@ export function stopItemUseOn (state: PlayerActionContext, { position }: { posit
   if (!state.globals.version.itemUseActions) return undefined
   return { runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'stop_item_use_on', position, result_position: ZERO, face: BlockFace.Down }
 }
+
+/** The client is ready in another dimension. */
+export const dimensionChangeAck = (state: PlayerActionContext): PacketsOut['player_action'] =>
+  ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'dimension_change_ack', position: ZERO, result_position: ZERO, face: BlockFace.Down })

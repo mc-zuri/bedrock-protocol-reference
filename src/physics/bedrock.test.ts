@@ -87,3 +87,28 @@ test('BedrockPhysicsEngine simulates standing, gravity, walking, start_game, res
   const stepped = lazy.step(standalone, latchInput(input))
   assert.ok(stepped.input_data.length >= 0)
 })
+
+test('on the way to another dimension the player stands where it is put, and falls when it is there', () => {
+  const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), client = new Client(connection, '1.26.70', { clock: new ManualClock(), physics, loading: { world: () => arrived } }), { state } = client
+  let arrived = false
+  connection.receive('start_game', { runtime_entity_id: 1n, entity_id: 1n, player_gamemode: 'survival', world_gamemode: 'survival', player_position: { x: 0.5, y: 50, z: 0.5 }, rotation: { x: 0, z: 0 }, dimension: 0, movement_authority: 'server_with_rewind' } as never)
+  connection.emit('spawn')
+  client.step()
+  const fill = () => { columnAt(state.world, 0, 0); for (let y = 30; y < 40; y++) setBlock(state.world, { x: 4, y, z: 4 }, state.globals.registry.blocksByName['air']!.defaultState!) }
+  connection.receive('change_dimension', { dimension: 1, position: { x: 4.5, y: 36, z: 4.5 }, respawn: false } as never)
+  fill()
+  state.input.raw = { up: true }
+  client.input.setKey(ControlKey.Forward, true)
+  const last = () => connection.sent.findLast(({ name }) => name === 'player_auth_input')!.params as unknown as { position: { y: number }, delta: { y: number } }
+  client.step()
+  fill()
+  client.step()
+  assert.deepEqual([last().position.y.toFixed(2), last().delta.y], ['37.62', 0])
+  connection.receive('move_player', { runtime_id: 1, position: { x: 4.5, y: 36.62, z: 4.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'reset', on_ground: true, ridden_runtime_id: 0, tick: 1n } as never)
+  client.step()
+  assert.deepEqual([last().position.y.toFixed(2), last().delta.y], ['36.62', 0])
+  arrived = true
+  client.step()
+  client.step()
+  assert.ok(last().delta.y < 0)
+})

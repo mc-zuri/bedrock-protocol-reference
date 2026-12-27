@@ -32,6 +32,7 @@ import { movePlayer } from './move_player.ts'
 import { movementEffect } from './movement_effect.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
 import { playStatus } from './play_status.ts'
+import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
 import { removeEntity } from './remove_entity.ts'
@@ -89,6 +90,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   movement_effect: movementEffect,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
   play_status: playStatus,
+  player_action: playerAction,
   player_enchant_options: playerEnchantOptions,
   player_hotbar: playerHotbar,
   remove_entity: removeEntity,

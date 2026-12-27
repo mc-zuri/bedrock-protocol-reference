@@ -31,7 +31,7 @@ test('asks for the sections and the blobs that it needs, once in a tick', () => 
 test('a section that can not be read is a problem, and the next packets are handled', async () => {
   const { connection, client } = playing()
   connection.receive('subchunk', { cache_enabled: false, x: 0, y: 0, z: 0, request_result: 'success', data: Buffer.from([99]) })
-  connection.receive('change_dimension', { dimension: 1 })
+  connection.receive('change_dimension', { dimension: 1, position: { x: 0, y: 0, z: 0 } })
   client.step()
   await settled()
   client.step()

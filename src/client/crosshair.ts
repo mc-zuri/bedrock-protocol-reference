@@ -1,0 +1,95 @@
+// What the player looks at: the first block or entity on the ray from the eyes.
+import { directionOf } from './look.ts'
+import type { BlockFace } from '../protocol/enums.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import type { ClientState, Entity } from '../state/state.ts'
+import { blockKey, blockState, runtimeIdAt, type WorldState } from '../state/world.ts'
+
+/** How far the hand gets. */
+export const REACH = 6
+const AXES = ['x', 'y', 'z'] as const
+/** The faces that a ray enters which goes up an axis, and down it. */
+const ENTERS = { x: [4, 5], y: [0, 1], z: [2, 3] } as const
+type Boxes = ReadonlyArray<readonly number[]>
+const CUBE: Boxes = [[0, 0, 0, 1, 1, 1]]
+/** They have an outline, and the crosshair goes through them. */
+const THROUGH = /^(.*_)?air$|water|lava|^structure_void$|^light_block/
+/** What lies about or flies is not hit. */
+const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook)$/
+const BOAT = /(boat|raft)$/
+
+export interface Hit { position: Vec3, face: BlockFace, distance: number }
+
+/** From the eyes to what is looked at; pitch and yaw in degrees. */
+export function directionTo ({ pitch, yaw }: { pitch: number, yaw: number }): Vec3 {
+  const p = pitch * Math.PI / 180, y = yaw * Math.PI / 180
+  return { x: -Math.sin(y) * Math.cos(p), y: -Math.sin(p), z: Math.cos(y) * Math.cos(p) }
+}
+
+/** Where a ray enters the first of some boxes; undefined if it misses them or starts in them. */
+function enters (from: Vec3, to: Vec3, at: Vec3, boxes: Boxes): Omit<Hit, 'position'> | undefined {
+  let first: Omit<Hit, 'position'> | undefined
+  for (const box of boxes) {
+    let near = -Infinity, far = Infinity, face: BlockFace = 0
+    for (const [i, axis] of AXES.entries()) {
+      // a ray along the box divides by 0: the infinities say on which side it is
+      const a = (at[axis] + box[i]! - from[axis]) / to[axis], b = (at[axis] + box[i + 3]! - from[axis]) / to[axis]
+      if (Math.min(a, b) > near) { near = Math.min(a, b); face = ENTERS[axis][to[axis] > 0 ? 0 : 1] }
+      far = Math.min(far, Math.max(a, b))
+    }
+    if (near >= 0 && near <= far && near < (first?.distance ?? Infinity)) first = { face, distance: near }
+  }
+  return first
+}
+
+/** The boxes that the crosshair meets of a block: its outline, not what stops a body. A fence is lower, and grass has one. */
+export function outlineOf (world: WorldState, runtimeId: number): Boxes {
+  const { registry } = world, name = blockState(world, runtimeId).name.replace('minecraft:', '')
+  if (THROUGH.test(name)) return []
+  for (const shapes of [registry.blockSelectionShapes, registry.blockCollisionShapes]) {
+    const known = shapes?.blocks[name], id = Array.isArray(known) ? known[registry.blocksByName[name]?.states?.indexOf(runtimeId) ?? 0] : known
+    const boxes = id === undefined ? undefined : shapes?.shapes[id]
+    if (boxes) return boxes
+  }
+  return CUBE
+}
+
+/** The first block on a ray, but for the one with the key `skip`. */
+export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: string): Hit | undefined {
+  const at = { x: Math.floor(from.x), y: Math.floor(from.y), z: Math.floor(from.z) }
+  const border = (axis: 'x' | 'y' | 'z') => to[axis] ? (at[axis] + (to[axis] > 0 ? 1 : 0) - from[axis]) / to[axis] : Infinity
+  for (let distance = 0; distance <= REACH;) {
+    const id = blockKey(at) === skip ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, outlineOf(world, id))
+    if (hit) return hit.distance <= REACH ? { position: { ...at }, ...hit } : undefined
+    const axis = AXES.reduce((a, b) => border(b) < border(a) ? b : a), step = directionOf(ENTERS[axis][to[axis] > 0 ? 1 : 0])
+    distance = border(axis)
+    for (const one of AXES) at[one] += step[one]
+  }
+  return undefined
+}
+
+function boxOf ({ type, metadata }: Entity): Boxes {
+  const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
+  // the position of a boat is above its floor
+  const floor = BOAT.test(type) ? -0.375 : 0
+  return !width || NO_TARGET.test(type) ? [] : [[-width / 2, floor, -width / 2, width / 2, floor + height, width / 2]]
+}
+
+/** The first entity on a ray, but for the player and what it rides. */
+export function entityOnRay ({ entities, player }: ClientState, from: Vec3, to: Vec3): { entityId: bigint, distance: number } | undefined {
+  let first: { entityId: bigint, distance: number } | undefined
+  for (const [entityId, entity] of entities) {
+    if (entityId === player.entityId || entityId === player.riding?.entityId) continue
+    const distance = enters(from, to, entity.position, boxOf(entity))?.distance ?? Infinity
+    if (distance <= REACH && distance < (first?.distance ?? Infinity)) first = { entityId, distance }
+  }
+  return first
+}
+
+/** The block or the entity that is nearer. */
+export function lookedAt (state: ClientState, skip?: string): { block?: Hit, entityId?: bigint } {
+  const { player: { position }, input: { camera }, world } = state, to = directionTo(camera)
+  const block = blockOnRay(world, position, to, skip), entity = entityOnRay(state, position, to)
+  if (entity && entity.distance < (block?.distance ?? Infinity)) return { entityId: entity.entityId }
+  return block ? { block } : {}
+}

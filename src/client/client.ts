@@ -18,6 +18,8 @@ import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
 import { sendInput } from './systems/input.ts'
+import { createMining } from './systems/mine.ts'
+import { LOADING, travel, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
@@ -53,6 +55,8 @@ export interface ClientOptions {
   physics?: PhysicsEngine | undefined
   /** When set, sends client_cache_status during spawn handshake to enable or disable the chunk blob cache. */
   chunkCache?: boolean | undefined
+  /** When another dimension is loaded: when its column is there, if it is not given. */
+  loading?: Partial<Loading> | undefined
 }
 
 /** Runs in each tick, when the packets of the server are in the state. */
@@ -83,21 +87,25 @@ export class Client {
   private readonly connection: Connection
   private readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
+  private readonly loading: Loading
+  private readonly mine: () => void
   private readonly packets: PacketIn[] = []
   private readonly systems: System[] = []
   private readonly waiters = new WaitQueue()
   private readonly stopTicking: () => void
   private handshaked = false
 
-  constructor (connection: Connection, version: string, { clock = new RealClock(), limits, physics, chunkCache }: ClientOptions = {}) {
+  constructor (connection: Connection, version: string, { clock = new RealClock(), limits, physics, chunkCache, loading }: ClientOptions = {}) {
     this.connection = connection
     this.version = version
     this.clock = clock
     this.physics = physics
     this.chunkCache = chunkCache
+    this.loading = { ...LOADING, ...loading }
     this.limits = { spawn: 600, answer: 100, click: 20, clickAgain: 6, ...limits }
     this.state = createState(createGlobals(version))
     this.physics?.attach?.(this.state)
+    this.mine = createMining(this)
     this.world = new World(this)
     this.inventory = new Inventory(this)
     this.input = new Input(this)
@@ -179,6 +187,8 @@ export class Client {
     endUse(this.state)
     // 3. Step optional physics engine & send player input
     if (this.spawned) {
+      travel(this, this.loading)
+      this.mine()
       const simulated = this.physics?.step(this.state, latched)
       sendInput(this, latched, simulated)
     }

@@ -1,0 +1,70 @@
+import type { Client } from '../client.ts'
+import { lookedAt, type Hit } from '../crosshair.ts'
+import { SwingSource, swingArm } from '../../protocol/codecs/animate.ts'
+import type { DigStage } from '../../protocol/codecs/digging.ts'
+import { blockKey, blockName } from '../../state/world.ts'
+
+/** The ticks from the end of a block to the start of the next one. */
+const REST = 6n
+/** The ticks that the server has to say that a block is gone: after them it is still there. */
+const ANSWER = 20n
+/** The ticks between two swings of the arm. */
+const SWING = 4n
+
+/** 0 for grass and torches, which break at once. */
+export function breaksAtOnce ({ state: { player, world, globals } }: Client, runtimeId: number): boolean {
+  return player.gameMode === 'creative' || globals.registry.blocksByName[blockName(world, runtimeId).replace(/\[.*/, '')]?.hardness === 0
+}
+
+/** What the attack key does: it hits the entity that the player looks at, or breaks blocks while it is held, one after another. */
+export function createMining (client: Client): () => void {
+  const { state, state: { player, world, input } } = client
+  /** The block that is broken, what it is, and since which tick. */
+  let target: Hit | undefined, block: number | undefined, since = 0n
+  /** The last block that the client has broken, and when. */
+  let gone: { key: string, tick: bigint } | undefined
+
+  const speed = () => world.breaking.get(blockKey(target!.position)) ?? 0
+  const say = (hit: Hit, stage: DigStage, more: { progress?: number, last?: Hit['position'] | undefined } = {}) => { player.digging = { position: hit.position, face: hit.face, stage, ...more } }
+
+  function start (hit: Hit): void {
+    const key = blockKey(hit.position), last = target?.position
+    target = hit
+    block = client.world.runtimeIdAt(hit.position)
+    since = player.tick
+    world.breaking.delete(key)
+    const atOnce = breaksAtOnce(client, block!)
+    say(hit, atOnce ? 'at once' : last ? 'next' : 'start', { last })
+    if (atOnce) gone = { key, tick: player.tick }
+  }
+
+  return () => {
+    const pressed = input.attackPressed, held = input.attack || pressed
+    input.attackPressed = false
+    if (!held && !target) return
+    const { tick } = player
+    if (gone && tick - gone.tick >= ANSWER) gone = undefined
+    const { block: hit, entityId } = held ? lookedAt(state, gone?.key) : {}
+    if (pressed && entityId !== undefined) client.interaction.attack(entityId)
+    if (hit && (!target || (tick - since) % SWING === 0n)) client.send('animate', swingArm(player.entityId, SwingSource.Mine))
+    if (!target) {
+      // another way of digging has the hand
+      if (hit && !player.digging) start(hit)
+      return
+    }
+    const done = gone?.key === blockKey(target.position)
+    if (!hit) {
+      // the tick that lets go does not count
+      say(target, 'let go', { progress: done ? 0 : Math.min(1, Number(tick - since - 1n) * speed()) })
+      target = undefined
+    } else if (done) {
+      if (tick - gone!.tick >= REST) start(hit)
+      else if (state.globals.serverBreaks) player.digging = undefined
+      else say(target, 'go on')
+    } else if (blockKey(hit.position) !== blockKey(target.position) || client.world.runtimeIdAt(target.position) !== block) start(hit)
+    else if (speed() && tick - since >= BigInt(Math.ceil(1 / speed())) - 1n) {
+      say(target, 'end')
+      gone = { key: blockKey(target.position), tick }
+    }
+  }
+}

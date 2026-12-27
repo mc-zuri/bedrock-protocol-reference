@@ -7,6 +7,7 @@
 //   entities   the ones around the player
 //   world      the blocks around the player
 //   requests   the item stack requests, and their answers
+import minecraftData from 'minecraft-data/data.js'
 import prismarineRegistry from 'prismarine-registry'
 import type { Registry } from 'prismarine-registry'
 import { ItemCodec, type Context, type Item } from '../protocol/items.ts'
@@ -80,6 +81,8 @@ export interface ClientState {
 
 export function createGlobals (version: string): Globals {
   const info = versionInfo(version), registry = prismarineRegistry(`bedrock_${version}`)
+  // its loader leaves them out
+  registry.blockSelectionShapes ??= minecraftData.bedrock[registry.version.minecraftVersion]?.blockSelectionShapes
   return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', recipes: [], creative: [], itemTags: new Map() }
 }
 

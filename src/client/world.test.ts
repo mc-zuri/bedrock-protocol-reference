@@ -48,7 +48,7 @@ test('dig: the server says how long it takes, and breaks the block', async () =>
   const done = client.world.dig(AT)
   await clock.tick()
   breaks(3)
-  await clock.tick(3)
+  await clock.tick()
   assert.deepEqual(said(), ['start_break'])
   await clock.tick(2)
   assert.deepEqual(said(), ['start_break', 'continue_break+predict_break', 'abort_break'])
@@ -60,13 +60,13 @@ test('dig: the server says how long it takes, and breaks the block', async () =>
 
 test('dig: the client breaks the block when the server leaves it to the client', async () => {
   for (const [version, expected] of [
-    ['1.18.0', ['start_break+crack_break', 'crack_break', 'crack_break', 'crack_break', 'stop_break+crack_break+transaction', 'abort_break']],
-    ['1.16.201', ['start_break', 'continue_break', 'continue_break', 'continue_break', 'continue_break', 'stop_break', 'continue_break', 'transaction', 'abort_break']]
+    ['1.18.0', ['start_break+crack_break', 'crack_break', 'stop_break+crack_break+transaction', 'abort_break']],
+    ['1.16.201', ['start_break', 'continue_break', 'continue_break', 'stop_break', 'continue_break', 'transaction', 'abort_break']]
   ] as const) {
     const { clock, client, said, update, breaks } = digging(version)
     const done = client.world.dig(AT)
     await clock.tick()
-    breaks(2)
+    breaks(3)
     await clock.tick(5)
     assert.deepEqual(said(), expected, version)
     update(AT, 'air')
@@ -82,7 +82,7 @@ test('dig: at once in creative, and it lets go of a block that is gone before', 
   creative.update(AT, 'air')
   await creative.clock.tick()
   await done
-  assert.deepEqual(creative.said(), ['start_break+predict_break', 'abort_break'])
+  assert.deepEqual(creative.said(), ['creative_player_destroy_block', 'start_break+predict_break', 'abort_break'])
   for (const known of [false, true]) {
     const { clock, client, said, update, breaks } = digging('1.21.42', { server_authoritative_block_breaking: true }), gone = client.world.dig(AT)
     await clock.tick()
@@ -94,6 +94,27 @@ test('dig: at once in creative, and it lets go of a block that is gone before', 
     await clock.tick()
     assert.deepEqual(said(), ['start_break', 'abort_break'])
   }
+})
+
+test('dig: grass breaks at once, and a block that is let go says how much of it is broken', async () => {
+  const { connection, clock, client, said, update, breaks } = digging('1.21.42', { server_authoritative_block_breaking: true })
+  update(AT, 'short_grass')
+  await clock.tick()
+  const cut = client.world.dig(AT)
+  await clock.tick()
+  update(AT, 'stone')
+  await clock.tick()
+  await cut
+  assert.deepEqual(said(), ['start_break+predict_break', 'abort_break'])
+  const dug = client.world.dig(AT)
+  await clock.tick()
+  breaks(10)
+  await clock.tick(4)
+  update(AT, 'air')
+  await clock.tick(2)
+  await dug
+  const faces = connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' ? (params.block_action ?? []).filter(a => a.action === 'abort_break').map(a => a.face) : [])
+  assert.deepEqual(faces, [0, 49])
 })
 
 test('dig: nothing there, two at once, and a server that does not answer', async () => {

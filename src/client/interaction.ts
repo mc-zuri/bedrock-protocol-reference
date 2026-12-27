@@ -44,6 +44,13 @@ export class Interaction {
     client.send('inventory_transaction', clickEntity(client.state, entityId))
   }
 
+  /** Hits an entity with what is in the hand. */
+  attack (entityId: bigint): void {
+    const { client } = this
+    client.send('animate', swingArm(client.state.player.entityId, SwingSource.Attack))
+    client.send('inventory_transaction', clickEntity(client.state, entityId, 'attack'))
+  }
+
   /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. */
   useItem (): void {
     const { client, client: { state, state: { player } } } = this
