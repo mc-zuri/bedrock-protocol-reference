@@ -3,7 +3,7 @@ import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import type { Client } from './client.ts'
 import { itemStackRequest } from '../protocol/codecs/item_stack_request.ts'
 import type { Response } from '../protocol/requests.ts'
-import { resultName } from '../protocol/results.ts'
+import { ItemStackResult, resultName } from '../protocol/results.ts'
 import { accept, type Draft } from '../state/draft.ts'
 
 export class RequestError extends Error {
@@ -35,7 +35,7 @@ export class StackRequests {
       requests.last = draft.id
       const response = await this.client.until(() => requests.responses.get(draft.id), `the answer to ${typesOf(draft)}`)
       requests.responses.delete(draft.id)
-      if (response.status !== 0) throw new RequestError(response.status, draft)
+      if (response.status !== ItemStackResult.Success) throw new RequestError(response.status, draft)
       accept(state, draft, response)
       return response
     }

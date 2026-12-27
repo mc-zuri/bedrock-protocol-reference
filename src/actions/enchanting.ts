@@ -1,10 +1,11 @@
+import type { EnchantOffer } from '../protocol/enums.ts'
 import type { Build } from './action.ts'
 import { tagsOf, withTags } from './result.ts'
 import { ENCHANTING } from './slots.ts'
 import { compounds, compoundsIn, short } from '../protocol/nbt.ts'
 
 /** Takes the offer 0, 1 or 2, which costs one to three lapis lazuli. The item stays in the table. */
-export const enchantItem: Build<{ offer: number }> = (draft, { offer }) => {
+export const enchantItem: Build<{ offer: EnchantOffer }> = (draft, { offer }) => {
   const option = draft.state.screen.enchantOptions[offer]
   if (!option) throw new Error(`The enchanting table has no offer ${offer}`)
   const input = draft.need(ENCHANTING.input)

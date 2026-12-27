@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cellAt } from '../actions/slots.ts'
+import type { PlayerSlot } from '../protocol/enums.ts'
 import type { ItemLike } from '../protocol/items.ts'
 import { root, string } from '../protocol/nbt.ts'
 import { Draft, accept } from './draft.ts'
@@ -16,7 +17,7 @@ function draftWith (...items: Array<[Place, ItemLike]>) {
   return { draft, at }
 }
 /** All 36 slots with a full stack, but those that are given. */
-const full = (...others: Array<[number, ItemLike]>): Array<[Place, ItemLike]> => Array.from({ length: 36 }, (_, slot) => [own(slot), others.find(([s]) => s === slot)?.[1] ?? { name: 'planks', count: 64 }])
+const full = (...others: Array<[number, ItemLike]>): Array<[Place, ItemLike]> => Array.from({ length: 36 }, (_, slot) => [own(slot as PlayerSlot), others.find(([s]) => s === slot)?.[1] ?? { name: 'planks', count: 64 }])
 
 test('a slot that the request has changed is named by the request', () => {
   const { draft, at } = draftWith([own(0), { name: 'stick', count: 10 }])

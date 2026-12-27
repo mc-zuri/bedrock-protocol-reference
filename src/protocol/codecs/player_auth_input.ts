@@ -1,13 +1,23 @@
-import { blockActions, breaksNow } from './digging.ts'
-import { breakBlock } from './inventory_transaction.ts'
+import { blockActions, breaksNow, type Digging } from './digging.ts'
+import { breakBlock, type HeldContext } from './inventory_transaction.ts'
 import type { PacketsOut, Vec3 } from '../packets.ts'
-import type { ClientState } from '../../state/state.ts'
+
+export interface AuthInputContext extends HeldContext {
+  readonly player: HeldContext['player'] & {
+    readonly entityId: bigint
+    readonly rotation: { readonly pitch: number, readonly yaw: number }
+    readonly tick: bigint
+    readonly teleported: boolean
+    readonly digging?: Digging | undefined
+  }
+  readonly globals: HeldContext['globals'] & { readonly serverBreaks: boolean }
+}
 
 type Out = PacketsOut['player_auth_input']
 const NONE = { x: 0, z: 0 }
 
 /** What the player does in a tick: it stands still, looks, and digs. */
-export function playerAuthInput (state: ClientState): Out {
+export function playerAuthInput (state: AuthInputContext): Out {
   const { player: { position, rotation: { pitch, yaw }, tick, teleported, digging }, globals: { version } } = state
   const actions = version.digsInInput ? blockActions(state) : []
   const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined

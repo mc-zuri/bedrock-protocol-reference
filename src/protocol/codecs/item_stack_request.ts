@@ -1,5 +1,10 @@
+import type { Context } from '../items.ts'
 import type { PacketsOut } from '../packets.ts'
-import { writeRequests } from '../requests.ts'
-import type { Draft } from '../../state/draft.ts'
+import { writeRequests, type Request } from '../requests.ts'
 
-export const itemStackRequest = (draft: Draft): PacketsOut['item_stack_request'] => writeRequests([draft.request], draft.state.globals)
+export interface RequestDraft {
+  readonly request: Request
+  readonly state: { readonly globals: Context }
+}
+
+export const itemStackRequest = (draft: RequestDraft): PacketsOut['item_stack_request'] => writeRequests([draft.request], draft.state.globals)

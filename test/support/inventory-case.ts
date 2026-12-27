@@ -1,6 +1,7 @@
 // A test case: a state, what is done in it, every packet of both sides, and what the state is afterwards.
 import { isDeepStrictEqual } from 'node:util'
 import { draftOf, type ActionArgs, type ActionName } from '../../src/actions/index.ts'
+import type { BlockFace, HotbarSlot } from '../../src/protocol/enums.ts'
 import type { Item } from '../../src/protocol/items.ts'
 import type { Vec3 } from '../../src/protocol/packets.ts'
 import { writeRequests } from '../../src/protocol/requests.ts'
@@ -19,14 +20,14 @@ import * as codecs from '../../src/protocol/codecs/index.ts'
 export type Step =
   | { [Name in ActionName]: { action: Name, args: ActionArgs<Name> } }[ActionName]
   | { action: 'openInventory' | 'closeScreen', args: Record<string, never> }
-  | { action: 'select', args: { slot: number } }
-  | { action: 'clickBlock', args: { position: Vec3, face: number, at: Vec3 } }
+  | { action: 'select', args: { slot: HotbarSlot } }
+  | { action: 'clickBlock', args: { position: Vec3, face: BlockFace, at: Vec3 } }
 
 /** What a case says of the state; the rest is as in `createState`. */
 export interface StateData {
   entityId?: bigint
   position?: Vec3
-  selected?: number
+  selected?: HotbarSlot
   lastRequest?: number
   window?: Pick<Window, 'id' | 'type'> & Partial<Pick<Window, 'data'>>
   /** By `slotKey`: "inventory 0". */
@@ -106,6 +107,7 @@ export function send (steps: Step[], state: CaseState): { packet: PacketOut, dra
     }
     case 'select': return { packet: { name: 'mob_equipment', params: codecs.selectSlot(state, step.args.slot) }, drafts: [] }
     case 'clickBlock': return { packet: { name: 'inventory_transaction', params: codecs.clickBlock(state, { ...step.args, block: state.blocks[blockKey(step.args.position)] ?? 0 }) }, drafts: [] }
+    default: break
   }
   const now = { ...state, inventory: new InventoryState(state.inventory.slots), requests: { ...state.requests } }
   const drafts = steps.map(step => {

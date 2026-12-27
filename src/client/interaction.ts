@@ -6,6 +6,7 @@ import { lookAtEntity } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity } from '../protocol/codecs/inventory_transaction.ts'
 import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { interactBlock } from '../protocol/codecs/player_action.ts'
+import { BlockFace, type HotbarSlot } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 
 export class Interaction {
@@ -20,8 +21,8 @@ export class Interaction {
     sendInput(this.client)
   }
 
-  /** Uses the item in the hand on a block; `face` is 0 to 5: down, up, north, south, west, east. */
-  clickBlock (position: Vec3, face = 1): void {
+  /** Uses the item in the hand on a block. */
+  clickBlock (position: Vec3, face: BlockFace = BlockFace.Up): void {
     const { client } = this, at = middleOf(face)
     this.lookAt(add(position, at))
     // the server does not take a click that names another block
@@ -41,7 +42,7 @@ export class Interaction {
   useItem (): void { this.client.send('inventory_transaction', clickAir(this.client.state)) }
 
   /** Takes a hotbar slot into the hand. */
-  select (slot: number): void {
+  select (slot: HotbarSlot): void {
     const { client } = this
     client.send('mob_equipment', selectSlot(client.state, slot))
     client.state.player.selected = slot

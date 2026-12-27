@@ -3,6 +3,7 @@ import { LENT } from '../actions/slots.ts'
 import type { Client } from './client.ts'
 import { openInventory } from '../protocol/codecs/interact.ts'
 import { SCREEN_AREA } from '../protocol/containers.ts'
+import { BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { screenOf, type ScreenKind, type ScreenOf } from '../screens/index.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
@@ -23,8 +24,8 @@ export class Screens {
     return this.show('inventory', () => this.client.send('interact', openInventory(this.client.state)), 'the inventory')
   }
 
-  /** Clicks a block that has a screen; `face` is 0 to 5: down, up, north, south, west, east. */
-  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face = 1): Promise<ScreenOf<Kind>> {
+  /** Clicks a block that has a screen. */
+  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face: BlockFace = BlockFace.Up): Promise<ScreenOf<Kind>> {
     const { client } = this, { interaction, world, limits } = client
     return this.show(kind, async () => {
       const block = world.runtimeIdAt(position)

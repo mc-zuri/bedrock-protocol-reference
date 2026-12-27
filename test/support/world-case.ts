@@ -61,7 +61,7 @@ export async function play (packets: AnyPacket[], state: ClientState): Promise<C
 export function blocksOf ({ world }: ClientState, { x, z }: { x: number, z: number }): Record<string, string> {
   const column = world.columns.get(columnKey(x, z)), blocks: Record<string, string> = {}
   if (!column) throw new Error(`No column ${x} ${z}`)
-  for (let layer = 0; layer < 2; layer++) {
+  for (const layer of [0, 1] as const) {
     for (let i = column.minCY * 4096; i < column.maxCY * 4096; i++) {
       const at: Vec3 = { x: x * 16 + (i & 15), y: i >> 8, z: z * 16 + ((i >> 4) & 15) }
       const id = runtimeIdAt(world, at, layer)

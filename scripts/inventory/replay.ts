@@ -1,5 +1,6 @@
 // Plays a recording of the vanilla client into a state, and says which action each of its packets is.
 import { ANVIL } from '../../src/actions/slots.ts'
+import { isBlockFace, isEnchantOffer, isHotbarSlot, type BeaconPrimaryEffect, type BeaconSecondaryEffect } from '../../src/protocol/enums.ts'
 import { offersOf } from '../../src/actions/trading.ts'
 import type { Item, ItemLike } from '../../src/protocol/items.ts'
 import type { PacketsIn, PacketsSent } from '../../src/protocol/packets.ts'
@@ -135,14 +136,14 @@ function * exchangesOf (file: string, wire: Wire, globals: Globals, unread: Map<
       case 'mob_equipment': {
         yield * end()
         const { selected_slot: slot, window_id: window, windows_id: before = window } = packet.params as PacketsSent['mob_equipment']
-        if (before !== 'inventory') { start([undefined], bytes, []); break } // what the offhand holds
+        if (before !== 'inventory' || !isHotbarSlot(slot)) { start([undefined], bytes, []); break } // what the offhand holds
         start([{ action: 'select', args: { slot } }], bytes, [])
         state.player.selected = slot
         break
       }
       case 'inventory_transaction': {
         const data = (packet.params as PacketsSent['inventory_transaction']).transaction.transaction_data
-        if (data && 'block_position' in data && data.action_type === 'click_block') {
+        if (data && 'block_position' in data && data.action_type === 'click_block' && isBlockFace(data.face)) {
           yield * end()
           state.player.position = data.player_pos
           start([{ action: 'clickBlock', args: { position: data.block_position, face: data.face, at: data.click_pos } }], bytes, ['container_open'])
@@ -165,7 +166,9 @@ function * exchangesOf (file: string, wire: Wire, globals: Globals, unread: Map<
           return step
         })
         start(steps, bytes, [...requests.map(r => r.id), ...(held.length ? ['nothing' as const] : [])], requests, from)
+        break
       }
+      default: break
     }
   }
   yield * end()
@@ -186,7 +189,7 @@ function stepOf ({ actions, names }: Request, state: CaseState, lastCraft: numbe
     case 'swap': return { action: 'swap', args: { from: placeOf(first.source), to: placeOf(first.destination) } }
     case 'drop': return { action: 'drop', args: { from: placeOf(first.source), count: first.count, randomly: first.randomly } }
     case 'destroy': return { action: 'destroy', args: { from: placeOf(first.source), count: first.count } }
-    case 'beacon_payment': return { action: 'payBeacon', args: { primary: first.primary, secondary: first.secondary } }
+    case 'beacon_payment': return { action: 'payBeacon', args: { primary: first.primary as BeaconPrimaryEffect, secondary: first.secondary as BeaconSecondaryEffect } }
     case 'craft_creative': return output && 'count' in output ? { action: 'createItem', args: { entry: first.entry, count: output.count, to } } : undefined
     case 'craft_recipe_auto': { // the old versions say the times with the results only
       const told = actions.find(a => a.type === 'results_deprecated')
@@ -219,7 +222,8 @@ function stepOf ({ actions, names }: Request, state: CaseState, lastCraft: numbe
         }
         case 'enchantment': {
           const paid = actions.find(a => a.type === 'consume' && a.source.container === 'enchanting_lapis')
-          return { action: 'enchantItem', args: { offer: (paid && 'count' in paid ? paid.count : 1) - 1 } }
+          const offer = (paid && 'count' in paid ? paid.count : 1) - 1
+          return isEnchantOffer(offer) ? { action: 'enchantItem', args: { offer } } : undefined
         }
         case 'trading': return { action: 'buy', args: { offer: offersOf(state).findIndex(o => o.recipe === recipe), times, to } }
         default: return recipe === undefined ? undefined : { action: 'craftFromGrid', args: { recipe, times, to, ...(lastCraft !== undefined && state.globals.recipes.find(r => r.id === recipe)?.kind === 'multi' && { like: lastCraft }) } }
@@ -257,7 +261,8 @@ function adopt ({ id, actions }: Request, { inventory, globals: { recipes, creat
         set(action.destination, a)
         break
       }
-      case 'drop': case 'destroy': case 'consume': remove(action.source, action.count)
+      case 'drop': case 'destroy': case 'consume': remove(action.source, action.count); break
+      default: break
     }
   }
 }
