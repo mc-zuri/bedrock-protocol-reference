@@ -3679,10 +3679,12 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		clear?: boolean | undefined;
 		/** Versions: 1.20.30 – 1.26.70 */
 		fade?: {
-			fade_in_duration: number;
-			wait_duration: number;
-			fade_out_duration: number;
-			color_rgb: vec3f;
+			time?: {
+				fade_in_duration: number;
+				wait_duration: number;
+				fade_out_duration: number;
+			} | undefined;
+			color?: vec3f | undefined;
 		} | undefined;
 		/** Versions: 1.21.20 – 1.26.70 */
 		target?: {
@@ -3695,7 +3697,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		fov?: {
 			field_of_view: number;
 			ease_time: number;
-			ease_type: EaseType;
+			ease_type: EaseType | string;
 			clear: boolean;
 		} | undefined;
 		/** Versions: 1.21.120 – 1.26.70 */
@@ -10419,10 +10421,12 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		clear?: boolean | undefined;
 		/** Versions: 1.20.30 – 1.26.70 */
 		fade?: {
-			fade_in_duration: number;
-			wait_duration: number;
-			fade_out_duration: number;
-			color_rgb: vec3f;
+			time?: {
+				fade_in_duration: number;
+				wait_duration: number;
+				fade_out_duration: number;
+			} | undefined;
+			color?: vec3f | undefined;
 		} | undefined;
 		/** Versions: 1.21.20 – 1.26.70 */
 		target?: {
@@ -10435,7 +10439,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		fov?: {
 			field_of_view: number;
 			ease_time: number;
-			ease_type: EaseType;
+			ease_type: EaseType | string;
 			clear: boolean;
 		} | undefined;
 		/** Versions: 1.21.120 – 1.26.70 */

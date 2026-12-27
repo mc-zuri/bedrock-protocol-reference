@@ -54,5 +54,29 @@ for (const version of versions) {
         metadata: [{ key: 'flags', type: 'long', value: { sprinting: true, swimming: false } }]
       })
     })
+
+    // Verified against bedrock-observer 1.26.20.4/1.26.60.5/1.26.70.3 protocol_titles:
+    // camera_instruction.fade wraps time and color in optional flags (1.20.30+), and fov.ease_type is string (1.26.10+).
+    const camDef = schemaOf(version).types['packet_camera_instruction']
+    if (findField(camDef, 'fade') !== undefined) {
+      const fields = (camDef as [string, Array<{ name: string }>])[1]
+      const afterFade = fields.length - 3 // trailing optional fields after fade (target, remove_target, fov, spline, attach, detach)
+      const trailingZeros = '00'.repeat(afterFade)
+      test('camera_instruction: fade time and color are optional', () => {
+        both(hex(`ac02 00 00 01 01 cdcc4c3e cdcc4c3e cdcc4c3e 01 0000803f 00000000 00000000 ${trailingZeros}`), 'camera_instruction', {
+          fade: { time: { fade_in_duration: Math.fround(0.2), wait_duration: Math.fround(0.2), fade_out_duration: Math.fround(0.2) }, color: { x: 1, y: 0, z: 0 } }
+        })
+        both(hex(`ac02 00 00 01 01 cdcc4c3e cdcc4c3e cdcc4c3e 00 ${trailingZeros}`), 'camera_instruction', {
+          fade: { time: { fade_in_duration: Math.fround(0.2), wait_duration: Math.fround(0.2), fade_out_duration: Math.fround(0.2) } }
+        })
+      })
+      if (protocol >= 944) {
+        test('camera_instruction: fov ease_type is a string from 1.26.10', () => {
+          both(hex('ac02 00 00 00 00 00 01 00004842 9a99993e 06 6c696e656172 00 00 00 00'), 'camera_instruction', {
+            fov: { field_of_view: 50, ease_time: Math.fround(0.3), ease_type: 'linear', clear: false }
+          })
+        })
+      }
+    }
   })
 }
