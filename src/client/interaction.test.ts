@@ -117,8 +117,18 @@ function aiming (version: string, item: string, count = 2, more: string[] = []) 
 test('a block that is placed is gone from the hand, and until 1.26.60 the key is used in the air too', () => {
   for (const [version, clicks] of [['1.26.60', ['click_block', 'click_air']], ['1.26.70', ['click_block']]] as const) {
     const { client, state, transactions } = aiming(version, 'stone'), last = state.requests.last
+    state.player.position = { x: 0.5, y: 101.62001, z: 3.5 }
     client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
     assert.deepEqual([transactions(), state.inventory.at(own(0))?.count, state.requests.last], [clicks, 1, last - 2], version)
+  }
+})
+
+test('no block is placed where the player is: the click fails, and the key is used in the air', () => {
+  for (const version of ['1.18.30', '1.26.70']) {
+    const { connection, client, state, transactions } = aiming(version, 'stone')
+    state.player.position = { x: 0.5, y: 101.62001, z: 0.5 }
+    client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
+    assert.deepEqual([connection.names(), transactions(), state.inventory.at(own(0))?.count], [['inventory_transaction', 'inventory_transaction'], ['click_block', 'click_air'], 2], version)
   }
 })
 
@@ -282,8 +292,8 @@ test('what stops no body is built where the player is', async () => {
   assert.deepEqual([state.input.camera.pitch, await at(0.5)], [90, ['0 99 0 1 success']])
 })
 
-test('the held key does nothing before 1.21.20, and on what opens; without a block in the hand it fails, and not with food', async () => {
-  for (const held of [['1.20.80'], ['1.26.70', 'stone', 'crafting_table']] as const) {
+test('the held key does nothing on 1.16.201, and on what opens; without a block in the hand it fails, and not with food', async () => {
+  for (const held of [['1.16.201'], ['1.26.70', 'stone', 'crafting_table']] as const) {
     const [version, item, floor] = held, { client, at } = holding(version, item, floor)
     client.interaction.useItem({ held: true })
     assert.deepEqual(await at(0.5), [], held.join(' '))

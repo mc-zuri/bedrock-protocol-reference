@@ -112,7 +112,8 @@ function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent
     const clicks = packets.filter(sent => labelOf(sent) === 'inventory_transaction item_use click_block')
     return clicks.filter(({ params }, i) => {
       const text = json(params)
-      return /"trigger_type":"simulation_tick".*"client_prediction":"failure"/.test(text) && (i > 0 || /"held_item":\{[^{}]*"block_runtime_id":0\b/.test(text))
+      const fails = text.includes('"trigger_type"') ? /"trigger_type":"simulation_tick".*"client_prediction":"failure"/ : /"(inventory_)?actions":\[\]/
+      return fails.test(text) && (i > 0 || /"held_item":\{[^{}]*"block_runtime_id":0\b/.test(text))
     })
   }))
 }

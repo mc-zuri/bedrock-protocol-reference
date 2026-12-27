@@ -2044,7 +2044,7 @@
           "hex": "321100ac2f0a1400000000"
         }
       ],
-      "after": {"slots":{"open 0":{"name":"planks","count":10,"metadata":0,"stackId":3030},"ui 0":null}}
+      "after": {"slots":{"open 0":{"name":"planks","count":10,"metadata":0,"stackId":3030,"blockId":4812},"ui 0":null}}
     },
     {
       "name": "move in container",
@@ -2146,7 +2146,9 @@
           "hex": "321300b40f0a0200000000"
         }
       ],
-      "after": {"slots":{"open 0":{"name":"planks","count":1,"metadata":0,"stackId":986},"ui 0":{"name":"planks","count":3,"metadata":0,"stackId":985,"request":-1663}}}
+      "after": {
+        "slots": {"open 0":{"name":"planks","count":1,"metadata":0,"stackId":986,"blockId":4812},"ui 0":{"name":"planks","count":3,"metadata":0,"stackId":985,"request":-1663}}
+      }
     },
     {
       "name": "move in container",

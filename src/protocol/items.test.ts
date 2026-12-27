@@ -111,3 +111,10 @@ test('ingredients before 1.19.30, and by a name that has the metadata', () => {
     { type: 'item', name: '', metadata: undefined, count: 1 }, { type: 'tag', tag: '', count: 1 }, { type: 'molang', expression: '', version: 0, count: 1 }, { type: 'alias', name: '', count: 1 }
   ])
 })
+
+test('until 1.16.210 an item does not say its block: it follows from the metadata', () => {
+  const { items, registry } = globalsOf('1.16.201'), planks = registry.blocksByName['planks']!
+  planks.states = [70, 71, 72, 73, 74]
+  const blockOf = (name: string, metadata: number) => items.read({ network_id: registry.itemsByName[name]!.id, auxiliary_value: metadata << 8 | 1, has_nbt: 0, can_place_on: [], can_destroy: [] } as never)?.blockId
+  assert.deepEqual([blockOf('planks', 0), blockOf('planks', 4), blockOf('planks', 99), blockOf('stick', 0)], [70, 74, planks.defaultState, undefined])
+})
