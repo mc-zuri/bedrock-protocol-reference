@@ -176,6 +176,19 @@ test('the player gets off: it says where it stands, and clears the aim assist', 
   assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
 })
 
+test('before 1.21.30 the player gets off a thousandth lower', async () => {
+  const heightAfter = async (version: string) => {
+    const { client, connection, add, link, ticks } = await onFloor(version)
+    add('pig', { x: 4, y: 1, z: 4 })
+    link(2)
+    await ticks(1)
+    client.input.setKey(ControlKey.Sneak, true)
+    await ticks(1)
+    return connection.sent.flatMap(p => p.name === 'interact' && p.params.action_id === 'leave_vehicle' ? [(p.params as { position: Vec3 }).position.y] : []).at(-1)!
+  }
+  near(await heightAfter('1.21.30') - await heightAfter('1.21.20'), 0.001)
+})
+
 test('an entity that is not there is not followed, and one that goes away leaves its rider', async () => {
   const { player, connection, move, add, link, ticks } = await onFloor()
   move({ x: 1, y: 1, z: 1 })

@@ -7,7 +7,7 @@ const LOOK = { pitch: 1, yaw: 2, head_yaw: 3 }
 
 test('all of it, under the names of all versions', () => {
   const entity = entityOf('horse', 90n, {
-    position: POSITION, rotation: { pitch: 1, yaw: 2, headYaw: 3 }, velocity: { x: 4, y: 5, z: 6 },
+    position: POSITION, start: POSITION, rotation: { pitch: 1, yaw: 2, headYaw: 3 }, velocity: { x: 4, y: 5, z: 6 },
     attributes: new Map([['minecraft:movement', 0.25]]), metadata: new Map([['boundingbox_width', 1.4]])
   })
   const same = { entity_type: 'minecraft:horse', ...LOOK, attributes: [{ name: 'minecraft:movement', min: 0, value: 0.25, max: 1 }], metadata: [{ key: 'boundingbox_width', type: 'float', value: 1.4 }] }

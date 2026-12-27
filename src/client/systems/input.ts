@@ -51,6 +51,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.digging = stage && { ...digging, stage }
   player.wasOnGround = player.onGround
   player.tick++
+  player.moves = input.held.forward || input.held.back || input.held.left || input.held.right
   player.teleported = false
   player.rideChanged = false
   player.rocket = false

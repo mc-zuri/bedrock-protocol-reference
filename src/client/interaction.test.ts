@@ -4,8 +4,9 @@ import { SwingSource } from '../protocol/codecs/animate.ts'
 import { BlockFace } from '../protocol/enums.ts'
 import { compounds, root, short } from '../protocol/nbt.ts'
 import type { NBT } from '../protocol/packets.ts'
-import { own } from '../state/inventory.ts'
-import { joined } from '../../test/support/fake.ts'
+import { OFFHAND, own, slotKey } from '../state/inventory.ts'
+import { columnAt, setBlock } from '../state/world.ts'
+import { entityOf, joined } from '../../test/support/fake.ts'
 
 test('the item in the hand: another one is taken, and used', () => {
   const { connection, client } = joined()
@@ -65,8 +66,12 @@ test('lookAt updates rotation without sending mid-tick player_auth_input; clickB
   assert.deepEqual([client.state.player.tick, connection.names()], [1n, ['interact', 'mob_equipment', 'player_auth_input']])
 
   connection.sent.length = 0
-  client.interaction.clickBlock({ x: 1, y: 100, z: 2 }, BlockFace.Up, SwingSource.Build)
-  assert.deepEqual(connection.names(), ['player_action', 'animate', 'inventory_transaction', 'player_action'])
+  client.interaction.clickBlock({ x: 1, y: 100, z: 2 }, BlockFace.Up, { source: SwingSource.Build })
+  assert.deepEqual(connection.names(), ['player_action', 'animate', 'inventory_transaction'])
+  await clock.tick()
+  assert.deepEqual(connection.names().slice(3), ['player_auth_input']) // the key is down for one tick
+  await clock.tick()
+  assert.deepEqual(connection.names().slice(4), ['player_action', 'player_auth_input'])
 })
 
 test('who eats says it in the next input, and may stop', async () => {
@@ -94,4 +99,73 @@ test('a rocket in the air, and a trident with Riptide that is held for long enou
   assert.deepEqual([player.rocket, connection.names()], [true, ['animate', 'inventory_transaction']])
   const thrown = (ticks: bigint) => { player.riptide = 0; use('trident', root({ ench: compounds([{ id: short(30), lvl: short(3) }]) })); player.tick += ticks; client.interaction.releaseItem(); return player.riptide }
   assert.deepEqual([thrown(9n), thrown(10n)], [0, 3])
+})
+
+/** A client that stands on stone and looks down at it, with this in its first slot. */
+function aiming (version: string, item: string, count = 2) {
+  const { connection, clock, client } = joined(version, {}, [item]), { state } = client
+  columnAt(state.world, 0, 0)
+  setBlock(state.world, { x: 0, y: 99, z: 0 }, state.globals.registry.blocksByName['stone']!.defaultState!)
+  state.inventory.apply([['inventory 0', { name: item, count, metadata: 0, stackId: 1, ...(item === 'stone' && { blockId: 1 }) }]])
+  state.input.camera.pitch = 90
+  connection.emit('spawn')
+  connection.sent.length = 0
+  const transactions = () => connection.sent.flatMap(p => p.name === 'inventory_transaction' && typeof p.params.transaction.transaction_data === 'object' && 'action_type' in p.params.transaction.transaction_data ? [p.params.transaction.transaction_data.action_type] : [])
+  return { connection, clock, client, state, transactions }
+}
+
+test('a block that is placed is gone from the hand, and until 1.26.60 the key is used in the air too', () => {
+  for (const [version, clicks] of [['1.26.60', ['click_block', 'click_air']], ['1.26.70', ['click_block']]] as const) {
+    const { client, state, transactions } = aiming(version, 'stone'), last = state.requests.last
+    client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
+    assert.deepEqual([transactions(), state.inventory.at(own(0))?.count, state.requests.last], [clicks, 1, last - 2], version)
+  }
+})
+
+test('what is thrown is tried on the block under the crosshair first', () => {
+  const { connection, client, state, transactions } = aiming('1.26.70', 'snowball', 1), last = state.requests.last
+  client.interaction.useItem()
+  assert.deepEqual([connection.names(), transactions(), state.inventory.at(own(0)), state.requests.last], [['inventory_transaction', 'animate', 'inventory_transaction'], ['click_block', 'click_air'], undefined, last])
+})
+
+test('one of the hand is thrown away, or all, or nothing', () => {
+  const { connection, client, state } = aiming('1.26.70', 'stick', 3), count = () => state.inventory.at(own(0))?.count
+  client.interaction.drop()
+  assert.deepEqual([connection.names(), count()], [['animate', 'inventory_transaction'], 2])
+  client.interaction.drop(true)
+  assert.equal(count(), undefined)
+  connection.sent.length = 0
+  client.interaction.drop()
+  assert.deepEqual(connection.names(), [])
+})
+
+test('the off hand is said once when it has changed', async () => {
+  const { connection, clock, client } = aiming('1.26.70', 'stick')
+  await clock.tick()
+  connection.sent.length = 0
+  client.state.inventory.apply([[slotKey(OFFHAND), { name: 'shield', count: 1, metadata: 0, stackId: 5 }]])
+  client.state.globals.items.register([{ name: 'minecraft:shield', runtime_id: 1100 }])
+  await clock.tick(2)
+  assert.deepEqual(connection.sent.flatMap(p => p.name === 'mob_equipment' ? [p.params.window_id] : []), ['offhand'])
+})
+
+test('an entity under the crosshair is said again when the server says something of it, and clicked where it is pointed at', async () => {
+  const { connection, clock, client, state } = aiming('1.26.70', 'stick'), position = { x: 0.5, y: 100, z: 2.5 }
+  state.input.camera.pitch = 0
+  state.entities.set(9n, entityOf('pig', 9n, { position, start: position, metadata: new Map([['boundingbox_width', 1], ['boundingbox_height', 2]]) }))
+  await clock.tick(2)
+  const over = () => { const said = connection.sent.flatMap(p => p.name === 'interact' && p.params.action_id === 'mouse_over_entity' ? [p.params.target_entity_id] : []); connection.sent.length = 0; return said }
+  assert.equal(over().at(-1), 9n)
+  connection.emit('packet', { data: { name: 'set_entity_data', params: { runtime_entity_id: 9n, metadata: [], tick: 0n } } })
+  await clock.tick()
+  assert.deepEqual(over(), [9n])
+  client.interaction.clickEntity(9n)
+  assert.deepEqual(connection.names(), ['inventory_transaction'])
+  client.interaction.select(3)
+  assert.deepEqual(over(), [9n])
+})
+
+test('the arm swings back when the server swings it, where a swing has a source', async () => {
+  const { connection, clock } = aiming('1.26.70', 'stick'), swings = async (params: object) => { connection.sent.length = 0; connection.emit('packet', { data: { name: 'animate', params: { action_id: 'swing_arm', data: 0, ...params } } }); await clock.tick(); return connection.names().filter(name => name === 'animate').length }
+  assert.deepEqual([await swings({ runtime_entity_id: 1n, swing_source: 'interact' }), await swings({ runtime_entity_id: 1n }), await swings({ runtime_entity_id: 2n, swing_source: 'interact' })], [1, 0, 0])
 })

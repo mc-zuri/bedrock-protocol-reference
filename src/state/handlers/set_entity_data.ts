@@ -10,6 +10,7 @@ export const setEntityData: Handler<'set_entity_data'> = ({ player, entities }, 
   const id = BigInt(packet.runtime_entity_id), entity = entities.get(id)
   for (const [key, value] of entity ? metadataIn(packet.metadata) : []) entity!.metadata.set(key, value)
   if (id !== player.entityId) return
+  for (const [key, value] of metadataIn(packet.metadata)) player.metadata.set(key, value)
   for (const entry of packet.metadata) {
     if (entry.key === 'boundingbox_height' && typeof entry.value === 'number') {
       player.boundingBoxHeight = entry.value

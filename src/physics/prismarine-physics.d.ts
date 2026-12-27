@@ -98,7 +98,7 @@ export interface EngineBody {
   riptideLaunch?: number
   isInWater?: boolean
   vehicle?: EngineVehicle | undefined
-  bedrock?: { flying?: boolean, wasJumping?: boolean, jumpRidingTicks?: number }
+  bedrock?: { flying?: boolean, fallDistance: number, wasJumping?: boolean, jumpRidingTicks?: number }
 }
 
 export interface EngineFrame {

@@ -45,6 +45,10 @@ export interface Entity {
   uniqueId: bigint
   /** Where the last packet has it, not where the client shows it. */
   position: Vec3
+  /** Where it has appeared. */
+  start?: Vec3
+  /** It has been killed, and is there until its animation is over. */
+  dying?: boolean
   rotation: { pitch: number, yaw: number, headYaw: number }
   velocity: Vec3
   onGround: boolean

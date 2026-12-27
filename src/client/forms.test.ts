@@ -42,12 +42,34 @@ test('forms waits for action, message, and custom modal forms and sends response
   const wrongAction = client.forms.nextActionForm()
   connection.receive('modal_form_request', { form_id: 4, data: JSON.stringify({ type: 'modal', title: 'M', content: '', button1: '1', button2: '2' }) })
   await assert.rejects(wrongAction, /Expected an action form, got modal/)
+  open()?.cancel()
 
   const wrongMsg = client.forms.nextMessageForm()
   connection.receive('modal_form_request', { form_id: 5, data: JSON.stringify({ type: 'form', title: 'F', content: '', buttons: [] }) })
   await assert.rejects(wrongMsg, /Expected a message form, got form/)
+  open()?.cancel()
 
   const wrongModal = client.forms.nextModalForm()
   connection.receive('modal_form_request', { form_id: 6, data: JSON.stringify({ type: 'form', title: 'F', content: '', buttons: [] }) })
   await assert.rejects(wrongModal, /Expected a custom modal form, got form/)
+})
+
+test('a form that comes while another is open is refused, and one that the server closes is answered', async () => {
+  const { connection, client } = joined('1.26.70'), slider = { type: 'slider', text: 'S', min: 0, max: 9 }
+  const receive = (id: number) => { connection.receive('modal_form_request', { form_id: id, data: JSON.stringify({ type: 'custom_form', title: 'T', content: [slider, slider, { type: 'toggle', text: 'A' }] }) }); client.step() }
+  const answers = () => connection.sent.flatMap(p => p.name === 'modal_form_response' ? [[p.params.form_id, p.params.data ?? p.params.cancel_reason]] : [])
+  receive(1)
+  receive(2)
+  assert.equal(client.forms.current?.id, 1)
+  connection.receive('clientbound_close_form', {})
+  client.step()
+  connection.receive('clientbound_close_form', {})
+  client.step()
+  const open = () => client.forms.current
+  assert.equal(open(), undefined)
+  receive(3)
+  const form = open()
+  assert.ok(form?.kind === 'custom_form')
+  form.submit([5, 0.5, true])
+  assert.deepEqual(answers(), [[2, 'busy'], [1, 'closed'], [3, '[5.0,0.5,true]\n']])
 })

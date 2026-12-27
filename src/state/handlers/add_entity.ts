@@ -10,6 +10,7 @@ export const addEntity: Handler<'add_entity'> = ({ entities }, packet) => {
     type: packet.entity_type,
     uniqueId,
     position: { x, y, z },
+    start: { x, y, z },
     rotation: { pitch: packet.pitch, yaw: packet.yaw, headYaw: packet.head_yaw },
     velocity: packet.velocity ?? { x: sx, y: sy, z: sz },
     onGround: false,

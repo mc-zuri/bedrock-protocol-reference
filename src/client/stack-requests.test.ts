@@ -4,7 +4,7 @@ import { settled, TimeoutError } from './clock.ts'
 import { RequestError } from './stack-requests.ts'
 import { Draft } from '../state/draft.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
-import { joined } from '../../test/support/fake.ts'
+import { joined, playing, recipe } from '../../test/support/fake.ts'
 
 const sourceOf = (action: object | undefined): unknown => action && 'source' in action && typeof action.source === 'object' && action.source && 'stack_id' in action.source ? action.source.stack_id : undefined
 
@@ -100,4 +100,18 @@ test('when one of several can not be made, those before it are sent', () => {
   assert.equal(connection.requests().length, 1)
   assert.throws(() => client.stacks.predict(() => new Draft(client.state).move(own(5), CURSOR)))
   assert.equal(connection.requests().length, 1)
+})
+
+test('before 1.20.50 each craft of the crafting table is also said in a crafting_event', () => {
+  const uuid = 'e1465aa0-b8c2-c995-b8f5-910b5336a7a5', craft = (version: string, more: { uuid?: string } = { uuid }, window?: 'workbench', station = 'crafting_table') => {
+    const made = recipe(1, station, ['planks'], [{ name: 'stick', count: 4 }], more), { client, connection } = playing(window, [[own(0), { name: 'planks', count: 3 }]], { version, recipes: [made], more: ['stick'] })
+    client.pointer.craft(made, { all: true })
+    const names = connection.names().filter(name => name === 'crafting_event' || name === 'item_stack_request')
+    return { names, event: connection.sent.flatMap(({ name, params }) => name === 'crafting_event' ? [params] : [])[0] }
+  }
+  const { event, names } = craft('1.18.30'), [result] = event?.result ?? []
+  assert.deepEqual([event?.recipe_type, event?.recipe_id, result && 'count' in result && result.count, names], ['inventory', uuid, 12, ['crafting_event', 'item_stack_request']])
+  const { event: old } = craft('1.16.201', { uuid }, 'workbench')
+  assert.deepEqual([old?.recipe_type, old?.result.map(item => 'auxiliary_value' in item && item.auxiliary_value)], ['crafting', [12]])
+  for (const { names } of [craft('1.20.80'), craft('1.18.30', {}), craft('1.18.30', { uuid }, undefined, 'stonecutter')]) assert.ok(!names.includes('crafting_event'))
 })

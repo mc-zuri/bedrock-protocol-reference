@@ -14,6 +14,8 @@ for (const version of versions) {
     const { wire } = setup(version, ITEMS)
     const state = stateOf({ player: { entityId: 5n, position: { x: 0.5, y: 101.62, z: 0.5 } } }, version)
     state.inventory.setSlot('inventory', 0, { name: 'stick', count: 1, metadata: 0, stackId: 3 })
+    const place = { container: 'hotbar', slot: 0 } as const, stick = state.inventory.at(place)!, two = { ...stick, count: 2 }
+    const told = { id: -3, changes: [{ place, before: two, after: stick }, { place: { container: 'armor', slot: 3 } as const, before: undefined, after: stick }] }
     const action = codecs.interactBlock(state, { position, face: 1 })
     const sent: PacketOut[] = [
       { name: 'interact', params: codecs.openInventory(state) },
@@ -22,7 +24,10 @@ for (const version of versions) {
       { name: 'inventory_transaction', params: codecs.clickAir(state) },
       { name: 'inventory_transaction', params: codecs.releaseItem(state) },
       { name: 'inventory_transaction', params: codecs.clickEntity(state, 9n) },
+      { name: 'inventory_transaction', params: codecs.clickAir(state, told) },
+      { name: 'inventory_transaction', params: codecs.dropItem(state, stick, { id: 0, changes: [{ place, before: stick, after: undefined }] }) },
       { name: 'mob_equipment', params: codecs.selectSlot(state, 0) },
+      { name: 'mob_equipment', params: codecs.holdOffhand(state) },
       { name: 'container_close', params: codecs.containerClose({ id: 2 }) },
       ...(action ? [{ name: 'player_action', params: action } as const] : [])
     ]

@@ -19,6 +19,7 @@ test('readRecipes: one list with the kind of each, and a furnace\'s are left out
   assert.deepEqual(shaped, { id: 5, name: 'stick', kind: 'shaped', station: 'crafting_table', ingredients: [planks, planks], width: 1, height: 2, results: [{ name: 'stick', count: 4, metadata: 0, stackId: 0 }], priority: 2 })
   assert.deepEqual(multi, { id: 6, name: 'multi', kind: 'multi', station: '', ingredients: [], results: [], priority: 0 })
   assert.deepEqual(others, [])
+  assert.equal(read({ recipes: [{ type: 'multi', recipe: { network_id: 7, uuid: 'u' } }] })[0]?.uuid, 'u')
 })
 
 test('readRecipes: smithing with a template, an empty one or none', () => {
