@@ -1,6 +1,7 @@
 // The recipes the server knows (crafting_data).
 import { shortName, type Ingredient, type Item, type ItemCodec } from '../protocol/items.ts'
 import type { Element, Merged, PacketsIn } from '../protocol/packets.ts'
+import { hasItemTag } from './item-tags.ts'
 import type { ClientState } from './state.ts'
 
 export interface Recipe {
@@ -72,30 +73,7 @@ export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'nam
   switch (ingredient?.type) {
     case 'item': return name === ingredient.name && (ingredient.metadata === undefined || variant === ingredient.metadata)
     case 'alias': return name === ingredient.name
-    case 'tag': return TAGS[shortName(ingredient.tag)]?.test(name) ?? false
+    case 'tag': return hasItemTag(name, ingredient.tag)
     default: return false
   }
-}
-
-const STONES = /^(cobblestone|blackstone|cobbled_deepslate)$/
-
-/** The server does not send which items have a tag: these are the tags that recipes use. */
-const TAGS: Record<string, RegExp> = {
-  planks: /^planks$|_planks$/,
-  wooden_slabs: /^wooden_slab$|^(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|pale_oak|bamboo|crimson|warped)_slab$/,
-  logs: /^(log2?|wood)$|_(log|wood|stem|hyphae)$/,
-  logs_that_burn: /^(log2?|wood)$|^(?!crimson|warped|stripped_crimson|stripped_warped).*_(log|wood)$/,
-  coals: /^(coal|charcoal)$/,
-  wool: /^wool$|_wool$/,
-  egg: /^(blue_|brown_)?egg$/,
-  mushrooms_for_stew: /^(red|brown)_mushroom$/,
-  stone_tool_materials: STONES,
-  stone_crafting_materials: STONES,
-  soul_fire_base_blocks: /^soul_(sand|soil)$/,
-  metal_nuggets: /^(iron|gold|copper)_nugget$/,
-  is_pickaxe: /_pickaxe$/,
-  decorated_pot_sherds: /^brick$|_pottery_sherd$/,
-  trim_templates: /_armor_trim_smithing_template$/,
-  trimmable_armors: /_(helmet|chestplate|leggings|boots)$/,
-  trim_materials: /^(amethyst_shard|copper_ingot|diamond|emerald|gold_ingot|iron_ingot|lapis_lazuli|netherite_ingot|quartz|redstone|resin_brick)$/
 }
