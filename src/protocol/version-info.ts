@@ -19,6 +19,10 @@ export interface VersionInfo {
   digsInInput: boolean
   /** From 1.21.20 the server refuses requests until the client says that its loading screen is gone. */
   loadingScreen: boolean
+  /** From 1.21.70 the client clears camera aim assist at spawn. */
+  aimAssist: boolean
+  /** The input flags that player_auth_input supports in this version. */
+  inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
   smallIds: boolean
   /** The action types the version knows. */
@@ -46,6 +50,8 @@ export interface VersionInfo {
    * and crafting tables.
    */
   interactBlock: boolean
+  /** From 1.19.1 a click on a block is bracketed by start_item_use_on and stop_item_use_on. */
+  itemUseActions: boolean
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -63,6 +69,15 @@ export function versionInfo (version: string): VersionInfo {
   const playerActions = Object.values(enumOf(playerAction === 'Action' ? types['Action'] : playerAction))
   const transactions = types['TransactionActions']
   const subchunkRequest = types['packet_subchunk_request']
+  const inputFlag = types['InputFlag']
+  const rawFlags = Array.isArray(inputFlag) && isObject(inputFlag[1]) ? inputFlag[1]['flags'] : undefined
+  const inputFlags = new Set(
+    types['InputData']
+      ? Object.values(enumOf(types['InputData']))
+      : Array.isArray(rawFlags)
+        ? rawFlags.map(f => String(f as string))
+        : Object.keys(rawFlags as Record<string, Json>)
+  )
 
   const info: VersionInfo = {
     version,
@@ -70,6 +85,8 @@ export function versionInfo (version: string): VersionInfo {
     inputForm: types['InputData'] ? 'list' : 'flags',
     digsInInput: findField(types['packet_player_auth_input'], 'block_action') !== undefined,
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
+    aimAssist: types['packet_client_camera_aim_assist'] !== undefined,
+    inputFlags,
     smallIds: !Array.isArray(transactions),
     actions,
     repeats: new Set(Object.entries(actionFields(requestType)).filter(([, fields]) => findField(fields, 'times_crafted') !== undefined).map(([name]) => name)),
@@ -82,6 +99,7 @@ export function versionInfo (version: string): VersionInfo {
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
     subchunkRequestForm: !subchunkRequest ? 'none' : !findField(subchunkRequest, 'requests') ? 'single' : findField(subchunkRequest, 'dx') ? 'offsets' : 'coords',
     interactBlock: !playerActions.includes('start_item_use_on'),
+    itemUseActions: playerActions.includes('start_item_use_on'),
     ...(!slot && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)

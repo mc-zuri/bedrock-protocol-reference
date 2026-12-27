@@ -12,10 +12,16 @@ test('what differs between the versions', () => {
 })
 
 test('what the player sends', () => {
-  const of = (version: string) => { const { inputForm, loadingScreen, smallIds, subchunkRequestForm } = versionInfo(version); return [inputForm, loadingScreen, smallIds, subchunkRequestForm] }
-  assert.deepEqual(['1.16.201', '1.18.0', '1.21.20', '1.26.40'].map(of), [
-    ['flags', false, true, 'none'], ['flags', false, false, 'single'], ['flags', true, false, 'offsets'], ['list', true, false, 'coords']
+  const of = (version: string) => { const { inputForm, loadingScreen, aimAssist, smallIds, subchunkRequestForm, itemUseActions } = versionInfo(version); return [inputForm, loadingScreen, aimAssist, smallIds, subchunkRequestForm, itemUseActions] }
+  assert.deepEqual(['1.16.201', '1.18.0', '1.21.20', '1.21.70', '1.26.40'].map(of), [
+    ['flags', false, false, true, 'none', false],
+    ['flags', false, false, false, 'single', false],
+    ['flags', true, false, false, 'offsets', true],
+    ['flags', true, true, false, 'offsets', true],
+    ['list', true, true, false, 'coords', true]
   ])
+  assert.deepEqual([versionInfo('1.16.201').inputFlags.has('up'), versionInfo('1.20.80').inputFlags.has('block_breaking_delay_enabled'), versionInfo('1.21.0').inputFlags.has('block_breaking_delay_enabled'), versionInfo('1.21.30').inputFlags.has('vertical_collision'), versionInfo('1.26.70').inputFlags.has('vertical_collision')],
+    [true, false, true, true, true])
 })
 
 test('a version is read once, and the number of an action is there from 1.26.40', () => {

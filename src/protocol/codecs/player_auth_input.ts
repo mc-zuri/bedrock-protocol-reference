@@ -2,6 +2,42 @@ import { blockActions, breaksNow, type Digging } from './digging.ts'
 import { breakBlock, type HeldContext } from './inventory_transaction.ts'
 import type { PacketsOut, Vec3 } from '../packets.ts'
 
+export interface InputSnapshot {
+  readonly held: Readonly<{
+    forward: boolean
+    back: boolean
+    left: boolean
+    right: boolean
+    jump: boolean
+    sneak: boolean
+    sprint: boolean
+  }>
+  readonly pressedEdges?: Readonly<Partial<Record<'jump' | 'sneak' | 'sprint', boolean>>>
+  readonly raw?: Readonly<Record<string, boolean>> | undefined
+  readonly camera?: Readonly<{
+    pitch: number
+    yaw: number
+    headYaw?: number | undefined
+    interactRotation?: { readonly x: number, readonly z: number } | undefined
+    orientation?: Vec3 | undefined
+  }>
+}
+
+/** Physics-computed fields for a tick (compatible with prismarine-physics Bedrock engine). */
+export interface AuthInputPhysics {
+  readonly pitch: number
+  readonly yaw: number
+  readonly head_yaw: number
+  readonly position: Vec3
+  readonly delta: Vec3
+  readonly move_vector: { readonly x: number, readonly z: number }
+  readonly analogue_move_vector: { readonly x: number, readonly z: number }
+  readonly raw_move_vector: { readonly x: number, readonly z: number }
+  readonly camera_orientation: Vec3
+  readonly interact_rotation: { readonly x: number, readonly z: number }
+  readonly input_data: readonly string[]
+}
+
 export interface AuthInputContext extends HeldContext {
   readonly player: HeldContext['player'] & {
     readonly entityId: bigint
@@ -14,48 +50,97 @@ export interface AuthInputContext extends HeldContext {
 }
 
 type Out = PacketsOut['player_auth_input']
-const NONE = { x: 0, z: 0 }
+type InputFlagName = Extract<Out['input_data'], readonly unknown[]>[number]
 
-/** What the player does in a tick: it stands still, looks, and digs. */
-export function playerAuthInput (state: AuthInputContext): Out {
-  const { player: { position, rotation: { pitch, yaw }, tick, teleported, digging }, globals: { version } } = state
+/** What the player does in a tick: hardware input or physics-simulated movement, look, and digging. */
+export function playerAuthInput (state: AuthInputContext, options: { input?: InputSnapshot, physics?: AuthInputPhysics } = {}): Out {
+  const { player: { position: playerPos, rotation, tick, teleported, digging }, globals: { version } } = state
+  const { input, physics } = options
+  const pitch = physics?.pitch ?? input?.camera?.pitch ?? rotation.pitch
+  const yaw = physics?.yaw ?? input?.camera?.yaw ?? rotation.yaw
+  const headYaw = input?.camera?.headYaw ?? physics?.head_yaw ?? yaw
+  const position = physics?.position ?? playerPos
+  const delta = physics?.delta ?? { x: 0, y: 0, z: 0 }
+  const move = physics?.move_vector ?? moveVectorOf(input?.held)
   const actions = version.digsInInput ? blockActions(state) : []
   const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined
+
+  const flags = collectFlags({ version, teleported, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, input, physics })
+  const inputData: Out['input_data'] = version.inputForm === 'list'
+    ? flags as InputFlagName[]
+    : { ...RELEASED, _value: version.smallIds ? 0 : 0n, ...Object.fromEntries(flags.map(flag => [flag, true])) }
+
   return {
     pitch,
     yaw,
-    head_yaw: yaw,
+    head_yaw: headYaw,
     position,
-    move_vector: NONE,
-    input_data: version.inputForm === 'list'
-      ? ['block_breaking_delay_enabled', 'vertical_collision', ...(teleported ? ['handled_teleport'] as const : []),
-          ...(actions.length ? ['block_action'] as const : []), ...(broken ? ['item_interact'] as const : [])]
-      : { ...RELEASED, _value: version.smallIds ? 0 : 0n, block_breaking_delay_enabled: true, vertical_collision: true, handled_teleport: teleported, block_action: actions.length > 0, item_interact: broken !== undefined },
+    move_vector: move,
+    input_data: inputData,
     input_mode: 'mouse',
     play_mode: 'screen',
     interaction_model: 'crosshair',
-    interact_rotation: { x: pitch, z: yaw },
+    interact_rotation: input?.camera?.interactRotation ?? physics?.interact_rotation ?? { x: pitch, z: yaw },
     tick,
     ...(actions.length && { block_action: actions }),
     ...(broken && { transaction: { legacy: broken.legacy, actions: broken.actions, data: broken.transaction_data } as Out['transaction'] }),
-    delta: { x: 0, y: 0, z: 0 },
+    delta,
     // 1.26.40 and 1.26.45: the server disconnects a client that says false
     transaction_presence: true,
     item_stack_request_presence: true,
     block_action_presence: true,
     vehicle_rotation_presence: true,
     predicted_vehicle_presence: true,
-    analogue_move_vector: NONE,
-    raw_move_vector: NONE,
-    camera_orientation: facing(pitch, yaw)
+    analogue_move_vector: physics?.analogue_move_vector ?? move,
+    raw_move_vector: physics?.raw_move_vector ?? move,
+    camera_orientation: input?.camera?.orientation ?? physics?.camera_orientation ?? facing(pitch, yaw)
   }
+}
+
+function collectFlags ({ version, teleported, hasBlockAction, hasItemInteract, input, physics }: {
+  version: AuthInputContext['globals']['version']
+  teleported: boolean
+  hasBlockAction: boolean
+  hasItemInteract: boolean
+  input?: InputSnapshot | undefined
+  physics?: AuthInputPhysics | undefined
+}): string[] {
+  const active = new Set<string>(physics ? physics.input_data : ['block_breaking_delay_enabled', 'vertical_collision'])
+  if (teleported) active.add('handled_teleport')
+  if (hasBlockAction) active.add('block_action')
+  if (hasItemInteract) active.add('item_interact')
+  if (input && !physics) {
+    const { held, pressedEdges = {}, raw } = input
+    if (held.forward) active.add('up')
+    if (held.back) active.add('down')
+    if (held.left) active.add('left')
+    if (held.right) active.add('right')
+    if (held.forward && held.left) active.add('up_left')
+    if (held.forward && held.right) active.add('up_right')
+    if (held.jump) active.add('jumping')
+    if (held.sneak) active.add('sneaking')
+    if (held.sprint) active.add('sprinting')
+    if (pressedEdges.jump) active.add('jump_down')
+    if (pressedEdges.sneak) active.add('sneak_down')
+    if (pressedEdges.sprint) active.add('sprint_down')
+    for (const [name, on] of Object.entries(raw ?? {})) if (on) active.add(name)
+  }
+  return [...active].filter(flag => version.inputFlags.has(flag))
+}
+
+function moveVectorOf (held: InputSnapshot['held'] | undefined): { x: number, z: number } {
+  if (!held) return { x: 0, z: 0 }
+  const x = Number(held.left) - Number(held.right)
+  const z = Number(held.forward) - Number(held.back)
+  const len = Math.hypot(x, z)
+  return len > 1 ? { x: x / len, z: z / len } : { x, z }
 }
 
 const RELEASED = {
   ascend: false, descend: false, north_jump: false, jump_down: false, sprint_down: false, change_height: false, jumping: false,
   auto_jumping_in_water: false, sneaking: false, sneak_down: false, up: false, down: false, left: false, right: false, up_left: false, up_right: false,
   want_up: false, want_down: false, want_down_slow: false, want_up_slow: false, sprinting: false, sneak_toggle_down: false, persist_sneak: false,
-  item_interact: false, item_stack_request: false, block_action: false, client_predicted_vehicle: false
+  handled_teleport: false, item_interact: false, item_stack_request: false, block_action: false, client_predicted_vehicle: false
 }
 
 function facing (pitch: number, yaw: number): Vec3 {
