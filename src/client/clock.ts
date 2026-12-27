@@ -39,7 +39,7 @@ export class RealClock implements Clock {
 
   onTick (listener: () => void): () => void {
     const remove = this.ticks.add(listener)
-    this.timer ??= setInterval(() => this.ticks.next(), this.length)
+    this.timer ??= setInterval(() => this.ticks.next(), this.length).unref()
     return () => {
       remove()
       if (this.ticks.idle) { clearInterval(this.timer); this.timer = undefined }

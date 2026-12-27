@@ -155,3 +155,14 @@ test('a click names the block that the world has', async () => {
   const blocks = connection.sent.flatMap(({ name, params }) => name === 'inventory_transaction' && params.transaction.transaction_data && 'block_runtime_id' in params.transaction.transaction_data ? [params.transaction.transaction_data.block_runtime_id] : [])
   assert.deepEqual(blocks, [stone, stone])
 })
+
+test('disposing a client disconnects it synchronously or asynchronously', async () => {
+  const first = new FakeConnection(), second = new FakeConnection(), clock = new ManualClock()
+  {
+    using _sync = new Client(first, '1.21.42', { clock })
+  }
+  {
+    await using _async = new Client(second, '1.21.42', { clock })
+  }
+  assert.deepEqual([first.closed, second.closed], [true, true])
+})
