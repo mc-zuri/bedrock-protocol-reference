@@ -78,6 +78,12 @@ function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
   return waiting.some(at => at.kind === 'column' ? at.packet.sub_chunk_count >= 0 && at.packet.highest_subchunk_count === undefined && near(at.packet.x, x) && near(at.packet.z, z) : near(at.x, x) && near(at.y, y) && near(at.z, z))
 }
 
+/** The use of the item in the air, or its end, as the client says. */
+function usesItem (params: object): 'useItem' | 'releaseItem' | undefined {
+  const { transaction_type: type, transaction_data: data } = (params as { transaction?: { transaction_type?: string, transaction_data?: { action_type?: string } } }).transaction ?? {}
+  return type === 'item_release' ? 'releaseItem' : type === 'item_use' && data?.action_type === 'click_air' ? 'useItem' : undefined
+}
+
 export function replay (session: Session): SessionResult {
   const { file } = session, unread: Record<string, number> = {}
   const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, missingBlobs: 0 }
@@ -126,6 +132,9 @@ export function replay (session: Session): SessionResult {
     }
     if (name !== 'player_auth_input') {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
+      // the user does it before the next input, when the client has read what the server said
+      const use = usesItem(params)
+      if (use) { const stop = client.input.onTick(() => { stop(); client.interaction[use]() }) }
       continue
     }
     if (!spawned) continue

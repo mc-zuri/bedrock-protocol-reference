@@ -20,6 +20,7 @@ for (const version of versions) {
       { name: 'interact', params: codecs.lookAtEntity(9n) },
       { name: 'inventory_transaction', params: codecs.clickBlock(state, { position, face: 1, at: { x: 0.5, y: 1, z: 0.5 }, block: 0 }) },
       { name: 'inventory_transaction', params: codecs.clickAir(state) },
+      { name: 'inventory_transaction', params: codecs.releaseItem(state) },
       { name: 'inventory_transaction', params: codecs.clickEntity(state, 9n) },
       { name: 'mob_equipment', params: codecs.selectSlot(state, 0) },
       { name: 'container_close', params: codecs.containerClose({ id: 2 }) },

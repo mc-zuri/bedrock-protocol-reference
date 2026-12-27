@@ -20,7 +20,13 @@ export function clickBlock (state: HeldContext, { position, face, at, block }: {
 }
 
 /** Uses the item in the hand in the air: it wears armor, for example. */
-export const clickAir = (state: HeldContext): Out => useItem(state, { action_type: 'click_air', block_position: ZERO, face: AIR_FACE, click_pos: ZERO, block_runtime_id: 0 })
+export const clickAir = (state: HeldContext): Out => useItem(state, { action_type: 'click_air', block_position: ZERO, face: AIR_FACE, click_pos: ZERO, block_runtime_id: 0, trigger_type: 'unknown', client_prediction: 'failure' })
+
+/** The use key goes up: a bow shoots. */
+export function releaseItem (state: HeldContext): Out {
+  const { player_pos: eyes, ...held } = hand(state)
+  return transaction(state.globals, 'item_release', { ...held, action_type: 'release', head_pos: eyes, hand: 'main_hand' } as Data)
+}
 
 /** Breaks a block, on a server that leaves it to the client. */
 export const breakBlock = (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
@@ -31,8 +37,8 @@ export function clickEntity (state: HeldContext, entityId: bigint): Out {
   return transaction(state.globals, 'item_use_on_entity', data)
 }
 
-function useItem (state: HeldContext, use: Pick<UseItem, 'action_type' | 'block_position' | 'face' | 'click_pos' | 'block_runtime_id'>): Out {
-  return transaction(state.globals, 'item_use', { ...hand(state), ...use, hand: 'main_hand', trigger_type: 'player_input', client_prediction: 'success', client_cooldown_state: 'off' })
+function useItem (state: HeldContext, use: Pick<UseItem, 'action_type' | 'block_position' | 'face' | 'click_pos' | 'block_runtime_id'> & Partial<UseItem>): Out {
+  return transaction(state.globals, 'item_use', { ...hand(state), hand: 'main_hand', trigger_type: 'player_input', client_prediction: 'success', client_cooldown_state: 'off', ...use })
 }
 
 const hand = (state: HeldContext) => ({
@@ -41,7 +47,7 @@ const hand = (state: HeldContext) => ({
   player_pos: state.player.position
 })
 
-function transaction ({ version: { transactionForm: form } }: Context, type: 'item_use' | 'item_use_on_entity', data: Data): Out {
+function transaction ({ version: { transactionForm: form } }: Context, type: 'item_use' | 'item_use_on_entity' | 'item_release', data: Data): Out {
   const what = { transaction_type: type, transaction_data: data }
   if (form === 'flat') return { transaction: { legacy_request_id: 0, network_ids: false, inventory_actions: [], ...what } }
   return { transaction: { legacy: { legacy_request_id: 0 }, actions: form === 'nested' ? { network_ids: false, actions: [] } : [], ...what } }

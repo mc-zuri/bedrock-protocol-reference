@@ -150,6 +150,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.body.gameMode = String(state.player.gameMode)
     this.takeAbilities(state)
     this.takeEquipment(state)
+    this.takeUse(state)
     this.body.autoJump = this.autoJump
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
@@ -199,6 +200,11 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
 
   private takeAbilities ({ player: { abilities: { flying, mayFly, noClip, instantBuild, flySpeed, verticalFlySpeed } } }: ClientState): void {
     Object.assign(this.body, { flying, mayFly, noClip, instabuild: instantBuild, flySpeed, verticalFlySpeed })
+  }
+
+  private takeUse ({ player: { using, tick, rocket, riptide } }: ClientState): void {
+    const { body } = this
+    Object.assign(body, { usingItem: using !== undefined, itemUseStarted: using?.since === tick, fireworkUsed: rocket, riptideLaunch: body.isInWater ? riptide : 0 })
   }
 
   private takeEquipment ({ inventory }: ClientState): void {

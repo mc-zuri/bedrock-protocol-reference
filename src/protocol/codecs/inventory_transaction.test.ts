@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { breakBlock, clickAir, clickBlock, clickEntity } from './inventory_transaction.ts'
+import { breakBlock, clickAir, clickBlock, clickEntity, releaseItem } from './inventory_transaction.ts'
 import { BlockFace } from '../enums.ts'
 import type { PacketsOut } from '../packets.ts'
 import { Wire } from '../wire.ts'
@@ -34,4 +34,11 @@ test('clickAir and clickEntity', () => {
   const air = sent('1.21.42', clickAir), entity = sent('1.21.42', state => clickEntity(state, 9n))
   assert.deepEqual([air.transaction_type, air.transaction_data.action_type], ['item_use', 'click_air'])
   assert.deepEqual([entity.transaction_type, entity.transaction_data.action_type], ['item_use_on_entity', 'interact'])
+})
+
+test('releaseItem has the eyes, in each form of the packet', () => {
+  for (const version of ['1.16.201', '1.18.30', '1.26.70']) {
+    const { transaction_type: type, transaction_data: data } = sent(version, releaseItem)
+    assert.deepEqual([type, data.action_type, data.hotbar_slot, data.held_item.network_id, Object.keys(data.head_pos)], ['item_release', 'release', 1, ITEMS.stick, ['x', 'y', 'z']], version)
+  }
 })
