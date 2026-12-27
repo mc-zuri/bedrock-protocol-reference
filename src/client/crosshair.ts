@@ -56,6 +56,12 @@ export function outlineOf (world: WorldState, runtimeId: number): Boxes {
   return CUBE
 }
 
+/** Whether it stops a body. */
+export function isSolid (world: WorldState, runtimeId: number): boolean {
+  const known = world.registry.blockCollisionShapes?.blocks[blockState(world, runtimeId).name.replace('minecraft:', '')]
+  return known === undefined || [known].flat().some(id => world.registry.blockCollisionShapes?.shapes[id]?.length)
+}
+
 /** The first block on a ray, but for the one with the key `skip`. */
 export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: string): Hit | undefined {
   const at = { x: Math.floor(from.x), y: Math.floor(from.y), z: Math.floor(from.z) }

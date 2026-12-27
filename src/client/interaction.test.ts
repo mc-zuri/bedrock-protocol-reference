@@ -228,3 +228,75 @@ test('that the player no longer points at an entity is said once when the hand c
   await clock.tick()
   assert.deepEqual(connection.names().filter(name => name !== 'player_auth_input'), ['interact', 'mob_equipment'])
 })
+
+/** A floor along z, and what the held key clicks when the player stands somewhere on it: the block, the face, and what the client thinks comes of it. */
+function holding (version: string, item = 'stone', floor = 'stone') {
+  const all = aiming(version, item, 64), { connection, clock, state } = all, idOf = (name: string) => state.globals.registry.blocksByName[name]?.defaultState
+  for (let z = 0; z < 8; z++) setBlock(state.world, { x: 0, y: 99, z }, idOf(floor)!)
+  state.inventory.apply([['inventory 0', { name: item, count: 64, metadata: 0, stackId: 1, ...(idOf(item) !== undefined && { blockId: idOf(item)! }) }]])
+  const at = async (z: number, feet = 100) => {
+    state.player.position = { x: 0.5, y: feet + 1.62001, z }
+    connection.sent.length = 0
+    await clock.tick()
+    return connection.sent.flatMap(p => {
+      const data = p.name === 'inventory_transaction' && p.params.transaction.transaction_data
+      return typeof data === 'object' && 'trigger_type' in data && data.trigger_type === 'simulation_tick' ? [`${Object.values(data.block_position).join(' ')} ${data.face} ${String(data.client_prediction)}`] : []
+    })
+  }
+  return { ...all, at, idOf }
+}
+
+test('who holds the use key builds as soon as the cell is free, and on from there', async () => {
+  const { at, client, state, connection } = holding('1.26.70')
+  Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+  client.interaction.useItem({ held: true })
+  const { last } = state.requests
+  assert.deepEqual([await at(5.9), state.requests.last], [['0 99 6 1 failure'], last - 2], 'a try that fails uses an id up')
+  assert.deepEqual(await at(5.6), ['0 99 6 1 success'])
+  assert.deepEqual([await at(5.4), await at(5.3)], [[], []], 'it rests')
+  assert.deepEqual(await at(5.2), ['0 100 6 2 failure'], 'not on the floor, but on the last block')
+  assert.deepEqual(await at(4.6), ['0 100 6 2 success'])
+  assert.equal(state.inventory.at({ container: 'hotbar', slot: 0 })?.count, 62)
+  connection.sent.length = 0
+  client.interaction.release()
+  assert.deepEqual([connection.names(), await at(3.5)], [['player_action'], []])
+})
+
+test('who stands builds every 4 ticks with the key held, and who sneaks every 6', async () => {
+  for (const [sneaking, ticks] of [[false, [5, 9, 13, 17]], [true, [7, 13, 19]]] as const) {
+    const { client, state, at, idOf } = holding('1.26.70'), built: number[] = []
+    Object.assign(state.input.camera, { pitch: 0, yaw: 0 })
+    state.player.position = { x: 0.5, y: 101.62001, z: 0.5 }
+    setBlock(state.world, { x: 0, y: 101, z: 6 }, idOf('stone')!)
+    client.interaction.clickBlock({ x: 0, y: 101, z: 6 }, BlockFace.North, { held: true })
+    setBlock(state.world, { x: 0, y: 101, z: 5 }, idOf('stone')!)
+    state.player.flags.sneaking = sneaking
+    for (let tick = 1; tick < 20; tick++) if ((await at(0.5)).some(click => click.endsWith('success'))) built.push(tick)
+    assert.deepEqual(built, ticks)
+  }
+})
+
+test('what stops no body is built where the player is', async () => {
+  const { client, state, at } = holding('1.26.70', 'torch')
+  client.interaction.useItem({ held: true })
+  assert.deepEqual([state.input.camera.pitch, await at(0.5)], [90, ['0 99 0 1 success']])
+})
+
+test('the held key does nothing before 1.21.20, without a block in the hand, and on what opens', async () => {
+  for (const held of [['1.20.80'], ['1.26.70', 'stick'], ['1.26.70', 'stone', 'crafting_table']] as const) {
+    const [version, item, floor] = held, { client, at } = holding(version, item, floor)
+    client.interaction.useItem({ held: true })
+    assert.deepEqual(await at(0.5), [], held.join(' '))
+  }
+})
+
+test('who sneaks has room for a block above the head, and who stands has not', async () => {
+  for (const [sneaking, said] of [[false, 'failure'], [true, 'success']] as const) {
+    const { client, state, at, idOf } = holding('1.26.70')
+    setBlock(state.world, { x: 0, y: 103, z: 0 }, idOf('stone')!)
+    Object.assign(state.input.camera, { pitch: -90, yaw: 0 })
+    state.player.flags.sneaking = sneaking
+    client.interaction.useItem({ held: true })
+    assert.deepEqual(await at(0.5, 100.4), [`0 103 0 0 ${said}`])
+  }
+})

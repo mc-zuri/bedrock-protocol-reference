@@ -102,12 +102,20 @@ function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Se
   return out
 }
 
+/** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press. */
+function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent> {
+  return new Set(ticks.flatMap(({ [side]: packets }) => {
+    const clicks = packets.filter(sent => labelOf(sent) === 'inventory_transaction item_use click_block')
+    return clicks.filter(({ params }, i) => i > 0 && /"trigger_type":"simulation_tick".*"client_prediction":"failure"/.test(json(params)))
+  }))
+}
+
 /**
  * What differs in them, each difference once: "missing" when only vanilla sent the packet, "extra" when only we did, "differs" when both
  * sent it with other contents, "late" or "early" when it is the same on another tick, and "order".
  */
 export function packetDifferences (all: readonly Tick[]): string[] {
-  const [theirs, own] = [betweenTicks(all, 'vanilla'), betweenTicks(all, 'ours')]
+  const [theirs, own] = (['vanilla', 'ours'] as const).map(side => betweenTicks(all, side).union(triesAgain(all, side))) as [Set<Sent>, Set<Sent>]
   // who mines swings in each frame: twice or more in a tick
   const swings = new Set<string>(), once = (sent: Sent): boolean => !OFTEN.has(labelOf(sent)) || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
   const of = (packets: Sent[], frames: Set<Sent>): Sent[] => { swings.clear(); return packets.filter(sent => !frames.has(sent) && once(sent)) }
