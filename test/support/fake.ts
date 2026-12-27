@@ -13,7 +13,7 @@ import { FakeConnection } from './fake-connection.ts'
 
 export const ITEMS = { stick: 320, diamond: 321, iron_sword: 322, planks: 5 }
 
-const itemStates = (more: string[]) => [...Object.entries(ITEMS), ...more.map((name, i) => [name, 1000 + i] as const)].map(([name, runtime_id]) => ({ name: `minecraft:${name}`, runtime_id }))
+export const itemStates = (more: string[]) => [...Object.entries(ITEMS), ...more.map((name, i) => [name, 1000 + i] as const)].map(([name, runtime_id]) => ({ name: `minecraft:${name}`, runtime_id }))
 
 /** The server has the items of ITEMS, and `more`. */
 export function globalsOf (version: string, more: string[] = []): Globals {

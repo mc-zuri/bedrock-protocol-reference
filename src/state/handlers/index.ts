@@ -2,6 +2,7 @@
 import type { PacketsIn } from '../../protocol/packets.ts'
 import type { PacketIn } from '../../protocol/wire.ts'
 import { addEntity } from './add_entity.ts'
+import { addPainting } from './add_painting.ts'
 import { addPlayer } from './add_player.ts'
 import { blockEntityData } from './block_entity_data.ts'
 import { bossEvent } from './boss_event.ts'
@@ -74,6 +75,7 @@ import { updatePlayerGameType } from './update_player_game_type.ts'
 
 export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = {
   add_entity: addEntity,
+  add_painting: addPainting,
   add_player: addPlayer,
   block_entity_data: blockEntityData,
   block_event: blockEvent,

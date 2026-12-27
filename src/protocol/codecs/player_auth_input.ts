@@ -58,9 +58,9 @@ type Out = PacketsOut['player_auth_input']
 type InputFlagName = Extract<Out['input_data'], readonly unknown[]>[number]
 
 /** What the player does in a tick: hardware input or physics-simulated movement, look, and digging. */
-export function playerAuthInput (state: AuthInputContext, options: { input?: InputSnapshot, physics?: AuthInputPhysics } = {}): Out {
+export function playerAuthInput (state: AuthInputContext, options: { input?: InputSnapshot, physics?: AuthInputPhysics, request?: NonNullable<Out['item_stack_request']> } = {}): Out {
   const { player: { position: playerPos, rotation, tick, teleported, digging, using }, globals: { version } } = state
-  const { input, physics } = options
+  const { input, physics, request } = options
   const pitch = physics?.pitch ?? input?.camera?.pitch ?? rotation.pitch
   const yaw = physics?.yaw ?? input?.camera?.yaw ?? rotation.yaw
   const headYaw = input?.camera?.headYaw ?? physics?.head_yaw ?? yaw
@@ -70,7 +70,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
   const actions = version.digsInInput ? blockActions(state) : []
   const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined
 
-  const flags = collectFlags({ version, teleported, startsUse: using?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, input, physics })
+  const flags = collectFlags({ version, teleported, startsUse: using?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, hasRequest: request !== undefined, input, physics })
   const inputData: Out['input_data'] = version.inputForm === 'list'
     ? flags as InputFlagName[]
     : { ...RELEASED, _value: version.smallIds ? 0 : 0n, ...Object.fromEntries(flags.map(flag => [flag, true])) }
@@ -88,6 +88,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     interact_rotation: input?.camera?.interactRotation ?? physics?.interact_rotation ?? { x: pitch, z: yaw },
     tick,
     ...(actions.length && { block_action: actions }),
+    ...(request && { item_stack_request: request }),
     ...(broken && { transaction: { legacy: broken.legacy, actions: broken.actions, data: broken.transaction_data } as Out['transaction'] }),
     ...(physics?.predicted_vehicle !== undefined && { vehicle_rotation: physics.vehicle_rotation, predicted_vehicle: physics.predicted_vehicle }),
     delta,
@@ -109,12 +110,13 @@ const FLAG_SINCE_PROTOCOL: Readonly<Record<string, number>> = {
   horizontal_collision: 729 // 1.21.30
 }
 
-function collectFlags ({ version, teleported, startsUse, hasBlockAction, hasItemInteract, input, physics }: {
+function collectFlags ({ version, teleported, startsUse, hasBlockAction, hasItemInteract, hasRequest, input, physics }: {
   version: AuthInputContext['globals']['version']
   teleported: boolean
   startsUse: boolean
   hasBlockAction: boolean
   hasItemInteract: boolean
+  hasRequest: boolean
   input?: InputSnapshot | undefined
   physics?: AuthInputPhysics | undefined
 }): string[] {
@@ -123,6 +125,7 @@ function collectFlags ({ version, teleported, startsUse, hasBlockAction, hasItem
   if (startsUse) active.add('start_using_item')
   if (hasBlockAction) active.add('block_action')
   if (hasItemInteract) active.add('item_interact')
+  if (hasRequest) active.add('item_stack_request')
   if (input && !physics) {
     const { held, pressedEdges = {}, raw } = input
     if (held.forward) active.add('up')

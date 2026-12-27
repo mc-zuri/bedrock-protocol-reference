@@ -6,8 +6,10 @@ import { itemStackRequest } from '../protocol/codecs/item_stack_request.ts'
 import type { Response } from '../protocol/requests.ts'
 import { ItemStackResult, resultName } from '../protocol/results.ts'
 import type { Item } from '../protocol/items.ts'
-import { accept, type Draft } from '../state/draft.ts'
+import { accept, Draft } from '../state/draft.ts'
 import { slotKey, type Place } from '../state/inventory.ts'
+import { wearOf, worn } from '../state/use-item.ts'
+import { inHand } from '../state/using.ts'
 
 export class RequestError extends Error {
   readonly status: number
@@ -54,15 +56,13 @@ export class StackRequests {
    * goes back if the server refuses. Each one sees what the one before it has done; one without an action is left out.
    */
   predict (...makes: Array<() => Draft>): void {
-    const { inventory, requests } = this.client.state, drafts: Draft[] = []
+    const { inventory } = this.client.state, drafts: Draft[] = []
     try {
       for (const make of makes) {
         const draft = make()
         if (!draft.actions.length) continue
         drafts.push(draft)
-        requests.last = draft.id
-        this.guesses.set(draft.id, { draft, before: [...draft.changes.keys()].map(key => [key, inventory.slots.get(key)]) })
-        inventory.apply(draft.changes)
+        this.guess(draft)
         for (const [key, item] of draft.changes) if (!item) inventory.emptied.set(key, draft.id)
       }
     } finally {
@@ -70,6 +70,22 @@ export class StackRequests {
       const [first, ...more] = drafts
       if (first) this.send(first, ...more)
     }
+  }
+
+  private guess (draft: Draft): void {
+    const { inventory, requests } = this.client.state
+    requests.last = draft.id
+    this.guesses.set(draft.id, { draft, before: [...draft.changes.keys()].map(key => [key, inventory.slots.get(key)]) })
+    inventory.apply(draft.changes)
+  }
+
+  /** Internal: the tool in the hand has broken a block. The request for its wear goes with the input. */
+  wear (): Draft | undefined {
+    const { state } = this.client, tool = inHand(state), by = tool ? wearOf(tool) : 0
+    if (!tool || !by) return undefined
+    const draft = new Draft(state).mine(state.player.selected, worn(tool, by))
+    this.guess(draft)
+    return draft
   }
 
   private send (...drafts: [Draft, ...Draft[]]): void {

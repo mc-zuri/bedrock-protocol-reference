@@ -4,7 +4,8 @@ import { inHand } from './using.ts'
 import type { Place } from './inventory.ts'
 import type { ClientState } from './state.ts'
 import type { Item } from '../protocol/items.ts'
-import { int, numberIn, root } from '../protocol/nbt.ts'
+import { Enchantment } from '../protocol/enums.ts'
+import { enchantmentIn, int, numberIn, root } from '../protocol/nbt.ts'
 import { own, ownStacks } from './inventory.ts'
 import { blockName, runtimeIdAt } from './world.ts'
 import type { Vec3 } from '../protocol/packets.ts'
@@ -17,6 +18,8 @@ const THROWN = /^(ender_pearl|wind_charge|snowball|egg|experience_bottle|splash_
 const TAKES_CLICKS = /crafting_table|furnace|smoker|chest|barrel|shulker_box|anvil|table$|grindstone|stonecutter|loom|lectern|jukebox|brewing_stand|beacon|hopper|dropper|dispenser|crafter|composter|cauldron|door$|gate$|button$|lever|bed$|bell|note_block|repeater|comparator|daylight_detector|_sign$|frame$|cake|candle|flower_pot|respawn_anchor|decorated_pot|compound_creator|material_reducer|element_constructor|structure_block|command_block|jigsaw/
 /** The ticks after which a bow shoots. */
 const DRAWN = 3n
+/** The ticks after which a trident is ready to be thrown. */
+export const CHARGED = 10n
 const PLACED = /_sign$|^painting$/
 
 const one = (item: Item): Item | undefined => item.count > 1 ? { ...item, count: item.count - 1 } : undefined
@@ -63,14 +66,19 @@ export function usedOnBlock (state: ClientState, position: Vec3): { changes: Slo
   return item.blockId || isHung(item) ? turns(one(item), true) : { changes: [], places: false }
 }
 
-/** A drawn bow takes the first arrow, and wears. */
+/** How much a tool wears when it breaks a block. */
+export const wearOf = ({ name }: Item): number => /_(pickaxe|axe|shovel|hoe)$/.test(name) ? 1 : name.endsWith('_sword') ? 2 : 0
+
+export const worn = (item: Item, by: number): Item => ({ ...item, nbt: root({ ...item.nbt?.value, Damage: int((numberIn(item.nbt?.value['Damage']) ?? 0) + by) }) })
+
+/** A drawn bow takes the first arrow, and wears. A trident that is ready is gone, but for one with riptide. */
 export function shot (state: ClientState): SlotChange[] {
   const { player: { using, tick } } = state, bow = inHand(state)
+  if (bow?.name === 'trident') return !using || tick - using.since < CHARGED || isEndless(state) || enchantmentIn(bow.nbt, Enchantment.Riptide) ? [] : inHandTurns(state, bow, undefined)
   if (bow?.name !== 'bow' || !using || tick - using.since < DRAWN || isEndless(state)) return []
   const [arrow] = ownStacks(state.inventory.at, 'arrow')
   if (!arrow) return []
-  const worn = { ...bow, nbt: root({ ...bow.nbt?.value, Damage: int((numberIn(bow.nbt?.value['Damage']) ?? 0) + 1) }) }
-  return [{ place: arrow.place, before: arrow.item, after: one(arrow.item) }, ...inHandTurns(state, bow, worn)]
+  return [{ place: arrow.place, before: arrow.item, after: one(arrow.item) }, ...inHandTurns(state, bow, worn(bow, 1))]
 }
 
 /** Throws one of the hand away, or all of it. */

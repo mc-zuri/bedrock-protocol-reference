@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dropped, shot, usedInAir, usedOnBlock, type SlotChange } from './use-item.ts'
+import { dropped, shot, usedInAir, usedOnBlock, wearOf, type SlotChange } from './use-item.ts'
 import { InventoryState } from './inventory.ts'
 import type { PlayerState } from './player.ts'
 import { columnAt, setBlock } from './world.ts'
-import { int, root } from '../protocol/nbt.ts'
+import { compounds, int, root, short } from '../protocol/nbt.ts'
 import type { ItemLike } from '../protocol/items.ts'
 import { stateOf } from '../../test/support/fake.ts'
 
@@ -50,7 +50,14 @@ test('a drawn bow takes the first arrow and wears', () => {
   const [arrow, worn] = shoots({ ...bow, nbt: root({ Damage: int(3) }) }, arrows)
   assert.deepEqual([said([arrow!, worn!]), worn?.after?.nbt?.value['Damage']], [['inventory 9: 4 arrow', 'hotbar 0: 1 bow'], int(4)])
   assert.deepEqual(shoots(bow, arrows)[1]?.after?.nbt?.value['Damage'], int(1))
-  assert.deepEqual([shoots(bow, {}), shoots(bow, arrows, 9n), shoots(bow, arrows, 0n, { gameMode: 'creative' }), shoots({ name: 'trident', count: 1 }, arrows), shot(holding(bow, arrows))], [[], [], [], [], []])
+  assert.deepEqual([shoots(bow, {}), shoots(bow, arrows, 9n), shoots(bow, arrows, 0n, { gameMode: 'creative' }), shot(holding(bow, arrows))], [[], [], [], []])
+  const trident = { name: 'trident', count: 1 }
+  assert.deepEqual(said(shoots(trident, {})), ['hotbar 0: -'])
+  assert.deepEqual([shoots(trident, {}, 1n), shoots(trident, {}, 0n, { gameMode: 'creative' }), shoots({ ...trident, nbt: root({ ench: compounds([{ id: short(30), lvl: short(1) }]) }) }, {}), shot(holding(trident))], [[], [], [], []], 'not ready, creative, riptide')
+})
+
+test('tools wear when they break a block, swords twice as much', () => {
+  assert.deepEqual(['iron_pickaxe', 'stone_axe', 'golden_shovel', 'wooden_hoe', 'iron_sword', 'stick'].map(name => wearOf({ name, count: 1, metadata: 0, stackId: 1 })), [1, 1, 1, 1, 2, 0])
 })
 
 test('one of the hand is thrown away, or all of it', () => {

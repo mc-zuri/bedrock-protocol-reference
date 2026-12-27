@@ -294,6 +294,8 @@ export function replay (session: Session): SessionResult {
 
   /** Until 1.21.20 a click does not say what has made it. The first one of a key that goes down is the user's, the others the held key's. */
   let pressing: 'down' | 'clicked' | undefined
+  /** Older recordings do not have the attack key: what it hits is done from the packet. */
+  const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
   const usesAirNext = (from: number): boolean => {
     const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
     return next !== undefined && 'packet' in next && (next.packet.params as Sayings).transaction?.transaction_data?.action_type === 'click_air'
@@ -359,6 +361,7 @@ export function replay (session: Session): SessionResult {
       if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
       let deed = deedOf(client, name, params)
+      if (hasAttackKey && transaction?.transaction_data?.action_type === 'attack') deed = () => {}
       const use = transaction?.transaction_type === 'item_use' ? transaction.transaction_data : undefined
       if (use?.action_type === 'click_block' && use.trigger_type === undefined) {
         if (pressing === 'clicked') deed = () => {}
@@ -393,6 +396,8 @@ export function replay (session: Session): SessionResult {
 
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
+    const { item_stack_request: wear } = params as { item_stack_request?: { request_id: number } }
+    if (wear) client.state.requests.last = wear.request_id + 2
     connection.sent.length = 0
     for (const does of before.splice(0)) does()
     if (within.length) {

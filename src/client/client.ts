@@ -223,8 +223,8 @@ export class Client {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) {
-      // the key that is held tries again before the client says what is in the hand
-      if (!this.interaction.isTrying) this.interaction.hold()
+      // a key that is held does its work before the client says what is in the hand
+      if (!this.interaction.isTrying && !this.state.input.attack) this.interaction.hold()
       this.interaction.eat()
     }
     this.input.runTickHooks()
@@ -235,11 +235,11 @@ export class Client {
     if (this.spawned) {
       travel(this, this.loading)
       death(this)
+      this.mine()
       this.interaction.hold()
     }
     this.pointer.finish()
     if (this.spawned) {
-      this.mine()
       syncPrediction(this)
       const heard = this.physics && this.sounds()
       const simulated = this.physics?.step(this.state, latched)
@@ -274,6 +274,12 @@ export class Client {
     return this.waiters.until(test, what, ticks)
   }
 
+  /** The screen of a villager that is killed closes by itself. */
+  private leaveTrader (entityId: bigint): void {
+    const { entities, screen: { window } } = this.state
+    if (window?.type === 'trading' && window.entityId === entities.get(entityId)?.uniqueId) this.pointer.leave()
+  }
+
   private takePackets (): void {
     const heard = new Set<bigint>()
     for (const packet of this.packets.splice(0)) {
@@ -283,6 +289,7 @@ export class Client {
       if (packet.name === 'item_stack_response') this.stacks.settle()
       this.physics?.handlePacket?.(packet)
       if (packet.name === 'animate' && packet.params.action_id === 'swing_arm' && BigInt(packet.params.runtime_entity_id) === this.state.player.entityId) this.interaction.swings(packet.params.swing_source)
+      if (packet.name === 'entity_event' && packet.params.event_id === 'death_animation') this.leaveTrader(BigInt(packet.params.runtime_entity_id))
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
     if (this.spawned) this.interaction.heard(heard)

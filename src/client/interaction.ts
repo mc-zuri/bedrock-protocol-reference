@@ -18,7 +18,7 @@ import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { isNewBook } from '../state/book.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
-import { dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
+import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
 import { changeBlock } from '../state/world.ts'
@@ -30,13 +30,15 @@ import { changeBlock } from '../state/world.ts'
 const REST = { sneaking: 6, standing: 4, moving: 2.5 }
 /** The protocol of 1.18.30, from which the held key builds as above. 1.16.201 waits longer, by how much is not known, and tries nothing in between. */
 const BUILDS_ON = 503
+/** The protocol of 1.21.130, from which the hit comes between the two swings. */
+const HIT_BETWEEN = 898
+/** The protocol of 1.26.30, from which a hit says where the crosshair is on the entity. */
+const HIT_SAYS_WHERE = 1001
 const HALF_WIDTH = 0.3
 
 /** The use key is held: the block that was built last, since when the next one waits, and where the player was. */
 interface Building { last?: Vec3 | undefined, since: number, from: Vec3 }
 
-/** The ticks after which a trident is ready to be thrown. */
-const CHARGED = 10n
 const AXES = ['x', 'y', 'z'] as const
 
 /** The server gives a stack an id of its own when it says it again. */
@@ -193,11 +195,15 @@ export class Interaction {
     else if (block) client.send('block_pick_request', pickBlock(block.position, data))
   }
 
-  /** Hits an entity with what is in the hand. */
+  /** Hits an entity with what is in the hand. The arm swings for the key and for the hit. */
   attack (entityId: bigint): void {
-    const { client } = this
-    client.send('animate', swingArm(client.state.player.entityId, SwingSource.Attack))
-    client.send('inventory_transaction', clickEntity(client.state, entityId, 'attack'))
+    const { client, client: { state, state: { globals: { version: { protocol } } } } } = this
+    const swing = () => { client.send('animate', swingArm(state.player.entityId, SwingSource.Attack)) }
+    const at = this.over?.entityId === entityId ? this.over.at : state.entities.get(entityId)?.position
+    swing()
+    if (protocol < HIT_BETWEEN) swing()
+    client.send('inventory_transaction', clickEntity(state, entityId, 'attack', protocol >= HIT_SAYS_WHERE ? at : undefined))
+    if (protocol >= HIT_BETWEEN) swing()
   }
 
   /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. With `held` the key stays down until `release`: a block is built where that becomes possible. */
@@ -240,7 +246,13 @@ export class Interaction {
   point (): void {
     const { client, over } = this
     this.glides.step(client.state.entities)
-    const found = pointsAt(client.state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
+    const { state, state: { player: { tick } } } = client, found = pointsAt(state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
+    // a player who has just come is pointed at a tick later, and until then at nothing
+    if (found && state.entities.get(found.entityId)?.since === tick - 1n) {
+      this.over = undefined
+      client.send('interact', lookAway())
+      return
+    }
     this.over = found
     if (found?.entityId === over?.entityId) return
     client.send('interact', found ? lookAtEntity(found.entityId, found.at) : lookAway())

@@ -21,6 +21,8 @@ export function createMining (client: Client): () => void {
   const { state, state: { player, world, input } } = client
   /** The block that is broken, what it is, and since which tick. */
   let target: Hit | undefined, block: number | undefined, since = 0n
+  /** When the arm began to swing: it goes on in the same time from block to block. */
+  let swings = 0n
   /** The last block that the client has broken, and when. */
   let gone: { key: string, tick: bigint } | undefined
 
@@ -46,7 +48,8 @@ export function createMining (client: Client): () => void {
     if (gone && tick - gone.tick >= ANSWER) gone = undefined
     const { block: hit, entityId } = held ? lookedAt(state, gone?.key) : {}
     if (pressed && entityId !== undefined) client.interaction.attack(entityId)
-    if (hit && (!target || (tick - since) % SWING === 0n)) client.send('animate', swingArm(player.entityId, SwingSource.Mine))
+    if (!target) swings = tick
+    if (hit && (tick - swings) % SWING === 0n) client.send('animate', swingArm(player.entityId, SwingSource.Mine))
     if (!target) {
       // another way of digging has the hand
       if (hit && !player.digging) start(hit)

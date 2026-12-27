@@ -1,6 +1,7 @@
 import type { Client } from '../client.ts'
 import { breaksNow, destroysBlock, digActions } from '../../protocol/codecs/digging.ts'
 import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
+import { itemStackRequest } from '../../protocol/codecs/item_stack_request.ts'
 import { leaveVehicle } from '../../protocol/codecs/interact.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
 import { moveActions } from '../../protocol/codecs/player_action.ts'
@@ -45,7 +46,8 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     if (globals.version.legacyMoveReport && landed) {
       client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))
     }
-    client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }) }))
+    const wear = digging?.stage === 'end' && globals.serverBreaks ? client.stacks.wear() : undefined
+    client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }), ...(wear && { request: itemStackRequest(wear).requests[0]! }) }))
     const aim = clearAimAssist(globals)
     if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || player.rideChanged)) client.send('client_camera_aim_assist', aim)
   }

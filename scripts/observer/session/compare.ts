@@ -9,11 +9,11 @@ export const IGNORED: ReadonlySet<string> = new Set([
 
 /**
  * They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early.
- * A container that the server closes is gone a tick later, with the screen animations off.
+ * A container that the server closes is gone a tick later, with the screen animations off, and so is the screen of a villager that is killed.
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
  * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n, virtual_container_close: 1n, serverbound_loading_screen: 0n }
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -29,6 +29,7 @@ export function labelOf ({ name, params }: Pick<Sent, 'name' | 'params'>): strin
   if (!isRecord(params)) return name
   const { action, action_id: actionId, transaction } = params
   if (name === 'player_action') return `${name} ${String(action)}`
+  if (name === 'container_close' && params['window_id'] === 'none') return `${name} none`
   if (name === 'interact' || name === 'animate') return `${name} ${String(actionId)}`
   if (name !== 'inventory_transaction' || !isRecord(transaction)) return name
   const { transaction_type: type, transaction_data: data } = transaction
@@ -62,7 +63,7 @@ const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 function alike (a: Sent, b: Sent): boolean {
   if (a.bytes.equals(b.bytes)) return true
   const label = labelOf(a)
-  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage|map_create_locked_copy)$/.test(label)) return false
+  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity (interact|attack)|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage|map_create_locked_copy)$/.test(label)) return false
   // whether the anvil wears is a roll of the dice
   if (label === 'anvil_damage') return isRecord(a.params) && isRecord(b.params) && json(a.params['position']) === json(b.params['position'])
   // the client makes up the id of the copy
