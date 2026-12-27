@@ -5,7 +5,7 @@ bytes are the packet, from its id on; the fixtures also have every packet as min
 
 ## applyPattern
 
-`client.act('applyPattern', {"pattern":"bo","to":{"container":"cursor","slot":0}})`, with the screen `loom` open
+`client.stacks.act('applyPattern', {"pattern":"bo","to":{"container":"cursor","slot":0}})`, with the screen `loom` open
 
 Before: ui 9: 1 banner, stack 2288; ui 10: 1 red_dye, stack 2290
 
@@ -35,7 +35,7 @@ The request:
 
 ## buy
 
-`client.act('buy', {"offer":0,"times":1,"to":{"container":"cursor","slot":0}})`, with the screen `trading` open
+`client.stacks.act('buy', {"offer":0,"times":1,"to":{"container":"cursor","slot":0}})`, with the screen `trading` open
 
 Before: ui 4: 64 wheat, stack 66
 
@@ -62,7 +62,7 @@ The request:
 
 ## combineInAnvil
 
-`client.act('combineInAnvil', {"count":2})`, with the screen `anvil` open
+`client.stacks.act('combineInAnvil', {"count":2})`, with the screen `anvil` open
 
 Before: ui 1: 1 iron_sword, stack 2725; ui 2: 2 iron_ingot, stack 2727
 
@@ -89,7 +89,7 @@ The request:
 
 ## craftFromBook
 
-`client.act('craftFromBook', {"recipe":2716,"times":1})`, with the screen `inventory` open
+`client.stacks.act('craftFromBook', {"recipe":2716,"times":1})`, with the screen `inventory` open
 
 Before: inventory 0: 1 acacia_planks, stack 2
 
@@ -115,7 +115,7 @@ The request:
 
 ## craftFromGrid
 
-`client.act('craftFromGrid', {"recipe":2098,"times":1,"to":{"container":"cursor","slot":0}})`, with the screen `inventory` open
+`client.stacks.act('craftFromGrid', {"recipe":2098,"times":1,"to":{"container":"cursor","slot":0}})`, with the screen `inventory` open
 
 Before: ui 28: 1 bed, stack 899; ui 29: 1 ink_sac, stack 901
 
@@ -144,7 +144,7 @@ The request:
 
 ## cutStone
 
-`client.act('cutStone', {"recipe":3375,"times":4})`, with the screen `stonecutter` open
+`client.stacks.act('cutStone', {"recipe":3375,"times":4})`, with the screen `stonecutter` open
 
 Before: ui 3: 4 stone, stack 2714
 
@@ -169,7 +169,7 @@ The request:
 
 ## drawMap
 
-`client.act('drawMap', {"to":{"container":"cursor","slot":0}})`, with the screen `cartography` open
+`client.stacks.act('drawMap', {"to":{"container":"cursor","slot":0}})`, with the screen `cartography` open
 
 Before: ui 12: 4 paper, stack 2717
 
@@ -194,7 +194,7 @@ The request:
 
 ## drop
 
-`client.act('drop', {"from":{"container":"cursor","slot":0},"count":10,"randomly":false})`, with the screen `container` open
+`client.stacks.act('drop', {"from":{"container":"cursor","slot":0},"count":10,"randomly":false})`, with the screen `container` open
 
 Before: ui 0: 10 oak_planks, stack 2818
 
@@ -216,7 +216,7 @@ The request:
 
 ## enchantItem
 
-`client.act('enchantItem', {"offer":2})`, with the screen `enchantment` open
+`client.stacks.act('enchantItem', {"offer":2})`, with the screen `enchantment` open
 
 Before: ui 14: 1 iron_sword, stack 2837; ui 15: 3 lapis_lazuli, stack 2839
 
@@ -247,7 +247,7 @@ The request:
 
 ## grind
 
-`client.act('grind', {"to":{"container":"cursor","slot":0}})`, with the screen `grindstone` open
+`client.stacks.act('grind', {"to":{"container":"cursor","slot":0}})`, with the screen `grindstone` open
 
 Before: ui 16: 1 iron_sword, stack 2843
 
@@ -275,7 +275,7 @@ ffffff
 
 ## move
 
-`client.act('move', {"from":{"container":"anvil_input","slot":1},"to":{"container":"cursor","slot":0},"count":2})`, with the screen `anvil` open
+`client.stacks.act('move', {"from":{"container":"anvil_input","slot":1},"to":{"container":"cursor","slot":0},"count":2})`, with the screen `anvil` open
 
 Before: ui 1: 2 diamond, stack 118
 
@@ -297,7 +297,7 @@ The request:
 
 ## payBeacon
 
-`client.act('payBeacon', {"primary":1,"secondary":0})`, with the screen `beacon` open
+`client.stacks.act('payBeacon', {"primary":1,"secondary":0})`, with the screen `beacon` open
 
 Before: ui 27: 1 iron_ingot, stack 2849
 
@@ -320,7 +320,7 @@ The request:
 
 ## smithItem
 
-`client.act('smithItem', {"to":{"container":"cursor","slot":0}})`, with the screen `smithing_table` open
+`client.stacks.act('smithItem', {"to":{"container":"cursor","slot":0}})`, with the screen `smithing_table` open
 
 Before: ui 53: 1 netherite_upgrade_smithing_template, stack 1125; ui 51: 1 diamond_horse_armor, stack 1127; ui 52: 1 netherite_ingot, stack 1129
 
@@ -351,7 +351,7 @@ The request:
 
 ## swap
 
-`client.act('swap', {"from":{"container":"cursor","slot":0},"to":{"container":"hotbar","slot":2}})`, with the screen `brewing_stand` open
+`client.stacks.act('swap', {"from":{"container":"cursor","slot":0},"to":{"container":"hotbar","slot":2}})`, with the screen `brewing_stand` open
 
 Before: inventory 2: 1 lingering_potion, stack 18; ui 0: 1 splash_potion, stack 11
 

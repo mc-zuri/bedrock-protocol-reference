@@ -73,7 +73,7 @@ function examples (): string {
     })
     return [`## ${step.action}
 
-\`client.act('${step.action}', ${toJson(step.args)})\`${shortest.state?.window ? `, with the screen \`${shortest.state.window.type}\` open` : ''}
+\`client.stacks.act('${step.action}', ${toJson(step.args)})\`${shortest.state?.window ? `, with the screen \`${shortest.state.window.type}\` open` : ''}
 
 Before: ${stacks(shortest.state?.slots)}
 
