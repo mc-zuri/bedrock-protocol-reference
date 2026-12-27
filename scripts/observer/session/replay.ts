@@ -29,6 +29,8 @@ export interface CaseResult {
   input?: { at: number, tick: string, differs: string[], detail: string }
   /** How many inputs differ. */
   differ: number
+  /** How many are only near, as the recording does not say the time to the millisecond, and the way of what the player rides goes by it. */
+  near: number
   packets: string[]
   /** What the client could not handle. */
   problems: string[]
@@ -52,7 +54,7 @@ export interface SessionResult extends Session {
   error?: string
 }
 
-type Read = Logged | { serverbound: boolean, packet: AnyPacket, bytes: Buffer, /** read within the next tick, after what the user does in it */ within?: boolean }
+type Read = Logged | { time: number, serverbound: boolean, packet: AnyPacket, bytes: Buffer, /** read within the next tick, after what the user does in it */ within?: boolean }
 
 function blobHashes ({ name, params }: AnyPacket): string[] {
   if (name === 'level_chunk') return params.cache_enabled ? blobsIn(params).map(String) : []
@@ -71,7 +73,7 @@ function read (file: string, version: string, unread: Record<string, number>, wi
         const shield = (packet.params as { itemstates?: Array<{ name: string, runtime_id: number }> }).itemstates?.find(({ name }) => name === 'minecraft:shield')
         if (shield) wire.setShieldId(shield.runtime_id)
       }
-      found.push({ serverbound: entry.serverbound, packet, bytes: entry.bytes })
+      found.push({ time: entry.time, serverbound: entry.serverbound, packet, bytes: entry.bytes })
     } catch {
       const what = names[entry.id] ?? `id ${entry.id}`
       unread[what] = (unread[what] ?? 0) + 1
@@ -225,9 +227,35 @@ function deathsAsRead (all: Read[]): Read[] {
   return read
 }
 
+/** From when the client takes a packet until the observer writes it, in nanoseconds. */
+const READING = 2_000_000
+/** Less than what moves goes in a tick. */
+const NEAR = 0.1
+const isNear = (a: object, b: object): boolean => Object.entries(b).every(([key, value]) => Math.abs((a as Record<string, number>)[key]! - value) <= NEAR)
+
+/** An input with the places and the turn of another one that are near its own. */
+function nearly (input: PacketOut, other: Record<string, unknown>): PacketOut {
+  const params = input.params as unknown as Record<string, unknown>
+  const taken = ['position', 'vehicle_rotation'].filter(key => params[key] && other[key] && isNear(params[key], other[key])).map(key => [key, other[key]])
+  return { ...input, params: { ...params, ...Object.fromEntries(taken) } } as unknown as PacketOut
+}
+
+/** Chance makes some waves under a boat big ones. Until 1.26.10 a recording does not say which: they are found by the height of the boat, one after the other. */
 export function replay (session: Session): SessionResult {
+  const waves = new Set<number>()
+  let result = play(session, waves)
+  while (result.wave !== undefined && !waves.has(result.wave)) {
+    waves.add(result.wave)
+    const next = play(session, waves)
+    if (next.wave === result.wave) break
+    result = next
+  }
+  return result
+}
+
+function play (session: Session, waves: ReadonlySet<number>): SessionResult & { wave?: number } {
   const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
-  const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
+  const result: SessionResult & { wave?: number } = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
   const first = recording(file).find(({ serverbound }) => serverbound)?.id
   const version = first === 1 || first === 193 ? versionOf(file) : undefined
   if (!version) return { ...result, skipped: 'it has no login' }
@@ -282,7 +310,7 @@ export function replay (session: Session): SessionResult {
     tick.ours.push(...connection.sent.map(packet => packet as PacketOut).filter(({ name }) => !IGNORED.has(name)).map(bytesOf))
   }
   const before: Array<() => void> = [], unanswered: number[] = []
-  const play = (name: string): void => {
+  const playPart = (name: string): void => {
     // closing gives back only what there is
     const at = parts.findIndex(({ by }) => by ? by === name : name !== 'drag stop')
     if (at < 0) return
@@ -295,10 +323,27 @@ export function replay (session: Session): SessionResult {
   /** Until 1.21.20 a click does not say what has made it. The first one of a key that goes down is the user's, the others the held key's. */
   let pressing: 'down' | 'clicked' | undefined
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
+  const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
+  const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
+  let ticked = 0, place: Vec3 | undefined, rode = false
+  if (guessesTime) {
+    physics.time = packet => packet ? came.get(packet) : ticked
+    physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
+  }
   const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
   const usesAirNext = (from: number): boolean => {
     const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
     return next !== undefined && 'packet' in next && (next.packet.params as Sayings).transaction?.transaction_data?.action_type === 'click_air'
+  }
+
+  /** The key comes up to a frame before the client reads it: who says that it leaves does it then. */
+  const saysItLeaves = (from: number): boolean => {
+    for (let at = from + 1, inputs = 0; at < all.length && inputs < 3; at++) {
+      const next = all[at]!
+      if (isInput(next)) inputs++
+      else if ('packet' in next && next.serverbound && leftBy(next) !== undefined) return true
+    }
+    return false
   }
 
   for (const [i, entry] of all.entries()) {
@@ -306,14 +351,14 @@ export function replay (session: Session): SessionResult {
       if (entry.log['key'] === 'use') pressing = entry.log['down'] === true ? 'down' : undefined
       const { type, name, enabled, state, word, alpha, key, down } = entry.log
       if (type === 'test-case-start') {
-        last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
+        last = open = { name: String(name), inputs: 0, differ: 0, near: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
         details = entry.log
         ticks.set(open, [])
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'step') {
         const text = String(entry.log['text']), next = steps.read(text)
-        if (text === 'key shift' && player.riding) client.state.input.dismount = true
+        if (text === 'key shift' && player.riding && !saysItLeaves(i)) client.state.input.dismount = true
         // the vanilla client has sent nothing for the last one
         if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }
         const kind = text.replace(/\d+/g, '#')
@@ -322,7 +367,7 @@ export function replay (session: Session): SessionResult {
       } else if (type === 'craft-start' || type === 'craft') { parts = steps.craft({ ...details, ...entry.log })
       } else if (type === undefined) steps.note(entry.log)
       else if (type === 'auto-jump') physics.autoJump = enabled === true
-      else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount = true
+      else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount ||= !saysItLeaves(i)
       else if (type === 'input' && key === 'use' && down === false) { if (!using) did(() => { client.interaction.release() }) }
       else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
@@ -333,6 +378,8 @@ export function replay (session: Session): SessionResult {
       continue
     }
     const { serverbound, packet: { name, params }, bytes } = entry
+    if (serverbound) ticked = entry.time + READING
+    else came.set(params, entry.time)
     if (!serverbound) {
       // the server may answer before the next input: this client has yet to close it then
       if (name === 'container_close' && closing) { closed = params; continue }
@@ -345,6 +392,7 @@ export function replay (session: Session): SessionResult {
     }
     if (name !== 'player_auth_input') {
       if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
+      if (leftBy(entry) !== undefined && player.riding) client.state.input.dismount = true
       if (name === 'player_action' && /^(start|stop)_item_use_on$/.test(String(params.action))) using = params.action === 'start_item_use_on'
       if (name === 'player_action' && params.action === 'dimension_change_ack') loaded.world = true
       if (name === 'serverbound_loading_screen' && params.type === 2) loaded.screen = true
@@ -357,7 +405,7 @@ export function replay (session: Session): SessionResult {
       if (transaction?.transaction_type === 'normal' && id) request ??= id
       if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
-      if (OF_STEPS.has(moment)) play(moment)
+      if (OF_STEPS.has(moment)) playPart(moment)
       if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
       let deed = deedOf(client, name, params)
@@ -407,6 +455,8 @@ export function replay (session: Session): SessionResult {
         client.stacks.settle()
       })
     }
+    if (!saysWaves) physics.waves = [waves.has(Number(params.tick)) ? 0 : 1]
+    place = params.position
     client.step()
     closing = placed = false
     if (closed) connection.receive('container_close', closed)
@@ -416,16 +466,24 @@ export function replay (session: Session): SessionResult {
     const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
     tick.tick = BigInt(params.tick)
     tick.ours.push(...others(sent.slice(0, at)))
+    if (!saysWaves && player.riding && /boat/.test(client.state.entities.get(player.riding.entityId)?.type ?? '')) {
+      const [theirs, mine] = [vanilla, sent[at]?.params].map(said => (said as { delta?: Vec3 } | undefined)?.delta?.y)
+      if (theirs !== mine) result.wave ??= Number(params.tick)
+    }
     for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
+      const leaves = tick.vanilla.find(({ params }) => (params as Sayings).action_id === 'leave_vehicle')
+      if (guessesTime && leaves) tick.ours = tick.ours.map(one => (one.params as Sayings).action_id === 'leave_vehicle' ? bytesOf(nearly(one as PacketOut, leaves.params as Record<string, unknown>)) : one)
       ticks.get(now)!.push(tick)
       now.problems.push(...problems)
     }
     if (open) {
       open.inputs++
-      const mine = bytesOf(sent[at]!)
-      if (!mine.bytes.equals(bytes)) {
+      rode = player.riding !== undefined || (rode && open.inputs > 1)
+      const mine = bytesOf(sent[at]!), near = guessesTime && rode && !mine.bytes.equals(bytes) && bytesOf(nearly(sent[at]!, vanilla)).bytes.equals(bytes)
+      if (near) open.near++
+      else if (!mine.bytes.equals(bytes)) {
         open.differ++
         if (!open.input) {
           const ours = wire.read(mine.bytes).params as unknown as Record<string, unknown>, differs = inputDifferences(vanilla, ours)

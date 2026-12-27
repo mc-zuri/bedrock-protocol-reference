@@ -115,6 +115,20 @@ test('which versions let the client move a boat, and never a minecart', async ()
   assert.deepEqual([await steered('1.21.124', 'minecart'), await steered('1.26.70', 'minecart')], [false, false])
 })
 
+test('who takes the reins starts where the boat is shown, and until 1.21.124 where it was going', async () => {
+  const startsAt = async (version: string) => {
+    const { player, add, move, link, ticks } = await onFloor(version)
+    add('boat', { x: 4, y: 1.375, z: 4 })
+    await ticks(2)
+    for (let i = 1; i <= 6; i++) { move({ x: 4 + i, y: 1.375, z: 4 }); await ticks(1) }
+    link(1)
+    await ticks(1)
+    return player.position.x
+  }
+  const shown = await startsAt('1.26.10'), going = await startsAt('1.21.124')
+  assert.ok(going > shown + 0.1, `${going} is not ahead of ${shown}`)
+})
+
 test('a horse that rears takes its rider up and back', async () => {
   const { player, connection, add, link, ticks } = await onFloor()
   add('horse', { x: 4, y: 1, z: 4 }, { rearing: true })
@@ -254,6 +268,36 @@ test('the player gets off: it says where it stands, and clears the aim assist', 
   assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
 })
 
+test('who knows better says where a boat starts, and when packets and ticks come', async () => {
+  const { physics, player, connection, add, move, link, ticks } = await onFloor('1.21.124'), asked: unknown[] = []
+  physics.startsAt = shown => ({ ...shown, z: 5 })
+  physics.time = packet => { asked.push(packet); return asked.length * 1_000_000 }
+  add('boat', { x: 4, y: 1.375, z: 4 })
+  move({ x: 4, y: 1.375, z: 4 })
+  link(1)
+  await ticks(1)
+  assert.equal(player.position.z, 5)
+  assert.deepEqual([asked.some(packet => packet !== undefined), asked.includes(undefined)], [true, true])
+  connection.receive('remove_entity', { entity_id_self: 90n })
+})
+
+test('before 1.21.30 who gets off a moving entity does so from where the last input had it', async () => {
+  const leavesAt = async (version: string) => {
+    const { client, connection, add, move, link, ticks, said } = await onFloor(version)
+    add('pig', { x: 4, y: 1, z: 4 })
+    link(1)
+    await ticks(2)
+    for (let i = 1; i <= 8; i++) { move({ x: 4 + i / 2, y: 1, z: 4 }); await ticks(1) }
+    const last = said().position.x
+    client.input.setKey(ControlKey.Sneak, true)
+    await ticks(1)
+    const [left] = connection.sent.flatMap(({ name, params }) => name === 'interact' && params.action_id === 'leave_vehicle' ? [params as { position: Vec3 }] : [])
+    return Math.abs(left!.position.x - last)
+  }
+  near(await leavesAt('1.21.20'), 0)
+  assert.ok(await leavesAt('1.21.30') > 0.1)
+})
+
 test('a boat goes by what the client draws for its big waves', async () => {
   const heights = async (roll: number) => {
     const { physics, state, add, link, ticks, said } = await onFloor(), water = state.globals.registry.blocksByName['water']!.defaultState!
@@ -318,19 +362,22 @@ test('before 1.21.30 the player gets off a thousandth lower', async () => {
 })
 
 test('an entity that is not there is not followed, and one that goes away leaves its rider', async () => {
-  const { player, connection, move, add, link, ticks } = await onFloor()
+  for (const version of ['1.26.70', '1.21.20']) {
+    const { player, connection, add, link, ticks } = await onFloor(version)
+    add('minecart', { x: 4, y: 1, z: 4 })
+    link(2)
+    await ticks(2)
+    connection.receive('remove_entity', { entity_id_self: 90n })
+    await ticks(2)
+    assert.deepEqual([player.riding, player.position.y < 1 + EYES + 0.5], [undefined, true])
+  }
+  const { player, connection, move, ticks } = await onFloor()
   move({ x: 1, y: 1, z: 1 })
   connection.receive('add_entity', { entity_type: 'minecraft:pig', attributes: [], metadata: [] })
   connection.receive('add_entity', { runtime_entity_id: 7n, entity_type: 'minecraft:pig', attributes: [], metadata: [] })
   player.riding = { entityId: 8n, driver: true, angularVelocity: 0 }
   await ticks(1)
   assert.equal(player.rideChanged, false)
-  add('minecart', { x: 4, y: 1, z: 4 })
-  link(2)
-  await ticks(2)
-  connection.receive('remove_entity', { entity_id_self: 90n })
-  await ticks(2)
-  assert.deepEqual([player.riding, player.position.y < 1 + EYES + 0.5], [undefined, true])
 })
 
 test('an entity just under the top of a block stands on it, but not a minecart', async () => {

@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync, readSync } from 'node:fs'
 import { schemaOf } from '../../src/protocol/schema.ts'
 import { VERSIONS } from '../../src/protocol/versions.ts'
 
-export interface Recorded { /** to the server */ serverbound: boolean, id: number, bytes: Buffer }
+export interface Recorded { /** in nanoseconds */ time: number, /** to the server */ serverbound: boolean, id: number, bytes: Buffer }
 
 const varint = (from: Buffer, start: number): [value: number, end: number] => {
   let value = 0, end = start, byte: number
@@ -42,12 +42,13 @@ export function * entries (file: string | Buffer): Generator<Recorded | Logged> 
   text() // the version
   while (at < data.length) {
     const kind = String.fromCharCode(data.readUInt8(at))
-    at += 1 + 8 // and the time
+    const time = Number(data.readBigUInt64LE(at + 1))
+    at += 1 + 8
     if (kind === 'L') { yield { log: dataOf(text()) }; continue }
     const length = data.readUInt32LE(at)
     const bytes = data.subarray(at + 4, at + 4 + length)
     at += 4 + length
-    yield { serverbound: kind === 'S', id: varint(bytes, 0)[0] & 0x3ff, bytes }
+    yield { time, serverbound: kind === 'S', id: varint(bytes, 0)[0] & 0x3ff, bytes }
   }
 }
 

@@ -42,6 +42,10 @@ export interface EntityRules {
   history: boolean
   /** The client moves the boat, or the tame horse, that the player steers. The server moves all others, such as a minecart. */
   steers: boolean
+  /** Before 1.21.130 (seen up to 1.21.124, not on 1.26.10) who takes the reins starts where the vehicle was going, and not where it is shown. */
+  startsAhead: boolean
+  /** When a packet has come, or else the tick, in nanoseconds: when something else than the ticks tells the time. */
+  time: (packet?: unknown) => number | undefined
   follow: (options: { time: number, sequence: { next: number }, interpolates: boolean }) => PredictedMovement
   /** An angle as the packets of moves have it: a byte. */
   quantise: (degrees: number) => number
@@ -60,6 +64,9 @@ export class Entities {
   /** What is solid, the boats and what the server says is, as the tick found it: the player does not collide with where it goes in the tick. */
   private solid: Box[] = []
 
+  /** The content of the packet that is handled. */
+  private packet: unknown
+
   constructor (state: ClientState, rules: EntityRules) {
     this.state = state
     this.rules = rules
@@ -67,6 +74,7 @@ export class Entities {
 
   /** After the packet is in the state. */
   handlePacket ({ name, params }: PacketIn, vehicle: EngineVehicle | undefined): void {
+    this.packet = params
     if (name === 'add_entity') this.add(BigInt(params.runtime_id ?? params.runtime_entity_id ?? 0))
     else if (name === 'remove_entity') for (const id of this.views.keys()) { if (!this.state.entities.has(id)) this.views.delete(id) }
     if (name === 'move_entity' || name === 'move_entity_delta') this.move(BigInt(params.runtime_entity_id), vehicle)
@@ -113,7 +121,7 @@ export class Entities {
         view.turn = { x: vehicle.pitch, y: vehicle.yaw }
       }
       if (this.rules.history || steered) {
-        const { setPos, setRot } = view.follower.tick(Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
+        const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
         if (setPos) view.position = plain(setPos)
         if (setRot) view.turn = { ...setRot }
       }
@@ -132,6 +140,16 @@ export class Entities {
     vehicle.posPrev = { ...view.before }
   }
 
+  /** Before 1.21.30 who gets off does so from where the last input had it. */
+  followBack (vehicle: EngineVehicle): void {
+    const view = this.views.get(vehicle.entityId)
+    if (!view) return
+    const { before, position, turnBefore } = view
+    vehicle.pos.set(before.x, before.y, before.z)
+    vehicle.posPrev = { x: 2 * before.x - position.x, y: before.y, z: 2 * before.z - position.z }
+    vehicle.yaw = turnBefore.y
+  }
+
   /** The player has left a vehicle that it steered: the entity goes on from there. */
   release ({ entityId, pos, pitch, yaw, onGround = false }: EngineVehicle): void {
     const view = this.views.get(entityId)
@@ -141,7 +159,9 @@ export class Entities {
   vehicleOf ({ entityId, driver, angularVelocity }: Riding): EngineVehicle | undefined {
     const entity = this.state.entities.get(entityId), view = this.views.get(entityId)
     if (!entity || !view) return undefined
-    const kind = kindOf(entity), horse = HORSES.has(kind), { position } = view, buoyancy = entity.metadata.get('buoyancy_data')
+    const kind = kindOf(entity), horse = HORSES.has(kind), { interpolator } = view.follower, buoyancy = entity.metadata.get('buoyancy_data')
+    const predicted = driver && this.rules.steers && (BOATS.has(kind) || (horse && isSet(entity, 'tamed') && isSet(entity, 'saddled')))
+    const position = predicted && this.rules.startsAhead && interpolator.positionSteps > 0 ? interpolator.pos : view.position
     return {
       id: entity.uniqueId,
       entityId,
@@ -156,7 +176,7 @@ export class Entities {
       buoyancyData: typeof buoyancy === 'string' ? buoyancy : undefined,
       onGround: entity.onGround,
       serverAuthOnlyDismount: isSet(entity, 'does_server_auth_only_dismount', 'flags_extended'),
-      predicted: driver && this.rules.steers && (BOATS.has(kind) || (horse && isSet(entity, 'tamed') && isSet(entity, 'saddled'))),
+      predicted,
       ...(entity.metadata.has('boundingbox_width') && { width: numberOf(entity, 'boundingbox_width', 0) }),
       ...(entity.metadata.has('boundingbox_height') && { height: numberOf(entity, 'boundingbox_height', 0) }),
       ...(horse && { movementSpeed: entity.attributes.get('minecraft:movement'), jumpStrength: entity.attributes.get('minecraft:horse.jump_strength'), canPowerJump: isSet(entity, 'can_power_jump') })
@@ -183,7 +203,7 @@ export class Entities {
   }
 
   /** A packet is half a tick older than the tick that takes it. */
-  private get now (): number { return Number(this.state.player.tick) * TICK_NS - TICK_NS / 2 }
+  private get now (): number { return this.rules.time(this.packet) ?? Number(this.state.player.tick) * TICK_NS - TICK_NS / 2 }
 
   private add (id: bigint): void {
     const entity = this.state.entities.get(id)
