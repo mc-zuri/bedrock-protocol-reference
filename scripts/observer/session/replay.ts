@@ -1,0 +1,164 @@
+// Plays a whole session through one Client: what the server sent, in its order, and what the user did. The client says the rest itself, and
+// each of its packets has to be the vanilla client's: the same bytes, on the same tick, in the same order. Nothing is put right between
+// the cases.
+import { statSync } from 'node:fs'
+import { ManualClock } from '../../../src/client/clock.ts'
+import { Client } from '../../../src/client/client.ts'
+import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
+import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
+import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
+import { Wire, type AnyPacket, type PacketOut } from '../../../src/protocol/wire.ts'
+import { blobsIn } from '../../../src/state/columns.ts'
+import { hashOf, type WorldState } from '../../../src/state/world.ts'
+import { FakeConnection } from '../../../test/support/fake-connection.ts'
+import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
+import { detailOf, IGNORED, inputDifferences, packetDifferences, type Sent, type Tick } from './compare.ts'
+import { press } from './input.ts'
+import { readBlob, type Session } from './paths.ts'
+
+export interface CaseResult {
+  name: string
+  inputs: number
+  /** The first input that is not the vanilla client's. `at` counts from 1 in the case. */
+  input?: { at: number, tick: string, differs: string[], detail: string }
+  /** How many inputs differ. */
+  differ: number
+  packets: string[]
+  /** What the client could not handle. */
+  problems: string[]
+  /** Blocks around the player are not in the recording, nor in any blob that is known: nothing can be said of the client. */
+  noWorld: boolean
+}
+
+export interface SessionResult extends Session {
+  version?: string
+  /** When it was recorded. */
+  time: number
+  cases: CaseResult[]
+  /** The packets that minecraft-data can not read, and how many. */
+  unread: Record<string, number>
+  missingBlobs: number
+  /** Why it was not played. */
+  skipped?: string
+  /** What broke the replay. */
+  error?: string
+}
+
+type Read = Logged | { serverbound: boolean, packet: AnyPacket, bytes: Buffer }
+
+function blobHashes ({ name, params }: AnyPacket): string[] {
+  if (name === 'level_chunk') return params.cache_enabled ? blobsIn(params).map(String) : []
+  if (name !== 'subchunk' || !params.cache_enabled) return []
+  const { entries: sections = [params] } = params as { entries?: Array<{ blob_id?: Parameters<typeof hashOf>[0] }>, blob_id?: Parameters<typeof hashOf>[0] }
+  return sections.flatMap(({ blob_id: id }) => id === undefined ? [] : [String(hashOf(id))])
+}
+
+function read (file: string, version: string, unread: Record<string, number>, wire: Wire): Read[] {
+  const found: Read[] = [], names = enumOf(findField(schemaOf(version).types['mcpe_packet'], 'name'))
+  for (const entry of entries(file)) {
+    if ('log' in entry) { found.push(entry); continue }
+    try {
+      const packet = wire.read(entry.bytes)
+      if (packet.name === 'start_game' || packet.name === 'item_registry') {
+        const shield = (packet.params as { itemstates?: Array<{ name: string, runtime_id: number }> }).itemstates?.find(({ name }) => name === 'minecraft:shield')
+        if (shield) wire.setShieldId(shield.runtime_id)
+      }
+      found.push({ serverbound: entry.serverbound, packet, bytes: entry.bytes })
+    } catch {
+      const what = names[entry.id] ?? `id ${entry.id}`
+      unread[what] = (unread[what] ?? 0) + 1
+    }
+  }
+  return found
+}
+
+/** Whether a section next to the player waits for a blob. A column whose sections the client asks for waits only for its biomes. */
+function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
+  const near = (a: number, b: number) => Math.abs(a - Math.floor(b / 16)) <= 1
+  return waiting.some(at => at.kind === 'column' ? at.packet.sub_chunk_count >= 0 && at.packet.highest_subchunk_count === undefined && near(at.packet.x, x) && near(at.packet.z, z) : near(at.x, x) && near(at.y, y) && near(at.z, z))
+}
+
+export function replay (session: Session): SessionResult {
+  const { file } = session, unread: Record<string, number> = {}
+  const result: SessionResult = { ...session, time: statSync(file).mtimeMs, cases: [], unread, missingBlobs: 0 }
+  const first = recording(file).find(({ serverbound }) => serverbound)?.id
+  const version = first === 1 || first === 193 ? versionOf(file) : undefined
+  if (!version) return { ...result, skipped: 'it has no login' }
+  result.version = version
+
+  const wire = new Wire(version), all = read(file, version, unread, wire)
+  const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), client = new Client(connection, version, { clock: new ManualClock(), physics })
+  const { player, world } = client.state
+  for (const hash of new Set(all.flatMap(entry => 'packet' in entry && !entry.serverbound ? blobHashes(entry.packet) : []))) {
+    const blob = readBlob(hash, version)
+    if (blob) world.blobs.set(hash, blob)
+  }
+
+  const missing = new Set<string>()
+  /** What is sent up to the next input. A case that ends before it still has it. */
+  let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
+  let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false
+  const ticks = new Map<CaseResult, Tick[]>()
+  const bytesOf = (packet: PacketOut): Sent => {
+    try { return { ...packet, bytes: wire.write(packet) } } catch (error) { return { ...packet, bytes: Buffer.from(`can not be written: ${(error as Error).message}`) } }
+  }
+
+  for (const entry of all) {
+    if ('log' in entry) {
+      const { type, name, enabled } = entry.log
+      if (type === 'test-case-start') {
+        last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
+        result.cases.push(open)
+        ticks.set(open, [])
+      } else if (type === 'test-case-end') open = undefined
+      else if (type === 'auto-jump') physics.autoJump = enabled === true
+      continue
+    }
+    const { serverbound, packet: { name, params }, bytes } = entry
+    if (!serverbound) {
+      connection.receive(name as keyof PacketsIn, params)
+      if (name === 'play_status' && params.status === 'player_spawn') { connection.emit('spawn'); spawned = true }
+      continue
+    }
+    if (name !== 'player_auth_input') {
+      if (!IGNORED.has(name)) tick.vanilla.push({ name, params, bytes })
+      continue
+    }
+    if (!spawned) continue
+    // the client counts its ticks from when it was started
+    if (!started) { started = true; player.tick = BigInt(params.tick) }
+
+    const vanilla = params as unknown as Record<string, unknown>
+    press(client, vanilla)
+    connection.sent.length = 0
+    client.step()
+    const sent = connection.sent.map(packet => packet as PacketOut), at = sent.findIndex(packet => packet.name === 'player_auth_input')
+    const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
+    tick.tick = BigInt(params.tick)
+    tick.ours.push(...others(sent.slice(0, at)))
+    const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
+    if (now) {
+      ticks.get(now)!.push(tick)
+      now.problems.push(...problems)
+    }
+    if (open) {
+      open.inputs++
+      const mine = bytesOf(sent[at]!)
+      if (!mine.bytes.equals(bytes)) {
+        open.differ++
+        if (!open.input) {
+          const ours = wire.read(mine.bytes).params as unknown as Record<string, unknown>, differs = inputDifferences(vanilla, ours)
+          open.input = { at: open.inputs, tick: String(params.tick), differs, detail: detailOf(vanilla, ours, differs) }
+          open.noWorld = lacksBlocks(client.state.world, params.position)
+        }
+      }
+    }
+    if (!open) last = undefined
+    tick = { tick: 0n, vanilla: [], ours: others(sent.slice(at + 1)) }
+  }
+  for (const [one, of] of ticks) one.packets = packetDifferences(of)
+  for (const waiting of client.state.world.waiting) for (const hash of waiting.hashes) if (!client.state.world.blobs.has(hash)) missing.add(hash)
+  result.missingBlobs = missing.size
+  client.disconnect()
+  return result
+}

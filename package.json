@@ -20,7 +20,7 @@
   ],
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "test": "node --test \"src/**/*.test.ts\" \"test/support/*.test.ts\" \"test/versions/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"test/support/*.test.ts\" \"test/versions/*.test.ts\" \"scripts/**/*.test.ts\"",
     "coverage": "node scripts/coverage.ts",
     "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.ts\"",
     "lint": "oxlint --type-aware",
@@ -32,6 +32,8 @@
     "pretest": "node scripts/docs.ts --check",
     "import:inventory": "node scripts/inventory/import.ts",
     "import:world": "node scripts/world/import.ts",
+    "observer:replay": "node scripts/observer/replay.ts",
+    "observer:blobs": "node scripts/observer/blobs.ts",
     "observer:scan": "node scripts/observer/scan.ts",
     "observer:physics": "node scripts/observer/replay-physics.ts",
     "observer:interactions": "node scripts/observer/replay-interactions.ts",
@@ -55,6 +57,7 @@
     "@types/node": "^24.0.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "xxhash-wasm": "^1.1.0"
   }
 }
