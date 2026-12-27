@@ -90,6 +90,13 @@ export interface EngineBody {
   soulSpeed?: number
   swiftSneak?: number
   attributes?: Record<string, unknown>
+  usingItem?: boolean
+  itemUseStarted?: boolean
+  /** Used in this tick, in the air. */
+  fireworkUsed?: boolean
+  /** The level of Riptide on a trident that is let go in this tick, in water. */
+  riptideLaunch?: number
+  isInWater?: boolean
   vehicle?: EngineVehicle | undefined
   bedrock?: { flying?: boolean, wasJumping?: boolean, jumpRidingTicks?: number }
 }

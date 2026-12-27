@@ -2,6 +2,7 @@
 import type { Digging } from '../protocol/codecs/digging.ts'
 import type { HotbarSlot } from '../protocol/enums.ts'
 import type { GameMode, Vec3 } from '../protocol/packets.ts'
+import type { ItemUse } from './using.ts'
 
 export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
 
@@ -94,6 +95,11 @@ export interface PlayerState {
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
   digging?: Digging | undefined
+  using?: ItemUse | undefined
+  /** The player has used a rocket in the air since the last input. */
+  rocket: boolean
+  /** The level of Riptide on the trident that the player has let go since the last input, 0 without one. */
+  riptide: number
   riding?: Riding | undefined
   /** Where the player sits in a vehicle, from its position. */
   seat?: Vec3 | undefined
@@ -117,6 +123,8 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   movementAuthority: 'server',
   teleported: false,
   rideChanged: false,
+  rocket: false,
+  riptide: 0,
   tick: 0n,
   selected: 0,
   attributes: new Map(),

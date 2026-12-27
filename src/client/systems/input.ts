@@ -51,5 +51,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.tick++
   player.teleported = false
   player.rideChanged = false
+  player.rocket = false
+  player.riptide = 0
   player.left = undefined
 }

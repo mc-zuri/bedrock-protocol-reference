@@ -29,6 +29,7 @@ import type { PacketsOut, Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
 import type { ScreenKind, ScreenOf } from '../screens/index.ts'
 import { applyPacket } from '../state/handlers/index.ts'
+import { endUse } from '../state/using.ts'
 import { latchInput } from '../state/input.ts'
 import { createGlobals, createState, type ClientState } from '../state/state.ts'
 
@@ -175,6 +176,7 @@ export class Client {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.input.runTickHooks()
     const latched = latchInput(this.state.input)
+    endUse(this.state)
     // 3. Step optional physics engine & send player input
     if (this.spawned) {
       const simulated = this.physics?.step(this.state, latched)

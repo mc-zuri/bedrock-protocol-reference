@@ -3,11 +3,16 @@ import type { Client } from './client.ts'
 import { add, directionOf, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { lookAtEntity } from '../protocol/codecs/interact.ts'
-import { clickAir, clickBlock, clickEntity } from '../protocol/codecs/inventory_transaction.ts'
+import { clickAir, clickBlock, clickEntity, releaseItem } from '../protocol/codecs/inventory_transaction.ts'
 import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
-import { BlockFace, type HotbarSlot } from '../protocol/enums.ts'
+import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
+import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import { inHand, startUse } from '../state/using.ts'
+
+/** The ticks after which a trident is ready to be thrown. */
+const CHARGED = 10n
 
 export class Interaction {
   private readonly client: Client
@@ -39,8 +44,24 @@ export class Interaction {
     client.send('inventory_transaction', clickEntity(client.state, entityId))
   }
 
-  /** Uses the item in the hand in the air: it wears armor, for example. */
-  useItem (): void { this.client.send('inventory_transaction', clickAir(this.client.state)) }
+  /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. */
+  useItem (): void {
+    const { client, client: { state, state: { player } } } = this
+    if (inHand(state)?.name === 'firework_rocket' && player.flags.gliding) {
+      player.rocket = true
+      client.send('animate', swingArm(player.entityId, SwingSource.UseItem))
+    }
+    client.send('inventory_transaction', clickAir(state))
+    startUse(state)
+  }
+
+  /** Lets the item go that is in use: a bow shoots, and who eats stops. */
+  releaseItem (): void {
+    const { client: { state, state: { player } } } = this, { using } = player
+    if (using?.item.name === 'trident' && player.tick - using.since >= CHARGED) player.riptide = enchantmentIn(inHand(state)?.nbt, Enchantment.Riptide)
+    this.client.send('inventory_transaction', releaseItem(state))
+    player.using = undefined
+  }
 
   /** Takes a hotbar slot into the hand. */
   select (slot: HotbarSlot): void {

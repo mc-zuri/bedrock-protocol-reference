@@ -256,3 +256,32 @@ test('what is worn, a correction that comes too soon, a block that is replaced, 
   await ticks(3)
   assert.ok(player.abilities.flying && player.position.y > 1 + EYES)
 })
+
+test('a trident with Riptide takes the player with it in water, and not on land', async () => {
+  const flown = async (water: boolean) => {
+    const { state: { world, globals: { registry } }, player, ticks } = await onFloor()
+    if (water) for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 7; y++) setBlock(world, { x, y, z }, registry.blocksByName['water']!.defaultState!)
+    await ticks(2)
+    player.riptide = 3
+    await ticks(3)
+    assert.equal(player.riptide, 0)
+    return player.position.z
+  }
+  assert.deepEqual([await flown(true) > 2, await flown(false)], [true, 0.5])
+})
+
+test('who eats walks slowly', async () => {
+  const walked = async (eats: boolean) => {
+    const { state, player, client, ticks, said } = await onFloor()
+    state.globals.items.register([{ name: 'minecraft:apple', runtime_id: 257 }])
+    state.inventory.apply([['inventory 0', { name: 'apple', count: 1, metadata: 0, stackId: 1 }]])
+    client.input.setKey(ControlKey.Forward, true)
+    if (eats) client.interaction.useItem()
+    await ticks(1)
+    const { input_data: flags } = said()
+    assert.equal(Array.isArray(flags) && flags.includes('start_using_item'), eats)
+    await ticks(9)
+    return player.position.z - 0.5
+  }
+  assert.ok(await walked(true) < await walked(false) / 2)
+})
