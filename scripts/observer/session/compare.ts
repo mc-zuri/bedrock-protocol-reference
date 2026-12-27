@@ -9,11 +9,11 @@ export const IGNORED: ReadonlySet<string> = new Set([
 
 /**
  * They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early.
- * A screen that the server closes slides out for 9 ticks before the client answers, unless its option for that is off.
+ * A container that the server closes is gone a tick later, with the screen animations off.
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
  * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n, modal_form_response: 9n, virtual_container_close: 9n, serverbound_loading_screen: 0n }
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n, virtual_container_close: 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'

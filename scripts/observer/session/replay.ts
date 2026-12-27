@@ -11,8 +11,9 @@ import { openInventory } from '../../../src/protocol/codecs/interact.ts'
 import type { BlockFace, HotbarSlot } from '../../../src/protocol/enums.ts'
 import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
 import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
-import { Wire, type AnyPacket, type PacketOut } from '../../../src/protocol/wire.ts'
+import { Wire, type AnyPacket, type PacketIn, type PacketOut } from '../../../src/protocol/wire.ts'
 import { blobsIn } from '../../../src/state/columns.ts'
+import { applyPacket } from '../../../src/state/index.ts'
 import { hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
@@ -51,7 +52,7 @@ export interface SessionResult extends Session {
   error?: string
 }
 
-type Read = Logged | { serverbound: boolean, packet: AnyPacket, bytes: Buffer }
+type Read = Logged | { serverbound: boolean, packet: AnyPacket, bytes: Buffer, /** read within the next tick, after what the user does in it */ within?: boolean }
 
 function blobHashes ({ name, params }: AnyPacket): string[] {
   if (name === 'level_chunk') return params.cache_enabled ? blobsIn(params).map(String) : []
@@ -94,8 +95,8 @@ function leftBy (entry: Read): string | undefined {
 const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move_entity(_delta)?$/.test(entry.packet.name) ? String((entry.packet.params as { runtime_entity_id?: bigint }).runtime_entity_id) : undefined
 
 /**
- * This client asks with the next input what the vanilla client has asked for before it. So an answer comes after that input: the
- * answer to a request of the same tick, and one that the vanilla client had not read when it called a stack by the id of the request.
+ * This client asks with the next input what the vanilla client has asked for before it. So the answer to a request of the same tick
+ * comes within that input, and one that the vanilla client had not read when it called a stack by the id of the request comes after it.
  * So does a move of what the player has just left: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
 function inTheOrderRead (all: Read[]): Read[] {
@@ -115,17 +116,16 @@ function inTheOrderRead (all: Read[]): Read[] {
   }
   for (const [i, entry] of all.entries()) {
     for (const { request_id: id } of requestsOf(entry)) asked.add(id)
-    const ids = answersOf(entry).map(({ request_id: id }) => id), unread = ids.length ? askedUnread(i, ids) ?? (ids.some(id => asked.has(id)) ? i : undefined) : undefined
+    const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined, now = asks === undefined ? ids.some(id => asked.has(id)) : inputAfter(asks) === inputAfter(i)
     if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
     if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
-    else if (unread === undefined) read.push(entry)
+    else if (asks === undefined && !now) read.push(entry)
     else {
-      const input = inputAfter(unread)
       // what the server says of the slots comes with its answer
-      const slots = read.splice(read.findLastIndex(before => !('packet' in before && before.packet.name === 'inventory_slot')) + 1)
-      held.set(input, [...held.get(input) ?? [], ...slots])
-      held.set(input, [...held.get(input) ?? [], entry])
+      const answer = [...read.splice(read.findLastIndex(before => !('packet' in before && before.packet.name === 'inventory_slot')) + 1), entry]
+      if (now) read.push(...answer.map(one => ({ ...one, within: true })))
+      else held.set(inputAfter(asks!), [...held.get(inputAfter(asks!)) ?? [], ...answer])
     }
     if (isInput(entry)) {
       asked = new Set()
@@ -261,6 +261,7 @@ export function replay (session: Session): SessionResult {
   let request: number | undefined
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
   let closing = false, placed = false, using = false, closed: object | undefined
+  const within: PacketIn[] = []
   const steps = new Steps(client), did = (does: () => void): void => {
     const stop = client.input.onTick(() => {
       stop()
@@ -325,6 +326,7 @@ export function replay (session: Session): SessionResult {
     if (!serverbound) {
       // the server may answer before the next input: this client has yet to close it then
       if (name === 'container_close' && closing) { closed = params; continue }
+      if (entry.within) { within.push(entry.packet as PacketIn); continue }
       connection.receive(name as keyof PacketsIn, params)
       if (name === 'entity_event' && params.event_id === 'death_animation' && BigInt(params.runtime_entity_id) === player.entityId) dead = true
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
@@ -378,6 +380,13 @@ export function replay (session: Session): SessionResult {
     press(client, vanilla)
     connection.sent.length = 0
     for (const does of before.splice(0)) does()
+    if (within.length) {
+      const stop = client.input.onTick(() => {
+        stop()
+        for (const packet of within.splice(0)) applyPacket(client.state, packet)
+        client.stacks.settle()
+      })
+    }
     client.step()
     closing = placed = false
     if (closed) connection.receive('container_close', closed)
