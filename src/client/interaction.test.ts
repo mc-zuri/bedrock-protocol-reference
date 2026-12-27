@@ -324,3 +324,23 @@ test('a bucket takes the water that the crosshair goes through, and names the bl
   client.interaction.clickBlock(water)
   assert.notEqual(state.input.camera.pitch, -90, 'who looks elsewhere turns to it')
 })
+
+test('the middle button asks for the item of the entity under the crosshair, or of the block', async () => {
+  const { connection, clock, client, state } = aiming('1.26.70', 'stick')
+  const asked = () => connection.sent.splice(0).flatMap(p => p.name === 'block_pick_request' ? [[p.params.y, p.params.add_user_data, p.params.selected_slot]] : p.name === 'entity_pick_request' ? [[p.params.runtime_entity_id, p.params.with_data, p.params.selected_slot]] : [])
+  client.interaction.pick()
+  assert.deepEqual(asked(), [[99, false, 9]])
+  const position = { x: 0.5, y: 100, z: 2.5 }
+  state.input.camera.pitch = 0
+  state.entities.set(7n, entityOf('pig', -5n, { position, start: position, metadata: new Map([['boundingbox_width', 1], ['boundingbox_height', 2]]) }))
+  await clock.tick(2)
+  asked()
+  client.interaction.pick({ data: true })
+  assert.deepEqual(asked(), [[2n ** 64n - 5n, true, 9]], 'the id without a sign')
+  state.entities.clear()
+  state.input.camera.pitch = -90
+  await clock.tick()
+  asked()
+  client.interaction.pick()
+  assert.deepEqual(asked(), [])
+})

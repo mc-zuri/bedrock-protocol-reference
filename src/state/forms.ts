@@ -1,4 +1,5 @@
 // Server-driven UI forms (@minecraft/server-ui ActionFormData, MessageFormData, ModalFormData).
+import type { ScriptScreen } from '../protocol/codecs/data_driven_ui.ts'
 
 export interface ActionFormButton {
   text: string
@@ -31,11 +32,16 @@ export interface FormsState {
   current?: OpenForm | undefined
   /** Forms that the client has to answer by itself: it has another one open, or the server has closed it. */
   owed: Array<{ id: number, reason: 'busy' | 'closed' }>
+  /** The screen that a script shows, from 1.26.10, and those that the server has closed since the last tick. */
+  script?: ScriptScreen | undefined
+  gone: ScriptScreen[]
+  /** How often what they show has been written, by its name. */
+  counts: Map<string, number>
   /** Every form received during the session (in arrival order). */
   history: OpenForm[]
 }
 
-export const createForms = (): FormsState => ({ history: [], owed: [] })
+export const createForms = (): FormsState => ({ history: [], owed: [], gone: [], counts: new Map() })
 
 /** Parses the JSON body of a modal_form_request into a typed FormPayload. */
 export function parseForm (id: number, raw: string): OpenForm {

@@ -12,9 +12,10 @@ export class Chat {
   get title (): Readonly<TitleState> { return this.client.state.chat.title }
   get toasts (): readonly ToastMessage[] { return this.client.state.chat.toasts }
 
-  /** Sends a player chat message. */
-  say (message: string, sourceName = '', xuid = ''): void {
-    this.client.send('text', chatMessage(this.client.state.globals, { message, sourceName, xuid }))
+  /** Says something in the chat, by the name that the server has for the player. */
+  say (message: string, sourceName?: string, xuid?: string): void {
+    const { state: { globals, player, listed } } = this.client, self = listed.get(player.uniqueId)
+    this.client.send('text', chatMessage(globals, { message, sourceName: sourceName ?? self?.name ?? '', xuid: xuid ?? self?.xuid ?? '' }))
   }
 
   /** Waits for a new chat message matching `match` (checked from the current message count onward). */

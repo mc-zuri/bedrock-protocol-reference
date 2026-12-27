@@ -111,3 +111,22 @@ test('an entity: the player looks at it, points at it and clicks it', async () =
   client.interaction.clickEntity(10n) // one that is not known is not looked at
   assert.deepEqual(connection.names().slice(2), ['interact', 'inventory_transaction'])
 })
+
+test('the container of a script is closed by the player, or when the server asks; it is gone when the server says so', () => {
+  const { connection, client } = joined('1.26.70')
+  const said = () => connection.sent.splice(0).flatMap(p => p.name === 'virtual_container_close' ? [[p.params.session_id, p.params.kind, p.params.cause]] : [])
+  const hears = (kind: string, session = 1n) => { connection.receive('virtual_container_close', { session_id: session, kind, cause: 'unknown' }) }
+  assert.throws(() => { client.screens.closeVirtual() }, /No virtual container/)
+  const open = () => { connection.receive('virtual_container_open', { container_id: 2, session_id: 1n, title: 'T', slots: [] }) }
+  open()
+  client.screens.closeVirtual()
+  assert.deepEqual([said(), client.state.screen.virtual?.title], [[[1n, 'closed', 'user_closed']], 'T'])
+  hears('confirmed', 2n)
+  assert.ok(client.state.screen.virtual, 'another session')
+  hears('confirmed')
+  assert.equal(client.state.screen.virtual, undefined)
+  open()
+  hears('request')
+  client.step()
+  assert.deepEqual(said(), [[1n, 'closed', 'server_requested']], 'once')
+})

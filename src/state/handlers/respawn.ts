@@ -6,6 +6,7 @@ export const respawn: Handler<'respawn'> = ({ player }, packet) => {
   const position = packet.position ?? (packet.x !== undefined && packet.y !== undefined && packet.z !== undefined ? { x: packet.x, y: packet.y, z: packet.z } : undefined)
   if (!position) return
   if (player.dead) player.dead = 'placed'
+  if (player.credits === 'seen') player.credits = 'placed'
   player.position = position
   player.velocity = { x: 0, y: 0, z: 0 }
   player.rotation = { pitch: 0, yaw: player.rotation.yaw }

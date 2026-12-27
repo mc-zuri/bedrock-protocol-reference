@@ -4,6 +4,7 @@
 import { statSync } from 'node:fs'
 import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
+import type { FormCancelReason } from '../../../src/protocol/codecs/modal_form_response.ts'
 import type { FormHandle, ModalValue } from '../../../src/client/forms.ts'
 import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
 import { openInventory } from '../../../src/protocol/codecs/interact.ts'
@@ -144,6 +145,12 @@ function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
 interface Change { source_type?: string, new_item?: { network_id?: number } }
 interface Use { action_type?: string, trigger_type?: string, client_prediction?: string, entity_runtime_id?: bigint | number, block_position?: Vec3, face?: BlockFace }
 interface Sayings {
+  name?: string
+  path?: string
+  form_id?: number
+  message?: string
+  cause?: string
+  cancel_reason?: FormCancelReason
   transaction?: {
     transaction_type?: string
     transaction_data?: Use
@@ -167,11 +174,18 @@ function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayin
 
 /** What the user did when the client says this, played by the methods that a user of this client has. */
 function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
-  const { interaction, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named } = params as Sayings
+  const { interaction, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path } = params as Sayings
   if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
   if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.respawn() }
   if (name === 'interact' && actionId === 'open_inventory') return () => { client.send('interact', openInventory(client.state)) }
-  if (name === 'modal_form_response') return () => { answer(forms.current, data) }
+  if (name === 'modal_form_response') return () => { if (forms.current?.id === form) answer(forms.current, data, reason) }
+  // which button it was says only the packet
+  if (name === 'serverbound_data_store') return () => { forms.press(/([^.]+)\.onClick$/.exec(path ?? store ?? '')?.[1] ?? '') }
+  if (name === 'text' && message) return () => { client.chat.say(message) }
+  if (name === 'server_settings_request') return () => { forms.openSettings() }
+  if (name === 'block_pick_request' || name === 'entity_pick_request') return () => { interaction.pick() }
+  if (name === 'show_credits') return () => { client.leaveCredits() }
+  if (name === 'virtual_container_close' && cause === 'user_closed') return () => { client.screens.closeVirtual() }
   if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
   if (name === 'mob_equipment' && windowId === 'inventory' && slot !== undefined) return slot === client.state.player.selected ? undefined : () => { interaction.select(slot) }
   if (!transaction) return undefined
@@ -189,9 +203,9 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   return () => { interaction.drop(!left) }
 }
 
-function answer (form: FormHandle | undefined, data: string | undefined): void {
+function answer (form: FormHandle | undefined, data: string | undefined, reason?: FormCancelReason): void {
   const said = data === undefined ? null : JSON.parse(data) as unknown
-  if (said === null) form?.cancel()
+  if (said === null) form?.cancel(reason)
   else if (form?.kind === 'form') form.select(Number(said))
   else if (form?.kind === 'modal') form.choose(said ? 1 : 2)
   else form?.submit(said as ModalValue[])

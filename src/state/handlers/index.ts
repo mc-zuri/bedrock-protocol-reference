@@ -10,6 +10,9 @@ import { changeDimension } from './change_dimension.ts'
 import { clientCacheMissResponse } from './client_cache_miss_response.ts'
 import { clientboundCloseForm } from './clientbound_close_form.ts'
 import { commandOutput } from './command_output.ts'
+import { closeScriptScreen } from './clientbound_data_driven_ui_close_screen.ts'
+import { showScriptScreen } from './clientbound_data_driven_ui_show_screen.ts'
+import { clientboundDataStore } from './clientbound_data_store.ts'
 import { clientboundMapItemData } from './clientbound_map_item_data.ts'
 import { containerClose } from './container_close.ts'
 import { containerOpen } from './container_open.ts'
@@ -63,6 +66,9 @@ import { updateBlockSynced } from './update_block_synced.ts'
 import { updateEquipment } from './update_equipment.ts'
 import { updateSubchunkBlocks } from './update_subchunk_blocks.ts'
 import { updateTrade } from './update_trade.ts'
+import { showCredits } from './show_credits.ts'
+import { virtualContainerClose } from './virtual_container_close.ts'
+import { virtualContainerOpen } from './virtual_container_open.ts'
 import type { ClientState } from '../state.ts'
 import { updatePlayerGameType } from './update_player_game_type.ts'
 
@@ -76,6 +82,9 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   client_cache_miss_response: clientCacheMissResponse,
   clientbound_close_form: clientboundCloseForm,
   command_output: commandOutput,
+  clientbound_data_driven_ui_close_screen: closeScriptScreen,
+  clientbound_data_driven_ui_show_screen: showScriptScreen,
+  clientbound_data_store: clientboundDataStore,
   clientbound_map_item_data: clientboundMapItemData,
   container_close: containerClose,
   container_open: containerOpen,
@@ -128,7 +137,10 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   update_equipment: updateEquipment,
   update_player_game_type: updatePlayerGameType,
   update_subchunk_blocks: updateSubchunkBlocks,
-  update_trade: updateTrade
+  show_credits: showCredits,
+  update_trade: updateTrade,
+  virtual_container_close: virtualContainerClose,
+  virtual_container_open: virtualContainerOpen
 }
 
 /** Takes a packet of the server into the state. One without a handler changes nothing; what a handler fails at is in `problems`. */

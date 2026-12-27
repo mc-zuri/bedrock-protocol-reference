@@ -1,7 +1,11 @@
 // Server-driven UI forms (@minecraft/server-ui): ActionForm, MessageForm, ModalForm.
 import type { Client } from './client.ts'
 import { FormCancelReason, modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
+import { pressButton, screenClosed, type ScriptScreen } from '../protocol/codecs/data_driven_ui.ts'
 import type { ActionFormButton, ModalFormField, OpenForm } from '../state/forms.ts'
+
+/** The protocol from which a value of a script's screen has one name. */
+const WHOLE_NAMES = 2259
 
 export type ModalValue = boolean | number | string | null
 
@@ -83,6 +87,22 @@ export class Forms {
     const open = this.client.state.forms.current
     return open && this.wrap(open)
   }
+
+  /** The screen that a script shows by its data, which is no form of JSON. */
+  get script (): ScriptScreen | undefined { return this.client.state.forms.script }
+
+  /** Presses a button of that screen: `button1` of a message box, `closeButton` of a custom form. Both close it. */
+  press (button: string): void {
+    const { client, script } = this, { forms, globals: { version } } = client.state
+    if (!script) throw new Error('No screen of a script is open')
+    client.send('serverbound_data_store', pressButton(script, button, { of: name => forms.counts.get(name) ?? 0 }, version.protocol >= WHOLE_NAMES))
+    if (script.kind !== 'message_box' && button !== 'closeButton') return
+    client.send('serverbound_data_driven_screen_closed', screenClosed(script, false))
+    forms.script = undefined
+  }
+
+  /** The settings are opened: a server may answer with a page of its own for them. */
+  openSettings (): void { this.client.send('server_settings_request', {}) }
 
   /** Waits for the next form opened by the server. */
   async nextForm (ticks = this.client.limits.answer): Promise<FormHandle> {

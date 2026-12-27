@@ -18,3 +18,13 @@ test('chat sends messages, exposes titles/toasts, and waits for matching message
   connection.receive('toast_request', { title: 'Done', message: 'Saved' })
   assert.deepEqual([client.chat.title.title, client.chat.toasts], ['Victory', [{ title: 'Done', message: 'Saved' }]])
 })
+
+test('the player speaks by the name that the server lists', () => {
+  const { connection, client } = joined('1.26.70')
+  const said = () => connection.sent.splice(0).flatMap(p => p.name === 'text' ? [[p.params.source_name, p.params.xuid]] : [])
+  client.chat.say('hi')
+  connection.receive('player_list', { records: [{ entity_unique_id: 1n, username: 'Steve', xbox_user_id: '42' }] })
+  client.chat.say('hi')
+  client.chat.say('hi', 'Alex', '43')
+  assert.deepEqual(said(), [['', ''], ['Steve', '42'], ['Alex', '43']])
+})
