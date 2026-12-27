@@ -31,18 +31,31 @@ export function versionOf (file: string): string | undefined {
   return named && schemaOf(named).protocol === protocol ? named : last
 }
 
-export function * recording (file: string | Buffer): Generator<Recorded> {
+/** What the observer writes between the packets: the steps, where a case starts and ends, and so on. */
+export interface Logged { log: Readonly<Record<string, unknown>> }
+
+/** The packets and the log, in the order of the recording. */
+export function * entries (file: string | Buffer): Generator<Recorded | Logged> {
   const data = typeof file === 'string' ? readFileSync(file) : file
   let at = 0
-  const skip = () => { const [length, end] = varint(data, at); at = end + length }
-  skip() // the version
+  const text = () => { const [length, end] = varint(data, at); at = end + length; return data.toString('utf8', end, at) }
+  text() // the version
   while (at < data.length) {
     const kind = String.fromCharCode(data.readUInt8(at))
     at += 1 + 8 // and the time
-    if (kind === 'L') { skip(); continue }
+    if (kind === 'L') { yield { log: dataOf(text()) }; continue }
     const length = data.readUInt32LE(at)
     const bytes = data.subarray(at + 4, at + 4 + length)
     at += 4 + length
     yield { serverbound: kind === 'S', id: varint(bytes, 0)[0] & 0x3ff, bytes }
   }
+}
+
+/** A line that is not JSON, such as one that is cut off, says nothing. */
+function dataOf (line: string): Logged['log'] {
+  try { return (JSON.parse(line) as { data?: Logged['log'] }).data ?? {} } catch { return {} }
+}
+
+export function * recording (file: string | Buffer): Generator<Recorded> {
+  for (const entry of entries(file)) if ('bytes' in entry) yield entry
 }

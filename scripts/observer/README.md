@@ -4,6 +4,23 @@ Tools for validating `minecraft-data` protocol schemas and `bedrock-protocol-ref
 
 ## Scripts
 
+- **Replay of whole sessions** (`replay.ts`): the list of what our client does differently.
+  ```bash
+  npm run observer:replay -- 1.26.60                       # every scenario of a build
+  npm run observer:replay -- 1.26.60/java_ --movement      # some scenarios, player_auth_input only
+  npm run observer:replay -- 1.26.60/java_flight --case=f_fly_up   # all that differs in a case
+  ```
+  One `Client` with physics gets what the server sent, and what the user did, from the login to the end, and nothing is put right between the cases. Each packet of the client has to be the vanilla client's: the same bytes, on the same tick, in the same order. The failed cases are grouped by what differs first, so that a group is mostly one thing to fix. All results are in `out/replay.json`.
+  - **What the user did** is only the keys and the look so far, from `player_auth_input`, with the camera's fields, which depend on the frames. The clicks, item uses and screens of the `step` and `input` records are not played yet: their packets are `missing`.
+  - **Known differences** are in `known.json`: `"<build>/<scenario>/<case>": "why"`. One that passes again is reported.
+  - **no world**: the case failed, and a section next to the player is known only by the hash of a blob that is nowhere. It says nothing of the client.
+  - Not compared: the login, and what follows from the chunk cache (`IGNORED` in `session/compare.ts`).
+
+- **Blobs** (`blobs.ts`): the vanilla client keeps chunk blobs between sessions, so a recording can name one that only an earlier recording has. This gathers those of all recordings in `out/blobs`, for the replay, and the sections that came whole to a client without the cache (`client_cache_status`). 1.26.60 and later do not need it.
+  ```bash
+  npm run observer:blobs
+  ```
+
 - **Schema decode + byte round-trip scan** (`scan.ts`):
   ```bash
   npm run observer:scan -- D:/git/bedrock-observer/build/fixtures --sample=1
