@@ -60,7 +60,7 @@ test('a click on a block before 1.19 comes with a player_action, and is made aga
   const { connection, client, clock } = joined('1.18.30')
   const opening = assert.rejects(client.openBlock(BLOCK, 'container'), /Waited 100 ticks for the block at 1 100 2 to open/)
   await settled()
-  const click = ['player_auth_input', 'inventory_transaction', 'player_action']
+  const click = ['inventory_transaction', 'player_action']
   assert.deepEqual(connection.names(), click)
   await clock.tick(client.limits.click + client.limits.clickAgain)
   assert.deepEqual(connection.names(), [...click, ...click])
@@ -104,10 +104,10 @@ test('an entity: the player looks at it, points at it and clicks it', async () =
   connection.receive('add_entity', { runtime_id: 9n, unique_id: 90n, entity_type: 'minecraft:villager_v2', position: { x: 0.5, y: 101.62, z: 9 } })
   const opening = client.openEntity(9n, 'trading')
   await settled()
-  assert.deepEqual(connection.names(), ['player_auth_input', 'interact', 'inventory_transaction'])
+  assert.deepEqual(connection.names(), ['interact', 'inventory_transaction'])
   connection.receive('update_trade', { window_id: 6, window_type: 'trading', villager_unique_id: 90n, offers: root({}) })
   assert.equal((await opening).window.type, 'trading')
   assert.equal(client.state.player.rotation.yaw + 0, 0)
   client.interaction.clickEntity(10n) // one that is not known is not looked at
-  assert.deepEqual(connection.names().slice(3), ['interact', 'inventory_transaction'])
+  assert.deepEqual(connection.names().slice(2), ['interact', 'inventory_transaction'])
 })
