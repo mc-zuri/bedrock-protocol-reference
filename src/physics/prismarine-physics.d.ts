@@ -67,6 +67,7 @@ export interface EngineControl {
   jump?: boolean
   sneak?: boolean
   sprint?: boolean
+  screen?: boolean
   raw?: Readonly<Record<string, boolean>>
 }
 

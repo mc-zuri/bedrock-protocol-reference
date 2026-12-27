@@ -38,4 +38,6 @@ test('getting off is for one tick', () => {
   const input = createInput()
   input.dismount = true
   assert.deepEqual([latchInput(input).dismount, latchInput(input).dismount], [true, undefined])
+  input.screen = true
+  assert.deepEqual([latchInput(input).screen, latchInput(input).screen], [true, true], 'until it is gone')
 })
