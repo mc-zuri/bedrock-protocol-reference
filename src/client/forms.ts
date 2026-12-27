@@ -1,0 +1,119 @@
+// Server-driven UI forms (@minecraft/server-ui): ActionForm, MessageForm, ModalForm.
+import type { Client } from './client.ts'
+import { FormCancelReason, modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
+import type { ActionFormButton, ModalFormField, OpenForm } from '../state/forms.ts'
+
+export type ModalValue = boolean | number | string | null
+
+class BaseForm {
+  readonly id: number
+  readonly title: string
+  protected readonly client: Client
+
+  constructor (client: Client, id: number, title: string) {
+    this.client = client
+    this.id = id
+    this.title = title
+  }
+
+  /** Cancels/closes the form. */
+  cancel (reason: FormCancelReason = FormCancelReason.Closed): void {
+    this.reply(undefined, reason)
+  }
+
+  protected reply (data: string | undefined, cancelReason?: FormCancelReason): void {
+    this.client.send('modal_form_response', modalFormResponse(this.client.state.globals, { formId: this.id, data, cancelReason }))
+    if (this.client.state.forms.current?.id === this.id) this.client.state.forms.current = undefined
+  }
+}
+
+export class ActionForm extends BaseForm {
+  readonly kind = 'form' as const
+  readonly content: string
+  readonly buttons: readonly ActionFormButton[]
+
+  constructor (client: Client, id: number, title: string, content: string, buttons: readonly ActionFormButton[]) {
+    super(client, id, title)
+    this.content = content
+    this.buttons = buttons
+  }
+
+  /** Clicks a button by zero-based index. */
+  select (index: number): void { this.reply(`${index}\n`) }
+}
+
+export class MessageForm extends BaseForm {
+  readonly kind = 'modal' as const
+  readonly content: string
+  readonly button1: string
+  readonly button2: string
+
+  constructor (client: Client, id: number, title: string, content: string, button1: string, button2: string) {
+    super(client, id, title)
+    this.content = content
+    this.button1 = button1
+    this.button2 = button2
+  }
+
+  /** Chooses button 1 (`true`) or button 2 (`false`). */
+  choose (button: 1 | 2): void { this.reply(`${button === 1 ? 'true' : 'false'}\n`) }
+}
+
+export class ModalForm extends BaseForm {
+  readonly kind = 'custom_form' as const
+  readonly fields: readonly ModalFormField[]
+
+  constructor (client: Client, id: number, title: string, fields: readonly ModalFormField[]) {
+    super(client, id, title)
+    this.fields = fields
+  }
+
+  /** Submits an array of field values matching `fields`. */
+  submit (values: readonly ModalValue[]): void { this.reply(`${JSON.stringify(values)}\n`) }
+}
+
+export type FormHandle = ActionForm | MessageForm | ModalForm
+
+export class Forms {
+  private readonly client: Client
+
+  constructor (client: Client) { this.client = client }
+
+  get current (): FormHandle | undefined {
+    const open = this.client.state.forms.current
+    return open && this.wrap(open)
+  }
+
+  /** Waits for the next form opened by the server. */
+  async nextForm (ticks = this.client.limits.answer): Promise<FormHandle> {
+    const start = this.client.state.forms.history.length
+    const open = await this.client.until(() => this.client.state.forms.history[start], 'a modal form', ticks)
+    return this.wrap(open)
+  }
+
+  async nextActionForm (ticks = this.client.limits.answer): Promise<ActionForm> {
+    const form = await this.nextForm(ticks)
+    if (form.kind !== 'form') throw new Error(`Expected an action form, got ${form.kind}`)
+    return form
+  }
+
+  async nextMessageForm (ticks = this.client.limits.answer): Promise<MessageForm> {
+    const form = await this.nextForm(ticks)
+    if (form.kind !== 'modal') throw new Error(`Expected a message form, got ${form.kind}`)
+    return form
+  }
+
+  async nextModalForm (ticks = this.client.limits.answer): Promise<ModalForm> {
+    const form = await this.nextForm(ticks)
+    if (form.kind !== 'custom_form') throw new Error(`Expected a custom modal form, got ${form.kind}`)
+    return form
+  }
+
+  private wrap ({ id, payload }: OpenForm): FormHandle {
+    switch (payload.type) {
+      case 'form': return new ActionForm(this.client, id, payload.title, payload.content, payload.buttons)
+      case 'modal': return new MessageForm(this.client, id, payload.title, payload.content, payload.button1, payload.button2)
+      case 'custom_form': return new ModalForm(this.client, id, payload.title, payload.content)
+    }
+  }
+}
