@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { LENT } from '../actions/slots.ts'
+import { lentTo } from '../actions/slots.ts'
 import { AREA_OF, SCREEN_AREA } from './containers.ts'
 import { enumOf, schemaOf } from './schema.ts'
 import { VERSIONS } from './versions.ts'
@@ -14,5 +14,5 @@ test('every container and every screen of every version has its place', () => {
 })
 
 test('what is put back when a screen closes is the player\'s', () => {
-  assert.deepEqual(new Set(LENT.map(({ container }) => AREA_OF[container])), new Set(['ui']))
+  for (const window of ['anvil', 'trading', 'workbench'] as const) assert.deepEqual(new Set(lentTo(window).map(({ container }) => AREA_OF[container])), new Set(['ui']))
 })

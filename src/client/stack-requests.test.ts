@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { settled, TimeoutError } from './clock.ts'
 import { RequestError } from './stack-requests.ts'
+import { ANVIL } from '../actions/slots.ts'
 import { Draft } from '../state/draft.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { joined, playing, recipe } from '../../test/support/fake.ts'
@@ -114,4 +115,14 @@ test('before 1.20.50 each craft of the crafting table is also said in a crafting
   const { event: old } = craft('1.16.201', { uuid }, 'workbench')
   assert.deepEqual([old?.recipe_type, old?.result.map(item => 'auxiliary_value' in item && item.auxiliary_value)], ['crafting', [12]])
   for (const { names } of [craft('1.20.80'), craft('1.18.30', {}), craft('1.18.30', { uuid }, undefined, 'stonecutter')]) assert.ok(!names.includes('crafting_event'))
+})
+
+test('two requests for one slot that are both refused leave it as it was before the first', () => {
+  const { client, connection, at } = playing('anvil', [[ANVIL.input, { name: 'stick', count: 2 }], [ANVIL.material, { name: 'stick', count: 3 }]])
+  connection.accepts = false
+  client.pointer.giveBack()
+  assert.equal(at(own(0)), '5 stick')
+  const ids = connection.requests().map(({ request_id: id }) => id)
+  for (const id of ids) connection.answer(id, [], 'error')
+  assert.deepEqual([ids.length, at(own(0)), at(ANVIL.input), at(ANVIL.material)], [2, undefined, '2 stick', '3 stick'])
 })

@@ -40,6 +40,9 @@ export function releaseItem (state: HeldContext, told?: Told): Out {
 /** Throws what `told` takes from the hand out into the world. */
 export const dropItem = (state: HeldContext, thrown: Item, told: Told): Out => transaction(state.globals, 'normal', undefined, { ...told, thrown })
 
+/** Asks the server to say again what is in the slots. */
+export const mismatch = (globals: Context): Out => transaction(globals, 'inventory_mismatch', undefined)
+
 /** Breaks a block, on a server that leaves it to the client. */
 export const breakBlock = (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
 
@@ -59,7 +62,7 @@ const hand = (state: HeldContext) => ({
   player_pos: state.player.position
 })
 
-function transaction ({ version, items }: Context, type: 'normal' | 'item_use' | 'item_use_on_entity' | 'item_release', data: Data | undefined, { id, changes, thrown }: Told & { thrown?: Item } = { id: 0, changes: [] }): Out {
+function transaction ({ version, items }: Context, type: 'normal' | 'inventory_mismatch' | 'item_use' | 'item_use_on_entity' | 'item_release', data: Data | undefined, { id, changes, thrown }: Told & { thrown?: Item } = { id: 0, changes: [] }): Out {
   const { transactionForm: form, inventoryContainer, protocol } = version, what = { transaction_type: type, ...(data && { transaction_data: data }) }
   const write = (item: Item | undefined) => items.writeHeld(item, 'change')
   const slots = changes.flatMap(({ place, before, after }) => place.container === 'armor' ? [] : [{

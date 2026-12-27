@@ -99,8 +99,14 @@ export class StackRequests {
       responses.delete(id)
       for (const [key, by] of inventory.emptied) if (by === id) inventory.emptied.delete(key)
       if (response.status === ItemStackResult.Success && response.slots.length) inventory.confirm(response)
-      // what another request has changed since is not this one's any more
-      else inventory.apply(before.filter(([key]) => ![...this.guesses.values()].some(({ draft }) => draft.changes.has(key))))
+      else {
+        for (const [key, item] of before) {
+          // what a later request has changed since goes back to this when that one is refused too
+          const later = [...this.guesses.values()].flatMap(guess => guess.before).find(([at]) => at === key)
+          if (later) later[1] = item
+          else inventory.apply([[key, item]])
+        }
+      }
     }
   }
 

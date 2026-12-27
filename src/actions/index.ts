@@ -2,6 +2,7 @@
 import type { Build } from './action.ts'
 import { combineInAnvil } from './anvil.ts'
 import { payBeacon } from './beacon.ts'
+import { emptyBundle, fillBundle } from './bundle.ts'
 import { clickSlot, sendHome } from './click.ts'
 import { drawMap } from './cartography.ts'
 import { craftFromBook, craftFromGrid } from './craft.ts'
@@ -12,7 +13,7 @@ import { applyPattern } from './loom.ts'
 import { destroy, drop, move, putBack, swap } from './move.ts'
 import { smithItem } from './smithing.ts'
 import { cutStone } from './stonecutter.ts'
-import { buy } from './trading.ts'
+import { buy, payIn } from './trading.ts'
 import { Draft } from '../state/draft.ts'
 import type { ClientState } from '../state/state.ts'
 
@@ -22,7 +23,7 @@ export { allocate } from './craft.ts'
 export { offersOf, type Offer } from './trading.ts'
 
 export const actions = {
-  clickSlot, sendHome, move, swap, drop, putBack, destroy, craftFromBook, craftFromGrid, createItem, combineInAnvil, drawMap, enchantItem, grind, applyPattern, smithItem, cutStone, payBeacon, buy
+  clickSlot, sendHome, move, swap, drop, putBack, destroy, craftFromBook, craftFromGrid, createItem, combineInAnvil, drawMap, enchantItem, grind, applyPattern, smithItem, cutStone, payBeacon, buy, payIn, fillBundle, emptyBundle
 }
 
 export type ActionName = keyof typeof actions

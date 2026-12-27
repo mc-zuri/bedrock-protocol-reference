@@ -26,6 +26,7 @@ import { LOADING, travel, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
+import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
 import { modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
 import { movePlayer } from '../protocol/codecs/move_player.ts'
@@ -242,6 +243,8 @@ export class Client {
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
     if (this.spawned) this.interaction.heard(heard)
+    if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
+    this.state.inventory.mismatch = false
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
     this.interaction.release(this.state.player.tick)
   }

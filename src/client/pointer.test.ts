@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cellAt, ANVIL, CARTOGRAPHY, GRINDSTONE, LOOM, SMITHING, STONECUTTER } from '../actions/slots.ts'
+import { cellAt, ANVIL, CARTOGRAPHY, GRINDSTONE, LOOM, SMITHING, STONECUTTER, TRADE } from '../actions/slots.ts'
+import { draftOf } from '../actions/index.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { ItemLike } from '../protocol/items.ts'
+import { compound, compounds, int, root, string } from '../protocol/nbt.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { playing, recipe } from '../../test/support/fake.ts'
 
@@ -70,9 +72,9 @@ test('a click on something else swaps, and does not spread', () => {
 })
 
 test('gather takes the same items from all slots until the stack is full', () => {
-  const { client: { pointer }, at, connection } = playing('container', [[CURSOR, sticks(1)], [own(0), sticks(40)], [own(1), { name: 'diamond', count: 1 }], [chest(0), sticks(30)], [chest(1), sticks(5)]])
+  const { client: { pointer }, at, connection } = playing('container', [[CURSOR, sticks(1)], [own(0), sticks(40)], [own(1), { name: 'diamond', count: 1 }], [chest(0), sticks(30)], [chest(1), sticks(5)], [own(20), sticks(3)]])
   pointer.gather()
-  assert.deepEqual([at(CURSOR), at(own(0)), at(own(1)), at(chest(0)), at(chest(1))], ['64 stick', undefined, '1 diamond', '7 stick', '5 stick'])
+  assert.deepEqual([at(CURSOR), at(own(0)), at(own(1)), at(chest(0)), at(chest(1))], ['64 stick', undefined, '1 diamond', '12 stick', undefined])
   assert.deepEqual(connection.names(), ['item_stack_request'])
   const empty = playing('container', [[own(0), sticks(1)]])
   empty.client.pointer.gather()
@@ -228,4 +230,105 @@ test('leave puts back what the screen has lent, drops what has no room, and clos
   full.client.pointer.leave()
   await full.clock.tick()
   assert.deepEqual([full.sent(), said(full)], [[['drop']], ['item_stack_request']])
+})
+
+test('gather starts where the first click was, goes on from the block to the inventory and the hotbar, and leaves full stacks to the end', () => {
+  const order = (from: Place, items: Array<[Place, ItemLike]>) => {
+    const { client: { pointer }, connection } = playing('container', [[CURSOR, sticks(1)], ...items])
+    pointer.gather(from)
+    return connection.requests().map(({ actions: [first] }) => { const { source } = first as { source: { slot_type: { container_id: string }, slot: number } }; return `${source.slot_type.container_id} ${source.slot}` })
+  }
+  const some: Array<[Place, ItemLike]> = [[own(4), sticks(2)], [own(12), sticks(2)], [chest(2), sticks(2)], [chest(20), sticks(2)]]
+  assert.deepEqual(order(own(0), some), ['hotbar 4', 'container 20', 'container 2', 'inventory 12'])
+  assert.deepEqual(order(chest(1), some), ['container 20', 'container 2', 'inventory 12', 'hotbar 4'])
+  assert.deepEqual(order(own(9), [[own(12), sticks(64)], [own(4), sticks(2)]]), ['hotbar 4', 'inventory 12'])
+})
+
+test('a stack and a bundle: a click with the one on the other puts the stack in, and the right button takes the last out', () => {
+  const bundle = (id: number): ItemLike => ({ name: 'bundle', count: 1, nbt: root({ bundle_id: int(id) }) }), inside = (slot: number, dynamicId = 7): Place => ({ container: 'dynamic', slot, dynamicId })
+  const { client: { pointer }, connection, at } = playing('inventory', [[own(0), bundle(7)], [own(1), sticks(60)], [own(2), { name: 'diamond', count: 9 }], [own(3), bundle(8)]], { version: '1.26.70' })
+  pointer.press(own(1))
+  pointer.press(own(0))
+  pointer.press(own(2))
+  pointer.press(own(0))
+  assert.deepEqual([at(inside(0)), at(inside(1)), at(CURSOR)], ['60 stick', '4 diamond', '5 diamond'])
+  const sent = connection.sent.length
+  pointer.press(own(0))
+  assert.deepEqual([connection.sent.length, at(CURSOR)], [sent, '5 diamond'])
+  pointer.press(own(5))
+  pointer.release()
+  pointer.press(own(0), 'right')
+  assert.deepEqual([at(inside(1)), at(CURSOR)], [undefined, '4 diamond'])
+  pointer.press(own(6))
+  pointer.release()
+  pointer.press(own(3), 'right')
+  assert.equal(at(CURSOR), undefined)
+  pointer.press(own(3))
+  pointer.press(own(5))
+  assert.deepEqual([at(CURSOR), at(inside(0, 8))], ['1 bundle', '5 diamond'])
+})
+
+test('a bundle in a bundle takes its own room and that of what it has', () => {
+  const bundle = (id: number): ItemLike => ({ name: 'bundle', count: 1, ...(id && { nbt: root({ bundle_id: int(id) }) }) }), inside = (slot: number, dynamicId: number): Place => ({ container: 'dynamic', slot, dynamicId })
+  const { state, at } = playing('inventory', [[own(0), bundle(0)], [inside(0, 0), bundle(2)], [inside(0, 2), sticks(10)], [own(1), sticks(64)]], { version: '1.26.70' })
+  assert.deepEqual([draftOf('fillBundle', { bundle: own(0), from: own(1) }, state).at(inside(1, 0))?.count, at(own(1))], [50, '64 stick'])
+})
+
+test('a villager: an offer that is chosen gets its price from the player, and its result is taken when the price is there', () => {
+  const stackOf = (name: string, count: number) => compound({ Name: string(`minecraft:${name}`), Count: int(count), Damage: int(0) })
+  const { client: { pointer }, state, at, connection, sent } = playing('trading', [[own(0), { name: 'diamond', count: 3 }], [own(1), sticks(5)]])
+  state.screen.offers = [{ netId: int(1), buyA: stackOf('stick', 2), sell: stackOf('diamond', 1) }, { netId: int(2), buyA: stackOf('diamond', 1), buyB: stackOf('stick', 9), sell: stackOf('stick', 1) }]
+  pointer.takeResult()
+  assert.deepEqual(connection.names(), [])
+  pointer.choose(0)
+  assert.deepEqual([at(TRADE.first), at(own(1))], ['5 stick', undefined])
+  pointer.takeResult()
+  assert.deepEqual([at(CURSOR), at(TRADE.first)], ['1 diamond', '3 stick'])
+  pointer.choose(1)
+  assert.deepEqual([at(TRADE.first), at(TRADE.second)], ['3 diamond', '3 stick'])
+  const requests = sent().length
+  pointer.takeResult()
+  pointer.choose(5)
+  assert.deepEqual([sent().length, at(TRADE.first), at(TRADE.second)], [requests + 2, undefined, undefined])
+  pointer.leave()
+  pointer.finish()
+  const closed = connection.sent.at(-1)
+  assert.equal(closed?.name === 'container_close' && closed.params.window_id, 'none')
+})
+
+test('the creative inventory: a stack with the left button, one with the right, and what is held is thrown away first', () => {
+  const { client: { pointer }, state, at, sent } = playing('inventory', [])
+  state.globals.creative = [{ id: 3, item: { name: 'stick', count: 1, metadata: 0, stackId: 0 } }]
+  pointer.takeCreative(3, { button: 'right' })
+  assert.equal(at(CURSOR), '1 stick')
+  pointer.takeCreative(3)
+  assert.equal(at(CURSOR), undefined)
+  pointer.takeCreative(3)
+  pointer.press(own(8))
+  pointer.takeCreative(3, { shift: true })
+  pointer.takeCreative(3, { to: own(4) })
+  pointer.takeCreative(9)
+  assert.deepEqual([at(own(8)), at(own(0)), at(own(4)), sent().at(-1)], ['64 stick', '64 stick', '64 stick', ['craft_creative', 'results_deprecated', 'place']])
+})
+
+test('the anvil shows no result for an empty slot, nor when the material does nothing', () => {
+  const taken = (...items: Array<[Place, ItemLike]>) => { const { client, connection } = playing('anvil', items); client.pointer.takeResult(); return connection.names().includes('item_stack_request') }
+  const sword = (damage?: number): ItemLike => ({ name: 'iron_sword', count: 1, ...(damage && { nbt: root({ Damage: int(damage) }) }) })
+  assert.deepEqual([taken(), taken([ANVIL.input, sword()], [ANVIL.material, sword()]), taken([ANVIL.input, sword(9)], [ANVIL.material, sword()]), taken([ANVIL.input, sword()], [ANVIL.material, { name: 'enchanted_book', count: 1 }]), taken([ANVIL.input, sticks(1)], [ANVIL.material, sticks(1)]), taken([ANVIL.input, sword()], [ANVIL.material, { ...sword(), nbt: root({ ench: compounds([]) }) }])], [false, false, true, true, false, true])
+})
+
+test('a stack that goes back into two slots takes two requests, and one that has gone back does not go again', () => {
+  const { client: { pointer }, connection, at } = playing('anvil', [[own(0), sticks(60)], [ANVIL.input, sticks(10)]])
+  pointer.giveBack()
+  assert.deepEqual([at(own(0)), at(own(1)), connection.requests().map(({ actions }) => actions.length)], ['64 stick', '6 stick', [1, 1]])
+  pointer.leave({ gives: false })
+  pointer.finish()
+  assert.deepEqual(connection.names(), ['item_stack_request', 'container_close'])
+})
+
+test('the client says once that the server has written into a slot that the window does not have', () => {
+  const { connection } = playing('anvil', [])
+  connection.receive('inventory_slot', { window_id: 5, slot: 1, item: { network_id: 0 } })
+  const [first, ...more] = connection.sent
+  assert.deepEqual([first?.name === 'inventory_transaction' && first.params.transaction.transaction_type, more.filter(({ name }) => name === 'inventory_transaction')], ['inventory_mismatch', []])
 })

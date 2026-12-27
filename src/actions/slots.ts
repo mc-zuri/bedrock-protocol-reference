@@ -11,7 +11,7 @@ export const ENCHANTING = { input: at('enchanting_input', 14), lapis: at('enchan
 export const furnaceInput = (window: WindowType): Place => at(window === 'blast_furnace' || window === 'smoker' ? `${window}_ingredient` : 'furnace_ingredient', 0)
 export const FURNACE = { fuel: at('furnace_fuel', 1), output: at('furnace_output', 2) }
 export const GRINDSTONE = { input: at('grindstone_input', 16), additional: at('grindstone_additional', 17) }
-export const LOOM = { input: at('loom_input', 9), dye: at('loom_dye', 10), material: at('loom_material', 11) }
+export const LOOM = { input: at('loom_input', 9), material: at('loom_material', 11), dye: at('loom_dye', 10) }
 export const SMITHING = { input: at('smithing_table_input', 51), material: at('smithing_table_material', 52), template: at('smithing_table_template', 53) }
 export const STONECUTTER = { input: at('stonecutter_input', 3) }
 export const TRADE = { first: at('trade2_ingredient1', 4), second: at('trade2_ingredient2', 5) }
@@ -20,7 +20,16 @@ export const TRADE = { first: at('trade2_ingredient1', 4), second: at('trade2_in
 export const gridOf = (window: WindowType | undefined): { first: number, size: number } => window === 'workbench' ? { first: 32, size: 3 } : { first: 28, size: 2 }
 export const cellAt = (slot: number): Place => at('crafting_input', slot)
 
-/** The slots of the screens that do not keep what is in them. */
-export const LENT: Place[] = [CURSOR, ANVIL, BEACON, CARTOGRAPHY, ENCHANTING, GRINDSTONE, LOOM, SMITHING, STONECUTTER, TRADE]
-  .flatMap((slots): Place[] => 'container' in slots ? [slots] : Object.values(slots))
-  .concat(Array.from({ length: 13 }, (_, i) => cellAt(28 + i)))
+const LENT: Partial<Record<WindowType, Record<string, Place>>> = {
+  anvil: ANVIL, beacon: BEACON, cartography: CARTOGRAPHY, enchantment: ENCHANTING, grindstone: GRINDSTONE, loom: LOOM, smithing_table: SMITHING, stonecutter: STONECUTTER, trading: TRADE
+}
+
+/** The cells of the crafting grid of a screen. */
+export function cellsOf (window: WindowType | undefined): Place[] {
+  const { first, size } = gridOf(window)
+  return Array.from({ length: size * size }, (_, i) => cellAt(first + i))
+}
+
+/** The cursor, and the slots of a screen that do not keep what is in them. */
+export const lentTo = (window: WindowType | undefined): Place[] =>
+  [CURSOR, ...Object.values(window && LENT[window] ? LENT[window] : window === undefined || window === 'inventory' || window === 'workbench' ? cellsOf(window) : {})]

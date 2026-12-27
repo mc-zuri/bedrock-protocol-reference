@@ -25,6 +25,16 @@ export const offersOf = (state: ClientState): Offer[] => state.screen.offers.fla
   return [{ recipe, sell, buy: [...price('buyA', TRADE.first), ...price('buyB', TRADE.second)] }]
 })
 
+/** Whether the slots have the price of an offer. */
+export const paid = ({ inventory }: ClientState, { buy }: Offer): boolean =>
+  buy.every(({ name, count, place }) => { const item = inventory.at(place); return item?.name === name && item.count >= count })
+
+/** Puts the player's first stack of what a slot of an offer takes into it; nothing when there is none. */
+export const payIn: Build<{ name: string, place: Place }> = (draft, { name, place }) => {
+  const [stack] = draft.own(name)
+  if (stack) draft.move({ container: 'hotbar_and_inventory', slot: stack.place.slot }, place)
+}
+
 /** Buys with what is in the slots. `offer` is an index of `offersOf`. */
 export const buy: Build<To & { offer: number, times?: number }> = (draft, { offer: index, times = 1, to }) => {
   const offers = offersOf(draft.state), offer = offers[index]
