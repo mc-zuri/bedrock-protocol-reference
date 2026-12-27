@@ -42,7 +42,11 @@ export function parseForm (id: number, raw: string): OpenForm {
   const title = typeof parsed['title'] === 'string' ? parsed['title'] : ''
   if (type === 'form') {
     const content = typeof parsed['content'] === 'string' ? parsed['content'] : ''
-    const buttons = Array.isArray(parsed['buttons']) ? parsed['buttons'] as ActionFormButton[] : []
+    const buttons = Array.isArray(parsed['buttons'])
+      ? parsed['buttons'] as ActionFormButton[]
+      : Array.isArray(parsed['elements'])
+        ? (parsed['elements'] as Array<Record<string, unknown>>).filter(e => e['type'] === 'button').map(e => ({ text: String(e['text']), ...(e['image'] ? { image: e['image'] as { type: string, data: string } } : {}) }))
+        : []
     return { id, raw, payload: { type: 'form', title, content, buttons } }
   }
   if (type === 'modal') {

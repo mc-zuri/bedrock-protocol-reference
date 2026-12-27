@@ -58,6 +58,8 @@ export interface VersionInfo {
   formResponseForm: 'data' | 'optional'
   /** From 1.21.130 text packets carry a category field. */
   textCategory: boolean
+  /** Before 1.20.50 the client also sends move_player at spawn and on landing transitions. */
+  legacyMoveReport: boolean
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -92,7 +94,7 @@ export function versionInfo (version: string): VersionInfo {
     inputForm: types['InputData'] ? 'list' : 'flags',
     digsInInput: findField(types['packet_player_auth_input'], 'block_action') !== undefined,
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
-    aimAssist: types['packet_client_camera_aim_assist'] !== undefined,
+    aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,
     smallIds: !Array.isArray(transactions),
     actions,
@@ -110,6 +112,7 @@ export function versionInfo (version: string): VersionInfo {
     commandVersionForm: commandVersion === undefined ? 'none' : commandVersion === 'string' ? 'string' : 'number',
     formResponseForm: findField(types['packet_modal_form_response'], 'has_response_data') !== undefined ? 'optional' : 'data',
     textCategory: findField(types['packet_text'], 'category') !== undefined,
+    legacyMoveReport: protocol < 630,
     ...(!slot && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)

@@ -16,7 +16,7 @@ export { SwingSource } from './protocol/codecs/animate.ts'
 export { FormCancelReason } from './protocol/codecs/modal_form_response.ts'
 export type { AuthInputPhysics, InputSnapshot } from './protocol/codecs/player_auth_input.ts'
 export {
-  BannerPattern, BeaconEffect, BlockFace, BlockLayer, BrewingProperty, Dimension, EnchantOffer, FurnaceProperty,
+  BannerPattern, BeaconEffect, BlockFace, BlockLayer, BrewingProperty, Dimension, EnchantOffer, FurnaceProperty, MoveMode,
   type BeaconPrimaryEffect, type BeaconSecondaryEffect, type BrewingBottleCount, type HotbarSlot, type MainInventorySlot, type PlayerSlot, type VanillaBannerPattern
 } from './protocol/enums.ts'
 export type { Item } from './protocol/items.ts'

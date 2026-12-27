@@ -204,9 +204,49 @@ test('physics engine receives inbound packets before stepping, and client-author
   assert.ok(sentInput?.name === 'player_auth_input')
   assert.equal(sentInput.params.position.z, 1)
 
-  // under client authority, sends move_player instead of player_auth_input
+  // under client authority, sends move_player when moving and nothing while standing still
   connection.receive('set_movement_authority', { movement_authority: 'client' })
   connection.sent.length = 0
   await clock.tick()
   assert.deepEqual(connection.names(), ['move_player'])
+
+  // standing still without physics changing position/rotation sends nothing; changing look sends move_player
+  const still = joined('1.21.42')
+  still.connection.receive('set_movement_authority', { movement_authority: 'client' })
+  still.connection.emit('spawn')
+  still.connection.sent.length = 0
+  await still.clock.tick()
+  assert.deepEqual(still.connection.names(), ['move_player'])
+  still.connection.sent.length = 0
+  await still.clock.tick()
+  assert.deepEqual(still.connection.names(), [])
+  still.client.input.look(5, 10)
+  await still.clock.tick()
+  assert.deepEqual(still.connection.names(), ['move_player'])
+})
+
+test('before 1.20.50 sends move_player at spawn and on landing before player_auth_input', async () => {
+  const { connection, clock, client } = joined('1.20.40')
+  connection.emit('spawn')
+  assert.deepEqual(connection.names(), ['move_player'])
+  connection.sent.length = 0
+
+  // airborne -> stays quiet besides player_auth_input
+  client.state.player.onGround = false
+  await clock.tick()
+  assert.deepEqual(connection.names(), ['player_auth_input'])
+  connection.sent.length = 0
+
+  // landing transition (false -> true) emits move_player(on_ground=true, tick=0n) right before player_auth_input
+  client.state.player.onGround = true
+  await clock.tick()
+  assert.deepEqual(connection.names(), ['move_player', 'player_auth_input'])
+  const [mp] = connection.sent
+  assert.ok(mp?.name === 'move_player')
+  assert.deepEqual([mp.params.mode, mp.params.on_ground, mp.params.tick], ['normal', true, 0n])
+
+  // staying on ground next tick sends only player_auth_input
+  connection.sent.length = 0
+  await clock.tick()
+  assert.deepEqual(connection.names(), ['player_auth_input'])
 })

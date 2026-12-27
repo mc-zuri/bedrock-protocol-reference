@@ -22,6 +22,7 @@ import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
+import { movePlayer } from '../protocol/codecs/move_player.ts'
 import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts'
 import type { BlockFace } from '../protocol/enums.ts'
 import type { PacketsOut, Vec3 } from '../protocol/packets.ts'
@@ -211,6 +212,11 @@ export class Client {
     this.handshaked = true
     this.takePackets()
     if (this.chunkCache !== undefined) this.send('client_cache_status', { enabled: this.chunkCache })
+    if (this.state.globals.version.legacyMoveReport) {
+      const { player } = this.state
+      this.send('move_player', movePlayer(this.state))
+      player.lastReported = { position: player.position, pitch: player.rotation.pitch, yaw: player.rotation.yaw, onGround: player.onGround }
+    }
     const screens = loadingScreens(this.state.globals)
     const aim = clearAimAssist(this.state.globals)
     if (screens[0]) this.send('serverbound_loading_screen', screens[0])

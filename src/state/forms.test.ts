@@ -9,6 +9,23 @@ test('parses action, message, and custom modal forms and rejects unknown types',
   const actionDefaults = parseForm(2, JSON.stringify({ type: 'form' }))
   assert.deepEqual(actionDefaults.payload, { type: 'form', title: '', content: '', buttons: [] })
 
+  const modernAction = parseForm(21, JSON.stringify({
+    type: 'form',
+    title: 'Modern',
+    content: 'Body',
+    elements: [
+      { type: 'header', text: 'H' },
+      { type: 'button', text: 'Plain', image: null },
+      { type: 'button', text: 'Icon', image: { type: 'path', data: 'textures/items/apple' } }
+    ]
+  }))
+  assert.deepEqual(modernAction.payload, {
+    type: 'form',
+    title: 'Modern',
+    content: 'Body',
+    buttons: [{ text: 'Plain' }, { text: 'Icon', image: { type: 'path', data: 'textures/items/apple' } }]
+  })
+
   const modal = parseForm(3, JSON.stringify({ type: 'modal', title: 'Confirm', content: 'Sure?', button1: 'Yes', button2: 'No' }))
   assert.deepEqual(modal.payload, { type: 'modal', title: 'Confirm', content: 'Sure?', button1: 'Yes', button2: 'No' })
 

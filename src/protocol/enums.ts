@@ -74,6 +74,15 @@ export const LoadingScreenType = {
 } as const
 export type LoadingScreenType = (typeof LoadingScreenType)[keyof typeof LoadingScreenType]
 
+/** MovePlayerPacket position modes (native Player::move). */
+export const MoveMode = {
+  Normal: 'normal',
+  Reset: 'reset',
+  Teleport: 'teleport',
+  Rotation: 'rotation'
+} as const
+export type MoveMode = (typeof MoveMode)[keyof typeof MoveMode]
+
 /** `container_set_data` property IDs for furnaces, blast furnaces, and smokers. */
 export const FurnaceProperty = {
   TickCount: 0,

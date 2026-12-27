@@ -1,9 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { movePlayer } from './move_player.ts'
+import { stateOf } from '../../../test/support/fake.ts'
 
-test('builds a normal move_player packet from player position and rotation', () => {
-  const packet = movePlayer({ player: { entityId: 5n, position: { x: 1, y: 2, z: 3 }, rotation: { pitch: 10, yaw: 90 }, tick: 4n } }, false)
-  assert.deepEqual([packet.runtime_id, packet.mode, packet.on_ground, packet.head_yaw, packet.tick], [5, 'normal', false, 90, 4n])
-  assert.equal(movePlayer({ player: { entityId: 5n, position: { x: 0, y: 0, z: 0 }, rotation: { pitch: 0, yaw: 0 }, tick: 0n } }).on_ground, true)
+test('movePlayer encodes player state with tick 0n by default and supports overrides', () => {
+  const state = stateOf({ player: { entityId: 7n, position: { x: 1, y: 2, z: 3 }, rotation: { pitch: 10, yaw: 20 }, onGround: false, tick: 99n } })
+  assert.deepEqual(movePlayer(state), {
+    runtime_id: 7,
+    position: { x: 1, y: 2, z: 3 },
+    pitch: 10,
+    yaw: 20,
+    head_yaw: 20,
+    mode: 'normal',
+    on_ground: false,
+    ridden_runtime_id: 0,
+    tick: 0n
+  })
+  assert.deepEqual(movePlayer(state, { position: { x: 4, y: 5, z: 6 }, pitch: 1, yaw: 2, headYaw: 3, onGround: true, tick: 5n }), {
+    runtime_id: 7,
+    position: { x: 4, y: 5, z: 6 },
+    pitch: 1,
+    yaw: 2,
+    head_yaw: 3,
+    mode: 'normal',
+    on_ground: true,
+    ridden_runtime_id: 0,
+    tick: 5n
+  })
 })
