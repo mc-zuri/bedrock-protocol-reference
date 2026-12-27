@@ -22,10 +22,8 @@ export class Interaction {
     const { client } = this, at = middleOf(face), front = add(position, directionOf(face))
     this.lookAt(add(position, at))
     const start = startItemUseOn(client.state, { position, result: front, face })
-    if (start) {
-      client.send('player_action', start)
-      client.send('animate', swingArm(client.state.player.entityId, source))
-    }
+    if (start) client.send('player_action', start)
+    client.send('animate', swingArm(client.state.player.entityId, source))
     // the server does not take a click that names another block
     client.send('inventory_transaction', clickBlock(client.state, { position, face, at, block: client.world.runtimeIdAt(position) ?? 0 }))
     const stop = stopItemUseOn(client.state, { position: front })

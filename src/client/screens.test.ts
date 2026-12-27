@@ -60,7 +60,7 @@ test('a click on a block before 1.19 comes with a player_action, and is made aga
   const { connection, client, clock } = joined('1.18.30')
   const opening = assert.rejects(client.openBlock(BLOCK, 'container'), /Waited 100 ticks for the block at 1 100 2 to open/)
   await settled()
-  const click = ['inventory_transaction', 'player_action']
+  const click = ['animate', 'inventory_transaction', 'player_action']
   assert.deepEqual(connection.names(), click)
   await clock.tick(client.limits.click + client.limits.clickAgain)
   assert.deepEqual(connection.names(), [...click, ...click])
