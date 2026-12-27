@@ -26,6 +26,8 @@ import { levelEvent } from './level_event.ts'
 import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
 import { modalFormRequest } from './modal_form_request.ts'
+import { moveEntity } from './move_entity.ts'
+import { moveEntityDelta } from './move_entity_delta.ts'
 import { movePlayer } from './move_player.ts'
 import { movementEffect } from './movement_effect.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
@@ -37,6 +39,7 @@ import { resourcePackStack } from './resource_pack_stack.ts'
 import { resourcePacksInfo } from './resource_packs_info.ts'
 import { respawn } from './respawn.ts'
 import { setEntityData } from './set_entity_data.ts'
+import { setEntityLink } from './set_entity_link.ts'
 import { setEntityMotion } from './set_entity_motion.ts'
 import { setMovementAuthority } from './set_movement_authority.ts'
 import { setPlayerGameType } from './set_player_game_type.ts'
@@ -45,6 +48,7 @@ import { startGame } from './start_game.ts'
 import { subchunk } from './subchunk.ts'
 import { text } from './text.ts'
 import { toastRequest } from './toast_request.ts'
+import { updateAbilities } from './update_abilities.ts'
 import { updateAttributes } from './update_attributes.ts'
 import { updateBlock } from './update_block.ts'
 import { updateBlockSynced } from './update_block_synced.ts'
@@ -79,6 +83,8 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   mob_effect: mobEffect,
   mob_equipment: mobEquipment,
   modal_form_request: modalFormRequest,
+  move_entity: moveEntity,
+  move_entity_delta: moveEntityDelta,
   move_player: movePlayer,
   movement_effect: movementEffect,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
@@ -90,6 +96,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   resource_packs_info: resourcePacksInfo,
   respawn,
   set_entity_data: setEntityData,
+  set_entity_link: setEntityLink,
   set_entity_motion: setEntityMotion,
   set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,
@@ -98,6 +105,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   subchunk,
   text,
   toast_request: toastRequest,
+  update_abilities: updateAbilities,
   update_attributes: updateAttributes,
   update_block: updateBlock,
   update_block_synced: updateBlockSynced,

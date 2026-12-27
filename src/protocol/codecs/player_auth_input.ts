@@ -36,6 +36,9 @@ export interface AuthInputPhysics {
   readonly camera_orientation: Vec3
   readonly interact_rotation: { readonly x: number, readonly z: number }
   readonly input_data: readonly string[]
+  /** When the client moves the vehicle: the position and the delta are the vehicle's too. */
+  readonly vehicle_rotation?: { readonly x: number, readonly z: number }
+  readonly predicted_vehicle?: bigint
 }
 
 export interface AuthInputContext extends HeldContext {
@@ -84,6 +87,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     tick,
     ...(actions.length && { block_action: actions }),
     ...(broken && { transaction: { legacy: broken.legacy, actions: broken.actions, data: broken.transaction_data } as Out['transaction'] }),
+    ...(physics?.predicted_vehicle !== undefined && { vehicle_rotation: physics.vehicle_rotation, predicted_vehicle: physics.predicted_vehicle }),
     delta,
     // 1.26.40 and 1.26.45: the server disconnects a client that says false
     transaction_presence: true,
@@ -131,9 +135,10 @@ function collectFlags ({ version, teleported, hasBlockAction, hasItemInteract, i
     if (pressedEdges.sprint) active.add('sprint_down')
     for (const [name, on] of Object.entries(raw ?? {})) if (on) active.add(name)
   }
-  return [...active].filter(flag => {
+  // in the order of the bits, also where they are a list
+  return [...version.inputFlags].filter(flag => {
     const since = FLAG_SINCE_PROTOCOL[flag]
-    return version.inputFlags.has(flag) && (since === undefined || version.protocol >= since)
+    return active.has(flag) && (since === undefined || version.protocol >= since)
   })
 }
 

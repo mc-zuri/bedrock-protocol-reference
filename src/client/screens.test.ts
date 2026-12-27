@@ -101,7 +101,7 @@ test('closing stops when the server closes the screen first', async () => {
 
 test('an entity: the player looks at it, points at it and clicks it', async () => {
   const { connection, client } = joined()
-  connection.receive('add_entity', { runtime_id: 9n, unique_id: 90n, entity_type: 'minecraft:villager_v2', position: { x: 0.5, y: 101.62, z: 9 } })
+  connection.receive('add_entity', { runtime_id: 9n, unique_id: 90n, entity_type: 'minecraft:villager_v2', attributes: [], metadata: [], position: { x: 0.5, y: 101.62, z: 9 } })
   const opening = client.openEntity(9n, 'trading')
   await settled()
   assert.deepEqual(connection.names(), ['interact', 'inventory_transaction'])

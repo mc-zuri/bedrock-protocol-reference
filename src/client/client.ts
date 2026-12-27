@@ -201,6 +201,7 @@ export class Client {
 
   private takePackets (): void {
     for (const packet of this.packets.splice(0)) {
+      this.physics?.beforePacket?.(packet)
       applyPacket(this.state, packet)
       this.physics?.handlePacket?.(packet)
     }

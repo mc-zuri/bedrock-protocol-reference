@@ -2,18 +2,34 @@
 import prismarinePhysics, { type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineWorld } from 'prismarine-physics'
 import { Vec3 as Vector3 } from 'vec3'
 import type { AuthInputPhysics } from '../protocol/codecs/player_auth_input.ts'
+import { Enchantment } from '../protocol/enums.ts'
+import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
 import type { LatchedInput } from '../state/input.ts'
-import type { ClientState } from '../state/state.ts'
+import type { PlayerState, Riding } from '../state/player.ts'
+import type { ClientState, Globals } from '../state/state.ts'
 import type { PhysicsEngine } from './types.ts'
+import { Entities, seatOf } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
 
+/** An angle as the packets of moves have it: a byte, toward zero. */
+function quantiseAngle (degrees: number): number {
+  const rest = f(degrees % 360), turn = rest >= 180 ? f(rest - 360) : rest < -180 ? f(rest + 360) : rest
+  return f(Math.trunc(f(turn * f(256 / 360))) * f(360 / 256))
+}
+
+/** From 1.20.60, but not from 1.21.130 to 1.26.3, whose input could say it: no packet of the server tells which. */
+const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Globals): boolean =>
+  inputFlags.has('client_predicted_vehicle') && (version['<']('1.21.130') || version['>=']('1.26.10'))
+
 export interface BedrockPhysicsOptions {
   /** Whether Bedrock auto-jump is enabled (vanilla default: true). */
   autoJump?: boolean
+  /** Whether frames are drawn: the seat turns with the vehicle only then. */
+  drawsFrames?: boolean
 }
 
 export interface BodyStart {
@@ -40,7 +56,13 @@ function makeBody (start: BodyStart, autoJump: boolean): EngineBody {
 
 export class BedrockPhysicsEngine implements PhysicsEngine {
   autoJump: boolean
+  drawsFrames: boolean
+  /** What to draw for the big waves under a boat in the next tick, 0 to 1: chance when it is empty. */
+  waves: number[] = []
 
+  private entities: Entities | undefined
+  /** What the body rides, as the state had it. */
+  private riding: Riding | undefined
   private state: ClientState | undefined
   private world: EngineWorld | undefined
   private physics: BedrockPhysics | undefined
@@ -49,9 +71,12 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private startGame: unknown
   /** Where the feet are when the tick begins. */
   private feet = 0
+  /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
+  private readonly early: PacketIn[] = []
 
-  constructor ({ autoJump = true }: BedrockPhysicsOptions = {}) {
+  constructor ({ autoJump = true, drawsFrames = true }: BedrockPhysicsOptions = {}) {
     this.autoJump = autoJump
+    this.drawsFrames = drawsFrames
     this.body = makeBody({ position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, onGround: true, collidedVertically: true, collidedHorizontally: false }, autoJump)
   }
 
@@ -60,13 +85,31 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
 
   attach (state: ClientState): void {
     this.state = state
-    this.world = createWorldAdapter(state.world, () => this.feet)
+    const { version } = state.globals.registry
+    const entities = this.entities = new Entities(state, {
+      history: version['<']('1.26.60'),
+      steers: steersVehicles(state.globals),
+      follow: options => new prismarinePhysics.PredictedMovement(options),
+      quantise: quantiseAngle
+    })
+    this.world = {
+      ...createWorldAdapter(state.world, () => this.feet),
+      solidEntityBoxes: box => entities.boatsIn(box),
+      dolphinsNear: box => entities.dolphinIn(box)
+    }
     this.physics = prismarinePhysics.Physics(state.globals.registry, this.world)
     this.session = new prismarinePhysics.BedrockSession({ physics: this.physics, world: this.world })
   }
 
+  beforePacket ({ name, params }: PacketIn): void {
+    if (name !== 'update_block' || params.layer || !this.physics || !this.world) return
+    const at = params.position ?? params.coordinates, before = at && this.world.getBlock(at)
+    if (before) this.physics.blockReplaced(this.body, at, before.name)
+  }
+
   handlePacket (packet: PacketIn): void {
     if (!this.session || !this.physics) return
+    this.entities!.handlePacket(packet, this.body.vehicle)
     if (packet.name === 'start_game') {
       this.startGame = packet.params
       const raw = packet.params as Record<string, unknown>
@@ -79,6 +122,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     } else if (packet.name === 'movement_effect' && packet.params.effect_duration > 0) {
       // prismarine-physics halves positive movement_effect durations (GLIDE_BOOST_RATE = 2) because older minecraft-data decoded zigzag32 as varint.
       this.session.handlePacket(packet.name, { ...packet.params, effect_duration: packet.params.effect_duration * 2 })
+      return
+    }
+    if (packet.name === 'correct_player_move_prediction' && this.state!.player.tick < BigInt(packet.params.tick) + 2n) {
+      this.early.push(packet)
       return
     }
     this.session.handlePacket(packet.name, packet.params)
@@ -101,20 +148,68 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (!this.physics || !this.session) this.attach(state)
     const physics = this.physics!, session = this.session!
     this.body.gameMode = String(state.player.gameMode)
+    this.takeAbilities(state)
+    this.takeEquipment(state)
     this.body.autoJump = this.autoJump
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
-    this.feet = this.body.pos.y
+    this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
+    const { player } = state, entities = this.entities!, { bedrock } = this.body
+    entities.step(this.body.vehicle, !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0)
+    const getsOff = this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true)
+    if (getsOff) player.riding = undefined
+    this.ride(player, getsOff)
     session.tick(this.body, {
       t: Number(state.player.tick),
       control,
       bedrockYaw: input.camera.yaw,
-      bedrockPitch: input.camera.pitch
+      bedrockPitch: input.camera.pitch,
+      bigWaveRolls: this.waves.length ? this.waves.splice(0) : undefined
     })
+    const { vehicle } = this.body, view = vehicle && !vehicle.predicted ? entities.views.get(vehicle.entityId) : undefined
+    if (view) {
+      const { x, y, z } = seatOf(vehicle!, view, this.drawsFrames, physics.eyeHeight)
+      this.body.pos.set(x, y, z)
+    }
+    entities.predict(player.tick, vehicle)
+    if (this.body.bedrock?.flying !== undefined) state.player.abilities.flying = this.body.bedrock.flying
     const fields = physics.playerAuthInput(this.body)
+    for (const { name, params } of this.early.splice(0)) session.handlePacket(name, params)
     state.player.position = fields.position
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
     state.player.onGround = Boolean(this.body.onGround)
     return fields
+  }
+
+  /** Gets the body on what the state says it rides, or off it. */
+  private ride (player: PlayerState, byRider: boolean): void {
+    if (player.riding === this.riding) return
+    this.riding = player.riding
+    const { vehicle } = this.body, entities = this.entities!, physics = this.physics!
+    if (vehicle) {
+      if (vehicle.predicted) entities.release(vehicle)
+      else entities.follow(vehicle, vehicle.controlling)
+      physics.dismount(this.body, this.world!, byRider)
+      const { x, y, z } = this.body.pos
+      if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(y) + f(physics.eyeHeight)), z: f(z) } }
+    }
+    const next = player.riding && entities.vehicleOf(player.riding)
+    if (next) this.body.vehicle = next
+    player.rideChanged = vehicle !== undefined || next !== undefined
+  }
+
+  private takeAbilities ({ player: { abilities: { flying, mayFly, noClip, instantBuild, flySpeed, verticalFlySpeed } } }: ClientState): void {
+    Object.assign(this.body, { flying, mayFly, noClip, instabuild: instantBuild, flySpeed, verticalFlySpeed })
+  }
+
+  private takeEquipment ({ inventory }: ClientState): void {
+    const [, torso, legs, feet] = [0, 1, 2, 3].map(slot => inventory.at({ container: 'armor', slot }))
+    Object.assign(this.body, {
+      elytraEquipped: torso?.name === 'elytra',
+      leatherBoots: feet?.name === 'leather_boots',
+      depthStrider: enchantmentIn(feet?.nbt, Enchantment.DepthStrider),
+      soulSpeed: enchantmentIn(feet?.nbt, Enchantment.SoulSpeed),
+      swiftSneak: enchantmentIn(legs?.nbt, Enchantment.SwiftSneak)
+    })
   }
 
   private placeEyes (eyes: Vec3): void {

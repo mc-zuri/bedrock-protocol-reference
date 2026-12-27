@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BlockLayer } from '../protocol/enums.ts'
-import { columnAt, setBlock } from '../state/world.ts'
+import { root, string } from '../protocol/nbt.ts'
+import { blockKey, columnAt, setBlock } from '../state/world.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 import { emptyWorld, id } from '../../test/support/world.ts'
 
@@ -50,4 +51,13 @@ test('createWorldAdapter returns cached prismarine-block instances with position
   const air = adapter.getBlock({ x: 0, y: 35, z: 0 })
   assert.equal(air?.name, 'air')
   assert.equal(air?.liquid, undefined)
+})
+
+test('what has a shape collides, and how far a piston is out', () => {
+  const world = emptyWorld(), adapter = createWorldAdapter(world), at = { x: 1, y: 2, z: 3 }
+  columnAt(world, 0, 0)
+  const boxOf = (name: string) => { setBlock(world, at, id(name)); return adapter.getBlock(at)?.boundingBox }
+  assert.deepEqual([boxOf('stone'), boxOf('air')], ['block', 'empty'])
+  const progress = (type: string) => { world.blockEntities.set(blockKey(at), root({ id: string(type), Progress: { type: 'float', value: 0.5 } })); return adapter.pistonProgress(1, 2, 3) }
+  assert.deepEqual([adapter.pistonProgress(1, 2, 3), progress('PistonArm'), progress('Chest')], [undefined, 0.5, undefined])
 })

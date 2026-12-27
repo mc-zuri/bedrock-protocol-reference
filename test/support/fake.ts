@@ -8,7 +8,7 @@ import { slotKey, type InventoryState, type Place } from '../../src/state/invent
 import type { PlayerState } from '../../src/state/player.ts'
 import type { Recipe } from '../../src/state/recipes.ts'
 import type { EnchantOption, Window } from '../../src/state/screen.ts'
-import { createGlobals, createState, type ClientState, type CreativeEntry, type Globals } from '../../src/state/state.ts'
+import { createGlobals, createState, type ClientState, type CreativeEntry, type Entity, type Globals } from '../../src/state/state.ts'
 import { FakeConnection } from './fake-connection.ts'
 
 export const ITEMS = { stick: 320, diamond: 321, iron_sword: 322, planks: 5 }
@@ -37,6 +37,11 @@ export function stateOf ({ player, inventory, window, enchantOptions = [], offer
   const state = createState({ ...globalsOf(version), recipes, creative })
   return { ...state, player: { ...state.player, ...player }, inventory: inventory ?? state.inventory, screen: { window, enchantOptions, offers } }
 }
+
+/** An entity that stands still at 0, but for what the test says. */
+export const entityOf = (type: string, uniqueId: bigint, more: Partial<Entity> = {}): Entity => ({
+  type: `minecraft:${type}`, uniqueId, position: { x: 0, y: 0, z: 0 }, rotation: { pitch: 0, yaw: 0, headYaw: 0 }, velocity: { x: 0, y: 0, z: 0 }, onGround: false, attributes: new Map(), metadata: new Map(), ...more
+})
 
 export const stack = (name: keyof typeof ITEMS, count: number, stackId: number) => ({ network_id: ITEMS[name], count, metadata: 0, has_stack_id: 1, stack_id: stackId, block_runtime_id: 0, extra: { has_nbt: false, can_place_on: [], can_destroy: [] } })
 export const EMPTY = { network_id: 0 }

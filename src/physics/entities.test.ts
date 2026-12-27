@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { BedrockPhysicsEngine } from './bedrock.ts'
+import { Client } from '../client/client.ts'
+import { ManualClock } from '../client/clock.ts'
+import { compounds, root, short } from '../protocol/nbt.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { ControlKey } from '../state/input.ts'
+import { columnAt, setBlock } from '../state/world.ts'
+import { FakeConnection } from '../../test/support/fake-connection.ts'
+
+const EYES = 1.6200100183486938
+const STILL = { x: 0, y: 0, z: 0 }
+
+/** A player (runtime id 1, unique id 10) at 0.5 1 0.5 on a floor of stone, whose top is at 1. */
+async function onFloor (version = '1.26.70', drawsFrames = true) {
+  const physics = new BedrockPhysicsEngine({ drawsFrames }), connection = new FakeConnection(), clock = new ManualClock()
+  const client = new Client(connection, version, { clock, physics }), { state } = client, { blocksByName: blocks } = state.globals.registry
+  columnAt(state.world, 0, 0)
+  for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 0; y < 8; y++) setBlock(state.world, { x, y, z }, blocks[y ? 'air' : 'stone']!.defaultState!)
+  connection.receive('start_game', { runtime_entity_id: 1n, entity_id: 10n, player_gamemode: 'survival', world_gamemode: 'survival', player_position: { x: 0.5, y: 1 + EYES, z: 0.5 }, rotation: { x: 0, z: 0 }, dimension: 0, movement_authority: 'server_with_rewind' })
+  connection.emit('spawn')
+  await clock.tick()
+  const add = (type: string, position: Vec3, flags: object = {}, more: object = {}) => {
+    connection.receive('add_entity', {
+      runtime_id: 9n, unique_id: 90n, entity_type: `minecraft:${type}`, position, velocity: STILL, pitch: 0, yaw: 0, head_yaw: 0,
+      attributes: [{ name: 'minecraft:movement', min: 0, value: 0.25, max: 1 }, { name: 'minecraft:horse.jump_strength', min: 0, value: 0.7, max: 1 }], metadata: [{ key: 'flags', type: 'long', value: flags }], ...more
+    })
+  }
+  const move = (position: Vec3, more: object = {}) => { connection.receive('move_entity', { runtime_entity_id: 9n, flags: 1, position, rotation: { pitch: 0, yaw: 0, head_yaw: 0 }, ...more }) }
+  const link = (type: number) => { connection.receive('set_entity_link', { link: { ridden_entity_id: 90n, rider_entity_id: 10n, type } }) }
+  const ticks = async (count: number) => { for (let i = 0; i < count; i++) await clock.tick() }
+  const said = () => connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' ? [params] : []).at(-1)!
+  const { player } = state
+  return { physics, connection, client, state, player, add, move, link, ticks, said }
+}
+const near = (a: number, b: number) => { assert.ok(Math.abs(a - b) < 1e-3, `${a} is not ${b}`) }
+
+test('a rider goes where the server moves the entity, in three steps', async () => {
+  const { player, add, move, link, ticks } = await onFloor()
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(2)
+  await ticks(1)
+  near(player.position.x, 4)
+  near(player.position.y, 3)
+  move({ x: 7, y: 1, z: 4 })
+  const xs: number[] = []
+  for (let i = 0; i < 5; i++) { await ticks(1); xs.push(Math.round(player.position.x * 100) / 100) }
+  assert.deepEqual([xs.at(-1), xs.every((x, i) => i === 0 || x >= xs[i - 1]!), xs.some(x => x > 4 && x < 7)], [7, true, true], xs.join())
+})
+
+test('before 1.26.60 it plays the moves late, and gets there too', async () => {
+  const { player, connection, add, move, link, ticks } = await onFloor('1.21.42')
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(2)
+  await ticks(4)
+  near(player.position.x, 4)
+  connection.receive('set_entity_motion', { runtime_entity_id: 9n, velocity: STILL, tick: 0n })
+  connection.receive('motion_prediction_hints', { entity_runtime_id: 9n, velocity: STILL, on_ground: true })
+  for (let i = 0; i < 12; i++) { move({ x: Math.min(4 + i, 7), y: 1, z: 4 }); await ticks(1) }
+  await ticks(12)
+  near(player.position.x, 7)
+})
+
+test('the seat turns with the entity only when frames are drawn', async () => {
+  const seatIn = async (drawsFrames: boolean) => {
+    const { player, add, link, ticks } = await onFloor('1.26.70', drawsFrames)
+    add('pig', { x: 4, y: 1, z: 4 }, {}, { yaw: 90 })
+    player.seat = { x: 0, y: 1, z: 1 }
+    link(2)
+    await ticks(1)
+    return [Math.round(player.position.x), Math.round(player.position.z)]
+  }
+  assert.deepEqual([await seatIn(true), await seatIn(false)], [[3, 4], [4, 5]])
+})
+
+test('it turns as the server says: by less than a full turn', async () => {
+  const { player, add, move, link, ticks } = await onFloor()
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 1, z: 1 }
+  link(2)
+  const seats: number[][] = []
+  for (const yaw of [270, -270, 90]) {
+    move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw, head_yaw: yaw } })
+    await ticks(6)
+    seats.push([Math.round(player.position.x), Math.round(player.position.z)])
+  }
+  assert.deepEqual(seats, [[5, 4], [3, 4], [3, 4]])
+})
+
+test('a tame horse with a saddle is steered, and one without is not', async () => {
+  const steered = async (flags: object) => {
+    const { add, link, ticks, said } = await onFloor()
+    add('horse', { x: 4, y: 1, z: 4 }, flags)
+    link(1)
+    await ticks(2)
+    return said().predicted_vehicle
+  }
+  assert.deepEqual([await steered({ tamed: true, saddled: true }), await steered({ tamed: true }), await steered({})], [90n, undefined, undefined])
+})
+
+test('which versions let the client move a boat, and never a minecart', async () => {
+  const steered = async (version: string, type: string) => {
+    const { add, link, ticks, said } = await onFloor(version)
+    add(type, { x: 4, y: 1.375, z: 4 })
+    link(1)
+    await ticks(2)
+    return said().predicted_vehicle !== undefined
+  }
+  const boats: boolean[] = []
+  for (const version of ['1.20.50', '1.20.80', '1.21.124', '1.21.130', '1.26.0', '1.26.10', '1.26.70']) boats.push(await steered(version, 'boat'))
+  assert.deepEqual(boats, [false, true, true, false, false, true, true])
+  assert.deepEqual([await steered('1.21.124', 'minecart'), await steered('1.26.70', 'minecart')], [false, false])
+})
+
+test('a horse that rears takes its rider up and back', async () => {
+  const { player, connection, add, link, ticks } = await onFloor()
+  add('horse', { x: 4, y: 1, z: 4 }, { rearing: true })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(2)
+  await ticks(20)
+  assert.ok(player.position.y > 3.1 && player.position.z < 3.5, JSON.stringify(player.position))
+  connection.receive('set_entity_data', { runtime_entity_id: 9n, metadata: [{ key: 'flags', type: 'long', value: {} }] })
+  await ticks(30)
+  near(player.position.y, 3)
+})
+
+test('where the server moves the horse it rears by itself when its rider lets go a jump, until its next flags', async () => {
+  const { player, client, connection, add, link, ticks } = await onFloor('1.18.30')
+  add('horse', { x: 4, y: 1, z: 4 }, { can_power_jump: true, tamed: true, saddled: true })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(1)
+  await ticks(2)
+  client.input.setKey(ControlKey.Jump, true)
+  await ticks(8)
+  client.input.setKey(ControlKey.Jump, false)
+  await ticks(6)
+  assert.ok(player.position.y > 3.05, String(player.position.y))
+  connection.receive('set_entity_data', { runtime_entity_id: 9n, metadata: [{ key: 'flags', type: 'long', value: { can_power_jump: true } }] })
+  await ticks(30)
+  near(player.position.y, 3)
+})
+
+test('the client moves the boat that it steers, and the server does not', async () => {
+  const { physics, player, client, add, move, link, ticks, said } = await onFloor()
+  add('boat', { x: 4, y: 1.375, z: 4 }, {}, { metadata: [{ key: 'flags', type: 'long', value: {} }, { key: 'boundingbox_width', type: 'float', value: 1.4 }, { key: 'boundingbox_height', type: 'float', value: 0.455 }, { key: 'buoyancy_data', type: 'string', value: '{}' }] })
+  link(1)
+  client.input.setKey(ControlKey.Forward, true)
+  physics.waves.push(0.5)
+  await ticks(5)
+  assert.equal(physics.waves.length, 0)
+  move({ x: 9, y: 1, z: 9 })
+  await ticks(5)
+  const { predicted_vehicle: vehicle, input_data: flags } = said()
+  assert.deepEqual([vehicle, Array.isArray(flags) && flags.includes('client_predicted_vehicle')], [90n, true])
+  assert.ok(player.position.x > 4 && player.position.x < 6, JSON.stringify(player.position))
+  link(0)
+  await ticks(2)
+  assert.equal(said().predicted_vehicle, undefined)
+})
+
+test('the player gets off: it says where it stands, and clears the aim assist', async () => {
+  const { player, client, connection, add, link, ticks } = await onFloor()
+  add('pig', { x: 4, y: 1, z: 4 })
+  link(2)
+  await ticks(1)
+  assert.equal(connection.names().at(-1), 'client_camera_aim_assist')
+  client.input.setKey(ControlKey.Sneak, true)
+  await ticks(1)
+  assert.deepEqual(connection.names().slice(-3), ['interact', 'player_auth_input', 'client_camera_aim_assist'])
+  const { params } = connection.sent.at(-3)!
+  assert.ok('position' in params && params.position)
+  near((params.position as Vec3).y, 1.001 + EYES)
+  assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
+})
+
+test('an entity that is not there is not followed, and one that goes away leaves its rider', async () => {
+  const { player, connection, move, add, link, ticks } = await onFloor()
+  move({ x: 1, y: 1, z: 1 })
+  connection.receive('add_entity', { entity_type: 'minecraft:pig', attributes: [], metadata: [] })
+  connection.receive('add_entity', { runtime_entity_id: 7n, entity_type: 'minecraft:pig', attributes: [], metadata: [] })
+  player.riding = { entityId: 8n, driver: true, angularVelocity: 0 }
+  await ticks(1)
+  assert.equal(player.rideChanged, false)
+  add('minecart', { x: 4, y: 1, z: 4 })
+  link(2)
+  await ticks(2)
+  connection.receive('remove_entity', { entity_id_self: 90n })
+  await ticks(2)
+  assert.deepEqual([player.riding, player.position.y < 1 + EYES + 0.5], [undefined, true])
+})
+
+test('an entity just under the top of a block stands on it, but not a minecart', async () => {
+  const heightOf = async (type: string) => {
+    const { player, add, move, link, ticks } = await onFloor()
+    add(type, { x: 4, y: 1, z: 4 })
+    player.seat = { x: 0, y: 2, z: 0 }
+    link(2)
+    move({ x: 5, y: 0.995, z: 4 })
+    await ticks(3)
+    return player.position.y
+  }
+  const [pig, minecart] = [await heightOf('pig'), await heightOf('minecart')]
+  assert.ok(pig > minecart, `${pig} ${minecart}`)
+})
+
+test('a boat is solid: the player steps on it', async () => {
+  const { player, client, add, ticks } = await onFloor()
+  add('boat', { x: 0.5, y: 1.375, z: 3 })
+  client.input.setKey(ControlKey.Forward, true)
+  let top = 0
+  for (let i = 0; i < 20; i++) { await ticks(1); top = Math.max(top, player.position.y) }
+  assert.ok(top > 1.4 + EYES, String(top))
+})
+
+test('who swims is faster near a dolphin, once it has looked for one', async () => {
+  const swum = async (dolphin: boolean) => {
+    const { state: { world, globals: { registry } }, player, client: { input }, add, ticks } = await onFloor()
+    for (let cz = 0; cz < 3; cz++) {
+      columnAt(world, 0, cz)
+      for (let x = 0; x < 3; x++) for (let z = 0; z < 16; z++) for (let y = 0; y < 8; y++) setBlock(world, { x, y, z: cz * 16 + z }, registry.blocksByName[y ? 'water' : 'stone']!.defaultState!)
+    }
+    // one for each block of the way
+    add('cod', { x: 0.5, y: 2, z: 1 })
+    if (dolphin) for (let z = 0; z < 48; z++) add('dolphin', { x: 0.5, y: 2, z }, {}, { runtime_id: BigInt(100 + z), unique_id: BigInt(200 + z) })
+    for (const key of [ControlKey.Forward, ControlKey.Sprint]) input.setKey(key, true)
+    await ticks(90)
+    return player.position.z
+  }
+  const [alone, helped] = [await swum(false), await swum(true)]
+  assert.ok(helped > alone + 1, `${helped} ${alone}`)
+})
+
+test('what is worn, a correction that comes too soon, a block that is replaced, and flying', async () => {
+  const { player, client, state, connection, ticks } = await onFloor()
+  state.inventory.apply([
+    ['armor 1', { name: 'elytra', count: 1, metadata: 0, stackId: 1 }],
+    ['armor 2', { name: 'leather_leggings', count: 1, metadata: 0, stackId: 3 }],
+    ['armor 3', { name: 'leather_boots', count: 1, metadata: 0, stackId: 2, nbt: root({ ench: compounds([{ id: short(7), lvl: short(3) }]) }) }]
+  ])
+  connection.receive('update_block', { position: { x: 0, y: 0, z: 0 }, block_runtime_id: state.globals.registry.blocksByName['dirt']!.defaultState!, flags: {}, layer: 0 })
+  connection.receive('update_block', { position: { x: 0, y: 0, z: 0 }, block_runtime_id: state.globals.registry.blocksByName['water']!.defaultState!, flags: {}, layer: 1 })
+  // of an old version, outside the world, and nowhere
+  for (const at of [{ coordinates: { x: 0, y: 1, z: 0 } }, { position: { x: 0, y: 1000, z: 0 } }, {}]) connection.receive('update_block', { ...at, block_runtime_id: state.globals.registry.blocksByName['air']!.defaultState!, flags: {}, layer: 0 })
+  await ticks(1)
+  connection.receive('correct_player_move_prediction', { prediction_type: 'player', position: { x: 2.5, y: 1 + EYES, z: 0.5 }, delta: STILL, on_ground: true, tick: player.tick - 1n })
+  await ticks(1)
+  near(player.position.x, 0.5)
+  await ticks(1)
+  near(player.position.x, 2.5)
+  player.gameMode = 'creative'
+  Object.assign(player.abilities, { mayFly: true, flying: true })
+  client.input.setKey(ControlKey.Jump, true)
+  await ticks(3)
+  assert.ok(player.abilities.flying && player.position.y > 1 + EYES)
+})

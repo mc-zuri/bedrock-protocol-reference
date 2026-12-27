@@ -7,6 +7,8 @@ import type { ClientState } from '../state/state.ts'
 export interface PhysicsEngine {
   /** Called once when attached to a Client, giving the engine access to the version registry and world state. */
   attach?: (state: ClientState) => void
+  /** Called for each inbound server packet during Phase 1, before it is in the state: the engine sees what it changes. */
+  beforePacket?: (packet: PacketIn) => void
   /** Called for each inbound server packet during Phase 1 (after applyPacket) so rewind/prediction state stays in sync. */
   handlePacket?: (packet: PacketIn) => void
   /** Runs one 50 ms simulation step during Phase 3 using latched hardware input, returning computed movement fields. */

@@ -1,5 +1,7 @@
 import type { Client } from '../client.ts'
 import { breaksNow, digActions } from '../../protocol/codecs/digging.ts'
+import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
+import { leaveVehicle } from '../../protocol/codecs/interact.ts'
 import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
 import { movePlayer } from '../../protocol/codecs/move_player.ts'
 import { playerAuthInput, type AuthInputPhysics } from '../../protocol/codecs/player_auth_input.ts'
@@ -30,11 +32,14 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
       player.lastReported = current
     }
   } else {
+    if (player.left) client.send('interact', leaveVehicle(player.left.entityId, player.left.position))
     // Before 1.20.50 vanilla sends move_player(mode=normal, on_ground=true, tick=0n) right before player_auth_input on landing.
     if (globals.version.legacyMoveReport && landed) {
       client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))
     }
     client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }) }))
+    const aim = clearAimAssist(globals)
+    if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || player.rideChanged)) client.send('client_camera_aim_assist', aim)
   }
   if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
     for (const action of digActions(state)) client.send('player_action', action)
@@ -45,4 +50,6 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.wasOnGround = player.onGround
   player.tick++
   player.teleported = false
+  player.rideChanged = false
+  player.left = undefined
 }

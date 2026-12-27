@@ -3,6 +3,8 @@ import type { Registry } from 'prismarine-registry'
 
 export interface EngineBlock {
   readonly name: string
+  boundingBox?: string
+  readonly shapes?: ReadonlyArray<readonly number[]>
   position?: unknown
   liquid?: EngineBlock
 }

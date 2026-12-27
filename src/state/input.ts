@@ -36,6 +36,8 @@ export interface InputState {
   /** Extra version-specific raw input flags (e.g., ascend, descend, diagonals). */
   raw?: Readonly<Record<string, boolean>> | undefined
   camera: CameraState
+  /** The player gets off what it rides: the button of a touch screen, as the sneak key does. */
+  dismount?: boolean | undefined
 }
 
 /** Snapshot latched at the start of a simulation tick before physics runs. */
@@ -45,6 +47,7 @@ export interface LatchedInput {
   readonly releasedEdges: Readonly<Partial<Record<ControlKey, boolean>>>
   readonly raw?: Readonly<Record<string, boolean>> | undefined
   readonly camera: Readonly<CameraState>
+  readonly dismount?: boolean
 }
 
 const noKeys = (): HeldKeys => ({ forward: false, back: false, left: false, right: false, jump: false, sneak: false, sprint: false })
@@ -92,11 +95,13 @@ export function latchInput (input: InputState): LatchedInput {
     held: { ...input.held },
     pressedEdges: { ...input.pressedEdges },
     releasedEdges: { ...input.releasedEdges },
+    ...(input.dismount && { dismount: true }),
     ...(input.raw && { raw: { ...input.raw } }),
     camera: { ...input.camera }
   }
   input.pressedEdges = {}
   input.releasedEdges = {}
+  input.dismount = false
   input.camera.deltaPitch = 0
   input.camera.deltaYaw = 0
   return snapshot

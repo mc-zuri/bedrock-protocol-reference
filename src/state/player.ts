@@ -32,6 +32,33 @@ export interface ReportedMove {
   readonly onGround: boolean
 }
 
+/** What the player may do besides walking: the game mode says it, and then the server in `update_abilities`. */
+export interface Abilities {
+  /** The player flies now: the client changes it itself, and does not wait for the server. */
+  flying: boolean
+  mayFly: boolean
+  noClip: boolean
+  instantBuild: boolean
+  /** Undefined: the version's own. */
+  flySpeed?: number | undefined
+  verticalFlySpeed?: number | undefined
+}
+
+/** Of each game mode. */
+export function abilitiesIn (mode: GameMode): Pick<Abilities, 'flying' | 'mayFly' | 'noClip' | 'instantBuild'> {
+  const spectator = mode === 'spectator', creative = mode === 'creative' || mode === 'creative_spectator'
+  return { flying: spectator, mayFly: spectator || creative, noClip: spectator, instantBuild: creative }
+}
+
+/** What the player sits in. */
+export interface Riding {
+  /** The runtime id. */
+  entityId: bigint
+  /** The player steers it, or could. */
+  driver: boolean
+  angularVelocity: number
+}
+
 export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
@@ -39,6 +66,7 @@ export interface PlayerState {
   /** Whether the server has sent `play_status` with `player_spawn`. */
   spawned: boolean
   gameMode: GameMode
+  abilities: Abilities
   /** Of the eyes. */
   position: Vec3
   velocity: Vec3
@@ -66,6 +94,13 @@ export interface PlayerState {
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
   digging?: Digging | undefined
+  riding?: Riding | undefined
+  /** Where the player sits in a vehicle, from its position. */
+  seat?: Vec3 | undefined
+  /** The player has got on or off since the last input. */
+  rideChanged: boolean
+  /** The player has got off by itself, which the server does not know yet. */
+  left?: { entityId: bigint, position: Vec3 } | undefined
 }
 
 export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => ({
@@ -73,6 +108,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   uniqueId: 0n,
   spawned: false,
   gameMode: 'survival',
+  abilities: abilitiesIn('survival'),
   position: { x: 0, y: 0, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
   onGround: true,
@@ -80,6 +116,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   rotation: { pitch: 0, yaw: 0 },
   movementAuthority: 'server',
   teleported: false,
+  rideChanged: false,
   tick: 0n,
   selected: 0,
   attributes: new Map(),
