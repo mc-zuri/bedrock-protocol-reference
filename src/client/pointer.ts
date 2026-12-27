@@ -3,6 +3,7 @@ import { changesNothing, materialsUsed } from '../actions/anvil.ts'
 import { allocate } from '../actions/craft.ts'
 import { isBundle } from '../actions/bundle.ts'
 import type { Button } from '../actions/click.ts'
+import { grindsNothing } from '../actions/grindstone.ts'
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
 import { CARTOGRAPHY, cellsOf, lentTo, SMITHING, STONECUTTER, TRADE } from '../actions/slots.ts'
@@ -27,6 +28,8 @@ const FOR_MORE: Readonly<Record<string, string>> = {
   decorated_pot: '4e4a2ec4-2a74-5a68-5b8e-c93fb85eea88',
   empty_map: '4b43944b-9422-cdae-2793-2cbb99446786'
 }
+/** Not for a map made from paper, nor from 1.20.10 for a star with an ink sac: those recipes do not take that. */
+const goesOn = ({ ingredients }: Recipe, protocol: number): boolean => !ingredients.some(of => of.type === 'item' && ((of.name === 'paper' && ingredients.length === 9) || (of.name === 'ink_sac' && protocol >= 594)))
 const INPUT = slotKey(STONECUTTER.input)
 
 /** The button is down and spreads what was on the cursor. */
@@ -188,7 +191,7 @@ export class Pointer {
         this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...(state.globals.version.protocol < 560 && to) })
         break
       case 'cartography': if (this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
-      case 'grindstone': this.act('grind', to); break
+      case 'grindstone': if (!grindsNothing(new Draft(state))) this.act('grind', to); break
       // before 1.18.10 the server may not list these recipes
       case 'smithing_table': if (state.globals.version.protocol < 486 || this.makes('smithing_table', SMITHING.template, SMITHING.input, SMITHING.material)) this.act('smithItem', to); break
       default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
@@ -286,7 +289,7 @@ export class Pointer {
       const recipe = recipeInGrid(state), counts = cellsOf(state.screen.window?.type).flatMap(cell => state.inventory.at(cell)?.count ?? [])
       const times = recipe && state.globals.version.repeats.has('craft_recipe') ? Math.min(...counts, this.inStack(recipe)) : 1
       if (!recipe) return new Draft(state)
-      const other = more ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined
+      const other = more && goesOn(recipe, state.globals.version.protocol) ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined
       more = true
       return draftOf('craftFromGrid', { recipe: other?.id ?? recipe.id, like: other && recipe.id, times }, state)
     }

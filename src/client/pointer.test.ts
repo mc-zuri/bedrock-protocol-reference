@@ -4,7 +4,7 @@ import { cellAt, ANVIL, CARTOGRAPHY, GRINDSTONE, LOOM, SMITHING, STONECUTTER, TR
 import { draftOf } from '../actions/index.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import type { ItemLike } from '../protocol/items.ts'
-import { compound, compounds, int, root, string } from '../protocol/nbt.ts'
+import { compound, compounds, int, root, short, string } from '../protocol/nbt.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { playing, recipe } from '../../test/support/fake.ts'
 
@@ -136,6 +136,9 @@ test('takeResult: the loom, the map, the grindstone, the smithing table, and a s
   const map = playing('cartography', [[CARTOGRAPHY.input, { name: 'paper', count: 1 }]], { recipes: [recipe(1, 'cartography_table', ['paper'], [{ name: 'empty_map', count: 1 }])] })
   assert.equal(grab(map), 1)
   assert.equal(grab(playing('grindstone', [[GRINDSTONE.input, { name: 'iron_sword', count: 1 }]])), 1)
+  assert.equal(grab(playing('grindstone', [[GRINDSTONE.input, { ...sticks(1), nbt: root({ ench: compounds([{ id: short(9), lvl: short(1) }]) }) }]])), 1)
+  // sticks neither wear out nor have an enchantment
+  assert.deepEqual([[GRINDSTONE.input], [GRINDSTONE.additional], []].map(places => grab(playing('grindstone', places.map(place => [place, sticks(3)])))), [0, 0, 0])
   const smith = [recipe(1, 'smithing_table', ['stick', 'iron_sword', 'diamond'], [{ name: 'planks', count: 1 }], { kind: 'smithing_transform' })]
   assert.equal(grab(playing('smithing_table', [[SMITHING.template, sticks(1)], [SMITHING.input, { name: 'iron_sword', count: 1 }], [SMITHING.material, { name: 'diamond', count: 1 }]], { recipes: smith })), 1)
   // nothing comes of diamonds
@@ -184,6 +187,19 @@ test('with shift the client goes on with the recipe that only the game knows', (
   pointer.takeResult(true)
   const ids = connection.requests().map(({ actions: [first] }) => first && 'recipe_network_id' in first && first.recipe_network_id)
   assert.deepEqual(ids, [1, 9])
+})
+
+test('the recipe that only the game knows takes no ink sac from 1.20.10, and makes no map from paper', () => {
+  const ids = (from: string[], result: string, uuid: string, version: string) => {
+    const window = from.length > 4 ? 'workbench' : undefined, first = window ? 32 : 28
+    const recipes = [recipe(1, 'crafting_table', from, [{ name: result, count: 1 }]), recipe(9, 'crafting_table', [], [], { name: uuid, kind: 'multi' })]
+    const { client: { pointer }, connection } = playing(window, cells(Object.fromEntries(from.map((name, i) => [first + i, { name, count: 2 }]))), { version, recipes, more: [result, 'ink_sac'] })
+    pointer.takeResult(true)
+    return connection.requests().flatMap(({ actions: [craft] }) => craft && 'recipe_network_id' in craft ? [craft.recipe_network_id] : [])
+  }
+  const star = '00000000-0000-0000-0200-000000000000', map = '4b43944b-9422-cdae-2793-2cbb99446786'
+  assert.deepEqual([ids(['ink_sac'], 'firework_star', star, '1.20.0'), ids(['ink_sac'], 'firework_star', star, '1.20.80')], [[1, 9], [1, 1]])
+  assert.deepEqual([ids(['paper'], 'empty_map', map, '1.20.80'), ids(Array<string>(9).fill('paper'), 'empty_map', map, '1.20.80')], [[1, 9], [1, 1]])
 })
 
 test('the recipe book: craft makes them from the player\'s slots, as many as there are ingredients for', () => {

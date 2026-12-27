@@ -21,7 +21,7 @@ export const gridOf = (window: WindowType | undefined): { first: number, size: n
 export const cellAt = (slot: number): Place => at('crafting_input', slot)
 
 const LENT: Partial<Record<WindowType, Record<string, Place>>> = {
-  anvil: ANVIL, beacon: BEACON, cartography: CARTOGRAPHY, enchantment: ENCHANTING, grindstone: GRINDSTONE, loom: LOOM, smithing_table: SMITHING, stonecutter: STONECUTTER, trading: TRADE
+  anvil: ANVIL, beacon: BEACON, cartography: CARTOGRAPHY, enchantment: ENCHANTING, grindstone: { additional: GRINDSTONE.additional, input: GRINDSTONE.input }, loom: LOOM, smithing_table: SMITHING, stonecutter: STONECUTTER, trading: TRADE
 }
 
 /** The cells of the crafting grid of a screen. */
