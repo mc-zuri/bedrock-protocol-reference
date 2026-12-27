@@ -131,7 +131,15 @@ export function packetDifferences (all: readonly Tick[]): string[] {
     if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[labelOf(sent)] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
     return !same
   })
-  for (const sent of left) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
-  for (const sent of ours) found.add(`extra ${labelOf(sent)}`)
+  // what is left may have its like among those that only the frames decide
+  const brief = (side: 'vanilla' | 'ours', frames: Set<Sent>) => all.flatMap(({ tick, [side]: packets }) => packets.filter(sent => frames.has(sent)).map(sent => ({ ...sent, tick })))
+  const hasLike = (others: Array<Sent & { tick: bigint }>) => (sent: Sent & { tick: bigint }): boolean => {
+    const at = others.findIndex(one => alike(one, sent) && Math.abs(Number(one.tick - sent.tick)) <= Number(BY_FRAME[labelOf(sent)] ?? 0n))
+    if (at >= 0) others.splice(at, 1)
+    return at >= 0
+  }
+  const ourBrief = hasLike(brief('ours', own)), theirBrief = hasLike(brief('vanilla', theirs))
+  for (const sent of left.filter(sent => !ourBrief(sent))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
+  for (const sent of ours.filter(sent => !theirBrief(sent))) found.add(`extra ${labelOf(sent)}`)
   return [...found]
 }
