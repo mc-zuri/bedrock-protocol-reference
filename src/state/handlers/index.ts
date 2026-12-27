@@ -41,6 +41,7 @@ import { playStatus } from './play_status.ts'
 import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
+import { playerList } from './player_list.ts'
 import { removeEntity } from './remove_entity.ts'
 import { resourcePackStack } from './resource_pack_stack.ts'
 import { resourcePacksInfo } from './resource_packs_info.ts'
@@ -105,6 +106,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   player_action: playerAction,
   player_enchant_options: playerEnchantOptions,
   player_hotbar: playerHotbar,
+  player_list: playerList,
   remove_entity: removeEntity,
   resource_pack_stack: resourcePackStack,
   resource_packs_info: resourcePacksInfo,

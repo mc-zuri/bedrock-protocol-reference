@@ -5,6 +5,7 @@ import { Glides } from './glides.ts'
 import { directionTo, intoCell, isSolid, lookedAt, pointsAt, type Hit } from './crosshair.ts'
 import { add, directionOf, faceTowards, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
+import { replacePage } from '../protocol/codecs/book_edit.ts'
 import { eating } from '../protocol/codecs/entity_event.ts'
 import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity, dropItem, releaseItem, type Told } from '../protocol/codecs/inventory_transaction.ts'
@@ -14,6 +15,7 @@ import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import { isNewBook } from '../state/book.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
@@ -161,8 +163,8 @@ export class Interaction {
     this.tell(dropped(state, all), told => client.send('inventory_transaction', dropItem(state, all ? item : { ...item, count: 1 }, told)))
   }
 
-  /** Sends a use with what it does to the slots, and does it. */
-  private tell (changes: SlotChange[], send: (told: Told) => void): void {
+  /** Internal: sends a use with what it does to the slots, and does it. */
+  tell (changes: SlotChange[], send: (told: Told) => void): void {
     const { requests, inventory } = this.client.state, id = requests.last - 2
     send({ id, changes })
     if (!changes.length) return
@@ -199,6 +201,7 @@ export class Interaction {
       client.send('animate', swingArm(player.entityId, SwingSource.UseItem))
     }
     if (isThrown(inHand(state))) client.send('animate', swingArm(player.entityId, SwingSource.ThrowItem))
+    if (isNewBook(inHand(state))) for (const page of [0, 1]) client.send('book_edit', replacePage(player.selected, page, ''))
     this.tell(usedInAir(state), told => client.send('inventory_transaction', clickAir(state, told)))
     startUse(state)
     if (held && !this.building) this.holdKey()

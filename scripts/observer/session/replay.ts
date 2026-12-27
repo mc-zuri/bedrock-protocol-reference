@@ -326,6 +326,10 @@ export function replay (session: Session): SessionResult {
       if (name === 'item_stack_request') request ??= (params as { requests?: Array<{ request_id: number }> }).requests?.[0]?.request_id
       const [named] = (params as { requests?: Array<{ custom_names: string[] }> }).requests?.[0]?.custom_names ?? []
       if (named !== undefined) steps.typed(named)
+      const { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
+      // a book is signed with an id too
+      if (transaction?.transaction_type === 'normal' && id) request ??= id
+      if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
       if (OF_STEPS.has(moment)) play(moment)
       if (name === 'container_close') closing = true
@@ -336,7 +340,6 @@ export function replay (session: Session): SessionResult {
         if (name === 'player_action' && params.action === 'respawn') dead = false
         continue
       }
-      const { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
       // the use in the air that goes with a placement is not another one of the user's
       const goesWith = placed && transaction?.transaction_data?.action_type === 'click_air'
       placed ||= transaction?.transaction_data?.action_type === 'click_block' && changesIn(transaction).length > 0

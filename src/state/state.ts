@@ -83,6 +83,8 @@ export interface ClientState {
   forms: FormsState
   packs: PacksState
   maps: MapsState
+  /** The Xbox user ids of the players in the list, by unique id. */
+  xuids: Map<bigint, string>
   /** What a handler has failed at. */
   problems: Error[]
 }
@@ -110,6 +112,7 @@ export function createState (globals: Globals): ClientState {
     forms: createForms(),
     packs: createPacks(),
     maps: { known: new Set(), wanted: [] },
+    xuids: new Map(),
     problems
   }
 }
