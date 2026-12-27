@@ -78,5 +78,19 @@ for (const version of versions) {
         })
       }
     }
+
+    // Verified against bedrock-observer 1.26.60.5/1.26.70.3 physics_features and Mojang MovementEffectPacketPayload.json:
+    // both effect_type (MovementEffectType) and effect_duration are signed zigzag32 (not unsigned varint).
+    const moveEffectDef = schemaOf(version).types['packet_movement_effect']
+    if (moveEffectDef !== undefined) {
+      test('movement_effect: effect_type and effect_duration are zigzag32', () => {
+        both(hex('be02 01 00 32 8c1a'), 'movement_effect', { runtime_id: 1n, effect_type: 'GLIDE_BOOST', effect_duration: 25, tick: 3340n })
+        both(hex('be02 01 01 01 00'), 'movement_effect', { runtime_id: 1n, effect_type: 'invalid', effect_duration: -1, tick: 0n })
+        const effectType = schemaOf(version).types['MovementEffectType'] as [string, { mappings: Record<string, string> }]
+        if (effectType[1].mappings['1'] === 'GEYSER_BOOST') {
+          both(hex('be02 01 02 78 ba1f'), 'movement_effect', { runtime_id: 1n, effect_type: 'GEYSER_BOOST', effect_duration: 60, tick: 4026n })
+        }
+      })
+    }
   })
 }
