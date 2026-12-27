@@ -116,6 +116,8 @@ export interface PlayerState {
   boundingBoxHeight?: number | undefined
   /** The client owes the server a client_movement_prediction_sync: after so many counts, from the tick after `since`. */
   sync?: { readonly left: number, readonly since: bigint, readonly goesBack: bigint, readonly asked: bigint } | undefined
+  /** Where the player was after each of the last ticks. */
+  past: Map<bigint, Pick<PlayerState, 'position' | 'velocity' | 'onGround'>>
   /** The oldest tick the client can go back to: a far teleport makes it forget the ones before. */
   historyFrom: bigint
   /** Whether the last input had a key to move. */
@@ -163,6 +165,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   tick: 0n,
   selected: 0,
   attributes: new Map(),
+  past: new Map(),
   historyFrom: 0n,
   effects: new Map(),
   movementEffects: new Map(),
@@ -179,6 +182,24 @@ export function owesSync (player: PlayerState, tick: bigint | number | undefined
   // what is said of the newest tick waits for the next one
   const { tick: since } = player, goesBack = BigInt(tick) + 1n >= since ? since + 1n : since
   player.sync = player.sync ? { ...player.sync, asked: since } : { left: 10, since, goesBack, asked: since }
+}
+
+/** The ticks that the client can go back over. */
+const REMEMBERED = 16n
+/** The square of how far two points, or two speeds, are still the same. */
+const SAME = 1e-5
+
+/** Keeps where the player is after its tick. */
+export function remember (player: PlayerState): void {
+  const { past, tick, position, velocity, onGround } = player
+  past.set(tick, { position, velocity, onGround })
+  past.delete(tick - REMEMBERED)
+}
+
+/** Whether a correction says what the client had after that tick: then there is nothing to correct. */
+export function agreesWithPast ({ past }: PlayerState, { tick, position, delta, on_ground: onGround }: { tick?: bigint | number, position: Vec3, delta?: Vec3, on_ground?: boolean }): boolean {
+  const then = tick === undefined ? undefined : past.get(BigInt(tick)), far = (a: Vec3, b: Vec3) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2
+  return then !== undefined && delta !== undefined && then.onGround === onGround && far(then.position, position) <= SAME && far(then.velocity, delta) <= SAME
 }
 
 /** The client forgets the ticks before this one, and what it would have gone back for. */

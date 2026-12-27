@@ -220,6 +220,7 @@ export class Client {
   }
 
   private act (): void {
+    if (this.spawned) syncPrediction(this)
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) {
@@ -240,7 +241,6 @@ export class Client {
     }
     this.pointer.finish()
     if (this.spawned) {
-      syncPrediction(this)
       const heard = this.physics && this.sounds()
       const simulated = this.physics?.step(this.state, latched)
       heard?.()

@@ -52,6 +52,8 @@ export interface Entity {
   start?: Vec3
   /** It has been killed, and is there until its animation is over. */
   dying?: boolean
+  /** A firework rocket that has gone off. */
+  burst?: boolean
   rotation: { pitch: number, yaw: number, headYaw: number }
   velocity: Vec3
   onGround: boolean

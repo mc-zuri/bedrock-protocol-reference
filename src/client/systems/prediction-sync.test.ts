@@ -21,7 +21,8 @@ function synced (version: string, receive: Array<[tick: number, name: 'set_entit
 test('10 counts of 20 ticks after the server has moved the player, from 1.26.60', () => {
   assert.deepEqual(synced('1.26.60', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }], [50, 'set_entity_motion', { ...MOTION, tick: 50n }]]).said, [200])
   assert.deepEqual(synced('1.26.70', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }]]).said, [203])
-  assert.deepEqual(synced('1.26.51', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }]]).said, [])
+  assert.deepEqual(synced('1.26.51', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }], [50, 'set_entity_motion', { ...MOTION, tick: 50n }]]).said, [206], '200 ticks before that')
+  assert.deepEqual(synced('1.21.42', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }]]).said, [])
 })
 
 const EFFECT = { runtime_entity_id: 1n, event_id: 'add', effect_id: 1, amplifier: 0, particles: false, duration: 100, tick: 5n }

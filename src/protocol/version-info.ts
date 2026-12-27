@@ -27,8 +27,10 @@ export interface VersionInfo {
   choosesStone: boolean
   /** Before 1.20.50 the client says each craft in a crafting_event. */
   craftingEvent: boolean
-  /** From 1.26.60 the client says what it predicts the player with, in the ticks that are this one modulo 20. */
-  predictionSync?: bigint
+  /** The client says what it predicts the player with: 200 ticks after a change, or from 1.26.60 in the tenth of the ticks that are this one modulo 20. */
+  predictionSync?: 'after 200' | bigint
+  /** The server tells how long a firework boosts a glide (`movement_effect`). */
+  movementEffects: boolean
   /** The sounds of the player that the client says itself: falling until 1.20.0, and splashing from 1.17 to 1.20.15. */
   playerSounds: { falls: boolean, splashes: boolean, named: boolean }
   /** The input flags that player_auth_input supports in this version, in the order of their bits. */
@@ -109,7 +111,8 @@ export function versionInfo (version: string): VersionInfo {
     cursorDrag: types['packet_serverbound_cursor_item_drag'] !== undefined,
     choosesStone: types['packet_serverbound_stonecutter_set_recipe'] !== undefined,
     craftingEvent: types['packet_crafting_event'] !== undefined && protocol < 630,
-    ...(protocol >= 2225 && { predictionSync: protocol >= 2259 ? 3n : 0n }),
+    movementEffects: Boolean(types['packet_movement_effect']),
+    ...(types['packet_client_movement_prediction_sync'] && { predictionSync: protocol >= 2259 ? 3n : protocol >= 2225 ? 0n : 'after 200' }),
     playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
     aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,

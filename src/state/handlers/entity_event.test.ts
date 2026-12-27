@@ -12,4 +12,6 @@ test('an entity that is killed is there until its animation is over', () => {
   event(2n, 'death_animation')
   event(3n, 'death_animation')
   assert.equal(state.entities.get(2n)?.dying, true)
+  event(2n, 'firework_particles')
+  assert.equal(state.entities.get(2n)?.burst, true)
 })

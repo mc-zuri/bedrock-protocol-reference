@@ -29,6 +29,8 @@ const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Glob
 const PLACES: ReadonlySet<string> = new Set(['move_player', 'correct_player_move_prediction'])
 /** The flags that are not of what the player does. */
 const TOUCHES: ReadonlySet<string> = new Set(['vertical_collision', 'horizontal_collision', 'block_breaking_delay_enabled'])
+/** Who a firework rocket is on: the key that a minecart says with that it shows a block. */
+const ROCKET_OWNER = 'minecart_has_display'
 
 export interface BedrockPhysicsOptions {
   /** Whether Bedrock auto-jump is enabled (vanilla default: true). */
@@ -92,6 +94,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private jumped?: 'off' | 'told' | undefined
   /** Where the feet are when the tick begins. */
   private feet = 0
+  private hadRocket = false
   /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
   private readonly early: PacketIn[] = []
 
@@ -258,8 +261,16 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     Object.assign(this.body, { flying, mayFly, noClip, instabuild: instantBuild, flySpeed, verticalFlySpeed })
   }
 
-  private takeUse ({ player: { using, tick, rocket, riptide } }: ClientState): void {
+  private takeUse ({ player: { using, tick, rocket, riptide, uniqueId }, entities, globals }: ClientState): void {
     const { body } = this
+    // before the server tells of the boost, it lasts until the rocket on the player bursts, from 1.20.0 until a tick after it is gone
+    if (!globals.version.movementEffects) {
+      const until = globals.registry.version['<']('1.20.0')
+      const has = entities.values().some(({ type, metadata, burst }) => type === 'minecraft:fireworks_rocket' && metadata.get(ROCKET_OWNER) === uniqueId && !(until && burst))
+      body.fireworkRocketDuration = has || (this.hadRocket && !until) ? -1 : 0
+      this.hadRocket = has
+      rocket = false
+    }
     Object.assign(body, { usingItem: using !== undefined, itemUseStarted: using?.since === tick, fireworkUsed: rocket, riptideLaunch: body.isInWater ? riptide : 0 })
   }
 
