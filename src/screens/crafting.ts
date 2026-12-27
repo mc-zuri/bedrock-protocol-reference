@@ -25,7 +25,8 @@ export class CraftingScreen extends Screen {
     const { state } = this.client
     const recipes = typeof what === 'string' ? recipesFor(state, what) : [what]
     const recipe = recipes.find(r => allocate(state.inventory.own(), r, times))
-    if (!recipe) throw new Error(recipes.length ? `The ingredients for ${typeof what === 'string' ? what : what.name} are missing` : `The server has no recipe for ${String(what)}`)
+    const label = typeof what === 'string' ? what : what.name
+    if (!recipe) throw new Error(recipes.length ? `The ingredients for ${label} are missing` : `The server has no recipe for ${label}`)
     if (grid) await this.fillGrid(recipe, times)
     const each = !grid || state.globals.version.repeats.has('craft_recipe') ? times : 1
     for (let done = 0; done < times; done += each) await this.act(grid ? 'craftFromGrid' : 'craftFromBook', { recipe: recipe.id, times: each })

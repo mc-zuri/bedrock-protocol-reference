@@ -34,7 +34,7 @@ for (const version of versions) {
         assert.deepEqual(Object.fromEntries(changed.map(at => [at, is[at] ?? 'air'])), blocks)
         assert.deepEqual(blocksOf(await play(read(again), createState(globals)), column), is, 'sent again')
         assert.deepEqual(blocksOf(await play(read(cached), createState(globals)), column), is, 'from the cache')
-        for (const id of state.world.falling.keys()) assert.ok(entities.includes(String(id)), `no entity ${id} in ${entities}`)
+        for (const id of state.world.falling.keys()) assert.ok(entities.includes(String(id)), `no entity ${id} in ${entities.join(', ')}`)
       })
       test(`the updates are of their section: ${name}`, () => {
         for (const { name, params } of read(updates)) {

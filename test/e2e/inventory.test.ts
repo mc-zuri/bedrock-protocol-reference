@@ -69,7 +69,7 @@ class World {
   /** The first of the names that the version has: names have changed over time. */
   name (...names: string[]): string {
     const name = names.find(n => this.client.state.globals.items.has(n))
-    assert.ok(name, `none of ${names}`)
+    assert.ok(name, `none of ${names.join(', ')}`)
     return name
   }
 

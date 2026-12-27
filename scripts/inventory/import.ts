@@ -62,6 +62,7 @@ function dataOf (steps: Step[], state: CaseState): StateData {
     case 'closeScreen': return { ...screen, slots }
     case 'select': return { entityId, slots }
     case 'clickBlock': return { position, selected, slots, blocks: { [blockKey(first.args.position)]: state.blocks[blockKey(first.args.position)] ?? 0 } }
+    default: break
   }
   const has = (name: Step['action']) => steps.some(s => s.action === name)
   const named = new Set(steps.flatMap(s => 'recipe' in s.args ? [s.args.recipe, ...('like' in s.args && s.args.like !== undefined ? [s.args.like] : [])] : []))

@@ -20,7 +20,7 @@ const { RECORD } = process.env
 const [shard = 1, shards = 1] = (process.env['SHARD'] ?? '1/1').split('/').map(Number)
 const servers = installed(VERSIONS, 21000).filter((_, i) => i % shards === shard - 1)
 
-servers.forEach(({ build, version, port }) => suite(build, { timeout: 180_000 }, () => {
+for (const { build, version, port } of servers) suite(build, { timeout: 180_000 }, () => {
   test('blocks', async t => {
     const nethernet = version.localeCompare('1.26.60', 'en', { numeric: true }) >= 0
     const server = await startServer(build, port, nethernet ? 'nethernet' : 'raknet')
@@ -99,7 +99,7 @@ servers.forEach(({ build, version, port }) => suite(build, { timeout: 180_000 },
         command(`gamemode survival ${PLAYER}`)
         await client.until(() => client.state.player.gameMode === 'survival', 'survival')
       })
-      const places = [0, 1].flatMap(layer => Array.from({ length: 32 * 32 * 48 }, (_, i) => ({ x: (i & 31) - 16, y: y - 14 + (i >> 10), z: ((i >> 5) & 31) - 16, layer })))
+      const places = ([0, 1] as const).flatMap(layer => Array.from({ length: 32 * 32 * 48 }, (_, i) => ({ x: (i & 31) - 16, y: y - 14 + (i >> 10), z: ((i >> 5) & 31) - 16, layer })))
       const blocks = () => places.map(at => world.blockAt(at, at.layer))
       const comeBack = async (from: number) => {
         const known = blocks()
@@ -128,4 +128,4 @@ servers.forEach(({ build, version, port }) => suite(build, { timeout: 180_000 },
       client.disconnect()
     } finally { await server.stop() }
   })
-}))
+})

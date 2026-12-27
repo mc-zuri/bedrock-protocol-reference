@@ -22,10 +22,12 @@ const check = process.argv.includes('--check')
 /** Every field of a type by its path, with its type; a named type is one of its own. */
 interface Fields { fields: Map<string, string>, names: Map<string, Record<string, string>>, uses: Set<string> }
 
+const textOf = (value: Json | undefined): string => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : JSON.stringify(value)
+
 function fieldsOf (type: Json, types: Record<string, Json>): Fields {
   const found: Fields = { fields: new Map(), names: new Map(), uses: new Set() }
   const at = (path: string, name: string) => path ? `${path}.${name}` : name
-  const short = (t: Json): string => typeof t === 'string' ? t : Array.isArray(t) ? String(t[0]) : '?'
+  const short = (t: Json): string => typeof t === 'string' ? t : Array.isArray(t) ? textOf(t[0]) : '?'
   const read = (t: Json | undefined, path: string): void => {
     if (typeof t === 'string') {
       if (types[t] !== undefined && types[t] !== 'native' && /^[A-Z]/.test(t)) found.uses.add(t)
@@ -39,23 +41,23 @@ function fieldsOf (type: Json, types: Record<string, Json>): Fields {
     } else if (kind === 'switch' && isObject(options)) {
       const cases = isObject(options['fields']) ? Object.entries(options['fields']) : []
       const all = options['default'] === undefined ? cases : [...cases, ['other', options['default']] as const]
-      for (const [name, value] of all) read(value, `${path}${path ? ' ' : ''}(${String(options['compareTo']).replace(/^(\.\.\/)+/, '')} ${name})`)
+      for (const [name, value] of all) read(value, `${path}${path ? ' ' : ''}(${textOf(options['compareTo']).replace(/^(\.\.\/)+/, '')} ${name})`)
     } else if (kind === 'array' && isObject(options)) {
-      found.fields.set(`${path}[]`, `list, its length is ${options['countType'] !== undefined ? short(options['countType']) : String(options['count'])}`)
+      found.fields.set(`${path}[]`, `list, its length is ${options['countType'] !== undefined ? short(options['countType']) : textOf(options['count'])}`)
       read(options['type'], `${path}[]`)
     } else if (kind === 'option') {
       found.fields.set(`${path}?`, 'optional')
       read(options, `${path}?`)
     } else if (kind === 'mapper' && isObject(options)) {
       found.fields.set(path, `${short(options['type'] ?? '?')}, a name`)
-      if (isObject(options['mappings'])) found.names.set(path, Object.fromEntries(Object.entries(options['mappings']).map(([number, name]) => [String(name), number])))
+      if (isObject(options['mappings'])) found.names.set(path, Object.fromEntries(Object.entries(options['mappings']).map(([number, name]) => [textOf(name), number])))
     } else if (kind === 'bitflags' && isObject(options)) {
       found.fields.set(path, `${short(options['type'] ?? '?')}, flags`)
-      if (Array.isArray(options['flags'])) found.names.set(path, Object.fromEntries(options['flags'].map((name, bit) => [String(name), String(bit)])))
+      if (Array.isArray(options['flags'])) found.names.set(path, Object.fromEntries(options['flags'].map((name, bit) => [textOf(name), String(bit)])))
     } else if (kind === 'encapsulated' && isObject(options)) {
       found.fields.set(path, `its length in bytes (${short(options['lengthType'] ?? '?')}), then`)
       read(options['type'], `${path} `)
-    } else found.fields.set(path, isObject(options) && options['countType'] !== undefined ? `${String(kind)}, its length is ${short(options['countType'])}` : String(kind))
+    } else found.fields.set(path, isObject(options) && options['countType'] !== undefined ? `${textOf(kind)}, its length is ${short(options['countType'])}` : textOf(kind))
   }
   read(type, '')
   return found

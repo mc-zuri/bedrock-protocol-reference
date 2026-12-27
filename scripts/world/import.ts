@@ -35,7 +35,7 @@ function formsOf (value: unknown, path: string): string[] {
   if (Array.isArray(value)) return [`${path} ${value.length ? 'some' : 'none'}`, ...value.flatMap(v => formsOf(v, `${path}[]`))]
   if (typeof value === 'object') return Object.entries(value).flatMap(([key, v]) => /nbt|input_data/.test(key) ? [] : formsOf(v, `${path}.${key}`))
   if (typeof value === 'number' || typeof value === 'bigint') return [`${path} ${value < 0 ? '-' : value > 0 ? '+' : '0'}`]
-  return FREE.test(path.slice(path.lastIndexOf('.'))) && typeof value === 'string' ? [path] : [`${path} ${String(value)}`]
+  return FREE.test(path.slice(path.lastIndexOf('.'))) && typeof value === 'string' ? [path] : [`${path} ${String(value as string | boolean | undefined)}`]
 }
 
 const packetOf = (hex: string, { name, params }: AnyPacket): CasePacket => ({ name, params: readable(params), hex })
