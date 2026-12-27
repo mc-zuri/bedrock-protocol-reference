@@ -6,6 +6,7 @@ import { SCREEN_AREA } from '../protocol/containers.ts'
 import { BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { screenOf, type ScreenKind, type ScreenOf } from '../screens/index.ts'
+import { virtualClosed } from '../protocol/codecs/virtual_container_close.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
 import type { Window } from '../state/screen.ts'
 import { blockKey } from '../state/world.ts'
@@ -57,6 +58,14 @@ export class Screens {
     }
     client.send('container_close', containerClose(window))
     await client.until(() => this.window !== window, `${window.type} to close`)
+  }
+
+  /** Closes the container of a script; also when the server asks for it. It is gone when the server says so. */
+  closeVirtual (): void {
+    const { client: { state: { screen: { virtual } } } } = this
+    if (!virtual) throw new Error('No virtual container is open')
+    this.client.send('virtual_container_close', virtualClosed(virtual.session, virtual.asked))
+    virtual.asked = false
   }
 
   private get window (): Window | undefined { return this.client.state.screen.window }

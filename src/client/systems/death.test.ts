@@ -46,3 +46,19 @@ test('who has died in another dimension: before 1.19.50 it does not wait for the
     assert.ok(said().includes('respawn -1'))
   }
 })
+
+test('who leaves the credits after the End is brought home as after a death, and sends inputs all the time', async () => {
+  const { connection, clock, client } = joined('1.26.70')
+  connection.emit('spawn')
+  await clock.tick()
+  const said = () => connection.sent.splice(0).flatMap(({ name, params }) => name === 'player_action' ? [String(params.action)] : name === 'show_credits' ? [`credits ${params.status}`] : [])
+  const credits = (status: number) => { connection.receive('show_credits', { runtime_entity_id: 1n, status }) }
+  credits(1)
+  assert.throws(() => { client.leaveCredits() }, /No credits/)
+  credits(0)
+  client.leaveCredits()
+  assert.throws(() => { client.leaveCredits() }, /No credits/)
+  connection.receive('respawn', { position: { x: 1, y: 2, z: 3 }, state: 1, runtime_entity_id: 0n })
+  await clock.tick(2)
+  assert.deepEqual([said(), client.state.player.credits], [['credits 1', 'respawn'], undefined])
+})

@@ -31,9 +31,11 @@ import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { registerPlayer } from '../protocol/codecs/boss_event.ts'
+import { creditsSeen } from '../protocol/codecs/show_credits.ts'
 import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
+import { screenClosed } from '../protocol/codecs/data_driven_ui.ts'
 import { modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
 import { movePlayer } from '../protocol/codecs/move_player.ts'
 import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts'
@@ -232,6 +234,7 @@ export class Client {
     // 3. Step optional physics engine & send player input
     if (this.spawned) {
       travel(this, this.loading)
+      death(this)
       this.interaction.hold()
     }
     this.pointer.finish()
@@ -251,6 +254,14 @@ export class Client {
     if (this.state.player.dead !== 'dead') throw new Error('The player is not dead')
     this.state.player.dead = 'asked'
     this.send('respawn', askRespawn(this.state))
+  }
+
+  /** Leaves the credits that come after the End. */
+  leaveCredits (): void {
+    const { state, state: { player } } = this
+    if (player.credits !== 'shown') throw new Error('No credits are shown')
+    player.credits = 'seen'
+    this.send('show_credits', creditsSeen(state))
   }
 
   /** Waits for the next tick: what came before it is in the state then. */
@@ -278,8 +289,10 @@ export class Client {
     for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', registerPlayer(this.state.player, boss))
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
+    if (this.state.screen.virtual?.asked) this.screens.closeVirtual()
     for (const id of wantedMaps(this.state)) this.send('map_info_request', askForMap(id))
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
+    for (const gone of this.state.forms.gone.splice(0)) this.send('serverbound_data_driven_screen_closed', screenClosed(gone, true))
     this.interaction.release(this.state.player.tick)
   }
 

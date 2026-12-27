@@ -11,6 +11,7 @@ import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity, dropItem, releaseItem, type Told } from '../protocol/codecs/inventory_transaction.ts'
 import type { Item } from '../protocol/items.ts'
 import { holdOffhand, selectSlot } from '../protocol/codecs/mob_equipment.ts'
+import { pickBlock, pickEntity } from '../protocol/codecs/pick_request.ts'
 import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
@@ -179,6 +180,13 @@ export class Interaction {
     client.send('interact', lookAtEntity(entityId))
     this.over = { entityId, at: target?.position ?? client.state.player.position }
     client.send('inventory_transaction', clickEntity(client.state, entityId))
+  }
+
+  /** Asks for the item of what is under the crosshair, as the middle mouse button does. With `data` for its contents too. */
+  pick ({ data = false }: { data?: boolean } = {}): void {
+    const { client, client: { state } } = this, uniqueId = this.over && state.entities.get(this.over.entityId)?.uniqueId, { block } = lookedAt(state)
+    if (uniqueId !== undefined) client.send('entity_pick_request', pickEntity(uniqueId, data))
+    else if (block) client.send('block_pick_request', pickBlock(block.position, data))
   }
 
   /** Hits an entity with what is in the hand. */

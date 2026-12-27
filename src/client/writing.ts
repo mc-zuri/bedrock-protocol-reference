@@ -47,7 +47,7 @@ export class Writing {
 
   /** Signs the book in the hand: nobody can write in it after that. */
   signBook (title: string, author = 'Author Unknown'): void {
-    const { client, client: { state } } = this, before = this.book(), by = { title, author, xuid: state.xuids.get(state.player.uniqueId) ?? '' }
+    const { client, client: { state } } = this, before = this.book(), by = { title, author, xuid: state.listed.get(state.player.uniqueId)?.xuid ?? '' }
     client.interaction.tell([{ place: own(this.slot), before, after: signed(before, by) }], told => { client.send('inventory_transaction', changeBook(state.globals, told)) })
     client.send('book_edit', signBook(this.slot, by))
   }

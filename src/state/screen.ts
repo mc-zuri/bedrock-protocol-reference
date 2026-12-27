@@ -26,6 +26,8 @@ export interface ScreenState {
   typed?: string | undefined
   /** The sign that the player writes on. */
   sign?: { readonly position: Vec3, readonly front: boolean } | undefined
+  /** A container that only a script of the server has; `asked` when the server wants it closed. */
+  virtual?: { readonly session: bigint, readonly title: string, asked?: boolean } | undefined
   /** What the enchanting table offers. */
   enchantOptions: EnchantOption[]
   /** What the open villager offers: the recipes of update_trade's NBT. */
