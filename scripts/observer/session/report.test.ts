@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { CaseResult, SessionResult } from './replay.ts'
 import { byMovement, byPacket, judge } from './report.ts'
 
-const one = (name: string, result: Partial<CaseResult> = {}): CaseResult => ({ name, inputs: 5, differ: 0, packets: [], problems: [], noWorld: false, ...result })
+const one = (name: string, result: Partial<CaseResult> = {}): CaseResult => ({ name, inputs: 5, differ: 0, near: 0, packets: [], problems: [], noWorld: false, ...result })
 const session = (time: number, ...cases: CaseResult[]): SessionResult => ({ file: `${time}`, build: '1.26.60.5', scenario: 'a', time, cases, unread: {}, missingBlobs: 0 })
 const input = { at: 2, tick: '7', differs: ['position', '-up'], detail: 'position: vanilla 1, ours 2' }
 const statuses = (results: SessionResult[], known = {}, onlyMovement = false) => Object.fromEntries(judge(results, known, onlyMovement).map(({ name, status }) => [name, status]))

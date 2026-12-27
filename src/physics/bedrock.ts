@@ -76,6 +76,11 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   /** How far into the tick before the last frame was drawn, 0 to 1, for each of the next ticks, or that none was: at its end when it is empty. */
   frames: Array<number | undefined> = []
 
+  /** When a packet has come (by its content), or else this tick, in nanoseconds. Where it says nothing the ticks are 50 ms apart. */
+  time: (packet?: unknown) => number | undefined = () => undefined
+  /** Where a vehicle really is that the player begins to steer, for who knows it better than the packets and their times say. */
+  startsAt: (shown: Vec3) => Vec3 | undefined = () => undefined
+
   private entities: Entities | undefined
   /** What the body rides, as the state had it. */
   private riding: Riding | undefined
@@ -117,7 +122,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const entities = this.entities = new Entities(state, {
       history: version['<']('1.26.60'),
       steers: steersVehicles(state.globals),
-      follow: options => new prismarinePhysics.PredictedMovement(options),
+      startsAhead: version['<']('1.21.130'),
+      time: packet => this.time(packet),
+      follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20') }),
       quantise: quantiseAngle
     })
     this.world = {
@@ -259,6 +266,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const { vehicle } = this.body, entities = this.entities!, physics = this.physics!
     if (vehicle) {
       if (vehicle.predicted) entities.release(vehicle)
+      else if (this.low) entities.followBack(vehicle)
       else entities.follow(vehicle, vehicle.controlling)
       physics.dismount(this.body, this.world!, byRider)
       if (this.low) this.body.pos.y -= 0.001
@@ -267,6 +275,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     }
     const next = player.riding && entities.vehicleOf(player.riding)
     if (next) {
+      const at = next.predicted ? this.startsAt(next.pos) : undefined
+      if (at) next.pos.set(at.x, at.y, at.z)
       this.body.vehicle = next
       if (this.sitsStill) this.body.vel.set(0, 0, 0)
     }
