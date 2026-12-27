@@ -30,6 +30,10 @@ export interface EngineVehicle {
   predicted: boolean
   controlling: boolean
   seat: { x: number, y: number, z: number }
+  /** The rotation that the client last drew it at. */
+  renderYaw?: number
+  /** The rider only asks to get off: the server takes it off. */
+  serverAuthOnlyDismount?: boolean
   angularVelocity: number
   buoyancyData: string | undefined
   onGround?: boolean

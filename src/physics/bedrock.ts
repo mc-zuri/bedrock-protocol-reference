@@ -70,6 +70,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   drawsFrames: boolean
   /** What to draw for the big waves under a boat in the next tick, 0 to 1: chance when it is empty. */
   waves: number[] = []
+  /** How far into the tick before the last frame was drawn, 0 to 1, for each of the next ticks, or that none was: at its end when it is empty. */
+  frames: Array<number | undefined> = []
 
   private entities: Entities | undefined
   /** What the body rides, as the state had it. */
@@ -115,7 +117,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     })
     this.world = {
       ...createWorldAdapter(state.world, () => this.feet),
-      solidEntityBoxes: box => entities.boatsIn(box),
+      solidEntityBoxes: box => entities.solidIn(box),
       dolphinsNear: box => entities.dolphinIn(box)
     }
     this.physics = prismarinePhysics.Physics(state.globals.registry, this.world)
@@ -182,15 +184,18 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
-    const jumpsOff = this.body.vehicle !== undefined && this.leaves, getsOff = jumpsOff || (this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true))
+    const ridden = this.body.vehicle, presses = ridden !== undefined && (input.pressedEdges.sneak === true || input.dismount === true)
+    const asks = presses && ridden.serverAuthOnlyDismount === true, jumpsOff = ridden !== undefined && !asks && this.leaves, getsOff = jumpsOff || (presses && !asks)
     this.leaves = input.pressedEdges.jump === true && leavesByJump(state)
-    const ridden = this.body.vehicle, letGo = !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0
+    const letGo = !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0
+    if (asks) player.left = { entityId: ridden.entityId, position: { ...player.position } }
     // the player gets off where the vehicle was before it goes on
     if (getsOff) {
       player.riding = undefined
       this.ride(player, true)
     }
-    entities.step(ridden, letGo)
+    const framed = this.frames.length > 0
+    entities.step(ridden, letGo, framed ? this.frames.shift() : 1, framed)
     if (!getsOff) this.ride(player, false)
     // for who jumps off the aim assist is cleared only when the server answers within a tick
     if (jumpsOff) player.rideChanged = false
@@ -237,7 +242,11 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (vehicle) {
       if (vehicle.predicted) entities.release(vehicle)
       else entities.follow(vehicle, vehicle.controlling)
-      physics.dismount(this.body, this.world!, byRider)
+      if (vehicle.serverAuthOnlyDismount) {
+        // the server takes the rider off, who stays where it sat
+        this.body.vehicle = undefined
+        this.body.vel.set(0, 0, 0)
+      } else physics.dismount(this.body, this.world!, byRider)
       const { x, y, z } = this.body.pos
       if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(this.low ? y - 0.001 : y) + f(physics.eyeHeight)), z: f(z) } }
     }

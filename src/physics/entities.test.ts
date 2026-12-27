@@ -150,6 +150,61 @@ test('a rider turns with the entity as it is shown, not as the server last said'
   near(player.position.x, 3)
 })
 
+test('a rider turns only as far as the last frame showed the entity, and not without a frame', async () => {
+  const { physics, player, add, move, link, ticks } = await onFloor()
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 1, z: 1 }
+  link(1)
+  await ticks(4)
+  const seats: number[] = []
+  const turns = async (yaw: number, frames: Array<number | undefined>) => {
+    move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw, head_yaw: yaw } })
+    physics.frames = frames
+    await ticks(frames.length)
+    seats.push(Math.round((4 - player.position.x) * 100) / 100)
+  }
+  await turns(90, [1, 0.5])
+  await turns(90, [undefined, undefined])
+  await turns(90, [1, 1, 1, 1, 1])
+  // the short way from 170 to -170, which are 168.75 and -168.75 on the wire
+  await turns(170, [1, 1, 1, 1, 1])
+  await turns(-170, [1, 1, 1, 1, 1])
+  assert.deepEqual(seats, [0.26, 0.26, 1, 0.2, -0.2])
+})
+
+test('who rides a happy ghast only asks to get off, and then stands on it', async () => {
+  const { connection, player, add, link, ticks, client } = await onFloor()
+  add('happy_ghast', { x: 8, y: 1, z: 8 }, {}, { metadata: [
+    { key: 'flags_extended', type: 'long', value: { does_server_auth_only_dismount: true, collidable: true } },
+    { key: 'boundingbox_width', type: 'float', value: 4 }, { key: 'boundingbox_height', type: 'float', value: 4 }
+  ] })
+  player.seat = { x: 0, y: 7, z: 1.7 }
+  link(2)
+  await ticks(2)
+  const seat = { ...player.position }
+  client.state.input.dismount = true
+  await ticks(3)
+  assert.deepEqual([player.position, player.riding?.entityId], [seat, 9n])
+  assert.deepEqual(connection.sent.flatMap(({ name, params }) => name === 'interact' && params.action_id === 'leave_vehicle' ? [params.position] : []), [seat])
+  link(0)
+  await ticks(20)
+  assert.equal(player.riding, undefined)
+  near(player.position.y, 5 + EYES)
+})
+
+test('a boat that its rider leaves goes where the server moves it', async () => {
+  const { physics, client, add, move, link, ticks } = await onFloor()
+  add('boat', { x: 4, y: 1.375, z: 4 })
+  move({ x: 7, y: 1.375, z: 4 })
+  link(1)
+  await ticks(3)
+  client.state.input.dismount = true
+  await ticks(1)
+  move({ x: 9, y: 1.375, z: 4 })
+  await ticks(4)
+  near(physics.shownAt(9n)!.x, 9)
+})
+
 test('where the server moves the horse it rears by itself when its rider lets go a jump, until its next flags', async () => {
   const { player, client, connection, add, link, ticks } = await onFloor('1.18.30')
   add('horse', { x: 4, y: 1, z: 4 }, { can_power_jump: true, tamed: true, saddled: true })
