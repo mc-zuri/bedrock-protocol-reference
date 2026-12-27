@@ -41,6 +41,10 @@ export function moveActions (state: PlayerActionContext, flags: readonly string[
     ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action, position: ZERO, face: BlockFace.Down }))
 }
 
+/** The player lives again. */
+export const respawned = (state: PlayerActionContext): PacketsOut['player_action'] =>
+  ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'respawn', position: ZERO, result_position: ZERO, face: -1 })
+
 /** The client is ready in another dimension. */
 export const dimensionChangeAck = (state: PlayerActionContext): PacketsOut['player_action'] =>
   ({ runtime_entity_id: runtimeId(state.player.entityId, state.globals), action: 'dimension_change_ack', position: ZERO, result_position: ZERO, face: BlockFace.Down })

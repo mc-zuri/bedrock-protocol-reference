@@ -35,8 +35,9 @@ const CLIENT_BREAKS: Record<DigStage, Name[]> = {
   start: ['start_break', 'crack_break'], next: ['abort_break', 'start_break', 'crack_break'], 'go on': ['crack_break'], end: ['stop_break', 'crack_break'], 'at once': ['start_break', 'stop_break', 'crack_break'], 'let go': ['abort_break']
 }
 
-export function blockActions ({ player: { digging }, globals: { serverBreaks } }: DiggingContext): BlockAction[] {
-  if (!digging) return []
+export function blockActions ({ player: { digging, gameMode }, globals: { serverBreaks } }: DiggingContext): BlockAction[] {
+  // in creative nothing is let go: what breaks at once is gone
+  if (!digging || (!serverBreaks && gameMode === 'creative' && digging.stage === 'let go')) return []
   const { position, face, last = position, stage, progress = 0 } = digging
   return (serverBreaks ? SERVER_BREAKS : CLIENT_BREAKS)[stage].map(action => action === 'abort_break'
     // it has the progress in percent in place of the face
@@ -57,8 +58,7 @@ export const destroysBlock = ({ player: { entityId, digging, gameMode }, globals
 /** The same as packets of their own; crack_break has another name there, and what breaks at once has no cracks. */
 export function digActions (state: DiggingContext): Array<PacketsOut['player_action']> {
   const { player: { entityId, gameMode, digging }, globals } = state
-  const creative = gameMode === 'creative'
-  const actions = blockActions(state).filter(({ action }) => digging?.stage === 'at once' ? action !== 'crack_break' && !(creative && action === 'start_break') : !(creative && action === 'abort_break'))
+  const actions = blockActions(state).filter(({ action }) => digging?.stage !== 'at once' || (action !== 'crack_break' && !(gameMode === 'creative' && action === 'start_break')))
   return actions.map(({ action, position, face }) => (
     { runtime_entity_id: runtimeId(entityId, globals), action: action === 'crack_break' ? 'continue_break' : action, position: action === 'stop_break' ? { x: 0, y: 0, z: 0 } : position, face: action === 'stop_break' ? 0 : face }))
 }

@@ -33,6 +33,8 @@ export interface Globals extends Context {
   serverBreaks: boolean
   /** The world's: a player with the mode 'fallback' has this one. */
   gameMode: GameMode
+  /** The game rules, by their names in lower case. */
+  rules: Map<string, unknown>
   recipes: Recipe[]
   creative: CreativeEntry[]
   /** Item tags sent by the server in item_component or item_registry (without minecraft: namespace). */
@@ -87,7 +89,7 @@ export function createGlobals (version: string): Globals {
   const info = versionInfo(version), registry = prismarineRegistry(`bedrock_${version}`)
   // its loader leaves them out
   registry.blockSelectionShapes ??= minecraftData.bedrock[registry.version.minecraftVersion]?.blockSelectionShapes
-  return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', recipes: [], creative: [], itemTags: new Map() }
+  return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', rules: new Map(), recipes: [], creative: [], itemTags: new Map() }
 }
 
 export function createState (globals: Globals): ClientState {

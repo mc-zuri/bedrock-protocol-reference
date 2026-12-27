@@ -4,6 +4,7 @@ import type { PacketIn } from '../../protocol/wire.ts'
 import { addEntity } from './add_entity.ts'
 import { addPlayer } from './add_player.ts'
 import { blockEntityData } from './block_entity_data.ts'
+import { bossEvent } from './boss_event.ts'
 import { blockEvent } from './block_event.ts'
 import { changeDimension } from './change_dimension.ts'
 import { clientCacheMissResponse } from './client_cache_miss_response.ts'
@@ -20,6 +21,7 @@ import { entityEvent } from './entity_event.ts'
 import { inventoryContent } from './inventory_content.ts'
 import { inventorySlot } from './inventory_slot.ts'
 import { inventoryTransaction } from './inventory_transaction.ts'
+import { gameRulesChanged } from './game_rules_changed.ts'
 import { itemComponent } from './item_component.ts'
 import { itemRegistry } from './item_registry.ts'
 import { itemStackResponse } from './item_stack_response.ts'
@@ -66,6 +68,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   add_player: addPlayer,
   block_entity_data: blockEntityData,
   block_event: blockEvent,
+  boss_event: bossEvent,
   change_dimension: changeDimension,
   client_cache_miss_response: clientCacheMissResponse,
   clientbound_close_form: clientboundCloseForm,
@@ -79,6 +82,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   inventory_content: inventoryContent,
   inventory_slot: inventorySlot,
   inventory_transaction: inventoryTransaction,
+  game_rules_changed: gameRulesChanged,
   item_component: itemComponent,
   item_registry: itemRegistry,
   item_stack_response: itemStackResponse,

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { joined } from '../../../test/support/fake.ts'
+
+function killed (version: string, rules: Array<{ name: string, value: boolean }> = []) {
+  const { connection, clock, client } = joined(version)
+  connection.emit('spawn')
+  client.step()
+  client.state.player.entityId = 1n
+  connection.receive('game_rules_changed', { rules })
+  connection.sent.length = 0
+  connection.receive('entity_event', { runtime_entity_id: 1n, event_id: 'death_animation', data: 0 })
+  const said = () => connection.sent.splice(0).map(({ name, params }) => name === 'player_action' ? `${String(params.action)} ${params.face}` : name)
+  const place = () => { connection.receive('respawn', { position: { x: 1, y: 2, z: 3 }, state: 1, runtime_entity_id: 0n }) }
+  return { connection, clock, client, said, place }
+}
+
+test('who is dead sends no input until the server has a place for it', async () => {
+  const { clock, client, said, place } = killed('1.21.93'), { tick } = client.state.player
+  await clock.tick(3)
+  assert.deepEqual([said(), client.state.player.tick - tick > 2n], [[], true])
+  client.respawn()
+  assert.throws(() => { client.respawn() }, /not dead/)
+  place()
+  await clock.tick()
+  assert.deepEqual([said().filter(name => name !== 'interact' && name !== 'mob_equipment'), client.state.player.dead], [['respawn', 'respawn -1', 'player_auth_input', 'client_camera_aim_assist'], undefined])
+})
+
+test('with the game rule for it, the client asks by itself, once', async () => {
+  const { clock, said, place } = killed('1.18.30', [{ name: 'doImmediateRespawn', value: true }])
+  await clock.tick(3)
+  assert.deepEqual(said(), ['respawn'])
+  place()
+  await clock.tick()
+  assert.deepEqual(said()[0], 'respawn -1')
+})
+
+test('who has died in another dimension: before 1.19.50 it does not wait for the blocks', async () => {
+  for (const [version, stands] of [['1.18.30', false], ['1.20.80', true]] as const) {
+    const { connection, clock, client, said, place } = killed(version)
+    client.respawn()
+    connection.receive('change_dimension', { dimension: 0, position: { x: 4, y: 12, z: 4 }, respawn: false })
+    place()
+    assert.equal(client.state.player.travel !== undefined, stands, version)
+    await clock.tick()
+    assert.ok(said().includes('respawn -1'))
+  }
+})

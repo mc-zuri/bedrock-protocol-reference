@@ -138,6 +138,9 @@ test('takeResult: the loom, the map, the grindstone, the smithing table, and a s
   assert.equal(grab(playing('grindstone', [[GRINDSTONE.input, { name: 'iron_sword', count: 1 }]])), 1)
   const smith = [recipe(1, 'smithing_table', ['stick', 'iron_sword', 'diamond'], [{ name: 'planks', count: 1 }], { kind: 'smithing_transform' })]
   assert.equal(grab(playing('smithing_table', [[SMITHING.template, sticks(1)], [SMITHING.input, { name: 'iron_sword', count: 1 }], [SMITHING.material, { name: 'diamond', count: 1 }]], { recipes: smith })), 1)
+  // nothing comes of diamonds
+  const stone = { name: 'diamond', count: 1 }
+  assert.deepEqual([grab(playing('cartography', [[CARTOGRAPHY.input, stone]])), grab(playing('smithing_table', [[SMITHING.input, stone], [SMITHING.material, stone]]))], [0, 0])
   assert.throws(() => playing('beacon', []).client.pointer.takeResult(), /The screen beacon has no result to take/)
 })
 

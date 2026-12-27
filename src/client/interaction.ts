@@ -103,7 +103,8 @@ export class Interaction {
     if (!changes.length) return
     if (changes.some(({ after }) => after)) requests.last = id
     inventory.apply(changes.map(({ place, after }) => [slotKey(place), after]))
-    this.told = player.tick
+    // what is in the hand then is said with the next input
+    this.told = player.tick - 1n
   }
 
   clickEntity (entityId: bigint): void {

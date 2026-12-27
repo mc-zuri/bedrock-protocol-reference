@@ -22,10 +22,13 @@ import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
 import { sendInput } from './systems/input.ts'
 import { createMining } from './systems/mine.ts'
+import { death } from './systems/death.ts'
 import { LOADING, travel, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
+import { registerPlayer } from '../protocol/codecs/boss_event.ts'
+import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
 import { modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
@@ -190,6 +193,25 @@ export class Client {
   step (): void {
     // 1. Drain inbound server packets in FIFO order
     this.takePackets()
+    if (this.state.player.dead) this.rest()
+    else this.act()
+    // 4. Run remaining outbound systems
+    for (const system of this.systems) {
+      try { system() } catch (error) { this.problems.push(error as Error) }
+    }
+    // 5. Flush problems and wake waiters
+    this.problems.push(...this.state.problems.splice(0))
+    this.waiters.notify()
+  }
+
+  /** The tick of who is dead: no input. */
+  private rest (): void {
+    travel(this, this.loading)
+    death(this)
+    this.state.player.tick++
+  }
+
+  private act (): void {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) this.interaction.hold()
@@ -212,13 +234,13 @@ export class Client {
       sendInput(this, latched, simulated)
       this.interaction.point()
     }
-    // 4. Run remaining outbound systems
-    for (const system of this.systems) {
-      try { system() } catch (error) { this.problems.push(error as Error) }
-    }
-    // 5. Flush problems and wake waiters
-    this.problems.push(...this.state.problems.splice(0))
-    this.waiters.notify()
+  }
+
+  /** Asks for the respawn, as the button of the death screen does. */
+  respawn (): void {
+    if (this.state.player.dead !== 'dead') throw new Error('The player is not dead')
+    this.state.player.dead = 'asked'
+    this.send('respawn', askRespawn(this.state))
   }
 
   /** Waits for the next tick: what came before it is in the state then. */
@@ -243,6 +265,7 @@ export class Client {
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
     if (this.spawned) this.interaction.heard(heard)
+    for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', registerPlayer(this.state.player, boss))
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))

@@ -85,6 +85,13 @@ export function runtimeIdAt ({ columns, air, registry }: WorldState, { x, y, z }
   return known ?? (air.get(key)?.has(y >> 4) ? registry.blocksByName['air']?.defaultState : undefined)
 }
 
+/** The server changes a block. In a section that it has yet to send it changes nothing: what comes has the change. */
+export function changeBlock (world: WorldState, position: Vec3, runtimeId: number, layer?: BlockLayer): void {
+  const [x, y, z] = [position.x >> 4, position.y >> 4, position.z >> 4]
+  const sent = !world.air.has(columnKey(x, z)) || runtimeIdAt(world, position) !== undefined || world.waiting.some(at => at.kind === 'section' && at.x === x && at.y === y && at.z === z)
+  if (sent) setBlock(world, position, runtimeId, layer)
+}
+
 /** The block with a runtime id: the number of its state, or a hash when the server says so. */
 export function blockState ({ registry }: WorldState, runtimeId: number): BlockState {
   const state = registry.blockStatesByStateId[runtimeId]
