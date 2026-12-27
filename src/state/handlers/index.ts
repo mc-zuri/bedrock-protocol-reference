@@ -16,17 +16,25 @@ import type { Handler } from './handler.ts'
 import { inventoryContent } from './inventory_content.ts'
 import { inventorySlot } from './inventory_slot.ts'
 import { inventoryTransaction } from './inventory_transaction.ts'
+import { itemComponent } from './item_component.ts'
 import { itemRegistry } from './item_registry.ts'
 import { itemStackResponse } from './item_stack_response.ts'
 import { levelChunk } from './level_chunk.ts'
 import { levelEvent } from './level_event.ts'
+import { mobEffect } from './mob_effect.ts'
+import { mobEquipment } from './mob_equipment.ts'
 import { movePlayer } from './move_player.ts'
 import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
+import { playerHotbar } from './player_hotbar.ts'
 import { removeEntity } from './remove_entity.ts'
+import { respawn } from './respawn.ts'
+import { setEntityMotion } from './set_entity_motion.ts'
+import { setMovementAuthority } from './set_movement_authority.ts'
 import { setPlayerGameType } from './set_player_game_type.ts'
 import { startGame } from './start_game.ts'
 import { subchunk } from './subchunk.ts'
+import { updateAttributes } from './update_attributes.ts'
 import { updateBlock } from './update_block.ts'
 import { updateBlockSynced } from './update_block_synced.ts'
 import { updateEquipment } from './update_equipment.ts'
@@ -50,17 +58,25 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   inventory_content: inventoryContent,
   inventory_slot: inventorySlot,
   inventory_transaction: inventoryTransaction,
+  item_component: itemComponent,
   item_registry: itemRegistry,
   item_stack_response: itemStackResponse,
   level_chunk: levelChunk,
   level_event: levelEvent,
+  mob_effect: mobEffect,
+  mob_equipment: mobEquipment,
   move_player: movePlayer,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
   player_enchant_options: playerEnchantOptions,
+  player_hotbar: playerHotbar,
   remove_entity: removeEntity,
+  respawn,
+  set_entity_motion: setEntityMotion,
+  set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,
   start_game: startGame,
   subchunk,
+  update_attributes: updateAttributes,
   update_block: updateBlock,
   update_block_synced: updateBlockSynced,
   update_equipment: updateEquipment,

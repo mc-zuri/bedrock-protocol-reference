@@ -13,6 +13,7 @@ import { ItemCodec, type Context, type Item } from '../protocol/items.ts'
 import type { GameMode, Vec3 } from '../protocol/packets.ts'
 import type { Response } from '../protocol/requests.ts'
 import { versionInfo } from '../protocol/version-info.ts'
+import { createInput, type InputState } from './input.ts'
 import { InventoryState } from './inventory.ts'
 import { createPlayer, type PlayerState } from './player.ts'
 import type { Recipe } from './recipes.ts'
@@ -29,6 +30,8 @@ export interface Globals extends Context {
   gameMode: GameMode
   recipes: Recipe[]
   creative: CreativeEntry[]
+  /** Item tags sent by the server in item_component (without minecraft: namespace). */
+  itemTags: Map<string, Set<string>>
 }
 
 export interface CreativeEntry { id: number, item: Item }
@@ -44,6 +47,7 @@ export interface RequestsState {
 export interface ClientState {
   globals: Globals
   player: PlayerState
+  input: InputState
   inventory: InventoryState
   screen: ScreenState
   /** By runtime id. */
@@ -56,7 +60,7 @@ export interface ClientState {
 
 export function createGlobals (version: string): Globals {
   const info = versionInfo(version), registry = prismarineRegistry(`bedrock_${version}`)
-  return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', recipes: [], creative: [] }
+  return { version: info, registry, items: new ItemCodec(info, registry), serverBreaks: false, gameMode: 'survival', recipes: [], creative: [], itemTags: new Map() }
 }
 
 export function createState (globals: Globals): ClientState {
@@ -64,6 +68,7 @@ export function createState (globals: Globals): ClientState {
   return {
     globals,
     player: createPlayer(),
+    input: createInput(),
     inventory: new InventoryState(),
     screen: { enchantOptions: [], offers: [] },
     entities: new Map(),
