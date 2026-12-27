@@ -7,8 +7,11 @@ export const IGNORED: ReadonlySet<string> = new Set([
   'client_cache_status', 'client_cache_blob_status', 'subchunk_request', 'tick_sync', 'network_stack_latency', 'serverbound_diagnostics'
 ])
 
-/** They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early. */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n }
+/**
+ * They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early.
+ * A craft is said in the frame of the click, and its request after the input of the tick.
+ */
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, 'interact mouse_over_entity': 1n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -45,31 +48,82 @@ export function detailOf (vanilla: Readonly<Record<string, unknown>>, ours: Read
   return field in vanilla || field in ours ? `${field}: vanilla ${json(vanilla[field])}, ours ${json(ours[field])}` : field
 }
 
+/** The point in which the crosshair meets an entity follows from the camera, which turns between the ticks. */
+const POINTS: Readonly<Record<string, number>> = { position: 0.6, click_pos: 0.6 }
+/** How loud a splash is comes of a speed that no packet says. */
+const LOUDNESS = 16
+
+/** The client makes one up for each command. */
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
+
+/** The same, but for what lies between the ticks or in the last digits. */
+function alike (a: Sent, b: Sent): boolean {
+  if (a.bytes.equals(b.bytes)) return true
+  const label = labelOf(a)
+  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity interact|inventory_transaction item_use click_block|command_request|level_sound_event)$/.test(label)) return false
+  const sound = label === 'level_sound_event'
+  if (sound && isRecord(a.params) && a.params['sound_id'] !== 'Splash') return false
+  const same = (one: unknown, other: unknown, far = 0): boolean => {
+    if (typeof one === 'number' && typeof other === 'number') return Math.abs(one - other) <= far
+    if (label === 'command_request' && typeof one === 'string' && UUID.test(one) && typeof other === 'string') return UUID.test(other)
+    if (!isRecord(one) || !isRecord(other)) return json(one) === json(other)
+    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : POINTS[key] ?? far))
+  }
+  return same(a.params, b.params)
+}
+
 /** The other packets of a case, by the tick before whose input they are sent. */
 export interface Tick { tick: bigint, vanilla: Sent[], ours: Sent[] }
+
+const TARGET = 'interact mouse_over_entity'
+
+/**
+ * What only the frames decide, which nothing in a recording says: a target that is said again right after its first time, which may be
+ * a tick off, and one that is gone within a tick.
+ */
+function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent> {
+  const out = new Set<Sent>()
+  let target = 0, first: { sent: Sent, tick: bigint } | undefined
+  for (const { tick, [side]: packets } of ticks) {
+    for (const sent of packets) {
+      if (labelOf(sent) !== TARGET || !isRecord(sent.params)) continue
+      const id = Number(sent.params['target_entity_id'] ?? sent.params['target_runtime_entity_id']), since = first ? tick - first.tick : Infinity
+      if (id === target) { if (id !== 0 && since <= 2) out.add(sent); continue }
+      if (id === 0 && since <= 1) { out.add(first!.sent).add(sent) }
+      first = id === 0 ? undefined : { sent, tick }
+      target = id
+    }
+  }
+  return out
+}
 
 /**
  * What differs in them, each difference once: "missing" when only vanilla sent the packet, "extra" when only we did, "differs" when both
  * sent it with other contents, "late" or "early" when it is the same on another tick, and "order".
  */
-export function packetDifferences (ticks: readonly Tick[]): string[] {
+export function packetDifferences (all: readonly Tick[]): string[] {
+  const [theirs, own] = [betweenTicks(all, 'vanilla'), betweenTicks(all, 'ours')]
+  // who mines swings in each frame: twice or more in a tick
+  const swings = new Set<string>(), once = (sent: Sent): boolean => labelOf(sent) !== 'animate swing_arm' || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
+  const of = (packets: Sent[], frames: Set<Sent>): Sent[] => { swings.clear(); return packets.filter(sent => !frames.has(sent) && once(sent)) }
+  const ticks = all.map(({ tick, vanilla, ours }) => ({ tick, vanilla: of(vanilla, theirs), ours: of(ours, own) }))
   const found = new Set<string>()
   const vanilla: Array<Sent & { tick: bigint }> = [], ours: Array<Sent & { tick: bigint }> = []
   for (const at of ticks) {
     const mine = [...at.ours], theirs = at.vanilla.filter(sent => {
-      const same = mine.findIndex(({ bytes }) => bytes.equals(sent.bytes))
+      const same = mine.findIndex(one => alike(one, sent))
       if (same >= 0) mine.splice(same, 1)
       return same < 0
     })
-    const [first, second] = [at.ours, at.vanilla].map(all => all.filter(({ name }) => !(name in BY_FRAME))) as [Sent[], Sent[]]
-    if (!mine.length && !theirs.length && first.some(({ bytes }, i) => !bytes.equals(second[i]!.bytes))) found.add(`order of ${at.vanilla.map(labelOf).join(', ')}`)
+    const [first, second] = [at.ours, at.vanilla].map(all => all.filter(sent => !(labelOf(sent) in BY_FRAME))) as [Sent[], Sent[]]
+    if (!mine.length && !theirs.length && first.some((one, i) => !alike(one, second[i]!))) found.add(`order of ${at.vanilla.map(labelOf).join(', ')}`)
     vanilla.push(...theirs.map(sent => ({ ...sent, tick: at.tick })))
     ours.push(...mine.map(sent => ({ ...sent, tick: at.tick })))
   }
   const take = (is: (sent: Sent) => boolean) => { const at = ours.findIndex(is); return at < 0 ? undefined : ours.splice(at, 1)[0] }
   const left = vanilla.filter(sent => {
-    const same = take(({ bytes }) => bytes.equals(sent.bytes))
-    if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[sent.name] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
+    const same = take(one => alike(one, sent))
+    if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[labelOf(sent)] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
     return !same
   })
   for (const sent of left) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)

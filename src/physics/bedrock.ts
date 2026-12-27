@@ -59,6 +59,12 @@ function makeBody (start: BodyStart, autoJump: boolean): EngineBody {
   }
 }
 
+/** The jump key gets the player off a mount that does nothing else with it. */
+function leavesByJump ({ player: { riding }, entities }: ClientState): boolean {
+  const flags = riding && entities.get(riding.entityId)?.metadata.get('flags') as Readonly<Record<string, unknown>> | undefined
+  return flags !== undefined && flags['tamed'] === true && !['can_power_jump', 'can_dash', 'can_fly'].some(flag => flags[flag] === true)
+}
+
 export class BedrockPhysicsEngine implements PhysicsEngine {
   autoJump: boolean
   drawsFrames: boolean
@@ -74,6 +80,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private session: BedrockSession | undefined
   private body: EngineBody
   private startGame: unknown
+  /** Before 1.21.30 who gets off is not told to be a thousandth above the floor. */
+  private low = false
+  /** The jump key has gone down, and gets the player off in the next tick. */
+  private leaves = false
   /** Where the feet are when the tick begins. */
   private feet = 0
   /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
@@ -91,6 +101,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   attach (state: ClientState): void {
     this.state = state
     const { version } = state.globals.registry
+    this.low = version['<']('1.21.30')
     const entities = this.entities = new Entities(state, {
       history: version['<']('1.26.60'),
       steers: steersVehicles(state.globals),
@@ -164,7 +175,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.feet = this.body.vehicle?.pos.y ?? this.body.pos.y
     const { player } = state, entities = this.entities!, { bedrock } = this.body
     entities.step(this.body.vehicle, !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0)
-    const getsOff = this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true)
+    const getsOff = this.body.vehicle !== undefined && (input.pressedEdges.sneak === true || input.dismount === true || this.leaves)
+    this.leaves = input.pressedEdges.jump === true && leavesByJump(state)
     if (getsOff) player.riding = undefined
     this.ride(player, getsOff)
     session.tick(this.body, {
@@ -186,6 +198,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.position = fields.position
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
     state.player.onGround = Boolean(this.body.onGround)
+    state.player.fallen = this.body.bedrock!.fallDistance
     return fields
   }
 
@@ -208,7 +221,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       else entities.follow(vehicle, vehicle.controlling)
       physics.dismount(this.body, this.world!, byRider)
       const { x, y, z } = this.body.pos
-      if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(y) + f(physics.eyeHeight)), z: f(z) } }
+      if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(this.low ? y - 0.001 : y) + f(physics.eyeHeight)), z: f(z) } }
     }
     const next = player.riding && entities.vehicleOf(player.riding)
     if (next) this.body.vehicle = next

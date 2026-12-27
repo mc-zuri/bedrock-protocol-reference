@@ -12,33 +12,45 @@ export interface HeldContext {
 type Out = PacketsOut['inventory_transaction']
 type Data = NonNullable<Out['transaction']['transaction_data']>
 type UseItem = MCProtocol.Bedrock.Write.Types.TransactionUseItem
+/** What the client has done to the slots with the use, and the id by which the server confirms it. */
+export interface Told {
+  readonly id: number
+  readonly changes: ReadonlyArray<{ readonly place: { readonly container: string, readonly slot: number }, readonly before: Item | undefined, readonly after: Item | undefined }>
+}
+
+const ARMOR = 6
+/** The protocol from which the slots come before what is thrown. */
+const THROWN_LAST = 860
 const ZERO: Vec3 = { x: 0, y: 0, z: 0 }
 
 /** Uses the item in the hand on a block, which it names by its runtime id. `at` is where on the block, from 0 to 1. */
-export function clickBlock (state: HeldContext, { position, face, at, block }: { position: Vec3, face: BlockFace, at: Vec3, block: number }): Out {
-  return useItem(state, { action_type: 'click_block', block_position: position, face, click_pos: at, block_runtime_id: block })
+export function clickBlock (state: HeldContext, { position, face, at, block }: { position: Vec3, face: BlockFace, at: Vec3, block: number }, told?: Told, prediction: 'success' | 'failure' = 'success'): Out {
+  return useItem(state, { action_type: 'click_block', block_position: position, face, click_pos: at, block_runtime_id: block, client_prediction: prediction }, told)
 }
 
 /** Uses the item in the hand in the air: it wears armor, for example. */
-export const clickAir = (state: HeldContext): Out => useItem(state, { action_type: 'click_air', block_position: ZERO, face: AIR_FACE, click_pos: ZERO, block_runtime_id: 0, trigger_type: 'unknown', client_prediction: 'failure' })
+export const clickAir = (state: HeldContext, told?: Told): Out => useItem(state, { action_type: 'click_air', block_position: ZERO, face: AIR_FACE, click_pos: ZERO, block_runtime_id: 0, trigger_type: 'unknown', client_prediction: 'failure' }, told)
 
 /** The use key goes up: a bow shoots. */
-export function releaseItem (state: HeldContext): Out {
+export function releaseItem (state: HeldContext, told?: Told): Out {
   const { player_pos: eyes, ...held } = hand(state)
-  return transaction(state.globals, 'item_release', { ...held, action_type: 'release', head_pos: eyes, hand: 'main_hand' } as Data)
+  return transaction(state.globals, 'item_release', { ...held, action_type: 'release', head_pos: eyes, hand: 'main_hand' } as Data, told)
 }
+
+/** Throws what `told` takes from the hand out into the world. */
+export const dropItem = (state: HeldContext, thrown: Item, told: Told): Out => transaction(state.globals, 'normal', undefined, { ...told, thrown })
 
 /** Breaks a block, on a server that leaves it to the client. */
 export const breakBlock = (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
 
-export function clickEntity (state: HeldContext, entityId: bigint, action: 'interact' | 'attack' = 'interact'): Out {
+export function clickEntity (state: HeldContext, entityId: bigint, action: 'interact' | 'attack' = 'interact', at: Vec3 = ZERO): Out {
   // the item has the form of the version, which the type cannot tell
-  const data = { ...hand(state), hand: 'main_hand', entity_runtime_id: runtimeId(entityId, state.globals), action_type: action, click_pos: ZERO } as Data
+  const data = { ...hand(state), hand: 'main_hand', entity_runtime_id: runtimeId(entityId, state.globals), action_type: action, click_pos: at } as Data
   return transaction(state.globals, 'item_use_on_entity', data)
 }
 
-function useItem (state: HeldContext, use: Pick<UseItem, 'action_type' | 'block_position' | 'face' | 'click_pos' | 'block_runtime_id'> & Partial<UseItem>): Out {
-  return transaction(state.globals, 'item_use', { ...hand(state), hand: 'main_hand', trigger_type: 'player_input', client_prediction: 'success', client_cooldown_state: 'off', ...use })
+function useItem (state: HeldContext, use: Pick<UseItem, 'action_type' | 'block_position' | 'face' | 'click_pos' | 'block_runtime_id'> & Partial<UseItem>, told?: Told): Out {
+  return transaction(state.globals, 'item_use', { ...hand(state), hand: 'main_hand', trigger_type: 'player_input', client_prediction: 'success', client_cooldown_state: 'off', ...use }, told)
 }
 
 const hand = (state: HeldContext) => ({
@@ -47,8 +59,17 @@ const hand = (state: HeldContext) => ({
   player_pos: state.player.position
 })
 
-function transaction ({ version: { transactionForm: form } }: Context, type: 'item_use' | 'item_use_on_entity' | 'item_release', data: Data): Out {
-  const what = { transaction_type: type, transaction_data: data }
-  if (form === 'flat') return { transaction: { legacy_request_id: 0, network_ids: false, inventory_actions: [], ...what } }
-  return { transaction: { legacy: { legacy_request_id: 0 }, actions: form === 'nested' ? { network_ids: false, actions: [] } : [], ...what } }
+function transaction ({ version, items }: Context, type: 'normal' | 'item_use' | 'item_use_on_entity' | 'item_release', data: Data | undefined, { id, changes, thrown }: Told & { thrown?: Item } = { id: 0, changes: [] }): Out {
+  const { transactionForm: form, inventoryContainer, protocol } = version, what = { transaction_type: type, ...(data && { transaction_data: data }) }
+  const write = (item: Item | undefined) => items.writeHeld(item, 'change')
+  const slots = changes.flatMap(({ place, before, after }) => place.container === 'armor' ? [] : [{
+    source_type: 'container', window_id: 0, inventory_id: form === 'flat' ? 0 : 'inventory', slot: place.slot, old_item: write(before), new_item: write(after)
+  }])
+  const out = thrown ? [{ source_type: 'world_interaction', flags: 0, slot: 0, old_item: write(undefined), new_item: write(thrown) }] : []
+  const actions = protocol >= THROWN_LAST ? [...slots, ...out] : [...out, ...slots]
+  const by = Map.groupBy(changes.filter(({ after }) => after), ({ place }) => place.container === 'armor' ? ARMOR : inventoryContainer)
+  // the server needs the id for the stacks that are left only
+  const legacy = by.size ? { legacy_request_id: id, legacy_transactions: [...by].map(([container_id, all]) => ({ container_id, changed_slots: all.map(({ place }) => ({ slot_id: place.slot })) })) } : { legacy_request_id: 0 }
+  if (form === 'flat') return { transaction: { ...legacy, network_ids: false, inventory_actions: actions, ...what } } as Out
+  return { transaction: { legacy, actions: form === 'nested' ? { network_ids: false, actions } : actions, ...what } } as Out
 }

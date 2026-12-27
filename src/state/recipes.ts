@@ -7,6 +7,8 @@ import type { ClientState } from './state.ts'
 export interface Recipe {
   /** What a request calls the recipe. */
   id: number
+  /** What the server calls it in every session. */
+  uuid?: string
   name: string
   /** shaped, shapeless, multi, smithing_transform, smithing_trim... */
   kind: string
@@ -37,6 +39,7 @@ export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
     return [{
       id: raw.network_id,
       name: shortName(raw.recipe_id ?? raw.uuid ?? kind),
+      ...(raw.uuid !== undefined && { uuid: raw.uuid }),
       kind,
       station: smithing ? 'smithing_table' : raw.block ?? '',
       ingredients: ingredients.map(i => items.readIngredient(i)).filter(i => !smithing || i.type !== 'empty'),

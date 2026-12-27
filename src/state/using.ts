@@ -15,6 +15,8 @@ const TICKS: Readonly<Record<string, number>> = { dried_kelp: 16, goat_horn: 20,
 const HELD: ReadonlySet<string> = new Set(['bow', 'trident', 'shield', 'spyglass'])
 const FOOD = /^(apple|baked_potato|beef|beetroot|bread|carrot|chicken|chorus_fruit|cod|cooked_\w+|cookie|enchanted_golden_apple|glow_berries|golden_apple|golden_carrot|melon_slice|mutton|poisonous_potato|porkchop|potato|pufferfish|pumpkin_pie|rabbit|rotten_flesh|salmon|spider_eye|sweet_berries|tropical_fish|\w+_(soup|stew))$/
 
+export const isFood = ({ name }: Item): boolean => name === 'dried_kelp' || FOOD.test(name)
+
 /** The server gives a stack an id when it says it again. */
 const same = (a: Item | undefined, b: Item): boolean => a?.name === b.name && a.count === b.count && isDeepStrictEqual(a.nbt, b.nbt)
 

@@ -15,8 +15,10 @@ const CUBE: Boxes = [[0, 0, 0, 1, 1, 1]]
 /** They have an outline, and the crosshair goes through them. */
 const THROUGH = /^(.*_)?air$|water|lava|^structure_void$|^light_block/
 /** What lies about or flies is not hit. */
-const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook)$/
+const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket)$/
 const BOAT = /(boat|raft)$/
+/** The crosshair meets an entity so far before its body. */
+const MARGIN = 0.1
 
 export interface Hit { position: Vec3, face: BlockFace, distance: number }
 
@@ -72,18 +74,29 @@ function boxOf ({ type, metadata }: Entity): Boxes {
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
   // the position of a boat is above its floor
   const floor = BOAT.test(type) ? -0.375 : 0
-  return !width || NO_TARGET.test(type) ? [] : [[-width / 2, floor, -width / 2, width / 2, floor + height, width / 2]]
+  const side = width / 2 + MARGIN
+  return !width || NO_TARGET.test(type) ? [] : [[-side, floor - MARGIN, -side, side, floor + height + MARGIN, side]]
 }
 
-/** The first entity on a ray, but for the player and what it rides. */
-export function entityOnRay ({ entities, player }: ClientState, from: Vec3, to: Vec3): { entityId: bigint, distance: number } | undefined {
+/** The first entity on a ray, but for the player, what it rides and what is dying. */
+export function entityOnRay ({ entities, player }: ClientState, from: Vec3, to: Vec3, where: (id: bigint, entity: Entity) => Vec3 = (_id, { position }) => position): { entityId: bigint, distance: number } | undefined {
   let first: { entityId: bigint, distance: number } | undefined
   for (const [entityId, entity] of entities) {
-    if (entityId === player.entityId || entityId === player.riding?.entityId) continue
-    const distance = enters(from, to, entity.position, boxOf(entity))?.distance ?? Infinity
+    if (entityId === player.entityId || entityId === player.riding?.entityId || entity.dying) continue
+    const at = where(entityId, entity), boxes = boxOf(entity)
+    const inside = boxes.some(box => AXES.every((axis, i) => from[axis] > at[axis] + box[i]! && from[axis] < at[axis] + box[i + 3]!))
+    const distance = inside ? 0 : enters(from, to, at, boxes)?.distance ?? Infinity
     if (distance <= REACH && distance < (first?.distance ?? Infinity)) first = { entityId, distance }
   }
   return first
+}
+
+/** The entity that the player points at, and where the ray meets it; undefined with a block before it. */
+export function pointsAt (state: ClientState, where?: (id: bigint, entity: Entity) => Vec3): { entityId: bigint, at: Vec3 } | undefined {
+  const { player: { position: from }, input: { camera }, world } = state, to = directionTo(camera), entity = entityOnRay(state, from, to, where)
+  if (!entity || entity.distance >= (blockOnRay(world, from, to)?.distance ?? Infinity)) return undefined
+  const { entityId, distance } = entity
+  return { entityId, at: { x: from.x + to.x * distance, y: from.y + to.y * distance, z: from.z + to.z * distance } }
 }
 
 /** The block or the entity that is nearer. */

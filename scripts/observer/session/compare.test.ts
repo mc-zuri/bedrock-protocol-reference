@@ -37,3 +37,25 @@ test('packetDifferences: what goes with the frames may be 2 ticks away', () => {
   assert.deepEqual([sentAt(3n), sentAt(4n)], [[], ['late client_camera_aim_assist']])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [aim, a], ours: [a, aim] }]), [])
 })
+
+test('packetDifferences: a splash is as loud but for the last digits', () => {
+  const splash = (loud: number, x = 1, id = 'Splash') => sent('level_sound_event', loud % 256, { sound_id: id, position: { x, y: 0, z: 0 }, extra_data: loud })
+  const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])
+  assert.deepEqual(compared(splash(803412), splash(803413)), [])
+  for (const other of [splash(803512), splash(803413, 2), splash(803413, 1, 'Land'), sent('level_sound_event')]) assert.deepEqual(compared(splash(803412), other), ['differs level_sound_event'])
+})
+
+test('packetDifferences: what only the frames decide does not count', () => {
+  const at = (id: number, x = 0) => sent('interact', id * 16 + x, { action_id: 'mouse_over_entity', target_entity_id: id, position: { x: x / 10, y: 0, z: 0 } }), swing = sent('animate', 1, { action_id: 'swing_arm' })
+  const compared = (vanilla: Sent[][], ours: Sent[][]) => packetDifferences(vanilla.map((packets, i) => ({ tick: BigInt(i), vanilla: packets, ours: ours[i]! })))
+  assert.deepEqual(compared([[at(5)], [at(0)]], [[], []]), []) // gone at once
+  assert.deepEqual(compared([[swing, swing, swing]], [[swing]]), [])
+  assert.deepEqual(compared([[at(5)], [], [], [at(5)]], [[at(5)], [], [], []]), ['missing interact mouse_over_entity'])
+  assert.deepEqual(compared([[at(5)], [], []], [[at(6)], [], []]), ['differs interact mouse_over_entity'])
+})
+
+test('packetDifferences: a command has an id that the client makes up', () => {
+  const command = (uuid: string, text = '/x') => sent('command_request', uuid.charCodeAt(0) + text.length, { command: text, origin: { uuid } }), id = (digit: string) => `${digit.repeat(8)}-1111-4111-8111-111111111111`
+  const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])
+  assert.deepEqual([compared(command(id('1')), command(id('2'))), compared(command(id('1')), command(id('2'), '/yy'))], [[], ['differs command_request']])
+})

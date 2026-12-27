@@ -1,6 +1,7 @@
 // Item stack requests: they go one after the other, as the next one needs the stack ids of the answer before it.
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import type { Client } from './client.ts'
+import { craftingEvent } from '../protocol/codecs/crafting_event.ts'
 import { itemStackRequest } from '../protocol/codecs/item_stack_request.ts'
 import type { Response } from '../protocol/requests.ts'
 import { ItemStackResult, resultName } from '../protocol/results.ts'
@@ -35,7 +36,7 @@ export class StackRequests {
     const run = async (): Promise<Response> => {
       const { state } = this.client, { requests } = state
       const draft = make()
-      this.client.send('item_stack_request', itemStackRequest(draft))
+      this.send(draft)
       requests.last = draft.id
       const response = await this.client.until(() => requests.responses.get(draft.id), `the answer to ${typesOf(draft)}`)
       requests.responses.delete(draft.id)
@@ -67,8 +68,22 @@ export class StackRequests {
     } finally {
       // what is done is done, also when the next one can not be
       const [first, ...more] = drafts
-      if (first) this.client.send('item_stack_request', itemStackRequest(first, ...more))
+      if (first) this.send(first, ...more)
     }
+  }
+
+  private send (...drafts: [Draft, ...Draft[]]): void {
+    const { client, client: { state: { globals: { version, items, recipes }, screen } } } = this
+    if (version.craftingEvent) {
+      for (const { actions } of drafts) {
+        const craft = actions.find(({ type }) => type === 'craft_recipe' || type === 'craft_recipe_auto'), made = actions.find(({ type }) => type === 'results_deprecated')
+        const recipe = craft && 'recipe' in craft && recipes.find(({ id }) => id === craft.recipe), [result] = made && 'items' in made ? made.items : []
+        if (recipe && recipe.uuid && recipe.station === 'crafting_table' && result && made && 'times' in made) {
+          client.send('crafting_event', craftingEvent(items, recipe.uuid, { ...result, count: result.count * made.times }, screen.window?.type === 'workbench'))
+        }
+      }
+    }
+    client.send('item_stack_request', itemStackRequest(...drafts))
   }
 
   /** Whether the server has yet to answer what `predict` has done to a slot. */

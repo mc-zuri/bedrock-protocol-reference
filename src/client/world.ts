@@ -57,7 +57,7 @@ export class World {
   async place (against: Vec3, face: BlockFace = BlockFace.Up): Promise<Vec3> {
     // grass and water give way to the block
     const places = [add(against, directionOf(face)), against], before = places.map(place => this.runtimeIdAt(place))
-    this.client.interaction.clickBlock(against, face, SwingSource.Build)
+    this.client.interaction.clickBlock(against, face, { source: SwingSource.Build })
     return await this.client.until(() => places.find((place, i) => this.runtimeIdAt(place) !== before[i]), `a block at ${blockKey(places[0]!)}`)
   }
 }

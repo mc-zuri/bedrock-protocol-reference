@@ -1,28 +1,45 @@
 // What the player does with the hand.
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
+import { Glides } from './glides.ts'
+import { directionTo, lookedAt, pointsAt, type Hit } from './crosshair.ts'
 import { add, directionOf, middleOf } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
+import { eating } from '../protocol/codecs/entity_event.ts'
 import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
-import { clickAir, clickBlock, clickEntity, releaseItem } from '../protocol/codecs/inventory_transaction.ts'
+import { clickAir, clickBlock, clickEntity, dropItem, releaseItem, type Told } from '../protocol/codecs/inventory_transaction.ts'
 import type { Item } from '../protocol/items.ts'
-import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
+import { holdOffhand, selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
-import { sameItem } from '../state/draft.ts'
-import { inHand, startUse } from '../state/using.ts'
+import { OFFHAND, slotKey } from '../state/inventory.ts'
+import { dropped, isThrown, shot, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
+import { inHand, isFood, startUse } from '../state/using.ts'
 
 /** The ticks after which a trident is ready to be thrown. */
 const CHARGED = 10n
+const AXES = ['x', 'y', 'z'] as const
+
+/** The server gives a stack an id of its own when it says it again. */
+const alike = (a: Item | undefined, b: Item | undefined): boolean => a === b || (a !== undefined && b !== undefined && isDeepStrictEqual({ ...a, stackId: 0, request: 0 }, { ...b, stackId: 0, request: 0 }))
 
 export class Interaction {
   private readonly client: Client
   /** What the server has been told of the hand. */
   private held: { slot: HotbarSlot, item: Item | undefined } = { slot: 0, item: undefined }
 
-  /** The last tick in which the server had yet to answer a click. */
+  private heldOff: Item | undefined
+
+  /** The entity that the server knows the player to point at. */
+  private over: { entityId: bigint, at: Vec3 } | undefined
+  private readonly glides = new Glides()
+
+  /** The use key is down on a block, and the cell before it. */
+  private pressed: { cell: Vec3, tick?: bigint } | undefined
+
+  /** The last tick in which the hand has changed by a click, or the server had yet to answer one. */
   private told: bigint | undefined
 
   constructor (client: Client) { this.client = client }
@@ -30,25 +47,69 @@ export class Interaction {
   /** Looks at a point by updating camera/look state (sent on the next tick's input, never mid-tick). */
   lookAt (point: Vec3): void { this.client.input.lookAt(point) }
 
-  /** Uses the item in the hand on a block, matching the vanilla press/swing/use/release sequence. */
-  clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, source: SwingSource = SwingSource.Interact): void {
-    const { client } = this, at = middleOf(face), front = add(position, directionOf(face))
-    this.lookAt(add(position, at))
-    const start = startItemUseOn(client.state, { position, result: front, face })
+  /**
+   * Uses the item in the hand on a block: press, swing, use, and in the next tick release. A block that already is under the crosshair is
+   * clicked there, another one in the middle of the face. With `held` the key stays down until `release`.
+   */
+  clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, { source, held = false }: { source?: SwingSource, held?: boolean } = {}): void {
+    const { client, client: { state } } = this, front = add(position, directionOf(face)), aimed = lookedAt(state).block
+    this.release()
+    const item = inHand(state), cell = item && !item.blockId ? position : front
+    let at = middleOf(face)
+    if (aimed && aimed.face === face && AXES.every(axis => aimed.position[axis] === position[axis])) at = this.pointOn(aimed)
+    else this.lookAt(add(position, at))
+    const { changes, places } = usedOnBlock(state, position), block = client.world.runtimeIdAt(position) ?? 0
+    const start = startItemUseOn(state, { position, result: cell, face })
     if (start) client.send('player_action', start)
-    client.send('animate', swingArm(client.state.player.entityId, source))
+    client.send('animate', swingArm(state.player.entityId, source ?? (places ? SwingSource.Build : SwingSource.Interact)))
     // the server does not take a click that names another block
-    client.send('inventory_transaction', clickBlock(client.state, { position, face, at, block: client.world.runtimeIdAt(position) ?? 0 }))
-    const stop = stopItemUseOn(client.state, { position: front })
-    if (stop) client.send('player_action', stop)
-    const action = interactBlock(client.state, { position, face })
+    this.tell(changes, told => client.send('inventory_transaction', clickBlock(state, { position, face, at, block }, told)))
+    // one press of the key is used up by a placement from 1.26.70 only
+    if (places && state.globals.version.protocol < 2259) client.send('inventory_transaction', clickAir(state))
+    this.pressed = { cell, ...(!held && { tick: state.player.tick }) }
+    const action = interactBlock(state, { position, face })
     if (action) client.send('player_action', action)
+  }
+
+  /** Where on a block the crosshair is, from 0 to 1. */
+  private pointOn ({ position, distance }: Hit): Vec3 {
+    const { input: { camera }, player: { position: eyes } } = this.client.state, to = directionTo(camera)
+    return { x: eyes.x + to.x * distance - position.x, y: eyes.y + to.y * distance - position.y, z: eyes.z + to.z * distance - position.z }
+  }
+
+  /** The use key goes up after a click on a block. With `before`, only when it went down in a tick before that one. */
+  release (before?: bigint): void {
+    const { client, pressed } = this
+    if (!pressed || (before !== undefined && (pressed.tick === undefined || pressed.tick >= before))) return
+    this.pressed = undefined
+    const stop = stopItemUseOn(client.state, { position: pressed.cell })
+    if (stop) client.send('player_action', stop)
+  }
+
+  /** Throws one of the item in the hand away, or all. */
+  drop (all = false): void {
+    const { client, client: { state } } = this, item = inHand(state)
+    if (!item) return
+    client.send('animate', swingArm(state.player.entityId, SwingSource.DropItem))
+    this.tell(dropped(state, all), told => client.send('inventory_transaction', dropItem(state, all ? item : { ...item, count: 1 }, told)))
+  }
+
+  /** Sends a use with what it does to the slots, and does it. */
+  private tell (changes: SlotChange[], send: (told: Told) => void): void {
+    const { requests, inventory, player } = this.client.state, id = requests.last - 2
+    send({ id, changes })
+    if (!changes.length) return
+    if (changes.some(({ after }) => after)) requests.last = id
+    inventory.apply(changes.map(({ place, after }) => [slotKey(place), after]))
+    this.told = player.tick
   }
 
   clickEntity (entityId: bigint): void {
     const { client } = this, target = client.state.entities.get(entityId)
+    if (this.over?.entityId === entityId) { client.send('inventory_transaction', clickEntity(client.state, entityId, 'interact', this.over.at)); return }
     if (target) this.lookAt(target.position)
     client.send('interact', lookAtEntity(entityId))
+    this.over = { entityId, at: target?.position ?? client.state.player.position }
     client.send('inventory_transaction', clickEntity(client.state, entityId))
   }
 
@@ -61,12 +122,18 @@ export class Interaction {
 
   /** Uses the item in the hand in the air: it wears armor, for example. A use that lasts, such as eating, starts with the next input. */
   useItem (): void {
-    const { client, client: { state, state: { player } } } = this
+    const { client, client: { state, state: { player } } } = this, { block: aimed } = lookedAt(state)
+    // it is tried on the block under the crosshair first
+    if (aimed && inHand(state)) {
+      const { position, face } = aimed
+      client.send('inventory_transaction', clickBlock(state, { position, face, at: this.pointOn(aimed), block: client.world.runtimeIdAt(position)! }, undefined, 'failure'))
+    }
     if (inHand(state)?.name === 'firework_rocket' && player.flags.gliding) {
       player.rocket = true
       client.send('animate', swingArm(player.entityId, SwingSource.UseItem))
     }
-    client.send('inventory_transaction', clickAir(state))
+    if (isThrown(inHand(state))) client.send('animate', swingArm(player.entityId, SwingSource.ThrowItem))
+    this.tell(usedInAir(state), told => client.send('inventory_transaction', clickAir(state, told)))
     startUse(state)
   }
 
@@ -74,8 +141,44 @@ export class Interaction {
   releaseItem (): void {
     const { client: { state, state: { player } } } = this, { using } = player
     if (using?.item.name === 'trident' && player.tick - using.since >= CHARGED) player.riptide = enchantmentIn(inHand(state)?.nbt, Enchantment.Riptide)
-    this.client.send('inventory_transaction', releaseItem(state))
+    this.tell(shot(state), told => this.client.send('inventory_transaction', releaseItem(state, told)))
     player.using = undefined
+  }
+
+  /** Internal: who eats says so, from the seventh tick on. */
+  eat (): void {
+    const { client, client: { state: { player, player: { using, tick }, globals } } } = this
+    if (!using || !isFood(using.item)) return
+    const ticks = tick - using.since
+    if (ticks >= 7n && ticks % 4n === 3n) client.send('entity_event', eating(player.entityId, globals, using.item))
+  }
+
+  /** Internal: says which entity the player points at, when that has changed. */
+  point (): void {
+    const { client, over } = this
+    this.glides.step(client.state.entities)
+    const found = pointsAt(client.state, this.glides.where)
+    this.over = found
+    if (found?.entityId === over?.entityId) return
+    client.send('interact', found ? lookAtEntity(found.entityId, found.at) : lookAway())
+  }
+
+  /** Internal: the server says that the player's arm swings, as when an entity takes a click: the client says it back. */
+  swings (source: string | undefined): void {
+    if (source) this.client.send('animate', swingArm(this.client.state.player.entityId, source as SwingSource))
+  }
+
+  /** Internal: the server has said something of these entities. When the player points at one, the client says so again. */
+  heard (entities: ReadonlySet<bigint>): void {
+    if (this.over && entities.has(this.over.entityId)) this.client.send('interact', lookAtEntity(this.over.entityId, this.over.at))
+  }
+
+  /** Says what is in the off hand when that has changed. */
+  private holdOff (): void {
+    const { client, client: { state } } = this, item = state.inventory.at(OFFHAND)
+    if (client.stacks.isOpen(OFFHAND) || alike(item, this.heldOff)) return
+    this.heldOff = item
+    client.send('mob_equipment', holdOffhand(state))
   }
 
   /** Takes a hotbar slot into the hand. */
@@ -86,17 +189,22 @@ export class Interaction {
 
   /** Internal: says what is in the hand when it has changed: another slot, or another item in it. */
   hold (): void {
+    this.holdMain()
+    this.holdOff()
+  }
+
+  private holdMain (): void {
     const { client, client: { state }, held } = this, { selected: slot, tick } = state.player, item = inHand(state)
     // the server has to say first what a click on a screen has done
     if (client.stacks.isOpen({ container: 'hotbar', slot })) { this.told = tick; return }
     // and until 1.19.0 the client says it an input later
     if (this.told === undefined || state.globals.version.protocol >= 534) this.told = undefined
     else if (tick <= this.told + 1n) return
-    if (slot === held.slot && isDeepStrictEqual(item, held.item)) return
+    if (slot === held.slot && alike(item, held.item)) return
     const { item: before } = held
     this.held = { slot, item }
-    // a stack that only grows or shrinks does not change what the player points at
-    if (!(item && before && sameItem(item, before))) client.send('interact', lookAway())
+    // an item that only wears, or a stack that grows, does not change what the player points at
+    if (!(item && before && item.name === before.name && item.metadata === before.metadata)) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }

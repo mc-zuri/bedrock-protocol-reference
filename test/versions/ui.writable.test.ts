@@ -15,7 +15,7 @@ for (const version of versions) {
     const wire = new Wire(version), info = versionInfo(version)
     test('command_request', () => assertWritable(wire, {
       name: 'command_request',
-      params: commandRequest({ player: { uniqueId: 5n }, globals: { version: info } }, { command: 'say hi', uuid: UUID })
+      params: commandRequest({ globals: { version: info } }, { command: 'say hi', uuid: UUID })
     }))
     test('text chat', () => assertWritable(wire, {
       name: 'text',

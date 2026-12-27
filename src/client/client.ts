@@ -5,6 +5,8 @@
 //   3. steps the optional physics engine,
 //   4. runs outbound systems (player input / digging, chunk requests, custom systems),
 //   5. flushes problems and wakes waiters.
+import { syncPrediction } from './systems/prediction-sync.ts'
+import { createSounds } from './systems/sounds.ts'
 import { Chat } from './chat.ts'
 import { RealClock, type Clock } from './clock.ts'
 import { Commands } from './commands.ts'
@@ -25,6 +27,7 @@ import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
+import { modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
 import { movePlayer } from '../protocol/codecs/move_player.ts'
 import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts'
 import type { BlockFace } from '../protocol/enums.ts'
@@ -91,6 +94,7 @@ export class Client {
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
   private readonly mine: () => void
+  private readonly sounds: () => () => void
   private readonly packets: PacketIn[] = []
   private readonly systems: System[] = []
   private readonly waiters = new WaitQueue()
@@ -109,6 +113,7 @@ export class Client {
     this.physics?.attach?.(this.state)
     this.mine = createMining(this)
     this.world = new World(this)
+    this.sounds = createSounds(this)
     this.inventory = new Inventory(this)
     this.input = new Input(this)
     this.interaction = new Interaction(this)
@@ -197,9 +202,14 @@ export class Client {
     }
     this.pointer.finish()
     if (this.spawned) {
+      this.interaction.eat()
       this.mine()
+      syncPrediction(this)
+      const heard = this.physics && this.sounds()
       const simulated = this.physics?.step(this.state, latched)
+      heard?.()
       sendInput(this, latched, simulated)
+      this.interaction.point()
     }
     // 4. Run remaining outbound systems
     for (const system of this.systems) {
@@ -221,13 +231,19 @@ export class Client {
   }
 
   private takePackets (): void {
+    const heard = new Set<bigint>()
     for (const packet of this.packets.splice(0)) {
       this.physics?.beforePacket?.(packet)
       applyPacket(this.state, packet)
       // in its place among the slots that the server says
       if (packet.name === 'item_stack_response') this.stacks.settle()
       this.physics?.handlePacket?.(packet)
+      if (packet.name === 'animate' && packet.params.action_id === 'swing_arm' && BigInt(packet.params.runtime_entity_id) === this.state.player.entityId) this.interaction.swings(packet.params.swing_source)
+      if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
+    if (this.spawned) this.interaction.heard(heard)
+    for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
+    this.interaction.release(this.state.player.tick)
   }
 
   /** Vanilla spawn handshake: runs on play_status player_spawn (or spawn if no play_status was sent). */

@@ -29,11 +29,13 @@ export interface OpenForm {
 export interface FormsState {
   /** Currently open form, or undefined if closed/answered. */
   current?: OpenForm | undefined
+  /** Forms that the client has to answer by itself: it has another one open, or the server has closed it. */
+  owed: Array<{ id: number, reason: 'busy' | 'closed' }>
   /** Every form received during the session (in arrival order). */
   history: OpenForm[]
 }
 
-export const createForms = (): FormsState => ({ history: [] })
+export const createForms = (): FormsState => ({ history: [], owed: [] })
 
 /** Parses the JSON body of a modal_form_request into a typed FormPayload. */
 export function parseForm (id: number, raw: string): OpenForm {

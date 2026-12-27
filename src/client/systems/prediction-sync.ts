@@ -1,0 +1,13 @@
+// From 1.26.60 the client says what it predicts the player with, some time after the server has changed how the player moves.
+import type { Client } from '../client.ts'
+import { predictionSync } from '../../protocol/codecs/client_movement_prediction_sync.ts'
+
+const EVERY = 20n
+
+/** Before the input of a tick: every 20 ticks it counts one down. */
+export function syncPrediction (client: Client): void {
+  const { state, state: { player, globals: { version: { predictionSync: at } } } } = client, { sync } = player
+  if (!sync || at === undefined || player.tick % EVERY !== at || sync.since === player.tick) return
+  player.sync = sync.left > 1 ? { ...sync, left: sync.left - 1 } : undefined
+  if (!player.sync) client.send('client_movement_prediction_sync', predictionSync(state, player.moves))
+}

@@ -25,6 +25,12 @@ export interface VersionInfo {
   cursorDrag: boolean
   /** From 1.26.60 the client says which recipe of the stonecutter it has chosen. */
   choosesStone: boolean
+  /** Before 1.20.50 the client says each craft in a crafting_event. */
+  craftingEvent: boolean
+  /** From 1.26.60 the client says what it predicts the player with, in the ticks that are this one modulo 20. */
+  predictionSync?: bigint
+  /** The sounds of the player that the client says itself: falling until 1.20.0, and splashing from 1.17 to 1.20.15. */
+  playerSounds: { falls: boolean, splashes: boolean, named: boolean }
   /** The input flags that player_auth_input supports in this version, in the order of their bits. */
   inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
@@ -44,7 +50,9 @@ export interface VersionInfo {
   /** 1.26.20 and 1.26.30 say what kind of number a stack id is. */
   stackIdVariant: boolean
   /** Whether the item in the hand has has_stack_id as a number; 1.26.20 has it so in a click only. */
-  heldNumber: { click: boolean, select: boolean }
+  heldNumber: { click: boolean, select: boolean, change: boolean }
+  /** The number of the player's own slots in an inventory transaction. */
+  inventoryContainer: number
   /** 1.16.201 has its own form of an inventory transaction and of entity ids; 1.16.210 one of the actions in it. */
   transactionForm: 'flat' | 'nested' | 'list'
   /** Whether the server sends sections on demand: none (≤1.17.30), one per packet (1.17.40–1.18.0), offsets (dx/dy/dz), or coords (x/y/z, 1.26.30+). */
@@ -100,6 +108,9 @@ export function versionInfo (version: string): VersionInfo {
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
     cursorDrag: types['packet_serverbound_cursor_item_drag'] !== undefined,
     choosesStone: types['packet_serverbound_stonecutter_set_recipe'] !== undefined,
+    craftingEvent: types['packet_crafting_event'] !== undefined && protocol < 630,
+    ...(protocol >= 2225 && { predictionSync: protocol >= 2259 ? 3n : 0n }),
+    playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
     aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,
     smallIds: !Array.isArray(transactions),
@@ -110,7 +121,8 @@ export function versionInfo (version: string): VersionInfo {
     resultForm: asDescriptor ? 'descriptor' : !asLegacy && findField(types['Item'], 'auxiliary_value') ? 'auxiliary' : 'legacy',
     ingredientForm: uses(requestType, 'RecipeIngredient2') ? 'name' : uses(requestType, 'RecipeIngredient') ? 'network' : 'none',
     stackIdVariant: types['ItemV4NetIdVariant'] !== undefined,
-    heldNumber: { click: findField(types['TransactionUseItem'], 'held_item') === 'Item', select: findField(types['packet_mob_equipment'], 'item') === 'Item' },
+    heldNumber: { click: findField(types['TransactionUseItem'], 'held_item') === 'Item', select: findField(types['packet_mob_equipment'], 'item') === 'Item', change: findField(transactions, 'old_item') === 'Item' },
+    inventoryContainer: Number(Object.entries(types['ContainerSlotType'] ? enumOf(types['ContainerSlotType']) : {}).find(([, name]) => name === 'inventory')?.[0] ?? 28),
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
     subchunkRequestForm: !subchunkRequest ? 'none' : !findField(subchunkRequest, 'requests') ? 'single' : findField(subchunkRequest, 'dx') ? 'offsets' : 'coords',
     interactBlock: !playerActions.includes('start_item_use_on'),

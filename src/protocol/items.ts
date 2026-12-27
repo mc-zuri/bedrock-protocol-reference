@@ -127,7 +127,7 @@ export class ItemCodec {
   }
 
   /** The form of the item in the hand: the client does not say its stack id. */
-  writeHeld (item: ItemLike | undefined, packet: 'click' | 'select'): ItemOut | ItemV4Out {
+  writeHeld (item: ItemLike | undefined, packet: 'click' | 'select' | 'change'): ItemOut | ItemV4Out {
     const { heldNumber, resultForm } = this.version
     const plain: ItemOut = item ? this.writePlain(item) : { network_id: 0, count: 0, metadata: 0, block_runtime_id: 0, extra: heldNumber[packet] || resultForm === 'auxiliary' ? this.extra({ name: 'air', count: 0 }) : undefined }
     if (resultForm === 'auxiliary') return plain

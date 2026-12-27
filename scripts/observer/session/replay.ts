@@ -4,7 +4,9 @@
 import { statSync } from 'node:fs'
 import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
+import type { FormHandle, ModalValue } from '../../../src/client/forms.ts'
 import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
+import type { BlockFace, HotbarSlot } from '../../../src/protocol/enums.ts'
 import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
 import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
 import { Wire, type AnyPacket, type PacketOut } from '../../../src/protocol/wire.ts'
@@ -81,10 +83,56 @@ function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
   return waiting.some(at => at.kind === 'column' ? at.packet.sub_chunk_count >= 0 && at.packet.highest_subchunk_count === undefined && near(at.packet.x, x) && near(at.packet.z, z) : near(at.x, x) && near(at.y, y) && near(at.z, z))
 }
 
-/** The use of the item in the air, or its end, as the client says. */
-function usesItem (params: object): 'useItem' | 'releaseItem' | undefined {
-  const { transaction_type: type, transaction_data: data } = (params as { transaction?: { transaction_type?: string, transaction_data?: { action_type?: string } } }).transaction ?? {}
-  return type === 'item_release' ? 'releaseItem' : type === 'item_use' && data?.action_type === 'click_air' ? 'useItem' : undefined
+interface Change { source_type?: string, new_item?: { network_id?: number } }
+interface Use { action_type?: string, trigger_type?: string, client_prediction?: string, entity_runtime_id?: bigint | number, block_position?: Vec3, face?: BlockFace }
+interface Sayings {
+  transaction?: {
+    transaction_type?: string
+    transaction_data?: Use
+    legacy_request_id?: number
+    legacy?: { legacy_request_id?: number }
+    actions?: Change[] | { actions: Change[] }
+    inventory_actions?: Change[]
+  }
+  action?: string
+  selected_slot?: HotbarSlot
+  window_id?: string
+  windows_id?: string
+  command?: string
+  data?: string
+}
+
+function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayings['transaction']>): Change[] {
+  return flat ?? (Array.isArray(actions) ? actions : actions.actions)
+}
+
+/** What the user did when the client says this, played by the methods that a user of this client has. */
+function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
+  const { interaction, commands, forms } = client, { transaction, command, data, action, selected_slot: slot, window_id: named, windows_id: windowId = named } = params as Sayings
+  if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
+  if (name === 'modal_form_response') return () => { answer(forms.current, data) }
+  if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
+  if (name === 'mob_equipment' && windowId === 'inventory' && slot !== undefined) return slot === client.state.player.selected ? undefined : () => { interaction.select(slot) }
+  if (!transaction) return undefined
+  const { transaction_type: type, transaction_data: use } = transaction
+  if (type === 'item_release') return () => { interaction.releaseItem() }
+  if (type === 'item_use' && use?.action_type === 'click_air') return () => { interaction.useItem() }
+  // the key that stays down clicks again by itself
+  if (type === 'item_use' && use?.action_type === 'click_block' && use.trigger_type !== 'simulation_tick' && use.client_prediction !== 'failure') return () => { interaction.clickBlock(use.block_position!, use.face, { held: true }) }
+  if (type === 'item_use_on_entity' && use?.action_type === 'attack') return () => { interaction.attack(BigInt(use.entity_runtime_id!)) }
+  if (type === 'item_use_on_entity' && use?.action_type === 'interact') return () => { interaction.clickEntity(BigInt(use.entity_runtime_id!)) }
+  const changes = changesIn(transaction)
+  if (type !== 'normal' || !changes.some(({ source_type: source }) => source === 'world_interaction')) return undefined
+  const left = changes.find(({ source_type: source }) => source === 'container')?.new_item?.network_id
+  return () => { interaction.drop(!left) }
+}
+
+function answer (form: FormHandle | undefined, data: string | undefined): void {
+  const said = data === undefined ? null : JSON.parse(data) as unknown
+  if (said === null) form?.cancel()
+  else if (form?.kind === 'form') form.select(Number(said))
+  else if (form?.kind === 'modal') form.choose(said ? 1 : 2)
+  else form?.submit(said as ModalValue[])
 }
 
 export function replay (session: Session): SessionResult {
@@ -111,7 +159,10 @@ export function replay (session: Session): SessionResult {
   let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
   const ticks = new Map<CaseResult, Tick[]>()
   const bytesOf = (packet: PacketOut): Sent => {
-    try { return { ...packet, bytes: wire.write(packet) } } catch (error) { return { ...packet, bytes: Buffer.from(`can not be written: ${(error as Error).message}`) } }
+    try {
+      const bytes = wire.write(packet)
+      return { name: packet.name, params: wire.read(bytes).params, bytes }
+    } catch (error) { return { ...packet, bytes: Buffer.from(`can not be written: ${(error as Error).message}`) } }
   }
 
   /** What is left to do of the last step on a screen: each part waits for the moment in which the vanilla client did it. */
@@ -119,7 +170,7 @@ export function replay (session: Session): SessionResult {
   /** The id of the first request that the vanilla client has sent since the last input. */
   let request: number | undefined
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
-  let closing = false, closed: object | undefined
+  let closing = false, placed = false, closed: object | undefined
   const steps = new Steps(client), did = (does: () => void): void => {
     const stop = client.input.onTick(() => {
       stop()
@@ -151,6 +202,7 @@ export function replay (session: Session): SessionResult {
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'step') {
         const text = String(entry.log['text']), next = steps.read(text)
+        if (text === 'key shift' && player.riding) client.state.input.dismount = true
         // the vanilla client has sent nothing for the last one
         if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }
         const kind = text.replace(/\d+/g, '#')
@@ -184,8 +236,17 @@ export function replay (session: Session): SessionResult {
       if (OF_STEPS.has(moment)) play(moment)
       if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
-      const use = usesItem(params)
-      if (use) { const stop = client.input.onTick(() => { stop(); client.interaction[use]() }) }
+      const deed = deedOf(client, name, params), { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
+      // the use in the air that goes with a placement is not another one of the user's
+      const goesWith = placed && transaction?.transaction_data?.action_type === 'click_air'
+      placed ||= transaction?.transaction_data?.action_type === 'click_block' && changesIn(transaction).length > 0
+      if (deed && !goesWith) {
+        const stop = client.input.onTick(() => {
+          stop()
+          if (id) client.state.requests.last = id + 2
+          deed()
+        })
+      }
       continue
     }
     if (!spawned) continue
@@ -200,7 +261,7 @@ export function replay (session: Session): SessionResult {
     connection.sent.length = 0
     for (const does of before.splice(0)) does()
     client.step()
-    closing = false
+    closing = placed = false
     if (closed) connection.receive('container_close', closed)
     closed = undefined
     request = undefined

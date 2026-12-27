@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { dropped, shot, usedInAir, usedOnBlock, type SlotChange } from './use-item.ts'
+import { InventoryState } from './inventory.ts'
+import type { PlayerState } from './player.ts'
+import { columnAt, setBlock } from './world.ts'
+import { int, root } from '../protocol/nbt.ts'
+import type { ItemLike } from '../protocol/items.ts'
+import { stateOf } from '../../test/support/fake.ts'
+
+const AT = { x: 0, y: 100, z: 0 }
+
+function holding (item: ItemLike | undefined, more: Record<string, ItemLike> = {}, player: Partial<PlayerState> = {}, block = 'stone') {
+  const slots = Object.entries({ ...(item && { 'inventory 0': item }), ...more }).map(([key, one]) => [key, { metadata: 0, stackId: 1, ...one }] as [string, ItemLike & { metadata: number, stackId: number }])
+  const state = stateOf({ player, inventory: new InventoryState(slots) })
+  columnAt(state.world, 0, 0)
+  setBlock(state.world, AT, state.globals.registry.blocksByName[block]!.defaultState!)
+  return state
+}
+const said = (changes: SlotChange[]) => changes.map(({ place, after }) => `${place.container} ${place.slot}: ${after ? `${after.count} ${after.name}` : '-'}`)
+
+test('armor goes on when nothing is worn there', () => {
+  const wears = (name: string, more?: Record<string, ItemLike>) => said(usedInAir(holding({ name, count: 1 }, more)))
+  assert.deepEqual(wears('diamond_boots'), ['hotbar 0: -', 'armor 3: 1 diamond_boots'])
+  assert.deepEqual(wears('elytra'), ['hotbar 0: -', 'armor 1: 1 elytra'])
+  assert.deepEqual([wears('iron_helmet', { 'armor 0': { name: 'turtle_helmet', count: 1 } }), wears('stick'), said(usedInAir(holding(undefined)))], [[], [], []])
+})
+
+test('what is thrown is gone, but not in creative', () => {
+  assert.deepEqual(said(usedInAir(holding({ name: 'snowball', count: 16 }))), ['hotbar 0: 15 snowball'])
+  assert.deepEqual(said(usedInAir(holding({ name: 'ender_pearl', count: 1 }))), ['hotbar 0: -'])
+  assert.deepEqual(usedInAir(holding({ name: 'ender_pearl', count: 1 }, {}, { gameMode: 'creative' })), [])
+})
+
+test('a click on a block: it is placed, or the block takes the item, or the click', () => {
+  const clicks = (item: ItemLike | undefined, block?: string, player?: Partial<PlayerState>) => { const { changes, places } = usedOnBlock(holding(item, {}, player, block), AT); return [places, ...said(changes)] }
+  const stone = { name: 'stone', count: 2, blockId: 1 }, sneaking = { sneaking: true, sprinting: false, gliding: false, swimming: false, spinAttack: false, crawling: false }
+  assert.deepEqual(clicks(stone), [true, 'hotbar 0: 1 stone'])
+  assert.deepEqual(clicks(stone, 'stone', { gameMode: 'creative' }), [true])
+  assert.deepEqual([clicks(stone, 'crafting_table'), clicks(stone, 'crafting_table', { flags: sneaking })], [[false], [true, 'hotbar 0: 1 stone']])
+  assert.deepEqual([clicks({ name: 'music_disc_cat', count: 1 }, 'jukebox'), clicks({ name: 'writable_book', count: 1 }, 'lectern')], [[false, 'hotbar 0: -'], [false, 'hotbar 0: -']])
+  assert.deepEqual([clicks({ name: 'water_bucket', count: 1 }), clicks({ name: 'bucket', count: 1 }, 'water')], [[true, 'hotbar 0: 1 bucket'], [true, 'hotbar 0: 1 water_bucket']])
+  assert.deepEqual([clicks({ name: 'painting', count: 1 }), clicks({ name: 'stick', count: 1 }), clicks(undefined)], [[true, 'hotbar 0: -'], [false], [false]])
+  assert.deepEqual(usedOnBlock(holding(stone), { x: 99, y: 0, z: 99 }).places, true) // a block that is not known
+})
+
+test('a drawn bow takes the first arrow and wears', () => {
+  const bow = { name: 'bow', count: 1 }, arrows = { 'inventory 9': { name: 'arrow', count: 5 } }
+  const shoots = (item: ItemLike, more: Record<string, ItemLike>, since = 0n, player: Partial<PlayerState> = {}) => shot(holding(item, more, { tick: 10n, using: { item: { ...item, metadata: 0, stackId: 1 }, since }, ...player }))
+  const [arrow, worn] = shoots({ ...bow, nbt: root({ Damage: int(3) }) }, arrows)
+  assert.deepEqual([said([arrow!, worn!]), worn?.after?.nbt?.value['Damage']], [['inventory 9: 4 arrow', 'hotbar 0: 1 bow'], int(4)])
+  assert.deepEqual(shoots(bow, arrows)[1]?.after?.nbt?.value['Damage'], int(1))
+  assert.deepEqual([shoots(bow, {}), shoots(bow, arrows, 9n), shoots(bow, arrows, 0n, { gameMode: 'creative' }), shoots({ name: 'trident', count: 1 }, arrows), shot(holding(bow, arrows))], [[], [], [], [], []])
+})
+
+test('one of the hand is thrown away, or all of it', () => {
+  const state = holding({ name: 'stick', count: 3 })
+  assert.deepEqual([said(dropped(state, false)), said(dropped(state, true)), dropped(holding(undefined), true)], [['hotbar 0: 2 stick'], ['hotbar 0: -'], []])
+})

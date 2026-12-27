@@ -155,7 +155,7 @@ function validatePlace (file: string, version: BedrockVersion, wire: Wire): { er
   client.step()
   connection.sent.length = 0
 
-  client.interaction.clickBlock(position, face, SwingSource.Build)
+  client.interaction.clickBlock(position, face, { source: SwingSource.Build })
   // On <1.19 our clickBlock appends player_action:interact_block (needed to open workstation blocks); exclude only that when vanilla is placing a block.
   const sent = client.state.globals.version.interactBlock
     ? connection.sent.filter(p => !(p.name === 'player_action' && (p.params as Record<string, unknown>)['action'] === 'interact_block'))

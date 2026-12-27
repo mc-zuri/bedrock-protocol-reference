@@ -69,7 +69,7 @@ export class ModalForm extends BaseForm {
   }
 
   /** Submits an array of field values matching `fields`. */
-  submit (values: readonly ModalValue[]): void { this.reply(`${JSON.stringify(values)}\n`) }
+  submit (values: readonly ModalValue[]): void { this.reply(`[${values.map((value, i) => this.fields[i]?.type === 'slider' && Number.isInteger(value) ? `${String(value)}.0` : JSON.stringify(value)).join(',')}]\n`) }
 }
 
 export type FormHandle = ActionForm | MessageForm | ModalForm

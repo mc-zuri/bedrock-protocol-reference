@@ -2,6 +2,7 @@
 import type { PacketsIn } from '../../protocol/packets.ts'
 import type { PacketIn } from '../../protocol/wire.ts'
 import { addEntity } from './add_entity.ts'
+import { addPlayer } from './add_player.ts'
 import { blockEntityData } from './block_entity_data.ts'
 import { blockEvent } from './block_event.ts'
 import { changeDimension } from './change_dimension.ts'
@@ -15,6 +16,7 @@ import { correctPlayerMovePrediction } from './correct_player_move_prediction.ts
 import { craftingData } from './crafting_data.ts'
 import { creativeContent } from './creative_content.ts'
 import type { Handler } from './handler.ts'
+import { entityEvent } from './entity_event.ts'
 import { inventoryContent } from './inventory_content.ts'
 import { inventorySlot } from './inventory_slot.ts'
 import { inventoryTransaction } from './inventory_transaction.ts'
@@ -61,6 +63,7 @@ import { updatePlayerGameType } from './update_player_game_type.ts'
 
 export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = {
   add_entity: addEntity,
+  add_player: addPlayer,
   block_entity_data: blockEntityData,
   block_event: blockEvent,
   change_dimension: changeDimension,
@@ -82,6 +85,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   level_chunk: levelChunk,
   level_event: levelEvent,
   mob_effect: mobEffect,
+  entity_event: entityEvent,
   mob_equipment: mobEquipment,
   modal_form_request: modalFormRequest,
   move_entity: moveEntity,

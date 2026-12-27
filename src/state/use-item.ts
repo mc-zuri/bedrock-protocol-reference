@@ -1,0 +1,65 @@
+// What using the item in the hand does to the player's slots: the client says it with the use, and does not wait for the server.
+import { inHand } from './using.ts'
+import type { Place } from './inventory.ts'
+import type { ClientState } from './state.ts'
+import type { Item } from '../protocol/items.ts'
+import { int, numberIn, root } from '../protocol/nbt.ts'
+import { own, ownStacks } from './inventory.ts'
+import { blockName, runtimeIdAt } from './world.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+
+export interface SlotChange { readonly place: Place, readonly before: Item | undefined, readonly after: Item | undefined }
+
+const WORN = [/_helmet$/, /_chestplate$|^elytra$/, /_leggings$/, /_boots$/]
+const THROWN = /^(ender_pearl|wind_charge|snowball|egg|experience_bottle|splash_potion|lingering_potion)$/
+/** They turn a click into something of their own, whatever is in the hand. */
+const TAKES_CLICKS = /crafting_table|furnace|smoker|chest|barrel|shulker_box|anvil|table$|grindstone|stonecutter|loom|lectern|jukebox|brewing_stand|beacon|hopper|dropper|dispenser|crafter|composter|cauldron|door$|gate$|button$|lever|bed$|bell|note_block|repeater|comparator|daylight_detector|_sign$|frame$|cake|candle|flower_pot|respawn_anchor|decorated_pot|compound_creator|material_reducer|element_constructor|structure_block|command_block|jigsaw/
+/** The ticks after which a bow shoots. */
+const DRAWN = 3n
+const PLACED = /_sign$|^painting$/
+
+const one = (item: Item): Item | undefined => item.count > 1 ? { ...item, count: item.count - 1 } : undefined
+const inHandTurns = (state: ClientState, before: Item, after: Item | undefined): SlotChange[] => [{ place: own(state.player.selected), before, after }]
+const isEndless = ({ player }: ClientState): boolean => player.gameMode === 'creative'
+
+export const isThrown = (item: Item | undefined): boolean => item !== undefined && THROWN.test(item.name)
+
+/** Armor goes on when nothing is worn there, and what is thrown is gone. */
+export function usedInAir (state: ClientState): SlotChange[] {
+  const item = inHand(state)
+  if (!item) return []
+  if (isThrown(item)) return isEndless(state) ? [] : inHandTurns(state, item, one(item))
+  const slot = WORN.findIndex(name => name.test(item.name)), place: Place = { container: 'armor', slot }
+  if (slot < 0 || state.inventory.at(place)) return []
+  return [...inHandTurns(state, item, undefined), { place, before: undefined, after: item }]
+}
+
+/** What a click on a block does to the hand; `places` when the item goes into the world. */
+export function usedOnBlock (state: ClientState, position: Vec3): { changes: SlotChange[], places: boolean } {
+  const item = inHand(state), { world, player } = state
+  if (!item) return { changes: [], places: false }
+  const id = runtimeIdAt(world, position), block = id === undefined ? '' : blockName(world, id).replace(/^minecraft:|\[.*/g, '')
+  const turns = (after: Item | undefined, places: boolean) => ({ changes: isEndless(state) ? [] : inHandTurns(state, item, after), places })
+  if ((block === 'jukebox' && item.name.startsWith('music_disc_')) || (block === 'lectern' && /^(writable|written)_book$/.test(item.name))) return turns(one(item), false)
+  if (TAKES_CLICKS.test(block) && !player.flags.sneaking) return { changes: [], places: false }
+  const { nbt: _nbt, ...plain } = item
+  if (item.name === 'water_bucket' || item.name === 'lava_bucket') return turns({ ...plain, name: 'bucket' }, true)
+  if (item.name === 'bucket' && /^(water|lava)$/.test(block) && item.count === 1) return turns({ ...plain, name: `${block}_bucket` }, true)
+  return item.blockId || PLACED.test(item.name) ? turns(one(item), true) : { changes: [], places: false }
+}
+
+/** A drawn bow takes the first arrow, and wears. */
+export function shot (state: ClientState): SlotChange[] {
+  const { player: { using, tick } } = state, bow = inHand(state)
+  if (bow?.name !== 'bow' || !using || tick - using.since < DRAWN || isEndless(state)) return []
+  const [arrow] = ownStacks(state.inventory.at, 'arrow')
+  if (!arrow) return []
+  const worn = { ...bow, nbt: root({ ...bow.nbt?.value, Damage: int((numberIn(bow.nbt?.value['Damage']) ?? 0) + 1) }) }
+  return [{ place: arrow.place, before: arrow.item, after: one(arrow.item) }, ...inHandTurns(state, bow, worn)]
+}
+
+/** Throws one of the hand away, or all of it. */
+export function dropped (state: ClientState, all: boolean): SlotChange[] {
+  const item = inHand(state)
+  return item ? inHandTurns(state, item, all ? undefined : one(item)) : []
+}

@@ -1,4 +1,5 @@
 import { MoveMode } from '../../protocol/enums.ts'
+import { EYE_HEIGHT } from '../player.ts'
 import type { Handler } from './handler.ts'
 
 /**
@@ -7,9 +8,13 @@ import type { Handler } from './handler.ts'
  * - `normal` / `reset`: updates position, rotation, and onGround without setting teleported or clearing velocity.
  * - `teleport` (mode 2): updates position/rotation/onGround, zeroes velocity, and marks `teleported` for the next input.
  */
-export const movePlayer: Handler<'move_player'> = ({ player }, packet) => {
+export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet) => {
   if (packet.tick !== undefined && BigInt(packet.tick) > player.tick) player.tick = BigInt(packet.tick)
-  if (BigInt(packet.runtime_id) !== player.entityId) return
+  if (BigInt(packet.runtime_id) !== player.entityId) {
+    const other = entities.get(BigInt(packet.runtime_id)), { x, y, z } = packet.position
+    if (other) other.position = { x, y: y - EYE_HEIGHT, z }
+    return
+  }
   const mode = packet.mode ?? MoveMode.Teleport
   if (packet.on_ground !== undefined) player.onGround = packet.on_ground
   if (mode === MoveMode.Rotation) {

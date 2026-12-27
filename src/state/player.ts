@@ -84,6 +84,8 @@ export interface PlayerState {
   position: Vec3
   velocity: Vec3
   onGround: boolean
+  /** How far it has fallen, in blocks, unless something has slowed it down. */
+  fallen: number
   /** Previous tick's onGround state (detects landing transitions for legacy <1.20.50 move_player). */
   wasOnGround: boolean
   /** Last position/rotation sent via move_player (client-authority movement only sends on change). */
@@ -102,10 +104,16 @@ export interface PlayerState {
   effects: Map<number, ActiveEffect>
   /** Active server movement effects by type (e.g., `GLIDE_BOOST`, `GEYSER_BOOST`) -> ticks (`-1` = infinite). */
   movementEffects: Map<string | number, number>
+  /** What `set_entity_data` has said of the player. */
+  metadata: Map<string, unknown>
   /** Local player actor flags restated by the server in `set_entity_data`. */
   flags: PlayerActorFlags
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
+  /** The client owes the server a client_movement_prediction_sync: after so many counts, from the tick after `since`. */
+  sync?: { readonly left: number, readonly since: bigint } | undefined
+  /** Whether the last input had a key to move. */
+  moves: boolean
   travel?: Travel | undefined
   digging?: Digging | undefined
   using?: ItemUse | undefined
@@ -131,7 +139,10 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   position: { x: 0, y: 0, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
   onGround: true,
+  fallen: 0,
   wasOnGround: true,
+  metadata: new Map(),
+  moves: false,
   rotation: { pitch: 0, yaw: 0 },
   movementAuthority: 'server',
   teleported: false,
@@ -146,3 +157,6 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   flags: { sneaking: false, sprinting: false, gliding: false, swimming: false, spinAttack: false, crawling: false },
   ...known
 })
+
+/** The server has changed how the player moves: the client says what it goes by 10 counts later, unless it already will. */
+export function owesSync (player: PlayerState): void { player.sync ??= { left: 10, since: player.tick } }
