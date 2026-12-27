@@ -160,7 +160,7 @@
         },
         {"from":"server","name":"inventory_content","params":{"window_id":"offhand","input":[{"stack_id":0,"item":{"network_id":0}}]},"hex":"3177010000"}
       ],
-      "after": {"slots":{"inventory 0":{"name":"cobblestone","count":3,"metadata":0,"stackId":991}}}
+      "after": {"slots":{"inventory 0":{"name":"cobblestone","count":3,"metadata":0,"stackId":991,"blockId":966}}}
     },
     {
       "name": "select",

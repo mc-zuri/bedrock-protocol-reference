@@ -292,8 +292,16 @@ export function replay (session: Session): SessionResult {
     else if (part) did(part.does)
   }
 
-  for (const entry of all) {
+  /** Until 1.21.20 a click does not say what has made it. The first one of a key that goes down is the user's, the others the held key's. */
+  let pressing: 'down' | 'clicked' | undefined
+  const usesAirNext = (from: number): boolean => {
+    const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
+    return next !== undefined && 'packet' in next && (next.packet.params as Sayings).transaction?.transaction_data?.action_type === 'click_air'
+  }
+
+  for (const [i, entry] of all.entries()) {
     if ('log' in entry) {
+      if (entry.log['key'] === 'use') pressing = entry.log['down'] === true ? 'down' : undefined
       const { type, name, enabled, state, word, alpha, key, down } = entry.log
       if (type === 'test-case-start') {
         last = open = { name: String(name), inputs: 0, differ: 0, packets: [], problems: [], noWorld: false }
@@ -350,7 +358,14 @@ export function replay (session: Session): SessionResult {
       if (OF_STEPS.has(moment)) play(moment)
       if (name === 'container_close') closing = true
       // the user does it before the next input, when the client has read what the server said
-      const deed = deedOf(client, name, params)
+      let deed = deedOf(client, name, params)
+      const use = transaction?.transaction_type === 'item_use' ? transaction.transaction_data : undefined
+      if (use?.action_type === 'click_block' && use.trigger_type === undefined) {
+        if (pressing === 'clicked') deed = () => {}
+        // one that fails goes with the use in the air
+        else if (!changesIn(transaction!).length && usesAirNext(i)) deed = undefined
+        if (pressing) pressing = 'clicked'
+      }
       if (dead && DEAD.has(name === 'player_action' ? params.action : name)) {
         rest(name === 'respawn' ? deed : undefined)
         if (name === 'player_action' && params.action === 'respawn') dead = false

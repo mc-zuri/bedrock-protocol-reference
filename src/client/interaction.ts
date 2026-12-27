@@ -28,8 +28,8 @@ import { changeBlock } from '../state/world.ts'
  * Mojang's BuildActionSimulationRate.md says 300 ms, 200 ms and up to 180 ms; who walked built after 2 to 2.5 ticks.
  */
 const REST = { sneaking: 6, standing: 4, moving: 2.5 }
-/** The protocol from which a click says that the held key has made it. */
-const TELLS_TRIGGER = 712
+/** The protocol of 1.18.30, from which the held key builds as above. 1.16.201 waits longer, by how much is not known, and tries nothing in between. */
+const BUILDS_ON = 503
 const HALF_WIDTH = 0.3
 
 /** The use key is held: the block that was built last, since when the next one waits, and where the player was. */
@@ -82,6 +82,8 @@ export class Interaction {
     if (wet) at = this.pointOn(wet)
     else if (aimed && aimed.face === face && AXES.every(axis => aimed.position[axis] === position[axis])) at = this.pointOn(aimed)
     else this.lookAt(add(position, at))
+    // no block goes where the player is: the click fails, and the item is used in the air
+    if (item && this.isInTheWay(item, front) && !takesClick(state, position)) { this.useItem({ held }); return }
     const { changes, places } = usedOnBlock(state, position), known = client.world.runtimeIdAt(position), block = known ?? 0
     // where the block is not known it may open
     const opens = known === undefined || takesClick(state, position)
@@ -116,7 +118,7 @@ export class Interaction {
 
   private holdKey (last?: Vec3): void {
     const { state: { player: { tick, position }, globals: { version } } } = this.client
-    if (version.protocol >= TELLS_TRIGGER) this.building = { last, since: last ? Number(tick) : -Infinity, from: position }
+    if (version.protocol >= BUILDS_ON) this.building = { last, since: last ? Number(tick) : -Infinity, from: position }
   }
 
   /** Internal: the use key is held, and what is in the hand is not in use. */
@@ -132,7 +134,7 @@ export class Interaction {
     if (!item || !this.isTrying || !aimed || tick - since < rest || takesClick(state, aimed.position)) return
     const cell = add(aimed.position, directionOf(aimed.face)), on = last && faceTowards(last, cell)
     const position = on === undefined ? aimed.position : last!, face = on ?? aimed.face, at = this.pointOn({ ...aimed, position })
-    const fails = item.blockId && (!isSolid(world, item.blockId) || !this.isIn(cell)) ? undefined : 'failure' as const
+    const fails = item.blockId && !this.isInTheWay(item, cell) ? undefined : 'failure' as const
     const click = (told?: Told) => { client.send('inventory_transaction', clickBlock(state, { position, face, at, block: client.world.runtimeIdAt(position)! }, told, fails, 'simulation_tick')) }
     if (fails || !item.blockId) {
       click()
@@ -148,6 +150,8 @@ export class Interaction {
     this.pressed = { cell }
     this.building = { last: cell, since: last ? Math.max(since + rest, tick - rest) : tick, from: player.position }
   }
+
+  private isInTheWay ({ blockId }: Item, cell: Vec3): boolean { return Boolean(blockId) && isSolid(this.client.state.world, blockId!) && this.isIn(cell) }
 
   /** Whether the player's body is in a cell. */
   private isIn (cell: Vec3): boolean {

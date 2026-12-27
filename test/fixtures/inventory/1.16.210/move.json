@@ -2434,7 +2434,7 @@
           "hex": "321100fc360a1400000000"
         }
       ],
-      "after": {"slots":{"open 0":{"name":"planks","count":10,"metadata":0,"stackId":3518},"ui 0":null}}
+      "after": {"slots":{"open 0":{"name":"planks","count":10,"metadata":0,"stackId":3518,"blockId":4812},"ui 0":null}}
     },
     {
       "name": "move in container",

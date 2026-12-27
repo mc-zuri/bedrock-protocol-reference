@@ -97,6 +97,12 @@ export class ItemCodec {
   /** Which of its block's states an item is, from the block's runtime id; 0 for the first, and when it is not known. */
   private variantOf (name: string, blockId: number): number { return Math.max(0, this.registry.blocksByName[name]?.states?.indexOf(blockId) ?? 0) }
 
+  /** The runtime id of an item's block, where the packets do not say it: until 1.16.210. */
+  private blockOf (name: string, metadata: number): number | undefined {
+    const block = this.registry.blocksByName[name]
+    return block?.states?.[metadata] ?? block?.defaultState
+  }
+
   /** An item of any packet. Undefined is an empty slot. */
   read (packet: PacketItem | undefined): Item | undefined {
     if (!packet) return undefined
@@ -108,9 +114,10 @@ export class ItemCodec {
     if (raw.type === 'molang' || raw.type === 'item_tag') throw new Error(`An item cannot be a ${raw.type}`)
     const name = raw.type === 'name' ? shortName(raw.name ?? '') : raw.network_id ? this.nameOf(raw.network_id) : undefined
     if (name === undefined) return undefined
-    const { auxiliary_value: auxiliary = 0, stack_id: stackId = 0, block_runtime_id: blockId } = raw
+    const { auxiliary_value: auxiliary = 0, stack_id: stackId = 0, block_runtime_id: told } = raw
     const metadata = raw.metadata ?? auxiliary >> 8
-    const variant = metadata === 0 && blockId ? this.variantOf(name, blockId) : 0
+    const variant = metadata === 0 && told ? this.variantOf(name, told) : 0
+    const blockId = 'auxiliary_value' in raw ? this.blockOf(name, metadata) : told
     const extra: Merged<NonNullable<RawItem['extra']> | RawItem> = raw.extra ?? raw
     return {
       name,

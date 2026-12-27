@@ -5,7 +5,7 @@
       "name": "select",
       "recording": "1.16.201.2 reduced_book_auto",
       "items": {"cobblestone":4,"planks":5,"shield":355},
-      "state": {"entityId":"1n","slots":{"inventory 0":{"name":"planks","count":3,"metadata":0,"stackId":30}}},
+      "state": {"entityId":"1n","slots":{"inventory 0":{"name":"planks","count":3,"metadata":0,"stackId":30,"blockId":4812}}},
       "actions": [{"action":"select","args":{"slot":0}}],
       "packets": [
         {
@@ -174,7 +174,7 @@
         },
         {"from":"server","name":"inventory_content","params":{"inventory_id":"offhand","input":[{"runtime_id":0,"item":{"network_id":0}}]},"hex":"3177010000"}
       ],
-      "after": {"slots":{"inventory 1":{"name":"cobblestone","count":4,"metadata":0,"stackId":32}}}
+      "after": {"slots":{"inventory 1":{"name":"cobblestone","count":4,"metadata":0,"stackId":32,"blockId":966}}}
     },
     {
       "name": "select",
