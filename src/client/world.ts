@@ -1,5 +1,6 @@
 // The blocks around the player, and what the player does to them.
 import type { Client } from './client.ts'
+import { SwingSource } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
@@ -51,7 +52,7 @@ export class World {
   async place (against: Vec3, face: BlockFace = BlockFace.Up): Promise<Vec3> {
     // grass and water give way to the block
     const places = [add(against, directionOf(face)), against], before = places.map(place => this.runtimeIdAt(place))
-    this.client.interaction.clickBlock(against, face)
+    this.client.interaction.clickBlock(against, face, SwingSource.Build)
     return await this.client.until(() => places.find((place, i) => this.runtimeIdAt(place) !== before[i]), `a block at ${blockKey(places[0]!)}`)
   }
 }

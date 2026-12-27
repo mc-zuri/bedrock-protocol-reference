@@ -1,64 +1,93 @@
-// Time in ticks. Nothing else here looks at a clock or starts a timer, so a test decides when time passes.
+// Time in ticks, with optional sub-tick frame ticks for hardware input/camera updates. Nothing else here looks at a clock or starts a timer.
 
 export interface Clock {
   /** The ticks since it was made. */
   readonly now: number
-  /** Calls `listener` on every tick until the function it returns is called. */
+  /** Calls `listener` on every simulation tick (50 ms in RealClock) until the returned function is called. */
   onTick: (listener: () => void) => () => void
+  /** Optional sub-tick frame callback (receives frame delta time in ms) for hardware input sampling. */
+  onFrame?: (listener: (dtMs: number) => void) => () => void
 }
 
 /** Something has not come in the ticks that it had. */
 export class TimeoutError extends Error {}
 
-class Ticks {
-  now = 0
-  private readonly listeners = new Set<() => void>()
+class Listeners<Args extends unknown[]> {
+  private readonly set = new Set<(...args: Args) => void>()
 
-  add (listener: () => void): () => void {
-    this.listeners.add(listener)
-    return () => { this.listeners.delete(listener) }
+  add (listener: (...args: Args) => void): () => void {
+    this.set.add(listener)
+    return () => { this.set.delete(listener) }
   }
 
-  get idle (): boolean { return this.listeners.size === 0 }
+  get idle (): boolean { return this.set.size === 0 }
 
-  next (): void {
-    this.now++
-    for (const listener of [...this.listeners]) listener()
+  fire (...args: Args): void {
+    for (const listener of [...this.set]) listener(...args)
   }
 }
 
-/** Ticks as a server does: every 50 ms, while something listens. */
+/** Ticks as a server does: every 50 ms while something listens, plus optional frame ticks when a frame listener is active. */
 export class RealClock implements Clock {
-  private readonly ticks = new Ticks()
+  private count = 0
+  private readonly ticks = new Listeners<[]>()
+  private readonly frames = new Listeners<[dtMs: number]>()
   private readonly length: number
+  private readonly frameLength: number
   private timer: NodeJS.Timeout | undefined
+  private frameTimer: NodeJS.Timeout | undefined
 
-  constructor (length = 50) { this.length = length }
+  constructor (length = 50, frameLength = 16) {
+    this.length = length
+    this.frameLength = frameLength
+  }
 
-  get now (): number { return this.ticks.now }
+  get now (): number { return this.count }
 
   onTick (listener: () => void): () => void {
     const remove = this.ticks.add(listener)
-    this.timer ??= setInterval(() => this.ticks.next(), this.length).unref()
+    this.timer ??= setInterval(() => { this.count++; this.ticks.fire() }, this.length).unref()
     return () => {
       remove()
       if (this.ticks.idle) { clearInterval(this.timer); this.timer = undefined }
     }
   }
+
+  onFrame (listener: (dtMs: number) => void): () => void {
+    const remove = this.frames.add(listener)
+    this.frameTimer ??= setInterval(() => { this.frames.fire(this.frameLength) }, this.frameLength).unref()
+    return () => {
+      remove()
+      if (this.frames.idle) { clearInterval(this.frameTimer); this.frameTimer = undefined }
+    }
+  }
 }
 
-/** Ticks only when it is told to, as fast as the code runs. */
+/** Ticks and frames only when told to, as fast as the code runs. */
 export class ManualClock implements Clock {
-  private readonly ticks = new Ticks()
+  private count = 0
+  private readonly ticks = new Listeners<[]>()
+  private readonly frames = new Listeners<[dtMs: number]>()
 
-  get now (): number { return this.ticks.now }
+  get now (): number { return this.count }
 
   onTick (listener: () => void): () => void { return this.ticks.add(listener) }
 
-  /** Runs ticks. After each, everything that awaited it has gone as far as it can. */
+  onFrame (listener: (dtMs: number) => void): () => void { return this.frames.add(listener) }
+
+  /** Runs simulation ticks. After each, everything that awaited it has gone as far as it can. */
   async tick (count = 1): Promise<void> {
     for (let i = 0; i < count; i++) {
-      this.ticks.next()
+      this.count++
+      this.ticks.fire()
+      await settled()
+    }
+  }
+
+  /** Runs sub-tick frame ticks without advancing the simulation tick counter. */
+  async frame (dtMs = 16.6667, count = 1): Promise<void> {
+    for (let i = 0; i < count; i++) {
+      this.frames.fire(dtMs)
       await settled()
     }
   }

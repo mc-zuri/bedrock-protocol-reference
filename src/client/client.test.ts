@@ -166,3 +166,47 @@ test('disposing a client disconnects it synchronously or asynchronously', async 
   }
   assert.deepEqual([first.closed, second.closed], [true, true])
 })
+
+test('spawn handshake runs on play_status player_spawn with aim assist and chunkCache, and is idempotent on spawn', () => {
+  const { connection, client } = joined('1.21.70', { chunkCache: true })
+  connection.receive('play_status', { status: 'player_spawn' })
+  assert.deepEqual(connection.names(), ['client_cache_status', 'serverbound_loading_screen', 'client_camera_aim_assist', 'serverbound_loading_screen'])
+  connection.emit('spawn')
+  assert.equal(client.spawned, true)
+  assert.equal(connection.names().length, 4)
+})
+
+test('physics engine receives inbound packets before stepping, and client-authority sends move_player', async () => {
+  const seen: string[] = []
+  const { connection, clock } = joined('1.21.42', {
+    physics: {
+      handlePacket: packet => { seen.push(packet.name) },
+      step: (state, latched) => ({
+        pitch: latched.camera.pitch,
+        yaw: latched.camera.yaw,
+        head_yaw: latched.camera.yaw,
+        position: { ...state.player.position, z: state.player.position.z + 0.5 },
+        delta: { x: 0, y: 0, z: 0.5 },
+        move_vector: { x: 0, z: 1 },
+        analogue_move_vector: { x: 0, z: 1 },
+        raw_move_vector: { x: 0, z: 1 },
+        camera_orientation: { x: 0, y: 0, z: 1 },
+        interact_rotation: { x: latched.camera.pitch, z: latched.camera.yaw },
+        input_data: ['up', 'vertical_collision']
+      })
+    }
+  })
+  connection.emit('spawn')
+  connection.sent.length = 0
+  await clock.tick()
+  assert.deepEqual([seen, connection.names()], [['start_game'], ['player_auth_input']])
+  const sentInput = connection.sent[0]
+  assert.ok(sentInput?.name === 'player_auth_input')
+  assert.equal(sentInput.params.position.z, 1)
+
+  // under client authority, sends move_player instead of player_auth_input
+  connection.receive('set_movement_authority', { movement_authority: 'client' })
+  connection.sent.length = 0
+  await clock.tick()
+  assert.deepEqual(connection.names(), ['move_player'])
+})

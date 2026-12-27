@@ -1,11 +1,11 @@
 // What the player does with the hand.
 import type { Client } from './client.ts'
-import { add, middleOf, rotationTo } from './look.ts'
-import { sendInput } from './systems/input.ts'
+import { add, directionOf, middleOf } from './look.ts'
+import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { lookAtEntity } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity } from '../protocol/codecs/inventory_transaction.ts'
 import { selectSlot } from '../protocol/codecs/mob_equipment.ts'
-import { interactBlock } from '../protocol/codecs/player_action.ts'
+import { interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, type HotbarSlot } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 
@@ -14,19 +14,22 @@ export class Interaction {
 
   constructor (client: Client) { this.client = client }
 
-  /** Looks at a point: the server hears of it before what is sent next. */
-  lookAt (point: Vec3): void {
-    const { player } = this.client.state
-    player.rotation = rotationTo(player.position, point)
-    sendInput(this.client)
-  }
+  /** Looks at a point by updating camera/look state (sent on the next tick's input, never mid-tick). */
+  lookAt (point: Vec3): void { this.client.input.lookAt(point) }
 
-  /** Uses the item in the hand on a block. */
-  clickBlock (position: Vec3, face: BlockFace = BlockFace.Up): void {
-    const { client } = this, at = middleOf(face)
+  /** Uses the item in the hand on a block, matching the vanilla press/swing/use/release sequence. */
+  clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, source: SwingSource = SwingSource.Interact): void {
+    const { client } = this, at = middleOf(face), front = add(position, directionOf(face))
     this.lookAt(add(position, at))
+    const start = startItemUseOn(client.state, { position, result: front, face })
+    if (start) {
+      client.send('player_action', start)
+      client.send('animate', swingArm(client.state.player.entityId, source))
+    }
     // the server does not take a click that names another block
     client.send('inventory_transaction', clickBlock(client.state, { position, face, at, block: client.world.runtimeIdAt(position) ?? 0 }))
+    const stop = stopItemUseOn(client.state, { position: front })
+    if (stop) client.send('player_action', stop)
     const action = interactBlock(client.state, { position, face })
     if (action) client.send('player_action', action)
   }
