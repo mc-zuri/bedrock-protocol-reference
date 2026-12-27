@@ -24,13 +24,16 @@ function blobsOf (waiting: Waiting, world: WorldState): Buffer[] | undefined {
 /** Whether the client asks for the sections: -1 and -2 before 1.26.40, then a field that is there or not. */
 const asks = (packet: PacketsIn['level_chunk']): boolean => packet.sub_chunk_count < 0 || packet.highest_subchunk_count !== undefined
 
+/** `highest_subchunk_count` is a count, but from 1.19.20 to 1.26.20 the index of the highest section that is not only air. */
+const highestIsIndex = ({ registry: { version } }: WorldState): boolean => version['>=']('1.19.20') && version['<']('1.26.30')
+
 /** What the column says of its sections: which the client has to ask for, and which are only air. */
 export function expectSections (packet: PacketsIn['level_chunk'], world: WorldState): void {
   const { x, z, dimension: rawDimension, highest_subchunk_count: highest, sub_chunk_count: sent } = packet
   const dimension = toDimension(rawDimension, world.dimension)
   const column = columnAt(world, x, z)
   const lowest = SECTIONS[dimension] === undefined ? column.minCY : 0
-  const count = !asks(packet) ? sent : highest === undefined ? SECTIONS[dimension] ?? column.maxCY - lowest : highest + 1
+  const count = !asks(packet) ? sent : highest === undefined ? SECTIONS[dimension] ?? column.maxCY - lowest : highest + (highestIsIndex(world) ? 1 : 0)
   const sections = Array.from({ length: column.maxCY - lowest }, (_, i) => lowest + i)
   world.air.set(columnKey(x, z), new Set(sections.slice(count)))
   if (asks(packet) && !world.wanted.some(w => w.x === x && w.z === z)) world.wanted.push({ x, z, dimension, sections: sections.slice(0, count) })

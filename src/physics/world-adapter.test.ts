@@ -2,21 +2,21 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BlockLayer } from '../protocol/enums.ts'
 import { columnAt, setBlock } from '../state/world.ts'
-import { columnLoaded, createWorldAdapter } from './world-adapter.ts'
+import { createWorldAdapter } from './world-adapter.ts'
 import { emptyWorld, id } from '../../test/support/world.ts'
 
-test('columnLoaded tracks loaded columns and pre-1.18 waiting column blobs', () => {
+test('a section that the server has not sent is a floor under the feet, and one of only air is air', () => {
   const world = emptyWorld()
-  assert.equal(columnLoaded(world, { x: 4, z: 4 }), false)
+  let feet = 40.5
+  const adapter = createWorldAdapter(world, () => feet)
+  const at = (y: number) => adapter.getBlock({ x: 0, y, z: 0 })?.name
+  assert.deepEqual([at(39), at(40), at(41)], ['bedrock', undefined, undefined], 'no column')
+
   columnAt(world, 0, 0)
-  assert.equal(columnLoaded(world, { x: 4, z: 4 }), true)
-  // pre-1.18 column still waiting for blobs is not loaded
-  world.waiting.push({ kind: 'column', hashes: ['1'], packet: { x: 0, z: 0, sub_chunk_count: 1, payload: Buffer.alloc(0) } as never })
-  assert.equal(columnLoaded(world, { x: 4, z: 4 }), false)
-  // request-mode column waiting only for biome blob IS loaded
-  world.waiting.length = 0
-  world.waiting.push({ kind: 'column', hashes: ['1'], packet: { x: 0, z: 0, sub_chunk_count: -2, highest_subchunk_count: 4, payload: Buffer.alloc(0) } as never })
-  assert.equal(columnLoaded(world, { x: 4, z: 4 }), true)
+  world.air.set('0 0', new Set([2]))
+  assert.deepEqual([at(39), at(31), at(-64), at(-65)], ['air', 'bedrock', 'bedrock', undefined], 'under the world is nothing')
+  feet = 400
+  assert.deepEqual([at(319), at(320)], ['bedrock', undefined], 'nor over it')
 })
 
 test('createWorldAdapter returns cached prismarine-block instances with position and layer-1 waterlogging', () => {

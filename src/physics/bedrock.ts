@@ -7,7 +7,7 @@ import type { PacketIn } from '../protocol/wire.ts'
 import type { LatchedInput } from '../state/input.ts'
 import type { ClientState } from '../state/state.ts'
 import type { PhysicsEngine } from './types.ts'
-import { columnLoaded, createWorldAdapter } from './world-adapter.ts'
+import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
 
@@ -47,6 +47,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private session: BedrockSession | undefined
   private body: EngineBody
   private startGame: unknown
+  /** Where the feet are when the tick begins. */
+  private feet = 0
 
   constructor ({ autoJump = true }: BedrockPhysicsOptions = {}) {
     this.autoJump = autoJump
@@ -58,7 +60,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
 
   attach (state: ClientState): void {
     this.state = state
-    this.world = createWorldAdapter(state.world)
+    this.world = createWorldAdapter(state.world, () => this.feet)
     this.physics = prismarinePhysics.Physics(state.globals.registry, this.world)
     this.session = new prismarinePhysics.BedrockSession({ physics: this.physics, world: this.world })
   }
@@ -101,14 +103,13 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.body.gameMode = String(state.player.gameMode)
     this.body.autoJump = this.autoJump
     const control: EngineControl = { ...input.held, ...(input.raw ? { raw: input.raw } : {}) }
-    if (columnLoaded(state.world, this.body.pos)) {
-      session.tick(this.body, {
-        t: Number(state.player.tick),
-        control,
-        bedrockYaw: input.camera.yaw,
-        bedrockPitch: input.camera.pitch
-      })
-    }
+    this.feet = this.body.pos.y
+    session.tick(this.body, {
+      t: Number(state.player.tick),
+      control,
+      bedrockYaw: input.camera.yaw,
+      bedrockPitch: input.camera.pitch
+    })
     const fields = physics.playerAuthInput(this.body)
     state.player.position = fields.position
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }

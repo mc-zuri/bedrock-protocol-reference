@@ -8,17 +8,11 @@ import { columnKey, runtimeIdAt, type WorldState } from '../state/world.ts'
 
 const LIQUID = /water|lava/
 
-/** Whether the chunk column containing `pos` has been loaded (and is not still waiting for pre-1.18 column blobs). */
-export function columnLoaded (world: WorldState, pos: { readonly x: number, readonly z: number }): boolean {
-  const cx = Math.floor(pos.x) >> 4, cz = Math.floor(pos.z) >> 4
-  if (!world.columns.has(columnKey(cx, cz))) return false
-  return !world.waiting.some(
-    w => w.kind === 'column' && w.packet.x === cx && w.packet.z === cz && w.packet.sub_chunk_count >= 0 && w.packet.highest_subchunk_count === undefined
-  )
-}
-
-/** Creates an EngineWorld backed by `world`, caching prismarine-block prototypes by runtime state id and attaching layer-1 liquid. */
-export function createWorldAdapter (world: WorldState): EngineWorld {
+/**
+ * Creates an EngineWorld backed by `world`, caching prismarine-block prototypes by runtime state id and attaching layer-1 liquid.
+ * A section that the server has not sent is not air: it is a floor under `feet`, so that the player stands where it is until it comes.
+ */
+export function createWorldAdapter (world: WorldState, feet: () => number = () => -Infinity): EngineWorld {
   const Block = prismarineBlock(world.registry)
   const cache = new Map<number, EngineBlock>()
 
@@ -35,7 +29,12 @@ export function createWorldAdapter (world: WorldState): EngineWorld {
     getBlock (pos) {
       const at = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) }
       const stateId = runtimeIdAt(world, at, BlockLayer.Normal)
-      if (stateId === undefined) return null
+      if (stateId === undefined) {
+        const { minCY = -Infinity, maxCY = Infinity } = world.columns.get(columnKey(at.x >> 4, at.z >> 4)) ?? {}
+        const floor = world.registry.blocksByName['bedrock']?.defaultState
+        if (floor === undefined || at.y >= Math.floor(feet()) || at.y >> 4 < minCY || at.y >> 4 >= maxCY) return null
+        return Object.assign(Object.create(blockOf(floor)) as EngineBlock, { position: new Vec3(at.x, at.y, at.z) })
+      }
       const block = Object.assign(Object.create(blockOf(stateId)) as EngineBlock, { position: new Vec3(at.x, at.y, at.z) })
       const second = world.columns.get(columnKey(at.x >> 4, at.z >> 4))?.getBlockStateId({ x: at.x & 15, y: at.y, z: at.z & 15, l: BlockLayer.Liquid })
       const liquid = second === undefined ? undefined : blockOf(second)
