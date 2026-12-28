@@ -316,6 +316,12 @@ test('the recipe book: select fills the grid, and with take it takes the result'
   assert.deepEqual([all.at(cellAt(28)), all.at(cellAt(30)), all.at(own(0))], ['3 planks', '3 planks', '1 planks'])
   taken.client.pointer.select(STICKS, { take: true })
   assert.deepEqual([taken.at(cellAt(28)), taken.at(own(0)), taken.at(CURSOR), taken.sent().length], [undefined, '5 planks', '4 stick', 3])
+  // chosen again, what it has put there goes back to its slots first, but not when some of it has been used
+  one.client.pointer.select(STICKS, { all: true })
+  assert.deepEqual([one.at(cellAt(28)), one.at(own(0)), one.sent().length], ['3 planks', '1 planks', 6])
+  one.client.pointer.takeResult()
+  one.client.pointer.select(STICKS)
+  assert.deepEqual([one.at(cellAt(28)), one.at(cellAt(30)), one.at(own(0)), one.sent().length], ['3 planks', '2 planks', undefined, 8])
   // of two planks there is one: it goes into the grid, and nothing is made
   const short = playing(undefined, [[own(0), { name: 'planks', count: 1 }]], { recipes: [STICKS], more: ['stick'] })
   short.client.pointer.select(STICKS, { take: true, all: true })
