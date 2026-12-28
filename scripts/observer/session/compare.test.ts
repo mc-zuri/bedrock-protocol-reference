@@ -53,7 +53,17 @@ test('packetDifferences: what only the frames decide does not count', () => {
   assert.deepEqual(compared([[at(5)], [], [], [at(5)]], [[at(5)], [], [], []]), ['missing interact mouse_over_entity'])
   assert.deepEqual(compared([[at(5)], [], []], [[at(6)], [], []]), ['differs interact mouse_over_entity'])
   assert.deepEqual(compared([[at(5)], [], [at(0)]], [[at(5)], [at(0)], []]), [], 'gone within a tick on one side, and a tick later on the other')
-  assert.deepEqual(compared([[at(5)], [], [], [at(0)]], [[at(5)], [at(0)], [], []]), ['missing interact mouse_over_entity'])
+  assert.deepEqual(compared([[at(5)], [], [], [at(0)]], [[at(5)], [at(0)], [], []]), [], 'the camera is behind the tick, and the packet behind the camera')
+  assert.deepEqual(compared([[at(5)], [], [], [], [at(0)]], [[at(5)], [at(0)], [], [], []]), ['missing interact mouse_over_entity'])
+  assert.deepEqual(compared([[], [at(5)], []], [[at(5, 9)], [at(5)], []]), [], 'said again when the camera is there')
+  assert.deepEqual(compared([[], [at(5)], []], [[at(6)], [at(5)], []]), ['extra interact mouse_over_entity'])
+})
+
+test('packetDifferences: who gets off a horse looks along its back while the camera comes down', () => {
+  const at = (z: number, id = 5) => sent('interact', z * 10 + id, { action_id: 'mouse_over_entity', target_entity_id: id, position: { x: 0, y: 0, z } }), leaves = sent('interact', 1, { action_id: 'leave_vehicle' })
+  const compared = (one: Sent, other: Sent, later: number, first = [leaves]) => packetDifferences([first, ...Array.from({ length: later - 1 }, () => []), [one]].map((vanilla, i) => ({ tick: BigInt(i), vanilla, ours: i === later ? [other] : vanilla })))
+  assert.deepEqual([compared(at(1), at(2), 1), compared(at(1), at(2), 2)], [[], []])
+  for (const differs of [compared(at(1), at(3), 1), compared(at(1), at(2, 6), 1), compared(at(1), at(2), 3), compared(at(1), at(2), 1, [])]) assert.deepEqual(differs, ['differs interact mouse_over_entity'])
 })
 
 test('packetDifferences: a command has an id that the client makes up', () => {
