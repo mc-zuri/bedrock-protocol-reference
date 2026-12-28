@@ -86,7 +86,7 @@ export class Steps {
   /** What has been typed into the book that is open, until it is said. */
   private words: string | undefined
   private writes = false
-  /** The slot that a drag starts at: its step does not say it. */
+  /** The slot that a drag starts at, for the older recordings: their step does not say it. */
   private first = 0
   /** What a case of an older observer is about: its steps do not say when the shift key is down. */
   private mode = ''
@@ -140,14 +140,15 @@ export class Steps {
     if (typed !== undefined && this.writes) { this.words = typed; return [] }
     const inBook = this.book(text)
     if (inBook) return inBook
-    const [, dragged, cells, over = ''] = /^(left|right) drag over (\d+) cells of ([a-z0-9_]+)$/.exec(text) ?? []
+    const [, dragged, cells, over = '', named] = /^(left|right) drag over (\d+) cells of ([a-z0-9_]+)(?:: ([\d,]+))?$/.exec(text) ?? []
     // the text that is typed next is not in the log
     if (/^left click at (?!230,0$)/.test(text) && this.client.state.screen.window?.type === 'anvil') { this.named = true; return [] }
     const outside = /^(left|right) click at -?\d+,-?\d+$/.exec(text)?.[1]
     if (outside && this.client.state.screen.window?.type !== 'trading') return [{ by: 'animate', does: () => { pointer.drop(outside as 'left' | 'right') } }]
     if (dragged) {
-      const parts = Array.from({ length: Number(cells) }, (_, i): Part => ({ by: 'item_stack_request', ...(i > 0 && { over: () => this.need(over, this.first + i).slot }), does: () => {
-        const at = this.need(over, this.first + i)
+      const indices = named?.split(',').map(Number) ?? Array.from({ length: Number(cells) }, (_, i) => this.first + i)
+      const parts = indices.map((index, i): Part => ({ by: 'item_stack_request', ...(i > 0 && { over: () => this.need(over, index).slot }), does: () => {
+        const at = this.need(over, index)
         if (i) pointer.over(at)
         else pointer.press(at, dragged as 'left' | 'right')
       } }))
