@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { detailOf, flagsOf, inputDifferences, labelOf, packetDifferences, type Sent } from './compare.ts'
+import { detailOf, digsByFrame, flagsOf, inputDifferences, labelOf, onlyDigs, packetDifferences, type Sent } from './compare.ts'
 
 const sent = (name: string, bytes = 0, params: unknown = {}): Sent => ({ name, params, bytes: Buffer.from([bytes]) })
 
@@ -36,6 +36,13 @@ test('packetDifferences: what goes with the frames may be 2 ticks away', () => {
   const sentAt = (tick: bigint) => packetDifferences([{ tick: 1n, vanilla: [aim], ours: [] }, { tick, vanilla: [], ours: [aim] }])
   assert.deepEqual([sentAt(3n), sentAt(4n)], [[], ['late client_camera_aim_assist']])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [aim, a], ours: [a, aim] }]), [])
+})
+
+test('digsByFrame: what is said of blocks may be a tick off, and cracks do not count', () => {
+  const [start, crack, abort] = ['start_break', 'crack_break', 'abort_break'].map(action => ({ action, position: { x: 1, y: 2, z: 3 } })), at = (vanilla: unknown[][], ours: unknown[][]) => digsByFrame(vanilla.map((actions, i) => ({ tick: BigInt(i), vanilla: actions, ours: ours[i]! })))
+  assert.deepEqual([at([[start, abort], []], [[start], [abort]]), at([[start, crack], []], [[start, crack], [crack]])], [true, true])
+  assert.deepEqual([at([[start, abort], []], [[start], []]), at([[start, abort], [], []], [[start], [], [abort]]), at([[]], [[start]])], [false, false, false])
+  assert.deepEqual([onlyDigs(['+block_action']), onlyDigs(['-block_action', 'block_action', '+item_interact', 'transaction']), onlyDigs(['block_action', 'delta']), onlyDigs([])], [true, true, false, false])
 })
 
 test('packetDifferences: a splash is as loud but for the last digits', () => {
