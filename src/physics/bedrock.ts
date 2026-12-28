@@ -387,7 +387,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private hop (vehicle: EngineVehicle): void {
     const { eyeHeight } = this.physics!, { x, y, z } = this.entities!.goes(vehicle), { yaw, pitch } = this.state!.input.camera
     const turn = f(f(-yaw * f(RADIANS)) - f(Math.PI)), level = f(-sine(f(-pitch * f(RADIANS)), 16384)), east = f(sine(turn) * level), south = f(sine(turn, 16384) * level)
-    const up = f(vehicle.pos.y + vehicle.seat.y - eyeHeight + 1.9), length = Math.hypot(east, up, south) / 1.6
+    const up = f(vehicle.pos.y + vehicle.seat.y - eyeHeight + 1.9), length = f(Math.sqrt(f(f(f(east * east) + f(up * up)) + f(south * south)))) / 1.6
     // from the top of a block when it sat above its feet
     const from = vehicle.seat.y > eyeHeight ? y + 1 : y
     this.body.pos.set(f(x + east / length), f(f(from + up / length) - eyeHeight), f(z + south / length))
