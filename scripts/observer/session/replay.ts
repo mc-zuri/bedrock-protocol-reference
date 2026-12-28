@@ -482,6 +482,13 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       // the user does it before the next input, when the client has read what the server said
       let deed = deedOf(client, name, params)
       if (hasAttackKey && transaction?.transaction_data?.action_type === 'attack') deed = () => {}
+      // a command waits for no tick: the server may answer it before the next one
+      if (name === 'command_request' && deed) {
+        connection.sent.length = 0
+        deed()
+        tick.ours.push(...connection.sent.map(packet => bytesOf(packet as PacketOut)))
+        continue
+      }
       const use = transaction?.transaction_type === 'item_use' ? transaction.transaction_data : undefined
       if (use?.action_type === 'click_block' && use.trigger_type === undefined) {
         if (pressing === 'clicked') deed = () => {}
