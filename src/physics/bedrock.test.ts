@@ -158,16 +158,17 @@ test('who may not fly any more falls, also when an effect of an earlier tick com
 
 const flagsIn = (data: string[] | Record<string, boolean>): string[] => Array.isArray(data) ? data : Object.keys(data).filter(flag => data[flag])
 
-test('a correction that comes with the way to another dimension: the player touches nothing there', () => {
-  const touches = (between: boolean) => {
+test('a correction that comes with the way to another dimension: the player touches nothing there, but for one of the last tick', () => {
+  const touches = (between: boolean, ago = 2n) => {
     const { connection, client, last } = inAir()
+    const newest = client.state.player.tick
     connection.receive('change_dimension', { dimension: 2, position: { x: 100, y: 50, z: 0 }, respawn: false, loading_screen_id: 1 } as never)
     if (between) client.step()
-    connection.receive('correct_player_move_prediction', { prediction_type: 'player', position: { x: 100, y: 51.62, z: 0 }, delta: { x: 0, y: 0, z: 0 }, rotation: { x: 0, z: 0 }, on_ground: true, tick: 0n } as never)
+    connection.receive('correct_player_move_prediction', { prediction_type: 'player', position: { x: 100, y: 51.62, z: 0 }, delta: { x: 0, y: 0, z: 0 }, rotation: { x: 0, z: 0 }, on_ground: true, tick: newest - ago } as never)
     client.step()
     return flagsIn(last().input_data).includes('vertical_collision')
   }
-  assert.deepEqual([touches(false), touches(true)], [false, true])
+  assert.deepEqual([touches(false), touches(true), touches(false, 0n)], [false, true, true])
 })
 
 test('a screen takes the sneak key: the player stands up, and its input goes on sneaking', () => {

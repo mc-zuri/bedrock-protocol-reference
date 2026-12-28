@@ -8,6 +8,7 @@ export const correctPlayerMovePrediction: Handler<'correct_player_move_predictio
   if (agreesWithPast(player, packet)) return
   player.position = packet.position
   if (packet.delta) player.velocity = packet.delta
-  owesSync(player, packet.tick)
+  // on the way to another dimension nothing is predicted
+  if (!player.travel) owesSync(player, packet.tick)
   if (packet.on_ground !== undefined) player.onGround = packet.on_ground
 }

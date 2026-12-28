@@ -98,8 +98,8 @@ export interface PlayerState {
   entityId: bigint
   /** The id that lasts, by which some packets name the player. */
   uniqueId: bigint
-  /** The bosses whose bars the server has shown, until the client has answered. */
-  bosses: Array<{ id: bigint, title: string }>
+  /** The bosses whose bars the server has shown or hidden, until the client has answered. */
+  bosses: Array<{ id: bigint, title: string, shown: boolean }>
   /** Whether the server has sent `play_status` with `player_spawn`. */
   spawned: boolean
   gameMode: GameMode
