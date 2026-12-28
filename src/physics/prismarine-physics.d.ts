@@ -72,7 +72,7 @@ export interface PredictedMovement {
   finishes: boolean
   /** Forgets the moves until now, but not when the last one came. */
   forget: () => void
-  step: (pos: At, rot: Turn) => { pos: At, rot: Turn }
+  step: (pos: At, rot: Turn) => { pos: At, rot: Turn, rotPrev: Turn }
 }
 
 export interface EngineControl {
