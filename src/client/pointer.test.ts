@@ -457,6 +457,14 @@ test('the screen of a lectern closes with its page, and the server does not answ
   assert.deepEqual([await page(), await page(book), await page(book, 4)], [[[0, 0]], [[2, 6]], [[4, 6]]])
 })
 
+test('the screen of a structure block closes with what it shows', async () => {
+  const { client, client: { pointer, state }, connection, clock } = playing('structure_editor', [])
+  state.screen.window!.position = { x: 1, y: 100, z: 2 }
+  pointer.leave()
+  await clock.tick()
+  assert.deepEqual([client.state.screen.window, connection.names().filter(name => /container_close|structure/.test(name))], [undefined, ['structure_block_update']])
+})
+
 test('a glass pane beside a map makes a locked copy of it', () => {
   const map: ItemLike = { name: 'filled_map', count: 1, nbt: root({ map_uuid: { type: 'long', value: [-2, 26] } as Tag }) }, pane = { name: 'glass_pane', count: 1 }
   const lock = { ...recipe(9, '', [], [], { kind: 'multi' }), uuid: '5343c1ca-e434-2260-4b02-70ffebb1b78b' }

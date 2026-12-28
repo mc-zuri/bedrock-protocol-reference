@@ -15,6 +15,7 @@ import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
 import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
 import { lecternPage } from '../protocol/codecs/lectern_update.ts'
+import { structureBlock } from '../protocol/codecs/structure_block_update.ts'
 import { lockedCopy } from '../protocol/codecs/maps.ts'
 import { experienceOrb } from '../protocol/codecs/spawn_experience_orb.ts'
 import { toggleCrafterSlot } from '../protocol/codecs/toggle_crafter_slot_request.ts'
@@ -356,6 +357,7 @@ export class Pointer {
   finish (): void {
     const { client, client: { state: { screen: { window } } } } = this
     if (this.leaving && window?.type === 'lectern') this.leaveLectern(window.position!)
+    else if (this.leaving && window?.type === 'structure_editor') this.leaveStructure(window.position!)
     else if (this.leaving && window) client.send('container_close', containerClose(window))
     this.leaving = false
   }
@@ -364,6 +366,13 @@ export class Pointer {
   private leaveLectern (at: Vec3): void {
     const { client, client: { state: { screen } } } = this, { page, totalPages } = client.world.blockEntityAt(at)?.value ?? {}
     client.send('lectern_update', lecternPage(at, screen.chosen ?? numberIn(page) ?? 0, numberIn(totalPages) ?? 0))
+    screen.window = undefined
+  }
+
+  /** Nor is this one. */
+  private leaveStructure (at: Vec3): void {
+    const { client, client: { state: { screen, player, globals } } } = this
+    client.send('structure_block_update', structureBlock(at, client.world.blockEntityAt(at), player.uniqueId, globals.version.protocol))
     screen.window = undefined
   }
 
