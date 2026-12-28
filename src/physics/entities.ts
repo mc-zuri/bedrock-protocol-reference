@@ -30,7 +30,7 @@ export interface View {
   /** The yaw that the last frame had it at. */
   drawnYaw: number
   onGround: boolean
-  /** The ticks since it came. */
+  /** The ticks since it came: ten for each in which a boat had a big wave. */
   age: number
   follower: PredictedMovement
   /** Where the last input had it. */
@@ -61,6 +61,8 @@ export interface EntityRules {
   owns: boolean
   /** Before 1.18.0 (not on 1.16.201) and from 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until all of it is played, and goes back there after the ride. */
   remembers: boolean
+  /** The same of a boat: not from 1.17.30 to 1.19.80. */
+  remembersBoats: boolean
   /** What the server has said before the ride still moves what the player steers: before 1.20.80. */
   pulls: boolean
   /** From 1.20.0 a horse is put there at once for as long as it is not all played. */
@@ -74,16 +76,23 @@ export interface EntityRules {
   /** How far into the tick that frame was, by where the rider would sit at each time: when no one else says it. */
   drawnAt: (seat: (at: number) => Vec3) => number | undefined
   eyeHeight: number
-  /** Before 1.21.0 a boat is at once where the server's moves have it, and does not go there in steps. */
+  /** Before 1.21.0 a boat stays where it is while there is nothing new to go to, and starts a ride from there. */
   jumpsBoats: boolean
-  /** From 1.19.70 until then such a boat goes there before the player moves. */
+  /** On 1.17.40, 1.18.0 and from 1.21.0 a boat goes in steps to where the server's moves have it; on the others it is there at once. */
+  glidesBoats: boolean
+  /** On 1.17.40, 1.18.0 and from 1.20.0 until then such a boat goes there before the player moves. */
   boatsFirst: boolean
+  /** What is drawn for a big wave under a boat that no one steers, 0 to 1. */
+  wave: () => number
   /** When a packet has come, or else the tick, in nanoseconds: when something else than the ticks tells the time. */
   time: (packet?: unknown) => number | undefined
-  follow: (options: { time: number, sequence: { next: number }, interpolates: boolean }) => PredictedMovement
+  follow: (options: { time: number, sequence: { next: number }, interpolates: boolean, waits: boolean }) => PredictedMovement
   /** An angle as the packets of moves have it: a byte. */
   quantise: (degrees: number) => number
 }
+
+/** How often a boat has a big wave. */
+const BIG_WAVE = 0.03
 
 export const kindOf = ({ type }: Entity): string => type.replace(/^minecraft:/, '')
 const isSet = ({ metadata }: Entity, flag: string, among = 'flags'): boolean => (metadata.get(among) as Record<string, unknown> | undefined)?.[flag] === true
@@ -120,8 +129,10 @@ export class Entities {
   step (vehicle: EngineVehicle | undefined, letGo: boolean, drawnAt: number | undefined, framed: boolean): void {
     if (this.rules.boatsFirst) {
       for (const [id, view] of this.views) {
-        if (vehicle?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
+        if (this.state.player.riding?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
         this.play(id, view, this.state.player.tick, false, false)
+        const { pos, rot } = view.follower.step(view.position, view.turn)
+        Object.assign(view, { position: pos, turn: rot })
         view.gone = true
       }
     }
@@ -144,6 +155,7 @@ export class Entities {
         view.flags = flags
         continue
       }
+      if (view.gone) continue
       const { pos, rot } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
       view.position = pos
       view.turn = rot
@@ -162,7 +174,7 @@ export class Entities {
   /** After the player's step: where each entity goes next. */
   predict (tick: bigint, vehicle: EngineVehicle | undefined): void {
     for (const [id, view] of this.views) {
-      view.age++
+      view.age += BOATS.has(kindOf(this.entity(id))) && this.rules.wave() <= BIG_WAVE ? 10 : 1
       const ridden = vehicle?.entityId === id, steered = ridden && vehicle.predicted
       if (steered) {
         view.position = plain(vehicle.pos)
@@ -211,7 +223,7 @@ export class Entities {
 
   /** What the server has said of a vehicle until the player steers it is played to its end: the client moves it on from there. */
   pull (vehicle: EngineVehicle, tick: bigint, mounts: boolean): void {
-    const view = this.views.get(vehicle.entityId)!, { items, interpolator } = view.follower, { remembers, landsHorses, vehiclesFirst } = this.rules
+    const view = this.views.get(vehicle.entityId)!, { items, interpolator } = view.follower, { landsHorses, vehiclesFirst } = this.rules, remembers = this.remembers(vehicle.entityId)
     const place = ({ x, y, z }: Vec3) => {
       vehicle.pos.set(x, y, z)
       vehicle.box = undefined
@@ -231,7 +243,8 @@ export class Entities {
       }
       return
     }
-    if (!mounts && !remembers) return
+    // a boat starts from where it was, and only then goes on to what was said
+    if (mounts || !remembers) return
     const interpolated = decide(), { pos } = interpolator
     interpolator.positionSteps = interpolator.rotationSteps = 0
     if (!interpolated || (items.length < 2 && !vehiclesFirst)) return
@@ -249,13 +262,17 @@ export class Entities {
     vehicle.yaw = turnBefore.y
   }
 
+  private remembers (id: bigint): boolean { return BOATS.has(kindOf(this.entity(id))) ? this.rules.remembersBoats : this.rules.remembers }
+
   /** The player has left a vehicle that it steered: the entity goes on from there. */
   release ({ entityId, pos, pitch, yaw, onGround = false }: EngineVehicle): void {
     const view = this.views.get(entityId)
     if (!view) return
     Object.assign(view, { position: plain(pos), turn: { x: pitch, y: yaw }, onGround, left: true })
     // what the server has said of it is of before the ride
-    if (this.rules.owns && !this.rules.remembers) view.follower.tick(this.now, { pos: view.position, rot: view.turn, headYaw: 0, onGround }, true, false)
+    if (!this.rules.owns || this.remembers(entityId)) return
+    if (this.rules.jumpsBoats && BOATS.has(kindOf(this.entity(entityId)))) view.follower.forget()
+    else view.follower.tick(this.now, { pos: view.position, rot: view.turn, headYaw: 0, onGround }, true, false)
   }
 
   vehicleOf ({ entityId, driver, angularVelocity }: Riding): EngineVehicle | undefined {
@@ -314,7 +331,7 @@ export class Entities {
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
       position, before: position, told: position, said: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, turnedFrom: yaw, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
-      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: !BOATS.has(kind) || (this.rules.steers && !this.rules.jumpsBoats) })
+      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: !BOATS.has(kind) || (this.rules.steers && this.rules.glidesBoats), waits: BOATS.has(kind) && this.rules.jumpsBoats })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)
     this.views.set(id, view)
@@ -326,7 +343,7 @@ export class Entities {
     const { position, rotation: { pitch, yaw, headYaw }, onGround } = entity, { follower, follower: { interpolator } } = view
     const { quantise } = this.rules, rot = { x: quantise(pitch), y: quantise(yaw) }
     view.onGround = onGround
-    if (view.left && this.rules.remembers) view.position = view.said
+    if (view.left && this.remembers(id)) view.position = view.said
     view.left = false
     view.said = position
     if (this.rules.history && follower.accepting) follower.addMove(position, rot, quantise(headYaw), onGround, this.now)

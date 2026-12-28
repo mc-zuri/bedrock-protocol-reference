@@ -261,22 +261,39 @@ function nearly (input: PacketOut, other: Record<string, unknown>): PacketOut {
   return { ...input, params: { ...params, ...Object.fromEntries(taken) } } as unknown as PacketOut
 }
 
+/** Where a big wave may have been, in ticks before the one that shows it, and how many of these are followed at once. */
+const BEFORE = [-1, 0, 1, 2, 3, 4], ALIKE = 3
+/** How soon after the start of a ride one from before it shows, in ticks, and how many there are at most. */
+const SOON = 30, WAITING = 8
+
 /** Chance makes some waves under a boat big ones. Until 1.26.10 a recording does not say which: they are found by the height of the boat, one after the other. */
 export function replay (session: Session): SessionResult {
-  const waves = new Set<number>()
-  let result = play(session, waves)
-  while (result.wave !== undefined && !waves.has(result.wave)) {
-    waves.add(result.wave)
-    const next = play(session, waves)
-    if (next.wave === result.wave) break
-    result = next
+  type Try = { waves: ReadonlySet<number>, result: ReturnType<typeof play> }
+  const first = play(session, new Set())
+  if (first.wave === undefined) return first
+  const reaches = ({ result }: Try): number => result.wave ?? Infinity
+  let tries: Try[] = [{ waves: new Set(), result: first }]
+  for (;;) {
+    const at = reaches(tries[0]!)
+    if (at === Infinity) return play(session, tries[0]!.waves)
+    // the place of the rider shows a wave some ticks late: it was in the one after which the two stay together for longest
+    const next = tries.flatMap(({ waves, result: { wave, boarded } }) => [
+      ...BEFORE.map(ago => [wave! - ago]),
+      // the boat had some before the player got on
+      ...wave! - boarded! < SOON ? Array.from({ length: WAITING }, (_, i) => Array.from({ length: i + 1 }, (_, ago) => boarded! - 1 - ago)) : []
+    ].filter(ticks => ticks.some(tick => !waves.has(tick))).map((ticks): Try => {
+      const more = new Set([...waves, ...ticks])
+      return { waves: more, result: play(session, more, true) }
+    })).filter(one => reaches(one) > at + 1).sort((a, b) => reaches(b) - reaches(a))
+    if (!next.length) return play(session, tries[0]!.waves)
+    tries = next.slice(0, ALIKE)
   }
-  return result
 }
 
-function play (session: Session, waves: ReadonlySet<number>): SessionResult & { wave?: number } {
+/** `trial`: only until the boat is not where it was. */
+function play (session: Session, waves: ReadonlySet<number>, trial = false): SessionResult & { wave?: number, boarded?: number } {
   const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
-  const result: SessionResult & { wave?: number } = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
+  const result: SessionResult & { wave?: number, boarded?: number } = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
   const first = recording(file).find(({ serverbound }) => serverbound)?.id
   const version = first === 1 || first === 193 ? versionOf(file) : undefined
   if (!version) return { ...result, skipped: 'it has no login' }
@@ -346,7 +363,7 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
   const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
-  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false
+  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false, boarded = 0
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
@@ -493,9 +510,14 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
       if (guessesTime ? Math.abs(theirs! - mine!) > SLOW : theirs !== mine) result.wave ??= Number(params.tick)
       // the client's own boat is told only by the place of its rider: where it was before the tick, which the wave of the last one has moved
       const apart = Math.abs(params.position.y - (sent[at]!.params as { position: Vec3 }).position.y)
+      boarded ||= Number(params.tick)
       if (inStep && apart > WAVE) result.wave ??= Number(params.tick) - 2
-      inStep = apart < WAVE / 4
-    }
+      if (result.wave !== undefined) {
+        result.boarded ??= boarded
+        if (trial) return result
+      }
+      inStep = apart < WAVE / 4 || (inStep && apart <= WAVE)
+    } else [inStep, boarded] = [true, 0]
     for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {

@@ -68,6 +68,8 @@ export interface PredictedMovement {
   addMove: (pos: At, rot: Turn, headYaw: number, full: boolean, time: number) => void
   addMotion: (velocity: At, onGround: boolean, time: number) => void
   tick: (now: number, entity: { pos: At, rot: Turn, headYaw?: number, onGround?: boolean }, clientPredicted: boolean, playerControl: boolean) => { outcome: string, setPos?: At, setRot?: Turn }
+  /** Forgets the moves until now, but not when the last one came. */
+  forget: () => void
   step: (pos: At, rot: Turn) => { pos: At, rot: Turn }
 }
 
