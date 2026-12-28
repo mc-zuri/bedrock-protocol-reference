@@ -154,6 +154,12 @@ test('a block that is placed is gone from the hand, and until 1.26.60 the key is
   }
 })
 
+test('nothing of the hand is used up on a block that is not known: it may open', () => {
+  const { client, state, transactions } = aiming('1.26.70', 'stone')
+  client.interaction.clickBlock({ x: 1000, y: 99, z: 1000 }, BlockFace.West)
+  assert.deepEqual([transactions(), state.inventory.at(own(0))?.count], [['click_block'], 2])
+})
+
 test('no block is placed where the player is: the click fails, and the key is used in the air', () => {
   for (const version of ['1.18.30', '1.26.70']) {
     const { connection, client, state, transactions } = aiming(version, 'stone')

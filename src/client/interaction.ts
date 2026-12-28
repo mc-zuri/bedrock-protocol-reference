@@ -91,9 +91,9 @@ export class Interaction {
     else this.lookAt(add(position, at))
     // no block goes where the player is: the click fails, and the item is used in the air
     if (item && this.isInTheWay(item, front) && !takesClick(state, position)) { this.useItem({ held }); return }
-    const { changes, places } = usedOnBlock(state, position), known = client.world.runtimeIdAt(position), block = known ?? 0
-    // where the block is not known it may open
-    const opens = known === undefined || takesClick(state, position)
+    // where the block is not known it may open: nothing is used up before the server says so
+    const known = client.world.runtimeIdAt(position), block = known ?? 0, opens = known === undefined || takesClick(state, position)
+    const { changes, places } = known === undefined ? { changes: [], places: false } : usedOnBlock(state, position)
     const start = startItemUseOn(state, { ...(aimed && wet ? aimed : { position, face }), result: cell })
     if (start) client.send('player_action', start)
     this.swung = state.player.tick
