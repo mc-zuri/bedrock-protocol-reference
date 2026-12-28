@@ -154,7 +154,9 @@ export class Interaction {
     if (!building) return
     const { last, line, since, from, byPress } = building, moved = subtract(player.position, from), goes = Math.hypot(moved.x, moved.y, moved.z)
     building.from = player.position
-    const rest = player.flags.sneaking || (item?.blockId && !line) ? REST.sneaking : goes ? REST.moving : REST.standing
+    // faster than 5 blocks a second it is the time for 0.9 of a block, but outside creative not under 100 ms
+    const moving = Math.max(player.gameMode === 'creative' ? 0 : 100, Math.min(REST.moving, 900 / (goes * 20)))
+    const rest = player.flags.sneaking || (item?.blockId && !line) ? REST.sneaking : goes ? moving : REST.standing
     const { block: aimed } = lookedAt(state)
     if (!item || !this.isTrying || now - since < rest) return
     let position: Vec3, face: BlockFace
@@ -201,7 +203,7 @@ export class Interaction {
     const beside = last && !player.flags.sneaking ? line?.face ?? faceTowards(last, cell) : undefined
     const next = beside === undefined ? undefined : line && blockKey(line.next) !== blockKey(cell) ? line.next : add(cell, directionOf(beside))
     // the block that makes the line counts as one of it, but not after a block of the press: measured in the recordings
-    const due = since + (next && !byPress && !player.flags.sneaking ? REST.moving : rest)
+    const due = since + (next && !byPress && !player.flags.sneaking ? moving : rest)
     this.building = {
       last: built, since: goes ? Math.max(due, now - REST.moving) : now, from: player.position, byPress,
       ...(next && { line: { face: beside!, next } })
