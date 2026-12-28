@@ -28,6 +28,9 @@ export class StackRequests {
   /** What is done before the server has answered, by request id, and what was in the slots before. */
   private readonly guesses = new Map<number, { draft: Draft, before: Array<[string, Item | undefined]> }>()
 
+  /** What is to go in the packet of the frame. */
+  private frame: Draft[] | undefined
+
   constructor (client: Client) { this.client = client }
 
   /**
@@ -67,8 +70,19 @@ export class StackRequests {
       }
     } finally {
       // what is done is done, also when the next one can not be
-      const [first, ...more] = drafts
-      if (first) this.send(first, ...more)
+      if (this.frame) this.frame.push(...drafts)
+      else this.sendAll(drafts)
+    }
+  }
+
+  private sendAll ([first, ...more]: Draft[]): void { if (first) this.send(first, ...more) }
+
+  /** What the mouse does in one frame goes in one packet, such as a fast drag over two slots. */
+  together (does: () => void): void {
+    const frame: Draft[] = this.frame = []
+    try { does() } finally {
+      this.frame = undefined
+      this.sendAll(frame)
     }
   }
 

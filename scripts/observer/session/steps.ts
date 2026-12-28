@@ -39,7 +39,12 @@ function placeOf (client: Client, control: string, index: number): Place | undef
 }
 
 /** What a step does, one after the other: each part at the packet of the vanilla client that `by` names, or at any of its packets. */
-export interface Part { by?: string, does: () => void }
+export interface Part {
+  by?: string
+  does: () => void
+  /** The slot that it goes over: a request that puts something there has done this part too. */
+  over?: () => number
+}
 
 const EFFECTS: Readonly<Record<string, BeaconPrimaryEffect>> = { speed: 1, haste: 3, strength: 5, jump: 8, resist: 11 }
 
@@ -110,7 +115,7 @@ export class Steps {
     const outside = /^(left|right) click at -?\d+,-?\d+$/.exec(text)?.[1]
     if (outside && this.client.state.screen.window?.type !== 'trading') return [{ by: 'animate', does: () => { pointer.drop(outside as 'left' | 'right') } }]
     if (dragged) {
-      const parts = Array.from({ length: Number(cells) }, (_, i): Part => ({ by: 'item_stack_request', does: () => {
+      const parts = Array.from({ length: Number(cells) }, (_, i): Part => ({ by: 'item_stack_request', ...(i > 0 && { over: () => this.need(over, this.first + i).slot }), does: () => {
         const at = this.need(over, this.first + i)
         if (i) pointer.over(at)
         else pointer.press(at, dragged as 'left' | 'right')
