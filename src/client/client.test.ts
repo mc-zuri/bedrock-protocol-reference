@@ -258,7 +258,7 @@ test('before 1.20.50 sends move_player at spawn and on landing before player_aut
 test('the bar of a boss that the client knows is answered', () => {
   const { connection, client } = joined('1.21.93')
   connection.emit('spawn')
-  client.state.player.bosses.push({ id: 20n, title: 'Dragon' })
+  client.state.player.bosses.push({ id: 20n, title: 'Dragon', shown: true })
   client.step()
   assert.ok(connection.names().includes('boss_event'))
   assert.deepEqual(client.state.player.bosses, [])

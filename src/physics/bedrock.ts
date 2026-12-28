@@ -189,8 +189,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     // the player stands where it is put until it is there
     const { travel } = this.state!.player
     if (travel && PLACES.has(packet.name)) {
-      // one that comes with the way there
-      if (packet.name === 'correct_player_move_prediction' && travel.stage === 'new') this.body.isCollidedVertically = false
+      // one that comes with the way there, and has the player do a tick again
+      if (packet.name === 'correct_player_move_prediction' && travel.stage === 'new' && !this.isNewest(packet)) this.body.isCollidedVertically = false
       return
     }
     if (packet.name === 'start_game') {
@@ -207,7 +207,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       this.session.handlePacket(packet.name, { ...packet.params, effect_duration: packet.params.effect_duration * 2 })
       return
     }
-    if (packet.name === 'correct_player_move_prediction' && this.state!.player.tick < BigInt(packet.params.tick) + 2n) {
+    if (packet.name === 'correct_player_move_prediction' && this.isNewest(packet)) {
       this.early.push(packet)
       return
     }
@@ -295,6 +295,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.using = undefined
     return { ...fields, input_data: fields.input_data.filter(flag => flag !== 'start_using_item') }
   }
+
+  /** Whether a correction is for the last tick there was: no tick comes after it to do again. */
+  private isNewest ({ params }: PacketIn<'correct_player_move_prediction'>): boolean { return this.state!.player.tick < BigInt(params.tick) + 2n }
 
   private own (): OwnMovement {
     const { sneaking = false, sprinting = false, gliding = false, spinning = false, swimming = false, height } = this.body.bedrock!, { speed = 0, slowness = 0 } = this.body

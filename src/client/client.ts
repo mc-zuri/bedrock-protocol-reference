@@ -31,7 +31,7 @@ import { LOADING, travel, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
-import { registerPlayer } from '../protocol/codecs/boss_event.ts'
+import { answerBar } from '../protocol/codecs/boss_event.ts'
 import { creditsSeen } from '../protocol/codecs/show_credits.ts'
 import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
@@ -300,7 +300,7 @@ export class Client {
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
     if (this.spawned) this.interaction.heard(heard)
-    for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', registerPlayer(this.state.player, boss))
+    for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', answerBar(this.state.player, boss))
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
     if (this.state.screen.virtual?.asked) this.screens.closeVirtual()
