@@ -83,7 +83,7 @@ test('it turns as the server says: by less than a full turn', async () => {
   link(2)
   const seats: number[][] = []
   for (const yaw of [270, -270, 90]) {
-    move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw, head_yaw: yaw } })
+    move({ x: 4, y: 1, z: 4 }, { rotation: { yaw: 0, pitch: yaw, head_yaw: yaw } })
     await ticks(6)
     seats.push([Math.round(player.position.x), Math.round(player.position.z)])
   }
@@ -157,7 +157,7 @@ test('a rider turns with the entity as it is shown, not as the server last said'
   player.seat = { x: 0, y: 1, z: 1 }
   link(1)
   await ticks(4)
-  move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw: 90, head_yaw: 90 } })
+  move({ x: 4, y: 1, z: 4 }, { rotation: { yaw: 0, pitch: 90, head_yaw: 90 } })
   await ticks(2)
   assert.ok(player.position.x > 3.1 && player.position.x < 3.95, JSON.stringify(player.position))
   await ticks(20)
@@ -172,7 +172,7 @@ test('a rider turns only as far as the last frame showed the entity, and not wit
   await ticks(4)
   const seats: number[] = []
   const turns = async (yaw: number, frames: Array<number | undefined>) => {
-    move({ x: 4, y: 1, z: 4 }, { rotation: { pitch: 0, yaw, head_yaw: yaw } })
+    move({ x: 4, y: 1, z: 4 }, { rotation: { yaw: 0, pitch: yaw, head_yaw: yaw } })
     physics.frames = frames
     await ticks(frames.length)
     seats.push(Math.round((4 - player.position.x) * 100) / 100)
@@ -371,6 +371,45 @@ test('before 1.19.10 a rider is where the last frame drew it, and before 1.19.70
   }
   assert.ok(await boatAt('1.18.30', 1) > await boatAt('1.18.30', 0) + 0.05)
   near(await boatAt('1.19.10', 1), await boatAt('1.19.10', 0))
+})
+
+test('the server is told of the boat and the horse that are the client\'s own', async () => {
+  const jumps = async (version: string, held: number) => {
+    const { client, connection, player, add, link, ticks } = await onFloor(version)
+    add('horse', { x: 4, y: 1, z: 4 }, { can_power_jump: true, tamed: true, saddled: true })
+    link(1)
+    await ticks(2)
+    assert.deepEqual([player.steered?.entityId, player.steered?.onGround, player.steered?.paddles], [9n, true, undefined])
+    client.input.setKey(ControlKey.Jump, true)
+    await ticks(held)
+    client.input.setKey(ControlKey.Jump, false)
+    await ticks(3)
+    link(0)
+    await ticks(1)
+    assert.equal(player.steered, undefined)
+    return connection.sent.flatMap(({ name, params }) => name === 'rider_jump' ? [params.jump_strength] : [])
+  }
+  assert.deepEqual([await jumps('1.19.80', 5), await jumps('1.18.30', 5), await jumps('1.18.30', 1), await jumps('1.19.80', 12), await jumps('1.18.30', 12)], [[40], [40], [0], [90], [90]])
+  const { client, player, add, link, ticks } = await onFloor('1.19.80')
+  add('boat', { x: 4, y: 1.375, z: 4 })
+  link(1)
+  client.input.setKey(ControlKey.Forward, true)
+  await ticks(4)
+  assert.ok(player.steered!.paddles!.left > 0 && player.steered!.paddles!.left === player.steered!.paddles!.right)
+})
+
+test('from 1.19.60 to 1.20.15 who gets off says so, and from 1.20.10 who gets on', async () => {
+  const links = async (version: string) => {
+    const { client, connection, add, link, ticks } = await onFloor(version)
+    add('pig', { x: 4, y: 1, z: 4 })
+    link(1)
+    await ticks(2)
+    client.input.setKey(ControlKey.Sneak, true)
+    await ticks(1)
+    return connection.sent.flatMap(({ name, params }) => name === 'set_entity_link' ? [[params.link.type, params.link.ridden_entity_id, params.link.rider_entity_id]] : [])
+  }
+  const [on, off] = [[1, 90n, 10n], [0, 90n, 10n]]
+  assert.deepEqual([await links('1.19.50'), await links('1.19.60'), await links('1.20.10'), await links('1.20.30')], [[], [off], [on, off], []])
 })
 
 test('a boat goes by what the client draws for its big waves', async () => {

@@ -1,5 +1,5 @@
 // BedrockPhysicsEngine: wraps prismarine-physics' Bedrock engine and BedrockSession behind PhysicsEngine.
-import prismarinePhysics, { type Box, type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineWorld } from 'prismarine-physics'
+import prismarinePhysics, { type Box, type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineVehicle, type EngineWorld } from 'prismarine-physics'
 import { Vec3 as Vector3 } from 'vec3'
 import type { AuthInputPhysics } from '../protocol/codecs/player_auth_input.ts'
 import { Enchantment } from '../protocol/enums.ts'
@@ -7,10 +7,10 @@ import { enchantmentIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
 import type { LatchedInput } from '../state/input.ts'
-import type { PlayerState, Riding } from '../state/player.ts'
+import type { PlayerState, Riding, Steered } from '../state/player.ts'
 import type { ClientState, Globals } from '../state/state.ts'
 import type { PhysicsEngine } from './types.ts'
-import { Entities } from './entities.ts'
+import { Entities, plain, type View } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
@@ -28,6 +28,25 @@ const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Glob
 
 /** Before that the vehicle is the client's own: it tells the server where it goes, and the input only where the rider is seen. */
 const ownsVehicles = ({ registry: { version } }: Globals): boolean => version['<']('1.20.61')
+
+/** What a horse would leap, in percent, when its rider lets go the jump. `lags`: the engine has not counted the last tick yet. */
+function leapOf ({ jumpRidingTicks: ticks = 0, jumpRidingScale: scale = 0, wasJumpingBefore }: NonNullable<EngineBody['bedrock']>, lags: boolean): number {
+  const last = lags && wasJumpingBefore ? ticks > 8 ? f(f(f(2 / (ticks - 8)) * f(0.1)) + f(0.8)) : f((ticks + 1) * f(0.1)) : scale
+  return Math.floor(f(last * 100))
+}
+
+/** What the server is told of a vehicle that is the client's own. */
+const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, boat }: EngineVehicle, { turnBefore }: View, leap: number | undefined): Steered => ({
+  entityId,
+  position: plain(pos),
+  velocity: plain(vel),
+  pitch,
+  yaw,
+  before: { position: plain(posPrev!), pitch: turnBefore.x, yaw: turnBefore.y },
+  onGround,
+  paddles: boat && { left: boat.paddles[0].rowTime, right: boat.paddles[1].rowTime },
+  leap
+})
 
 /** The packets that put the player somewhere. */
 const PLACES: ReadonlySet<string> = new Set(['move_player', 'correct_player_move_prediction'])
@@ -131,9 +150,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       history: version['<']('1.26.60'),
       steers: this.owns || steersVehicles(state.globals),
       owns: this.owns,
-      remembers: this.owns && version['>=']('1.20.0'),
+      remembers: this.owns && (version['>=']('1.20.0') || (version['>=']('1.16.210') && version['<']('1.18.0'))),
+      vehiclesFirst: state.globals.version.vehiclesFirst,
       startsAhead: version['<']('1.21.130'),
-      showsFrames: steered => version['<'](steered ? '1.19.10' : '1.19.70'),
+      showsFrames: steered => steered ? state.globals.version.vehiclesFirst : version['<']('1.19.70'),
       drawnAt: seat => this.drawnAt(seat),
       eyeHeight: this.eyeHeight,
       time: packet => this.time(packet),
@@ -215,7 +235,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const asks = presses && ridden.serverAuthOnlyDismount === true, jumpsOff = ridden !== undefined && !asks && this.leaves, getsOff = jumpsOff || (presses && !asks)
     this.leaves = input.pressedEdges.jump === true && leavesByJump(state)
     const letGo = !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0
+    const leap = this.owns && letGo && ridden?.horse && ridden.predicted ? leapOf(bedrock!, state.globals.registry.version['<']('1.19.10')) : undefined
     if (asks) player.left = { entityId: ridden.entityId, position: { ...player.position } }
+    const waves = this.waves.splice(0)
+    this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
     // the player gets off where the vehicle was before it goes on
     if (getsOff) {
       player.riding = undefined
@@ -229,8 +252,6 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (jumpsOff) player.rideChanged = false
     if (this.jumped === 'told') player.rideChanged = true
     this.jumped = jumpsOff ? 'off' : undefined
-    const waves = this.waves.splice(0)
-    this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
     const t = Number(state.player.tick)
     // what the server corrects brings the player back as it was then: what it can do now comes after that
     session.schedule(() => { this.take(state) }, t)
@@ -250,6 +271,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       this.body.pos.set(x, y, z)
     }
     this.hadRocket = this.hasRocket
+    player.steered = owned ? steeredBy(vehicle, entities.views.get(vehicle.entityId)!, leap) : undefined
     entities.predict(player.tick, vehicle)
     if (this.body.bedrock?.flying !== undefined) state.player.abilities.flying = this.body.bedrock.flying
     if (owned) vehicle.predicted = false

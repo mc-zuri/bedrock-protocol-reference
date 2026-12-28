@@ -46,6 +46,9 @@ export interface EngineVehicle {
   movementSpeed?: number | undefined
   jumpStrength?: number | undefined
   canPowerJump?: boolean
+  /** What the engine has of one that is steered. The left paddle comes first. */
+  boat?: { paddles: readonly [{ rowTime: number }, { rowTime: number }] } | undefined
+  horse?: { standAnim: number, standAnimO: number } | undefined
 }
 
 interface At { x: number, y: number, z: number }
@@ -113,7 +116,7 @@ export interface EngineBody {
   vehicle?: EngineVehicle | undefined
   /** What the client draws for a big wave under a boat, 0 to 1. */
   bigWaveRoll?: () => number
-  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entryFlow?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, jumpRidingTicks?: number }
+  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entryFlow?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, wasJumpingBefore?: boolean, jumpRidingTicks?: number, jumpRidingScale?: number }
 }
 
 export interface EngineFrame {

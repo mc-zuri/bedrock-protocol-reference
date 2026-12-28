@@ -8,6 +8,7 @@ import { breakBlock } from '../../protocol/codecs/inventory_transaction.ts'
 import { moveActions } from '../../protocol/codecs/player_action.ts'
 import { movePlayer } from '../../protocol/codecs/move_player.ts'
 import { playerAuthInput, type AuthInputPhysics } from '../../protocol/codecs/player_auth_input.ts'
+import { unlink } from '../../protocol/codecs/vehicle.ts'
 import type { LatchedInput } from '../../state/input.ts'
 import type { Digging, ReportedMove } from '../../state/player.ts'
 import { remember } from '../../state/player.ts'
@@ -49,7 +50,11 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
       player.lastReported = current
     }
   } else {
-    if (player.left) client.send('interact', leaveVehicle(player.left.entityId, player.left.position))
+    if (player.left) {
+      client.send('interact', leaveVehicle(player.left.entityId, player.left.position))
+      const vehicle = globals.version.tellsLinks !== 'none' && state.entities.get(player.left.entityId)
+      if (vehicle) client.send('set_entity_link', unlink(vehicle.uniqueId, player.uniqueId))
+    }
     // Before 1.20.50 vanilla sends move_player(mode=normal, on_ground=true, tick=0n) right before player_auth_input on landing.
     if (globals.version.legacyMoveReport && landed) {
       client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))

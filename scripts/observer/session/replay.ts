@@ -247,6 +247,10 @@ const WAVE = 0.001
 const NEAR = 0.1
 const isNear = (a: object, b: object): boolean => Object.entries(b).every(([key, value]) => Math.abs((a as Record<string, number>)[key]! - value) <= NEAR)
 
+/** What says where a rider gets off and where its vehicle is. */
+const SEATED: ReadonlySet<string> = new Set(['leave_vehicle', 'move_entity'])
+const kindOf = ({ name, params }: { name: string, params: unknown }): string => (params as Sayings).action_id ?? name
+
 /** An input with the places and the turn of another one that are near its own. */
 function nearly (input: PacketOut, other: Record<string, unknown>): PacketOut {
   const params = input.params as unknown as Record<string, unknown>
@@ -492,8 +496,12 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
     for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
-      const leaves = tick.vanilla.find(({ params }) => (params as Sayings).action_id === 'leave_vehicle')
-      if (guessesTime && leaves) tick.ours = tick.ours.map(one => (one.params as Sayings).action_id === 'leave_vehicle' ? bytesOf(nearly(one as PacketOut, leaves.params as Record<string, unknown>)) : one)
+      if (guessesTime) {
+        tick.ours = tick.ours.map(one => {
+          const like = SEATED.has(kindOf(one)) && tick.vanilla.find(other => kindOf(other) === kindOf(one))
+          return like ? bytesOf(nearly(one as PacketOut, like.params as unknown as Record<string, unknown>)) : one
+        })
+      }
       ticks.get(now)!.push(tick)
       now.problems.push(...problems)
     }

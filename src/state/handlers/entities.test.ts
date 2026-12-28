@@ -16,7 +16,7 @@ function withPig () {
 
 test('move_entity has all of where an entity is', () => {
   const { state, pig, receive } = withPig()
-  const move = { position: { x: 1, y: 2, z: 3 }, rotation: { pitch: 4, yaw: 5, head_yaw: 6 } }
+  const move = { position: { x: 1, y: 2, z: 3 }, rotation: { yaw: 4, pitch: 5, head_yaw: 6 } }
   receive('move_entity', { runtime_entity_id: 9n, flags: 1, ...move })
   assert.deepEqual([pig.position, pig.rotation, pig.onGround], [{ x: 1, y: 2, z: 3 }, { pitch: 4, yaw: 5, headYaw: 6 }, true])
   receive('move_entity', { runtime_entity_id: 9n, flags: 2, ...move })

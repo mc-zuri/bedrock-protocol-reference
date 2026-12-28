@@ -52,11 +52,13 @@ export interface EntityRules {
   steers: boolean
   /** Before 1.20.60: what the player steers is the client's own, and the server is only told where it is. */
   owns: boolean
-  /** From 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until it steps on, and goes back there after the ride. */
+  /** Before 1.18.0 (not on 1.16.201) and from 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until all of it is played, and goes back there after the ride. */
   remembers: boolean
   /** Before 1.21.130 (seen up to 1.21.124, not on 1.26.10) who takes the reins starts where the vehicle was going, and not where it is shown. */
   startsAhead: boolean
-  /** Before 1.19.10, and before 1.19.70 what the server moves: the input has the rider where the last frame drew it. */
+  /** The client moves its vehicle before it reads the keys and the packets of the tick, and is moved to the last of what the server has said too. */
+  vehiclesFirst: boolean
+  /** What the player steers where vehicles go first, and before 1.19.70 what the server moves: the input has the rider where the last frame drew it. */
   showsFrames: (steered: boolean) => boolean
   /** How far into the tick that frame was, by where the rider would sit at each time: when no one else says it. */
   drawnAt: (seat: (at: number) => Vec3) => number | undefined
@@ -176,9 +178,10 @@ export class Entities {
     const view = this.views.get(vehicle.entityId)!
     const { outcome } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: 0, onGround: view.onGround }, false, false), { items, interpolator } = view.follower, { pos } = interpolator
     interpolator.positionSteps = interpolator.rotationSteps = 0
-    if (outcome !== 'interpolated' || items.length < 2) return
+    if (outcome !== 'interpolated' || (items.length < 2 && !this.rules.vehiclesFirst)) return
     vehicle.pos.set(pos.x, pos.y, pos.z)
     vehicle.box = undefined
+    if (this.rules.vehiclesFirst) view.before = plain(pos)
   }
 
   /** Before 1.21.30 who gets off does so from where the last input had it. */
@@ -218,7 +221,7 @@ export class Entities {
       seat: { ...this.state.player.seat ?? SEAT },
       angularVelocity: f(angularVelocity),
       buoyancyData: typeof buoyancy === 'string' ? buoyancy : undefined,
-      onGround: entity.onGround,
+      onGround: view.onGround,
       age: this.rules.owns ? view.age : undefined,
       serverAuthOnlyDismount: isSet(entity, 'does_server_auth_only_dismount', 'flags_extended'),
       predicted,
@@ -288,7 +291,7 @@ const between = (from: number, to: number, part: number): number => {
   const turn = f(f(f(to - from) + 180) % 360)
   return f(f(f((turn < 0 ? f(turn + 360) : turn) - 180) * f(part)) + from)
 }
-const plain = ({ x, y, z }: Vec3): Vec3 => ({ x, y, z })
+export const plain = ({ x, y, z }: Vec3): Vec3 => ({ x, y, z })
 
 /** A box that stands at a position. */
 function boxAt ({ x, y, z }: Vec3, width: number, height: number): Box {
