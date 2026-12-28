@@ -17,7 +17,7 @@
                 "request_id": -4269,
                 "actions": [
                   {"type_id":"beacon_payment","primary_effect":1,"secondary_effect":0},
-                  {"type_id":"destroy","count":1,"source":{"container_id":8,"slot_id":27,"stack_id":3117}}
+                  {"type_id":"destroy","count":1,"source":{"container_id":"beacon_payment","slot_id":27,"stack_id":3117}}
                 ],
                 "custom_names": []
               }
@@ -29,7 +29,7 @@
           "from": "server",
           "name": "item_stack_response",
           "params": {
-            "responses": [{"result":0,"request_id":-4269,"containers":[{"container_id":8,"slots":[{"slot":27,"hotbar_slot":27,"count":0,"item_stack_id":0,"custom_name":""}]}]}]
+            "responses": [{"result":"ok","request_id":-4269,"containers":[{"container_id":"beacon_payment","slots":[{"slot":27,"hotbar_slot":27,"count":0,"item_stack_id":0,"custom_name":""}]}]}]
           },
           "hex": "94010100d9420108011b1b000000"
         }

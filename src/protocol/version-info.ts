@@ -1,5 +1,4 @@
 // What differs between protocol versions, read from the version's own schema in minecraft-data.
-import type { ContainerName } from './packets.ts'
 import type { Action } from './requests.ts'
 import { enumOf, findField, isObject, schemaOf, uses, type Json } from './schema.ts'
 
@@ -44,10 +43,8 @@ export interface VersionInfo {
   /** The actions that can say how often they are done. */
   repeats: ReadonlySet<string>
   legacyActionId: (action: Action['type']) => number | undefined
-  /** 1.16.201 numbers the containers of a request instead of naming them. */
-  containerNumbers?: { byName: Partial<Record<ContainerName, number>>, byNumber: Partial<Record<number, ContainerName>> }
   /** From 1.21.20 a container is a name and the id of a bundle; 1.21.20 always sends that id. */
-  containerForm: 'number' | 'name' | 'full' | 'full, id always'
+  containerForm: 'id' | 'name' | 'full' | 'full, id always'
   /** How a request writes the items it expects: 1.16.201-210, up to 1.26.30, from 1.26.40. */
   resultForm: ItemForm
   ingredientForm: 'none' | 'network' | 'name'
@@ -95,7 +92,9 @@ export function versionInfo (version: string): VersionInfo {
   if (known) return known
   const { protocol, types } = schemaOf(version)
   const requestType = types['ItemStackRequest'] ?? types['ItemStackRequests']
-  const actions = new Set(Object.values(enumOf(findField(requestType, 'type_id'))))
+  const fields = actionFields(requestType)
+  // from 1.21.20 the game reads nothing of the ones of a container, and does nothing for them
+  const actions = new Set(Object.values(enumOf(findField(requestType, 'type_id'))).filter(name => !(name.endsWith('_container') && fields[name] === 'void')))
   const legacy = LEGACY_ACTIONS.flatMap(name => name === 'non_implemented' ? [...[...actions].filter(a => !LEGACY_ACTIONS.includes(a)), name] : name) // where newer ones went in
   const slot = findField(types['StackRequestSlotInfo'], 'slot_type')
   const [asDescriptor, asLegacy] = ['ItemStackRequestInstanceDescriptor', 'ItemLegacy'].map(name => uses(requestType, name))
@@ -133,12 +132,12 @@ export function versionInfo (version: string): VersionInfo {
     actions,
     repeats: new Set(Object.entries(actionFields(requestType)).filter(([, fields]) => findField(fields, 'times_crafted') !== undefined).map(([name]) => name)),
     legacyActionId: findField(requestType, 'legacy_type_id') ? action => legacy.indexOf(action) : () => undefined,
-    containerForm: !slot ? 'number' : slot !== 'FullContainerName' ? 'name' : uses(types['FullContainerName'], 'option') ? 'full' : 'full, id always',
+    containerForm: !slot ? 'id' : slot !== 'FullContainerName' ? 'name' : uses(types['FullContainerName'], 'option') ? 'full' : 'full, id always',
     resultForm: asDescriptor ? 'descriptor' : !asLegacy && findField(types['Item'], 'auxiliary_value') ? 'auxiliary' : 'legacy',
     ingredientForm: uses(requestType, 'RecipeIngredient2') ? 'name' : uses(requestType, 'RecipeIngredient') ? 'network' : 'none',
     stackIdVariant: types['ItemV4NetIdVariant'] !== undefined,
     heldNumber: { click: findField(types['TransactionUseItem'], 'held_item') === 'Item', select: findField(types['packet_mob_equipment'], 'item') === 'Item', change: findField(transactions, 'old_item') === 'Item' },
-    inventoryContainer: Number(Object.entries(types['ContainerSlotType'] ? enumOf(types['ContainerSlotType']) : {}).find(([, name]) => name === 'inventory')?.[0] ?? 28),
+    inventoryContainer: Number(Object.entries(enumOf(types['ContainerSlotType'])).find(([, name]) => name === 'inventory')?.[0]),
     transactionForm: !Array.isArray(transactions) ? 'flat' : transactions[0] === 'container' ? 'nested' : 'list',
     subchunkRequestForm: !subchunkRequest ? 'none' : !findField(subchunkRequest, 'requests') ? 'single' : findField(subchunkRequest, 'dx') ? 'offsets' : 'coords',
     interactBlock: !playerActions.includes('start_item_use_on'),
@@ -151,17 +150,10 @@ export function versionInfo (version: string): VersionInfo {
     looksAsVehicle: protocol === 649,
     paddlesFirst: protocol >= 622,
     paddles: protocol < 662,
-    tellsLinks: protocol < 567 || protocol >= 618 ? 'none' : protocol < 594 ? 'off' : 'both',
-    ...(!slot && { containerNumbers: containerNumbers() })
+    tellsLinks: protocol < 567 || protocol >= 618 ? 'none' : protocol < 594 ? 'off' : 'both'
   }
   cache.set(version, info)
   return info
-}
-
-/** 1.16.210 names the same numbers. */
-function containerNumbers (): NonNullable<VersionInfo['containerNumbers']> {
-  const names = Object.entries(enumOf(schemaOf('1.16.210').types['ContainerSlotType'])) as Array<[string, ContainerName]>
-  return { byNumber: Object.fromEntries(names), byName: Object.fromEntries(names.map(([number, name]) => [name, Number(number)])) }
 }
 
 /** The fields of each action type. */

@@ -38,9 +38,9 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":49,"slot_id":16,"stack_id":2991}},
-                  {"type_id":"consume","count":1,"source":{"container_id":50,"slot_id":17,"stack_id":2993}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-3967},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"grindstone_input","slot_id":16,"stack_id":2991}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"grindstone_additional","slot_id":17,"stack_id":2993}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-3967},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -54,12 +54,12 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -3967,
                 "containers": [
-                  {"container_id":49,"slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":50,"slots":[{"slot":17,"hotbar_slot":17,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2994,"custom_name":""}]}
+                  {"container_id":"grindstone_input","slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"grindstone_additional","slots":[{"slot":17,"hotbar_slot":17,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":2994,"custom_name":""}]}
                 ]
               }
             ]
@@ -125,8 +125,8 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":49,"slot_id":16,"stack_id":3111}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-4253},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"grindstone_input","slot_id":16,"stack_id":3111}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-4253},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -140,11 +140,11 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -4253,
                 "containers": [
-                  {"container_id":49,"slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":3112,"custom_name":""}]}
+                  {"container_id":"grindstone_input","slots":[{"slot":16,"hotbar_slot":16,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":3112,"custom_name":""}]}
                 ]
               }
             ]

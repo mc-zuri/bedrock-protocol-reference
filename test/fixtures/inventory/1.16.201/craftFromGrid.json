@@ -42,11 +42,11 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":876}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":876}},
                   {"type_id":"create","result_slot_id":0},
-                  {"type_id":"take","count":3,"source":{"container_id":59,"slot_id":50,"stack_id":-595},"destination":{"container_id":58,"slot_id":0,"stack_id":0}},
+                  {"type_id":"take","count":3,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-595},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}},
                   {"type_id":"create","result_slot_id":1},
-                  {"type_id":"place","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-595},"destination":{"container_id":12,"slot_id":0,"stack_id":0}}
+                  {"type_id":"place","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-595},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -60,12 +60,12 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -595,
                 "containers": [
-                  {"container_id":13,"slots":[{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":877,"custom_name":""}]},
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":878,"custom_name":""}]}
+                  {"container_id":"crafting_input","slots":[{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":877,"custom_name":""}]},
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":878,"custom_name":""}]}
                 ]
               }
             ]
@@ -169,9 +169,9 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":917}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":29,"stack_id":919}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-663},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":917}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":29,"stack_id":919}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-663},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -185,14 +185,14 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -663,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""},{"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":""}]
                   },
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":920,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":920,"custom_name":""}]}
                 ]
               }
             ]
@@ -272,11 +272,11 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":1506}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":1506}},
                   {"type_id":"create","result_slot_id":0},
-                  {"type_id":"place","count":3,"source":{"container_id":59,"slot_id":50,"stack_id":-1589},"destination":{"container_id":12,"slot_id":0,"stack_id":0}},
+                  {"type_id":"place","count":3,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-1589},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":0}},
                   {"type_id":"create","result_slot_id":1},
-                  {"type_id":"place","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-1589},"destination":{"container_id":12,"slot_id":1,"stack_id":0}}
+                  {"type_id":"place","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-1589},"destination":{"container_id":"hotbar_and_inventory","slot_id":1,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -290,12 +290,12 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -1589,
                 "containers": [
-                  {"container_id":13,"slots":[{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"crafting_input","slots":[{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""}]},
                   {
-                    "container_id": 12,
+                    "container_id": "hotbar_and_inventory",
                     "slots": [{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":1507,"custom_name":""},{"slot":1,"hotbar_slot":1,"count":1,"item_stack_id":1508,"custom_name":""}]
                   }
                 ]
@@ -347,9 +347,9 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":683},
                   {"type_id":"results_deprecated","result_items":[{"network_id":29,"auxiliary_value":257,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":887}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":30,"stack_id":889}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-617},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":887}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":30,"stack_id":889}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-617},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -363,14 +363,14 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -617,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""},{"slot":30,"hotbar_slot":30,"count":0,"item_stack_id":0,"custom_name":""}]
                   },
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":890,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":890,"custom_name":""}]}
                 ]
               }
             ]
@@ -430,9 +430,9 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":817}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":31,"stack_id":819}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-497},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":817}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":31,"stack_id":819}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-497},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -446,14 +446,14 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -497,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""},{"slot":31,"hotbar_slot":31,"count":0,"item_stack_id":0,"custom_name":""}]
                   },
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":820,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":820,"custom_name":""}]}
                 ]
               }
             ]
@@ -533,9 +533,9 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":910}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":29,"stack_id":912}},
-                  {"type_id":"take","count":3,"source":{"container_id":59,"slot_id":50,"stack_id":-655},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":910}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":29,"stack_id":912}},
+                  {"type_id":"take","count":3,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-655},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -549,14 +549,14 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -655,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""},{"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":""}]
                   },
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":915,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":3,"item_stack_id":915,"custom_name":""}]}
                 ]
               }
             ]
@@ -671,9 +671,9 @@
                     ],
                     "times_crafted": 1
                   },
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":28,"stack_id":922}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":29,"stack_id":924}},
-                  {"type_id":"take","count":1,"source":{"container_id":59,"slot_id":50,"stack_id":-671},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":28,"stack_id":922}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":29,"stack_id":924}},
+                  {"type_id":"take","count":1,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-671},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -687,14 +687,14 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -671,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [{"slot":28,"hotbar_slot":28,"count":0,"item_stack_id":0,"custom_name":""},{"slot":29,"hotbar_slot":29,"count":0,"item_stack_id":0,"custom_name":""}]
                   },
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":925,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":1,"item_stack_id":925,"custom_name":""}]}
                 ]
               }
             ]
@@ -787,10 +787,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":1861}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":1862}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":1860}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2199},"destination":{"container_id":12,"slot_id":0,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":1861}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":1862}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":1860}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2199},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":0}}
                 ],
                 "custom_names": []
               },
@@ -799,10 +799,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2199}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2199}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2199}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2201},"destination":{"container_id":12,"slot_id":0,"stack_id":-2199}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2199}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2199}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2199}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2201},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2199}}
                 ],
                 "custom_names": []
               },
@@ -811,10 +811,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2201}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2201}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2201}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2203},"destination":{"container_id":12,"slot_id":0,"stack_id":-2201}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2201}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2201}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2201}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2203},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2201}}
                 ],
                 "custom_names": []
               },
@@ -823,10 +823,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2203}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2203}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2203}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2205},"destination":{"container_id":12,"slot_id":0,"stack_id":-2203}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2203}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2203}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2203}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2205},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2203}}
                 ],
                 "custom_names": []
               },
@@ -835,10 +835,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2205}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2205}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2205}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2207},"destination":{"container_id":12,"slot_id":0,"stack_id":-2205}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2205}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2205}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2205}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2207},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2205}}
                 ],
                 "custom_names": []
               },
@@ -847,10 +847,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2207}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2207}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2207}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2209},"destination":{"container_id":12,"slot_id":0,"stack_id":-2207}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2207}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2207}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2207}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2209},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2207}}
                 ],
                 "custom_names": []
               },
@@ -859,10 +859,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2209}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2209}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2209}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2211},"destination":{"container_id":12,"slot_id":0,"stack_id":-2209}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2209}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2209}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2209}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2211},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2209}}
                 ],
                 "custom_names": []
               },
@@ -871,10 +871,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2211}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2211}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2211}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2213},"destination":{"container_id":12,"slot_id":0,"stack_id":-2211}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2211}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2211}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2211}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2213},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2211}}
                 ],
                 "custom_names": []
               },
@@ -883,10 +883,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2213}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2213}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2213}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2215},"destination":{"container_id":12,"slot_id":0,"stack_id":-2213}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2213}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2213}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2213}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2215},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2213}}
                 ],
                 "custom_names": []
               },
@@ -895,10 +895,10 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2215}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2215}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2215}},
-                  {"type_id":"place","count":6,"source":{"container_id":59,"slot_id":50,"stack_id":-2217},"destination":{"container_id":12,"slot_id":0,"stack_id":-2215}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2215}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2215}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2215}},
+                  {"type_id":"place","count":6,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2217},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2215}}
                 ],
                 "custom_names": []
               },
@@ -907,11 +907,11 @@
                 "actions": [
                   {"type_id":"craft_recipe","recipe_network_id":1836},
                   {"type_id":"results_deprecated","result_items":[{"network_id":44,"auxiliary_value":774,"has_nbt":0,"can_place_on":[],"can_destroy":[]}],"times_crafted":1},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":32,"stack_id":-2217}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":33,"stack_id":-2217}},
-                  {"type_id":"consume","count":1,"source":{"container_id":13,"slot_id":34,"stack_id":-2217}},
-                  {"type_id":"place","count":4,"source":{"container_id":59,"slot_id":50,"stack_id":-2219},"destination":{"container_id":12,"slot_id":0,"stack_id":-2217}},
-                  {"type_id":"place","count":2,"source":{"container_id":59,"slot_id":50,"stack_id":-2219},"destination":{"container_id":12,"slot_id":1,"stack_id":0}}
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":32,"stack_id":-2217}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":33,"stack_id":-2217}},
+                  {"type_id":"consume","count":1,"source":{"container_id":"crafting_input","slot_id":34,"stack_id":-2217}},
+                  {"type_id":"place","count":4,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2219},"destination":{"container_id":"hotbar_and_inventory","slot_id":0,"stack_id":-2217}},
+                  {"type_id":"place","count":2,"source":{"container_id":"creative_output","slot_id":50,"stack_id":-2219},"destination":{"container_id":"hotbar_and_inventory","slot_id":1,"stack_id":0}}
                 ],
                 "custom_names": []
               }
@@ -925,161 +925,161 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2199,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":10,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":10,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":10,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":6,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":6,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2201,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":9,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":9,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":9,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":12,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":12,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2203,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":8,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":8,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":8,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":18,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":18,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2205,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":7,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":7,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":7,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":24,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":24,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2207,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":6,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":6,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":6,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":30,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":30,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2209,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":5,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":5,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":5,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":36,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":36,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2211,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":4,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":4,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":4,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":42,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":42,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2213,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":3,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":3,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":3,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":48,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":48,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2215,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":2,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":2,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":2,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":54,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":54,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2217,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":1,"item_stack_id":1861,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":1,"item_stack_id":1862,"custom_name":""},
                       {"slot":34,"hotbar_slot":34,"count":1,"item_stack_id":1860,"custom_name":""}
                     ]
                   },
-                  {"container_id":12,"slots":[{"slot":0,"hotbar_slot":0,"count":60,"item_stack_id":1863,"custom_name":""}]}
+                  {"container_id":"hotbar_and_inventory","slots":[{"slot":0,"hotbar_slot":0,"count":60,"item_stack_id":1863,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -2219,
                 "containers": [
                   {
-                    "container_id": 13,
+                    "container_id": "crafting_input",
                     "slots": [
                       {"slot":32,"hotbar_slot":32,"count":0,"item_stack_id":0,"custom_name":""},
                       {"slot":33,"hotbar_slot":33,"count":0,"item_stack_id":0,"custom_name":""},
@@ -1087,7 +1087,7 @@
                     ]
                   },
                   {
-                    "container_id": 12,
+                    "container_id": "hotbar_and_inventory",
                     "slots": [
                       {"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":1863,"custom_name":""},
                       {"slot":1,"hotbar_slot":1,"count":2,"item_stack_id":1873,"custom_name":""}

@@ -131,7 +131,7 @@ function formsOf ({ alone, actions, packets, after, state }: Case, wire: Wire, g
   const forms = packets.flatMap(({ from, hex }) => {
     const { name, params } = wire.read(Buffer.from(hex, 'hex'))
     if (name === 'item_stack_request' && from === 'client') return requestForms(readRequests(params as PacketsSent['item_stack_request'], globals))
-    if (name === 'item_stack_response') return responseForms(readResponses(params as PacketsIn['item_stack_response'], globals.version))
+    if (name === 'item_stack_response') return responseForms(readResponses(params as PacketsIn['item_stack_response']))
     return [`${from} ${name}`]
   })
   if (!actions) return forms

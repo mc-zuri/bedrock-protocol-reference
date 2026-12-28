@@ -5,7 +5,7 @@ export interface CommandRequestContext {
   readonly globals: Pick<Context, 'version'>
 }
 
-const LEGACY_COMMAND_VERSION = 52
+const LEGACY_COMMAND_VERSION = 26
 
 /** Formats a serverbound command_request packet for the version's schema. */
 export function commandRequest (state: CommandRequestContext, { command, uuid }: { command: string, uuid: string }): PacketsOut['command_request'] {

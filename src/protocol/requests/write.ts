@@ -53,8 +53,8 @@ export function writeRequests (requests: Request[], { version, items }: Context)
   }
 }
 
-function writeSlot ({ container, slot, stackId, dynamicId }: SlotRef, { containerForm: form, containerNumbers: numbers }: VersionInfo): SlotOut {
-  if (numbers) return { container_id: numbers.byName[container], slot_id: slot, stack_id: stackId }
+function writeSlot ({ container, slot, stackId, dynamicId }: SlotRef, { containerForm: form }: VersionInfo): SlotOut {
+  if (form === 'id') return { container_id: container, slot_id: slot, stack_id: stackId }
   if (form === 'name') return { slot_type: container, slot, stack_id: stackId }
   return { slot_type: { container_id: container, dynamic_container_id: dynamicId ?? (form === 'full' ? undefined : 0) }, slot, stack_id: stackId }
 }

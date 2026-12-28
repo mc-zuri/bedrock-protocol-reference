@@ -27,7 +27,7 @@ for (const version of versions) {
       const packet = wire.read(Buffer.from(hex, 'hex'))
       assert.ok(packet.name === 'item_stack_response')
       assert.equal(wire.write(packet).toString('hex'), hex)
-      return readResponses(packet.params, globals.version)
+      return readResponses(packet.params)
     }
     const has = (hex: string, bytes: string) => assert.ok(hex.includes(bytes), `${bytes} is not in ${hex}`)
 

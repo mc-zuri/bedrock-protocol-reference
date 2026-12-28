@@ -9,7 +9,7 @@
       "actions": [{"action":"openInventory","args":{}}],
       "packets": [
         {"from":"client","name":"interact","params":{"action_id":"open_inventory","target_runtime_entity_id":1},"hex":"210601"},
-        {"from":"server","name":"container_open","params":{"window_id":4,"window_type":255,"coordinates":{"x":0,"y":5,"z":0},"runtime_entity_id":"-1n"},"hex":"2e04ff00050001"}
+        {"from":"server","name":"container_open","params":{"window_id":4,"window_type":"inventory","coordinates":{"x":0,"y":5,"z":0},"runtime_entity_id":"-1n"},"hex":"2e04ff00050001"}
       ],
       "after": {"window":{"id":4,"type":"inventory"}}
     }

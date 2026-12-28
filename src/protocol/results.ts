@@ -1,4 +1,4 @@
-// The statuses of an item_stack_response (Mojang's ItemStackNetResult); the protocol only names 0 and 1.
+// The statuses of an item_stack_response (Mojang's ItemStackNetResult); the protocol names 0 and 1, and all of them from 1.26.40.
 
 export const ItemStackResult = {
   Success: 0,
@@ -73,5 +73,11 @@ export const ItemStackResult = {
 export type ItemStackResult = (typeof ItemStackResult)[keyof typeof ItemStackResult]
 
 const RESULTS: Readonly<Record<number, string>> = Object.fromEntries(Object.entries(ItemStackResult).map(([name, code]) => [code, name]))
+
+const NUMBERS: ReadonlyMap<string, number> = new Map([['ok', 0], ...Object.entries(ItemStackResult).map(([name, code]): [string, number] =>
+  [name.replace(/(?!^)[A-Z]/g, '_$&').toLowerCase(), code])])
+
+/** The status of a name in the protocol. */
+export const resultNumber = (name: string): number => NUMBERS.get(name) ?? ItemStackResult.Error
 
 export const resultName = (status: number): string => RESULTS[status] ?? `status ${status}`
