@@ -1,7 +1,5 @@
 {
   "1.16.201.2/reduced_book_shift_one/book_shift_one.inventory.shulker_box_shulker_box_color_block_15_0_0": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
-  "1.16.210.5/interactions/ia_boat": "The boat goes as the server has said before for the first ticks of the ride, by when its packets came to the client: this recording does not say when to the tick, so what is told of the boat in them can not be checked.",
-  "1.16.220.2/interactions/ia_boat": "The player stands on the boat that it has got off, and falls through it when that rises: the boat follows the server by when its packets came to the client, which this recording does not say to the tick.",
   "1.17.0.2/interactions/ia_boat": "The player stands on the boat that it has got off, and falls through it when that rises: the boat follows the server by when its packets came to the client, which this recording does not say to the tick.",
   "1.17.10.4/interactions/ia_boat": "The player stands on the boat that it has got off, and falls through it when that rises: the boat follows the server by when its packets came to the client, which this recording does not say to the tick.",
   "1.17.30.4/interactions/ia_boat": "The player stands on the boat that it has got off, and falls through it when that rises: the boat follows the server by when its packets came to the client, which this recording does not say to the tick.",
