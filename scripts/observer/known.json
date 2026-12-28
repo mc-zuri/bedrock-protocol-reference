@@ -1,5 +1,4 @@
 {
-  "1.16.201.2/reduced_book_shift_one/book_shift_one.inventory.shulker_box_shulker_box_color_block_15_0_0": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
   "1.17.0.2/interactions/ia_boat": "The boat is told again when it has moved 0.01 since the last time: the first of these heights is a frame's, whose time this recording does not say. From the vanilla client's first height all the others are the same.",
   "1.17.10.4/interactions/ia_boat": "Not solved: the client tells of the boat one tick before the vanilla client does, once. Another first height does not explain it.",
   "1.18.30.4/reduced_book_cursor/book_cursor.crafting_table.painting_cobblestone_recipe_id": "The recorder's click missed the recipe: the vanilla client sent nothing for it.",
