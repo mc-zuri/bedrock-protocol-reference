@@ -91,6 +91,8 @@ export interface EntityRules {
   glidesBoats: boolean
   /** On 1.17.40, 1.18.0 and from 1.20.0 until then such a boat goes there before the player moves. */
   boatsFirst: boolean
+  /** A boat that goes back after its ride does so only after the player's step, also where the boats go first: before 1.20.30. */
+  boatsLinger: boolean
   /** What is drawn for a big wave under a boat that no one steers, 0 to 1. */
   wave: () => number
   /** When a packet has come, or else the tick, in nanoseconds: when something else than the ticks tells the time. */
@@ -138,7 +140,7 @@ export class Entities {
   step (vehicle: EngineVehicle | undefined, letGo: boolean, drawnAt: number | undefined, framed: boolean): void {
     if (this.rules.boatsFirst) {
       for (const [id, view] of this.views) {
-        if (this.state.player.riding?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
+        if ((view.returns && this.rules.boatsLinger) || this.state.player.riding?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
         this.play(id, view, this.state.player.tick, false, false)
         const { pos, rot } = view.follower.step(view.position, view.turn)
         Object.assign(view, { position: pos, turn: rot })
