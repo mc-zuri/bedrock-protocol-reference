@@ -75,6 +75,8 @@ test('packetDifferences: what only the frames decide does not count', () => {
   assert.deepEqual(compared([[at(5)], [at(0)]], [[], []]), []) // gone at once
   assert.deepEqual(compared([[swing, swing, swing]], [[swing]]), [])
   assert.deepEqual(compared([[at(5)], [], [], [at(5)]], [[at(5)], [], [], []]), ['missing interact mouse_over_entity'])
+  assert.deepEqual(compared([[at(5)], [], [], [at(5)]], [[at(5)], [], [at(5)], []]), [], 'said again after three ticks, and after two')
+  assert.deepEqual(compared([[at(5)], [], [], [], [], [], [at(5)]], [[at(5)], [], [at(5)], [], [], [], []]), ['missing interact mouse_over_entity'], 'six ticks are too many')
   assert.deepEqual(compared([[at(5)], [], []], [[at(6)], [], []]), ['differs interact mouse_over_entity'])
   assert.deepEqual(compared([[at(5)], [], [at(0)]], [[at(5)], [at(0)], []]), [], 'gone within a tick on one side, and a tick later on the other')
   assert.deepEqual(compared([[at(5)], [], [], [at(0)]], [[at(5)], [at(0)], [], []]), [], 'the camera is behind the tick, and the packet behind the camera')

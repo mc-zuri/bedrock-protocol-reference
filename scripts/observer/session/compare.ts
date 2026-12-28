@@ -128,26 +128,43 @@ export interface Tick { tick: bigint, vanilla: Sent[], ours: Sent[] }
 const OFTEN: ReadonlySet<string> = new Set(['animate swing_arm', 'respawn'])
 
 const TARGET = 'interact mouse_over_entity'
+/** The most ticks after which a target is said again. */
+const AGAIN = 5
 const targetOf = ({ params }: Sent): number => isRecord(params) ? Number(params['target_entity_id'] ?? params['target_runtime_entity_id']) : 0
 
-/**
- * What only the frames decide, which nothing in a recording says: a target that is said again right after its first time, which may be
- * a tick off, and one that is gone within a tick.
- */
-function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent> {
-  const out = new Set<Sent>()
-  let target = 0, first: { sent: Sent, tick: bigint } | undefined
+/** A target, when it was said first, and the ones after it that say the same. */
+interface Naming { id: number, tick: bigint, first: Sent, again: Array<{ sent: Sent, after: number }>, gone?: Sent }
+
+function namings (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Naming[] {
+  const out: Naming[] = []
+  let now: Naming | undefined
   for (const { tick, [side]: packets } of ticks) {
     for (const sent of packets) {
       if (labelOf(sent) !== TARGET || !isRecord(sent.params)) continue
-      const id = targetOf(sent), since = first ? tick - first.tick : Infinity
-      if (id === target) { if (id !== 0 && since <= 2) out.add(sent); continue }
-      if (id === 0 && since <= 1) { out.add(first!.sent).add(sent) }
-      first = id === 0 ? undefined : { sent, tick }
-      target = id
+      const id = targetOf(sent)
+      if (id === now?.id) now.again.push({ sent, after: Number(tick - now.tick) })
+      else if (id !== 0) out.push(now = { id, tick, first: sent, again: [] })
+      else {
+        if (now && tick - now.tick <= 1n) now.gone = sent
+        now = undefined
+      }
     }
   }
   return out
+}
+
+/**
+ * What only the frames decide, which nothing in a recording says: a target that is said again right after its first time, and one that
+ * is gone within a tick. It is said again after one to five ticks: more than two only count when the other side says it again too.
+ */
+function betweenTicks (ticks: readonly Tick[]): Record<'vanilla' | 'ours', Set<Sent>> {
+  const [vanilla, ours] = [namings(ticks, 'vanilla'), namings(ticks, 'ours')]
+  const soon = ({ again }: Naming) => again.some(({ after }) => after <= AGAIN)
+  const of = (own: Naming[], others: Naming[]) => new Set(own.flatMap(naming => {
+    const like = others.find(({ id, tick }) => id === naming.id && Math.abs(Number(tick - naming.tick)) <= 2)
+    return [...naming.gone ? [naming.first, naming.gone] : [], ...naming.again.filter(({ after }, i) => after <= 2 || (i === 0 && after <= AGAIN && like && soon(like))).map(({ sent }) => sent)]
+  }))
+  return { vanilla: of(vanilla, ours), ours: of(ours, vanilla) }
 }
 
 /** With a mark on the targets of the tick in which the player gets off, and of the two after it. */
@@ -185,7 +202,8 @@ function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent
  */
 export function packetDifferences (compared: readonly Tick[], after?: Pick<Tick, 'tick' | 'ours'>): string[] {
   const all = afterRides(compared)
-  const [theirs, own] = (['vanilla', 'ours'] as const).map(side => betweenTicks(all, side).union(triesAgain(all, side))) as [Set<Sent>, Set<Sent>]
+  const between = betweenTicks(all)
+  const [theirs, own] = (['vanilla', 'ours'] as const).map(side => between[side].union(triesAgain(all, side))) as [Set<Sent>, Set<Sent>]
   // who mines swings in each frame: twice or more in a tick
   const swings = new Set<string>(), once = (sent: Sent): boolean => !OFTEN.has(labelOf(sent)) || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
   const of = (packets: Sent[], frames: Set<Sent>): Sent[] => { swings.clear(); return packets.filter(sent => !frames.has(sent) && once(sent)) }
