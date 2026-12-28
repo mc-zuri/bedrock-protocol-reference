@@ -231,13 +231,16 @@ function deathsAsRead (all: Read[]): Read[] {
 
 /** From when the client takes a packet until the observer writes it, in nanoseconds. */
 const READING = 2_000_000
-/** No recording of the old versions has the frames: one is where the rider is on the way between two ticks. The other axes and the turn have to agree with it. */
-function frameOf (seat: (at: number) => Vec3, place: Vec3): number | undefined {
+const isSame = (a: Vec3, b: Vec3): boolean => a.x === b.x && a.y === b.y && a.z === b.z
+
+/** No recording of the old versions has the frames: one is where the rider is on the way between two ticks, `from` 0 to 1. The other axes and the turn have to agree with it. */
+function frameOf (seat: (at: number) => Vec3, place: Vec3, since = 0): number | undefined {
   const [from, to] = [seat(0), seat(1)], axis = (['x', 'y', 'z'] as const).reduce((a, b) => Math.abs(to[b] - from[b]) > Math.abs(to[a] - from[a]) ? b : a), way = to[axis] - from[axis]
   if (Math.abs(way) < 1e-5) return undefined
   let at = (place[axis] - from[axis]) / way
   for (let i = 0; i < 3; i++) at += (place[axis] - seat(at)[axis]) / way
-  if (at < -0.02 || at > 1.02) return undefined
+  if (at < since - 0.02 || at > 1.02) return undefined
+  if (at < -0.02) return at
   // the clock of most of them has whole milliseconds
   const whole = Math.round(at * 50) / 50
   return seat(whole)[axis] === place[axis] ? whole : Math.min(1, Math.max(0, at))
@@ -394,8 +397,16 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       return Math.abs(shown.y - y) < WAVE && Math.abs(shown.y - y) > WAVE / 40 ? { ...shown, y } : undefined
     }
   }
+  /** Where the rider went in the tick of the last frame and in the ones after it. */
+  let undrawn: Array<{ tick: number, seat: (at: number) => Vec3 }> = []
   physics.drawnAt = seat => {
-    const at = place && frameOf(seat, { ...place, y: feet(place.y) }), tick = Number(client.state.player.tick)
+    const tick = Number(client.state.player.tick), sits = place && { ...place, y: feet(place.y) }
+    if (undrawn.at(-1)?.tick !== tick - 1) undrawn = []
+    undrawn.push({ tick, seat })
+    // no frame has come since then when it is still on the way of a tick before
+    const last = sits ? undrawn.findLastIndex(({ seat }) => frameOf(seat, sits) !== undefined || isSame(seat(1), sits)) : -1
+    if (last > 0) undrawn = undrawn.slice(last)
+    const at = last < 0 ? undefined : frameOf(seat, sits!, -Infinity)
     if (at === undefined || !/boat/.test(client.state.entities.get(client.state.player.riding?.entityId ?? -1n)?.type ?? '')) return at
     const [from, to] = [seat(0), seat(1)]
     if (Math.hypot(to.x - from.x, to.z - from.z) > SLOW) {
