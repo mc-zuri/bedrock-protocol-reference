@@ -32,6 +32,10 @@ import { changeBlock } from '../state/world.ts'
 const REST = { sneaking: 6, standing: 4, moving: 2.5 }
 /** The protocol of 1.18.30, from which the held key builds as above. 1.16.201 waits longer, by how much is not known, and tries nothing in between. */
 const BUILDS_ON = 503
+/** The protocol of 1.20.0: before it the held key says for each block that it starts to use the item, and from there for the first one only. */
+const STARTS_ONCE = 589
+/** The arm that swings for a block does not start again so many ticks. */
+const SWING = 4n
 /** The protocol of 1.21.130, from which the hit comes between the two swings. */
 const HIT_BETWEEN = 898
 /** The protocol of 1.26.30, from which a hit says where the crosshair is on the entity. */
@@ -63,6 +67,8 @@ export class Interaction {
   private pressed: { cell: Vec3, tick?: bigint } | undefined
 
   private building: Building | undefined
+  /** When the arm last began to swing for a block. */
+  private swung: bigint | undefined
 
   /** The tick before which the client has last said what the player points at. */
   private pointed: bigint | undefined
@@ -95,6 +101,7 @@ export class Interaction {
     const opens = known === undefined || takesClick(state, position)
     const start = startItemUseOn(state, { ...(aimed && wet ? aimed : { position, face }), result: cell })
     if (start) client.send('player_action', start)
+    this.swung = state.player.tick
     client.send('animate', swingArm(state.player.entityId, source ?? (places ? SwingSource.Build : SwingSource.Interact)))
     // the server does not take a click that names another block
     this.tell(changes, told => client.send('inventory_transaction', clickBlock(state, { position, face, at, block }, told)))
@@ -148,9 +155,12 @@ export class Interaction {
       state.requests.last -= 2
       return
     }
-    const start = this.pressed ? undefined : startItemUseOn(state, { position, result: cell, face })
+    const start = this.pressed && state.globals.version.protocol >= STARTS_ONCE ? undefined : startItemUseOn(state, { position, result: cell, face })
     if (start) client.send('player_action', start)
-    client.send('animate', swingArm(player.entityId, SwingSource.Build))
+    if (this.swung === undefined || player.tick - this.swung >= SWING) {
+      this.swung = player.tick
+      client.send('animate', swingArm(player.entityId, SwingSource.Build))
+    }
     this.tell(usedOnBlock(state, position).changes, click)
     changeBlock(world, cell, item.blockId)
     this.pressed = { cell }
