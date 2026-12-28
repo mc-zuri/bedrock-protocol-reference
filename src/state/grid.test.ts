@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cellAt } from '../actions/slots.ts'
 import type { WindowType } from '../protocol/packets.ts'
-import { best, cellsFor, recipeInGrid } from './grid.ts'
+import { cellsFor, recipeInGrid } from './grid.ts'
 import { InventoryState, slotKey } from './inventory.ts'
 import type { Recipe } from './recipes.ts'
 import { recipe, stateOf } from '../../test/support/fake.ts'
@@ -28,9 +28,4 @@ test('recipeInGrid: a shape anywhere in the grid, also mirrored; without a shape
   assert.deepEqual([found({ 36: 'planks', 39: 'planks', 40: 'planks' }), found({ 33: 'planks', 35: 'planks', 36: 'planks' })], [1, 1])
   assert.deepEqual([found({ 32: 'diamond', 40: 'stick' }), found({ 32: 'diamond', 33: 'diamond' }), found({ 32: 'diamond' }), found({})], [2, undefined, undefined, undefined])
   assert.equal(found({ 32: 'planks', 33: 'planks', 35: 'planks', 36: 'planks' }), undefined)
-})
-
-test('best: the lowest priority number, and the last of equals', () => {
-  const of = (id: number, priority: number) => recipe(id, 'crafting_table', [], made, { priority })
-  assert.deepEqual([best([of(1, 2), of(2, 1), of(3, 1), of(4, 3)])?.id, best([])], [3, undefined])
 })

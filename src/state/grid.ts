@@ -43,5 +43,3 @@ export function recipeInGrid (state: ClientState, laid?: number): Recipe | undef
   return equal.find(({ id }) => id === laid) ?? equal[0]
 }
 
-/** The one that the recipe book takes: with the lowest priority number, and of equals the last. */
-export const best = (recipes: Recipe[]): Recipe | undefined => recipes.reduce<Recipe | undefined>((a, b) => a && a.priority < b.priority ? a : b, undefined)
