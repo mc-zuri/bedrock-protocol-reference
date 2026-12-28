@@ -324,6 +324,55 @@ test('before 1.20.60 a boat is the client\'s own: the input only says where its 
   assert.ok(!player.riding)
 })
 
+test('a boat that was the client\'s own goes back from 1.20.0, to where the server had it, with the first move after the ride', async () => {
+  const goesBack = async (version: string) => {
+    const { client, physics, state, add, move, link, ticks } = await onFloor(version), water = state.globals.registry.blocksByName['water']!.defaultState!
+    for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 3; y++) setBlock(state.world, { x, y, z }, water)
+    add('boat', { x: 4, y: 3, z: 4 })
+    move({ x: 4, y: 3, z: 4 })
+    await ticks(2)
+    link(1)
+    client.input.setKey(ControlKey.Forward, true)
+    await ticks(20)
+    link(0)
+    await ticks(1)
+    const view = () => (physics as unknown as { entities: { views: Map<bigint, { position: Vec3 }> } }).entities.views.get(9n)!.position, left = view()
+    move(({ x: left.x, y: 3, z: left.z }))
+    await ticks(1)
+    return [Math.hypot(left.x - 4, left.z - 4) > 1, Math.hypot(view().x - 4, view().z - 4) < 0.5]
+  }
+  assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.19.80')], [[true, true], [true, false]])
+})
+
+test('before 1.19.10 a rider is where the last frame drew it, and before 1.19.70 on what the server moves', async () => {
+  const seenAt = async (version: string, at?: number) => {
+    const { physics, player, add, move, link, ticks } = await onFloor(version)
+    if (at !== undefined) physics.drawnAt = () => at
+    add('pig', { x: 4, y: 1, z: 4 })
+    link(1)
+    await ticks(2)
+    for (let i = 1; i <= 8; i++) { move({ x: 4 + i / 2, y: 1, z: 4 }); await ticks(1) }
+    return player.position.x
+  }
+  const [from, middle, to] = [await seenAt('1.19.60', 0), await seenAt('1.19.60', 0.5), await seenAt('1.19.60')]
+  assert.ok(to > from + 0.1, `${from} ${to}`)
+  near(middle, (from + to) / 2)
+  near(await seenAt('1.19.70', 0.5), from)
+
+  const boatAt = async (version: string, at: number) => {
+    const { client, physics, player, add, link, ticks } = await onFloor(version)
+    physics.drawnAt = seat => { seat(at); return at }
+    add('horse', { x: 4, y: 1, z: 4 }, { saddled: true, tamed: true })
+    link(1)
+    await ticks(2)
+    client.input.setKey(ControlKey.Forward, true)
+    await ticks(8)
+    return player.position.z
+  }
+  assert.ok(await boatAt('1.18.30', 1) > await boatAt('1.18.30', 0) + 0.05)
+  near(await boatAt('1.19.10', 1), await boatAt('1.19.10', 0))
+})
+
 test('a boat goes by what the client draws for its big waves', async () => {
   const heights = async (roll: number) => {
     const { physics, state, add, link, ticks, said } = await onFloor(), water = state.globals.registry.blocksByName['water']!.defaultState!

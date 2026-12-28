@@ -229,6 +229,18 @@ function deathsAsRead (all: Read[]): Read[] {
 
 /** From when the client takes a packet until the observer writes it, in nanoseconds. */
 const READING = 2_000_000
+/** No recording of the old versions has the frames: one is where the rider is on the way between two ticks. The other axes and the turn have to agree with it. */
+function frameOf (seat: (at: number) => Vec3, place: Vec3): number | undefined {
+  const [from, to] = [seat(0), seat(1)], axis = (['x', 'y', 'z'] as const).reduce((a, b) => Math.abs(to[b] - from[b]) > Math.abs(to[a] - from[a]) ? b : a), way = to[axis] - from[axis]
+  if (Math.abs(way) < 1e-5) return undefined
+  let at = (place[axis] - from[axis]) / way
+  for (let i = 0; i < 3; i++) at += (place[axis] - seat(at)[axis]) / way
+  if (at < -0.02 || at > 1.02) return undefined
+  // the clock of most of them has whole milliseconds
+  const whole = Math.round(at * 50) / 50
+  return seat(whole)[axis] === place[axis] ? whole : Math.min(1, Math.max(0, at))
+}
+
 /** What a big wave changes the height of a boat by, at least. */
 const WAVE = 0.001
 /** Less than what moves goes in a tick. */
@@ -331,6 +343,7 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
+    physics.drawnAt = seat => place && frameOf(seat, place)
   }
   const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
   const usesAirNext = (from: number): boolean => {
