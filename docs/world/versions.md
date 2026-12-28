@@ -277,8 +277,8 @@ of the names that minecraft-data uses.
 | 1.20.71 | `the value` can also be `paddling_left`, `paddling_right` |
 | 1.21.0 | `the value` can also be `block_breaking_delay_enabled` |
 | 1.21.30 | `the value` can also be `horizontal_collision`, `vertical_collision`, `down_left`, `down_right` |
-| 1.21.42 | `the value` can also be `camera_relative_movement_enabled`, `rot_controlled_by_move_direction`, `start_spin_attack`, `stop_spin_attack` |
-| 1.21.50 | `the value`: varint64, flags → varint128, flags<br>`the value` can also be `start_using_item`, `hotbar_only_touch`, `jump_released_raw`, `jump_pressed_raw`, `jump_current_raw`, `sneak_released_raw`, `sneak_pressed_raw`, `sneak_current_raw`<br>`the value` has other numbers for 4 names |
+| 1.21.42 | `the value` can also be `start_using_item`, `camera_relative_movement_enabled`, `rot_controlled_by_move_direction`, `start_spin_attack`, `stop_spin_attack` |
+| 1.21.50 | `the value`: varint64, flags → varint128, flags<br>`the value` can also be `hotbar_only_touch`, `jump_released_raw`, `jump_pressed_raw`, `jump_current_raw`, `sneak_released_raw`, `sneak_pressed_raw`, `sneak_current_raw` |
 | 1.26.40 | gone |
 
 ### TransactionLegacy

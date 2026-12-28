@@ -25,7 +25,7 @@ Tools for validating `minecraft-data` protocol schemas and `bedrock-protocol-ref
   ```bash
   npm run observer:scan -- D:/git/bedrock-observer/build/fixtures --sample=1
   ```
-  Reads `.proxy.bin` recordings across all builds, verifies every packet decodes without error, and re-serializes every packet to confirm byte-for-byte round-trip equality.
+  Reads every packet of the recordings and writes it back: the bytes have to be the same. `known-bytes.json` has the ones that are not, each with its reason; any other one ends the scan with an error. Run it after a change of minecraft-data. It does not find a field or flag with a wrong name: that shows in the replay.
 
 - **Strict physics & `move_player` byte-for-byte replay** (`replay-physics.ts`):
   ```bash

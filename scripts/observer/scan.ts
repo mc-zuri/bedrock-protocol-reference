@@ -1,8 +1,9 @@
-// Scans bedrock-observer *.proxy.bin recordings against minecraft-data to find decode errors and byte round-trip mismatches.
-//   node scripts/observer/scan.ts <folder-or-file>... [--limit=20]
-import { closeSync, globSync, openSync, readdirSync, readSync, statSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
-import { schemaOf } from '../../src/protocol/schema.ts'
+// Reads every packet of bedrock-observer recordings and writes it back: the bytes have to be the same.
+//   node scripts/observer/scan.ts <folder-or-file>... [--limit=20] [--sample=1]
+// known-bytes.json has the ones that are not, each with its reason. Any other one ends it with an error.
+import { closeSync, globSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { enumOf, findField, schemaOf } from '../../src/protocol/schema.ts'
 import { Wire } from '../../src/protocol/wire.ts'
 import { VERSIONS, type BedrockVersion } from '../../src/protocol/versions.ts'
 import { recording } from '../../test/support/recording.ts'
@@ -103,65 +104,61 @@ const files = samplePerCat > 0
   : paths.flatMap(p => statSync(p).isDirectory() ? globSync('**/*.proxy.bin', { cwd: p }).map(f => join(p, f)) : [p])
 const selected = limit > 0 ? files.slice(0, limit) : files
 
-interface Issue { count: number, sample: string, file: string }
-const readErrors = new Map<string, Issue>()
-const writeErrors = new Map<string, Issue>()
-const wires = new Map<BedrockVersion, Wire>()
+/** What is wrong with a packet of a version, by "<version> <packet> read|write". */
+interface Issue { count: number, says: string, file: string, hex: string }
+const issues = new Map<string, Issue>(), seen = new Set<string>()
+const wires = new Map<BedrockVersion, { wire: Wire, names: Map<number, string> }>()
 
-let totalPackets = 0, skippedFiles = 0, fileIndex = 0
-console.log(`Found ${selected.length} files to scan...`)
-for (const file of selected) {
-  fileIndex++
-  if (fileIndex % 200 === 0) console.error(`  [${fileIndex}/${selected.length}] ${totalPackets} packets, ${readErrors.size} read errs, ${writeErrors.size} write errs`)
+function wireOf (version: BedrockVersion): { wire: Wire, names: Map<number, string> } {
+  let known = wires.get(version)
+  if (!known) {
+    const names = enumOf(findField(schemaOf(version).types['mcpe_packet'], 'name'))
+    known = { wire: new Wire(version), names: new Map(Object.entries(names).map(([id, name]) => [Number(id), name])) }
+    wires.set(version, known)
+  }
+  return known
+}
+
+const firstLine = (error: unknown): string => (error instanceof Error ? error.message : String(error)).split('\n')[0]!.slice(0, 120)
+
+let packets = 0, skipped = 0
+console.log(`${selected.length} recordings`)
+for (const [i, file] of selected.entries()) {
+  if (i && i % 200 === 0) console.error(`  ${i} of ${selected.length}: ${packets} packets, ${issues.size} mismatches`)
   const version = versionFromPath(file)
-  if (!version) { skippedFiles++; continue }
-  let wire = wires.get(version)
-  if (!wire) { wire = new Wire(version); wires.set(version, wire) }
-  for (const { bytes, id, serverbound } of recording(file)) {
-    totalPackets++
+  if (!version) { skipped++; continue }
+  const { wire, names } = wireOf(version)
+  const add = (name: string, way: 'read' | 'write', says: string, bytes: Buffer): void => {
+    const key = `${version} ${name} ${way}`, issue = issues.get(key)
+    if (issue) issue.count++
+    else issues.set(key, { count: 1, says, file, hex: bytes.subarray(0, 48).toString('hex') })
+  }
+  for (const { bytes, id } of recording(file)) {
+    packets++
+    const name = names.get(id) ?? `packet_${id}`
+    seen.add(`${version} ${name}`)
     let packet
-    try {
-      packet = wire.read(bytes)
-    } catch (error) {
-      const msg = (error as Error).message.split('\n')[0] ?? String(error)
-      const key = `${version} id=${id} ${serverbound ? 'C->S' : 'S->C'} ${msg.slice(0, 90)}`
-      const prev = readErrors.get(key)
-      if (prev) prev.count++
-      else readErrors.set(key, { count: 1, sample: bytes.subarray(0, 48).toString('hex'), file: relative(paths[0]!, file) || file })
-      continue
-    }
-    if (packet.name === 'start_game' && 'itemstates' in packet.params && Array.isArray(packet.params.itemstates)) {
-      const shield = packet.params.itemstates.find(i => i.name === 'minecraft:shield')
-      if (shield) wire.setShieldId(shield.runtime_id)
-    }
-    if (packet.name === 'item_registry') {
-      const shield = packet.params.itemstates.find(i => i.name === 'minecraft:shield')
+    try { packet = wire.read(bytes) } catch (error) { add(name, 'read', firstLine(error), bytes); continue }
+    if ((packet.name === 'start_game' || packet.name === 'item_registry') && 'itemstates' in packet.params) {
+      const shield = packet.params.itemstates?.find(item => item.name === 'minecraft:shield')
       if (shield) wire.setShieldId(shield.runtime_id)
     }
     try {
       const written = wire.write(packet)
-      if (!written.equals(bytes)) {
-        const key = `${version} ${packet.name} ${serverbound ? 'C->S' : 'S->C'} bytes-differ (${bytes.length} vs ${written.length})`
-        const prev = writeErrors.get(key)
-        if (prev) prev.count++
-        else writeErrors.set(key, { count: 1, sample: `in=${bytes.subarray(0, 40).toString('hex')} out=${written.subarray(0, 40).toString('hex')}`, file: relative(paths[0]!, file) || file })
-      }
-    } catch (error) {
-      const msg = (error as Error).message.split('\n')[0] ?? String(error)
-      const key = `${version} ${packet.name} ${serverbound ? 'C->S' : 'S->C'} write-throw ${msg.slice(0, 90)}`
-      const prev = writeErrors.get(key)
-      if (prev) prev.count++
-      else writeErrors.set(key, { count: 1, sample: bytes.subarray(0, 48).toString('hex'), file: relative(paths[0]!, file) || file })
-    }
+      if (written.equals(bytes)) continue
+      const at = bytes.findIndex((byte, n) => byte !== written[n])
+      add(name, 'write', `${bytes.length} bytes, written ${written.length}, first other one at ${at < 0 ? bytes.length : at}`, bytes)
+    } catch (error) { add(name, 'write', firstLine(error), bytes) }
   }
 }
 
-console.log(`Scanned ${selected.length} files (${skippedFiles} skipped), ${totalPackets} packets`)
-console.log(`\nRead errors (${readErrors.size} distinct):`)
-for (const [key, { count, sample, file }] of [...readErrors.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 40)) {
-  console.log(`  [${count}x] ${key}\n      file=${file} hex=${sample}`)
+const known = JSON.parse(readFileSync(join(import.meta.dirname, 'known-bytes.json'), 'utf8')) as Record<string, string>
+const found = [...issues.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+const unknown = found.filter(key => !(key in known))
+for (const key of unknown) {
+  const { count, says, file, hex } = issues.get(key)!
+  console.log(`NEW ${key}: ${count} times, ${says}\n    ${file}\n    ${hex}`)
 }
-console.log(`\nWrite / round-trip diffs (${writeErrors.size} distinct):`)
-for (const [key, { count, sample, file }] of [...writeErrors.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 40)) {
-  console.log(`  [${count}x] ${key}\n      file=${file} ${sample}`)
-}
+for (const key of Object.keys(known)) if (!issues.has(key) && seen.has(key.replace(/ \w+$/, ''))) console.log(`GONE ${key}: it can leave known-bytes.json`)
+console.log(`${packets} packets of ${selected.length - skipped} recordings, ${skipped} skipped: ${found.length - unknown.length} known mismatches, ${unknown.length} new`)
+if (unknown.length || !packets) process.exitCode = 1
