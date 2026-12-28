@@ -403,6 +403,26 @@ test('a boat that was the client\'s own goes back until 1.17.40 and from 1.20.0,
   assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.17.10'), await goesBack('1.19.80')], [[true, true], [true, true], [true, false]])
 })
 
+test('a horse that was the client\'s own stays where its rider has left it', async () => {
+  const stays = async (version: string) => {
+    const { client, physics, add, link, move, ticks } = await onFloor(version)
+    add('horse', { x: 4, y: 1, z: 4 }, { saddled: true, tamed: true })
+    move({ x: 4, y: 1, z: 4 })
+    await ticks(6)
+    link(1)
+    client.input.setKey(ControlKey.Forward, true)
+    await ticks(20)
+    link(0)
+    await ticks(1)
+    const left = physics.shownAt(9n)!
+    move(left)
+    await ticks(1)
+    const { x, z } = physics.shownAt(9n)!
+    return [Math.hypot(left.x - 4, left.z - 4) > 1, Math.hypot(x - left.x, z - left.z) < 0.1]
+  }
+  assert.deepEqual([await stays('1.17.10'), await stays('1.20.50')], [[true, true], [true, true]])
+})
+
 test('before 1.17.30 who gets on a boat that still goes somewhere is taken to the last place that the server has said', async () => {
   const { physics, add, move, link, ticks } = await onFloor('1.17.10')
   add('boat', { x: 4, y: 1.375, z: 4 })
