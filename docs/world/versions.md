@@ -26,9 +26,9 @@ of the names that minecraft-data uses.
 
 | From | What changes |
 | --- | --- |
-| 1.18.11 | new: `highest_subchunk_count (sub_chunk_count -2)` lu16 |
+| 1.18.11 | new: `highest_subchunk_count (sub_chunk_count 4294967294, -2)` lu16 |
 | 1.20.61 | new: `dimension` zigzag32 |
-| 1.26.40 | new: `highest_subchunk_count?` zigzag32; `blobs[]` lu64<br>gone: `highest_subchunk_count (sub_chunk_count -2)`, `blobs (cache_enabled true).hashes[]` |
+| 1.26.40 | new: `highest_subchunk_count?` zigzag32; `blobs[]` lu64<br>gone: `highest_subchunk_count (sub_chunk_count 4294967294, -2)`, `blobs (cache_enabled true).hashes[]` |
 | 1.26.60 | new: `client_biome_update` bool |
 
 ### Packet subchunk_request
@@ -133,10 +133,10 @@ of the names that minecraft-data uses.
 | 1.20.71 | new: `(input_data.client_predicted_vehicle true).vehicle_rotation` vec2f; `(input_data.client_predicted_vehicle true).predicted_vehicle` zigzag64<br>gone: `predicted_vehicle (input_data.client_predicted_vehicle true)` |
 | 1.21.42 | new: `interact_rotation` vec2f; `camera_orientation` vec3f<br>gone: `gaze_direction (play_mode reality)` |
 | 1.21.50 | new: `raw_move_vector` vec2f |
-| 1.26.30 | `transaction (input_data.item_interact true).legacy`: TransactionLegacy → TransactionLegacyAuthInput<br>`transaction (input_data.item_interact true).actions`: TransactionActions → TransactionActionsAuthInput |
+| 1.26.30 | `transaction (input_data.item_interact true).legacy`: TransactionLegacy → TransactionLegacyAuthInput<br>`transaction (input_data.item_interact true).actions`: TransactionActions → TransactionActionsAuthInput<br>`transaction (input_data.item_interact true).data`: TransactionUseItem → TransactionUseItemAuthInput |
 | 1.26.40 | new: `input_data?` optional; `input_data?[]` InputData; `transaction_presence` bool; `transaction?` optional; `transaction?.legacy` TransactionLegacy; `transaction?.actions_presence` bool; `transaction?.actions?` TransactionActions; `transaction?.data` TransactionUseItem; `item_stack_request_presence` bool; `item_stack_request?` ItemStackRequest; `block_action_presence` bool; `block_action?` optional; `block_action?[]` list, its length is varint; `block_action?[].action` Action and 6 more<br>gone: `input_data`, `transaction (input_data.item_interact true).legacy`, `transaction (input_data.item_interact true).actions`, `transaction (input_data.item_interact true).data`, `item_stack_request (input_data.item_stack_request true)`, `block_action (input_data.block_action true)[]`, `block_action (input_data.block_action true)[].action`, `block_action (input_data.block_action true)[] (action start_break).position`, `block_action (input_data.block_action true)[] (action start_break).face`, `block_action (input_data.block_action true)[] (action abort_break).position`, `block_action (input_data.block_action true)[] (action abort_break).face`, `block_action (input_data.block_action true)[] (action crack_break).position` and 7 more |
 | 1.26.51 | new: `input_data[]` InputData; `transaction?.actions` TransactionActions<br>gone: `input_data?`, `input_data?[]`, `transaction_presence`, `transaction?.actions_presence`, `transaction?.actions?`, `item_stack_request_presence`, `block_action_presence`, `vehicle_rotation_presence`, `predicted_vehicle_presence` |
-| 1.26.70 | `input_mode` can also be `game_pad_and_mouse`<br>`input_mode` can no longer be `motion_controller` |
+| 1.26.70 | `input_mode` can also be `game_pad_and_mouse` |
 
 ### Packet lectern_update
 
@@ -170,12 +170,14 @@ of the names that minecraft-data uses.
 | From | What changes |
 | --- | --- |
 | 1.19.50 | `request_type` can also be `import_from_save` |
+| 1.21.100 | `request_type` can no longer be `import_from_save` |
 
 ### Packet structure_template_data_export_response
 
 | From | What changes |
 | --- | --- |
 | 1.19.50 | `response_type` can also be `import` |
+| 1.21.100 | `response_type` can no longer be `import` |
 
 ### Packet command_block_update
 
@@ -260,7 +262,8 @@ of the names that minecraft-data uses.
 | 1.20.30 | `the value` can also be `start_flying`, `stop_flying` |
 | 1.20.40 | `the value` can also be `received_server_data` |
 | 1.21.42 | `the value` can also be `start_using_item` |
-| 1.26.70 | `the value` can also be `swap_offhand` |
+| 1.26.40 | `the value` can also be `internal_update` |
+| 1.26.70 | `the value` can also be `swap_offhand`<br>`the value` can no longer be `internal_update` |
 
 ### InputFlag
 
@@ -311,6 +314,13 @@ of the names that minecraft-data uses.
 | 1.26.30 | new |
 | 1.26.40 | gone |
 
+### TransactionUseItemAuthInput
+
+| From | What changes |
+| --- | --- |
+| 1.26.30 | new |
+| 1.26.40 | gone |
+
 ### InputData
 
 | From | What changes |
@@ -350,6 +360,7 @@ of the names that minecraft-data uses.
 | From | What changes |
 | --- | --- |
 | 1.16.220 | new |
+| 1.21.100 | `the value` can also be `registry` |
 
 ### ItemV4
 

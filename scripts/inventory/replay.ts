@@ -106,7 +106,7 @@ function * exchangesOf (file: string, wire: Wire, globals: Globals, unread: Map<
       if (open && KEPT.has(packet.name)) open.received.push(bytes)
       if (packet.name === 'container_open' || packet.name === 'container_close') waiting.delete(packet.name)
       if (packet.name === 'item_stack_response') {
-        const responses = readResponses(packet.params as PacketsIn['item_stack_response'], globals.version)
+        const responses = readResponses(packet.params as PacketsIn['item_stack_response'])
         for (const { id } of responses) {
           waiting.delete(id)
           if (open && !open.requests.some(r => r.id === id)) waiting.add('nothing')

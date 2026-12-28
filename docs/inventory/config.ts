@@ -15,7 +15,7 @@ const facts = (version: string): Record<string, string> => {
   const info = versionInfo(version), { protocol } = info
   const has = (action: string) => info.actions.has(action)
   return {
-    'Containers in a request': { number: 'a number', name: 'a name', full: 'a name, and the id of a bundle when it is one', 'full, id always': 'a name and the id of a bundle, which is always there' }[info.containerForm],
+    'Containers in a request': { id: 'a name', name: 'a name', full: 'a name, and the id of a bundle when it is one', 'full, id always': 'a name and the id of a bundle, which is always there' }[info.containerForm],
     'Items that a craft makes': { auxiliary: 'network id, and count and metadata in one number', legacy: 'network id, count, metadata, block and extra data', descriptor: 'a descriptor: the name, or a tag or molang' }[info.resultForm],
     'Ingredients of craft_recipe_auto': { none: 'not sent', network: 'by network id', name: 'by name; a tag has the metadata of the item that is used' }[info.ingredientForm],
     'Crafting many at once': info.repeats.has('craft_recipe') ? '`times_crafted` in the action' : info.repeats.has('craft_recipe_auto') ? 'the recipe book only' : 'the recipe book only, and only `results_deprecated` says how many',
@@ -67,7 +67,7 @@ function examples (): string {
         return readRequests(packet.params, globals).map(r => `Request ${r.id}${r.names.length ? `, names: ${r.names.map(n => `"${n}"`).join(', ')}` : ''}\n\n${r.actions.map((a, i) => `${i + 1}. ${sentence(a)}`).join('\n')}`)
       }
       if (packet.name === 'item_stack_response') {
-        return readResponses(packet.params, globals.version).map(r => `Response to ${r.id}: ${r.status ? `refused, ${r.status}` : 'accepted'}\n\n${r.slots.map(s => `- ${s.container} ${s.slot}${s.dynamicId ? ` of bundle ${s.dynamicId}` : ''}: ${s.count ? `${s.count}, stack ${s.stackId}` : 'empty'}${s.name ? `, named "${s.name}"` : ''}${s.filteredName ? `, filtered "${s.filteredName}"` : ''}`).join('\n')}`)
+        return readResponses(packet.params).map(r => `Response to ${r.id}: ${r.status ? `refused, ${r.status}` : 'accepted'}\n\n${r.slots.map(s => `- ${s.container} ${s.slot}${s.dynamicId ? ` of bundle ${s.dynamicId}` : ''}: ${s.count ? `${s.count}, stack ${s.stackId}` : 'empty'}${s.name ? `, named "${s.name}"` : ''}${s.filteredName ? `, filtered "${s.filteredName}"` : ''}`).join('\n')}`)
       }
       return [`\`${name}\` from the ${from}`]
     })

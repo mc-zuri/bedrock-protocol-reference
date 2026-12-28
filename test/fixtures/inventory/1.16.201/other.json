@@ -14,17 +14,17 @@
             "requests": [
               {
                 "request_id": -4091,
-                "actions": [{"type_id":"place","count":64,"source":{"container_id":7,"slot_id":0,"stack_id":3045},"destination":{"container_id":58,"slot_id":0,"stack_id":0}}],
+                "actions": [{"type_id":"place","count":64,"source":{"container_id":"container","slot_id":0,"stack_id":3045},"destination":{"container_id":"cursor","slot_id":0,"stack_id":0}}],
                 "custom_names": []
               },
               {
                 "request_id": -4093,
-                "actions": [{"type_id":"place","count":64,"source":{"container_id":58,"slot_id":0,"stack_id":-4091},"destination":{"container_id":7,"slot_id":0,"stack_id":-4091}}],
+                "actions": [{"type_id":"place","count":64,"source":{"container_id":"cursor","slot_id":0,"stack_id":-4091},"destination":{"container_id":"container","slot_id":0,"stack_id":-4091}}],
                 "custom_names": []
               },
               {
                 "request_id": -4095,
-                "actions": [{"type_id":"place","count":32,"source":{"container_id":7,"slot_id":0,"stack_id":-4093},"destination":{"container_id":7,"slot_id":1,"stack_id":0}}],
+                "actions": [{"type_id":"place","count":32,"source":{"container_id":"container","slot_id":0,"stack_id":-4093},"destination":{"container_id":"container","slot_id":1,"stack_id":0}}],
                 "custom_names": []
               }
             ]
@@ -56,27 +56,27 @@
           "params": {
             "responses": [
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -4091,
                 "containers": [
-                  {"container_id":7,"slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
+                  {"container_id":"container","slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -4093,
                 "containers": [
-                  {"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
-                  {"container_id":7,"slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
+                  {"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]},
+                  {"container_id":"container","slots":[{"slot":0,"hotbar_slot":0,"count":64,"item_stack_id":3045,"custom_name":""}]}
                 ]
               },
               {
-                "result": 0,
+                "result": "ok",
                 "request_id": -4095,
                 "containers": [
                   {
-                    "container_id": 7,
+                    "container_id": "container",
                     "slots": [
                       {"slot":0,"hotbar_slot":0,"count":32,"item_stack_id":3045,"custom_name":""},
                       {"slot":1,"hotbar_slot":1,"count":32,"item_stack_id":3046,"custom_name":""}

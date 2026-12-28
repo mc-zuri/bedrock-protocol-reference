@@ -9814,7 +9814,7 @@
           },
           "hex": "9301018d06010000011c00004b0000003b00000000000000ffffffff"
         },
-        {"from":"server","name":"item_stack_response","params":{"responses":[{"status":49,"request_id":-391}]},"hex":"940101318d0600"}
+        {"from":"server","name":"item_stack_response","params":{"responses":[{"status":"failed_to_validate_src_slot","request_id":-391}]},"hex":"940101318d0600"}
       ],
       "after": {}
     },

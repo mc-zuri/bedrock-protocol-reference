@@ -45,6 +45,6 @@ export const SCREEN_AREA: Readonly<Record<WindowType, 'ui' | 'open'>> = {
 
   // in no recording
   none: 'open', cauldron: 'open', structure_editor: 'open', command_block: 'open', jukebox: 'open', armor: 'open', hand: 'open', lectern: 'open', hud: 'open',
-  jigsaw_editor: 'open', decorated_pot: 'open', virtual_container: 'open',
+  jigsaw_editor: 'open', decorated_pot: 'open', virtual_container: 'open', reserved_container: 'open',
   disc_press: 'ui', compound_creator: 'ui', element_constructor: 'ui', material_reducer: 'ui', lab_table: 'ui'
 }

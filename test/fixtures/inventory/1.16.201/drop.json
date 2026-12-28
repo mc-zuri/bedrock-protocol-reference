@@ -12,7 +12,7 @@
           "from": "client",
           "name": "item_stack_request",
           "params": {
-            "requests": [{"request_id":-4179,"actions":[{"type_id":"drop","count":10,"source":{"container_id":58,"slot_id":0,"stack_id":3085},"randomly":false}],"custom_names":[]}]
+            "requests": [{"request_id":-4179,"actions":[{"type_id":"drop","count":10,"source":{"container_id":"cursor","slot_id":0,"stack_id":3085},"randomly":false}],"custom_names":[]}]
           },
           "hex": "930101a54101030a3a009a300000"
         },
@@ -20,7 +20,7 @@
           "from": "server",
           "name": "item_stack_response",
           "params": {
-            "responses": [{"result":0,"request_id":-4179,"containers":[{"container_id":58,"slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]}]}]
+            "responses": [{"result":"ok","request_id":-4179,"containers":[{"container_id":"cursor","slots":[{"slot":0,"hotbar_slot":0,"count":0,"item_stack_id":0,"custom_name":""}]}]}]
           },
           "hex": "94010100a541013a010000000000"
         }

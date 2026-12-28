@@ -4,7 +4,7 @@ import { versionInfo } from './version-info.ts'
 
 test('what differs between the versions', () => {
   const of = (version: string) => { const { containerForm, resultForm, ingredientForm, transactionForm, inputForm, loadingScreen, interactBlock } = versionInfo(version); return [containerForm, resultForm, ingredientForm, transactionForm, inputForm, loadingScreen, interactBlock] }
-  assert.deepEqual(of('1.16.201'), ['number', 'auxiliary', 'none', 'flat', 'flags', false, true])
+  assert.deepEqual(of('1.16.201'), ['id', 'auxiliary', 'none', 'flat', 'flags', false, true])
   assert.deepEqual(of('1.16.210'), ['name', 'auxiliary', 'none', 'nested', 'flags', false, true])
   assert.deepEqual(of('1.20.10'), ['name', 'legacy', 'network', 'list', 'flags', false, false])
   assert.deepEqual(of('1.21.20'), ['full, id always', 'legacy', 'network', 'list', 'flags', true, false])
