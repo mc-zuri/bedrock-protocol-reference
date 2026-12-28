@@ -39,6 +39,8 @@ export interface View {
   said: Vec3
   /** The ride is over, and the server has not moved it since. */
   left?: boolean
+  /** The last tick has found where the server's moves have it. */
+  goes?: boolean
   /** It has gone where the server's moves have it in this tick. */
   gone?: boolean
   /** What the server has last said that the horse does, while the player steers it. */
@@ -193,7 +195,8 @@ export class Entities {
 
   /** A tick of what the server has said of an entity. */
   private play (id: bigint, view: View, tick: bigint, steered: boolean, controlled: boolean): void {
-    const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, controlled)
+    const { outcome, setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, controlled)
+    view.goes = outcome === 'interpolated'
     if (setPos) view.position = plain(setPos)
     if (setRot) view.turn = { ...setRot }
   }
@@ -248,10 +251,11 @@ export class Entities {
       return
     }
     // a boat starts from where it was, and only then goes on to what was said
-    if (mounts || !remembers) return
-    const interpolated = decide(), { pos } = interpolator
+    if (!remembers) return
+    view.follower.finishes = true
+    const goes = view.goes, interpolated = view.goes = decide(), { pos } = interpolator
     interpolator.positionSteps = interpolator.rotationSteps = 0
-    if (!interpolated || (items.length < 2 && !vehiclesFirst)) return
+    if (mounts || !interpolated || (vehiclesFirst ? !goes : items.length < 2)) return
     place(pos)
     if (vehiclesFirst) view.before = plain(pos)
   }
@@ -279,6 +283,7 @@ export class Entities {
     const view = this.views.get(entityId)
     if (!view) return
     Object.assign(view, { position: plain(pos), turn: { x: pitch, y: yaw }, onGround, left: true })
+    view.follower.finishes = false
     // what the server has said of it is of before the ride
     if (!this.rules.owns || this.remembers(entityId)) return
     if (this.rules.jumpsBoats && BOATS.has(kindOf(this.entity(entityId)))) view.follower.forget()
