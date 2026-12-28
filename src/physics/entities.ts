@@ -228,6 +228,15 @@ export class Entities {
     return seat(at)
   }
 
+  /** Where the vehicles have their tick first a horse has had this one before the player got on. */
+  stays (vehicle: EngineVehicle): void {
+    const { position: { x, y, z }, turn } = this.views.get(vehicle.entityId)!
+    if (!this.rules.vehiclesFirst || !HORSES.has(vehicle.kind)) return
+    vehicle.pos.set(x, y, z)
+    vehicle.box = undefined
+    vehicle.yaw = turn.y
+  }
+
   /** What the server has said of a vehicle until the player steers it is played to its end: the client moves it on from there. */
   pull (vehicle: EngineVehicle, tick: bigint, mounts: boolean): void {
     const view = this.views.get(vehicle.entityId)!, { items, interpolator } = view.follower, { landsHorses, vehiclesFirst } = this.rules, remembers = this.remembers(vehicle.entityId)
@@ -295,7 +304,7 @@ export class Entities {
     if (!entity || !view) return undefined
     const kind = kindOf(entity), horse = HORSES.has(kind), { interpolator } = view.follower, buoyancy = entity.metadata.get('buoyancy_data')
     const predicted = driver && this.rules.steers && (BOATS.has(kind) || (horse && isSet(entity, 'tamed') && isSet(entity, 'saddled')))
-    const position = predicted && this.rules.startsAhead && interpolator.positionSteps > 0 ? interpolator.pos : view.position
+    const position = predicted && this.rules.startsAhead && !(horse && this.rules.vehiclesFirst) && interpolator.positionSteps > 0 ? interpolator.pos : view.position
     return {
       id: entity.uniqueId,
       entityId,

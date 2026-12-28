@@ -833,3 +833,21 @@ test('in 1.16.201 a jump is a packet of its own before the input', async () => {
   const [first, second] = connection.sent
   assert.deepEqual([first?.name === 'player_action' && first.params.action, second?.name], ['jump', 'player_auth_input'])
 })
+
+test('where the vehicles have their tick first a horse has none in the tick of the mount, and goes by the look of the tick before', async () => {
+  const rides = async (version: string) => {
+    const { client, player, add, link, ticks } = await onFloor(version)
+    add('horse', { x: 4, y: 1, z: 4 }, { saddled: true, tamed: true }, { yaw: 90 })
+    await ticks(1)
+    link(1)
+    await ticks(1)
+    const { yaw } = player.steered!
+    await ticks(3)
+    client.input.look(-60, 0)
+    await ticks(1)
+    const { pitch } = player.steered!
+    await ticks(1)
+    return [yaw === 90, pitch, player.steered!.pitch]
+  }
+  assert.deepEqual([await rides('1.17.10'), await rides('1.17.40')], [[true, 0, -30], [false, -30, -30]])
+})
