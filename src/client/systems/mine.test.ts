@@ -74,6 +74,17 @@ test('the next block is begun 250 ms after the last one, however long the ticks 
   assert.deepEqual(said(), ['0: start z2 2', '2: continue z2 2, predict z2 2', '27: continue z3 2'])
 })
 
+test('after a block that takes one tick the next one is begun at once', async () => {
+  const { clock, client, put, breaks, said } = looking()
+  client.input.attack(true)
+  await clock.tick()
+  breaks(NEAR, 1)
+  await clock.tick()
+  put(NEAR, 'air')
+  await clock.tick(2)
+  assert.deepEqual(said(), ['0: start z2 2', '1: continue z2 2, predict z2 2', '2: continue z3 2'])
+})
+
 test('it goes on when the server breaks the block first, and stops when nothing is left', async () => {
   const { clock, client, put, said } = looking()
   client.input.attack(true)
