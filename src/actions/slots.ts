@@ -30,6 +30,30 @@ export function cellsOf (window: WindowType | undefined): Place[] {
   return Array.from({ length: size * size }, (_, i) => cellAt(first + i))
 }
 
-/** The cursor, and the slots of a screen that do not keep what is in them. */
+const STORES: ReadonlySet<WindowType> = new Set<WindowType>(['container', 'hopper', 'dispenser', 'dropper', 'crafter', 'minecart_chest', 'minecart_hopper', 'chest_boat'])
+const FURNACES: ReadonlySet<WindowType> = new Set<WindowType>(['furnace', 'blast_furnace', 'smoker'])
+const FUEL = /^(char)?coal(_block)?$|planks$|^(lava_bucket|blaze_rod|stick|bamboo)$|^wooden_|_sapling$/
+/** The first slot of a workstation is for what no other one is for. */
+const FOR: Partial<Record<WindowType, Array<[Place, RegExp?]>>> = {
+  anvil: [[ANVIL.input]], grindstone: [[GRINDSTONE.input]], stonecutter: [[STONECUTTER.input]],
+  beacon: [[BEACON.payment, /^((iron|gold|netherite)_ingot|emerald|diamond)$/]],
+  brewing_stand: [[BREWING.fuel, /^blaze_powder$/], ...BREWING.bottles.map((at): [Place, RegExp] => [at, /potion$|^glass_bottle$/]), [BREWING.ingredient]],
+  cartography: [[CARTOGRAPHY.additional, /^(compass|glass_pane)$/], [CARTOGRAPHY.input]],
+  enchantment: [[ENCHANTING.lapis, /^lapis_lazuli$/], [ENCHANTING.input]],
+  loom: [[LOOM.dye, /_dye$/], [LOOM.material, /banner_pattern$/], [LOOM.input, /banner$/]],
+  smithing_table: [[SMITHING.template, /_smithing_template$/], [SMITHING.material, /_ingot$/], [SMITHING.input]]
+}
+
+export const isFurnace = (window: WindowType | undefined): boolean => window !== undefined && FURNACES.has(window)
+export const isStore = (window: WindowType | undefined): boolean => window !== undefined && STORES.has(window)
+
+/** Where a workstation takes an item with the shift key. */
+export function stationSlots (window: WindowType | undefined, item: string): Place[] {
+  if (window && isFurnace(window)) return [FUEL.test(item) ? FURNACE.fuel : furnaceInput(window)]
+  const slots = (window && FOR[window]) ?? [], named = slots.filter(([, takes]) => takes?.test(item))
+  return (named.length ? named : slots.filter(([, takes]) => !takes)).map(([at]) => at)
+}
+
+/** The cursor, and the slots of a screen that do not keep what is in them, as they are given back: only the player's own screen starts with its grid. */
 export const lentTo = (window: WindowType | undefined): Place[] =>
-  [CURSOR, ...Object.values(window && LENT[window] ? LENT[window] : window === undefined || window === 'inventory' || window === 'workbench' ? cellsOf(window) : {})]
+  window === undefined || window === 'inventory' ? [...cellsOf(window), CURSOR] : [CURSOR, ...window === 'workbench' ? cellsOf(window) : Object.values(LENT[window] ?? {})]

@@ -7,7 +7,7 @@ import type { Button } from '../actions/click.ts'
 import { grindsNothing } from '../actions/grindstone.ts'
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
-import { CARTOGRAPHY, cellsOf, lentTo, SMITHING, STONECUTTER, TRADE } from '../actions/slots.ts'
+import { CARTOGRAPHY, cellsOf, isFurnace, isStore, lentTo, SMITHING, STONECUTTER, stationSlots, TRADE } from '../actions/slots.ts'
 import { offersOf, paid } from '../actions/trading.ts'
 import type { Client } from './client.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
@@ -37,13 +37,14 @@ const FOR_MORE: Readonly<Record<string, string>> = {
 /** Not for a map made from paper, nor from 1.20.10 for a star with an ink sac: those recipes do not take that. */
 const goesOn = ({ ingredients }: Recipe, protocol: number): boolean => !ingredients.some(of => of.type === 'item' && ((of.name === 'paper' && ingredients.length === 9) || (of.name === 'ink_sac' && protocol >= 594)))
 const INPUT = slotKey(STONECUTTER.input)
+const PLAYER = Array.from({ length: 36 }, (_, slot) => own(slot as PlayerSlot))
 
 /** The button is down and spreads what was on the cursor. */
 interface Drag {
   button: Button
   item: Item
-  /** It has only taken another item for the one on the cursor. */
-  swaps: boolean
+  /** Where it has only taken another item for the one on the cursor. */
+  swapped: Place | undefined
   /** The slots it has gone over that took something, and how many they had before. */
   cells: Array<{ at: Place, before: number }>
 }
@@ -80,11 +81,11 @@ export class Pointer {
       return
     }
     if (!item && !there && !isOwn(at) && this.client.state.screen.window?.type === 'crafter') { this.toggle(at.slot); return }
-    if (!item) { this.act('clickSlot', { at, button }); return }
+    if (!item || at.container === 'furnace_output') { this.act('clickSlot', { at, button }); return }
     if (version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('start'))
-    const swaps = there !== undefined && !sameItem(there, item)
-    this.drag = { button, item, cells: [], swaps }
-    if (swaps) this.act('clickSlot', { at, button })
+    const swapped = there && !sameItem(there, item) ? at : undefined
+    this.drag = { button, item, cells: [], swapped }
+    if (swapped) this.act('clickSlot', { at, button })
     else this.over(at)
   }
 
@@ -98,7 +99,16 @@ export class Pointer {
   /** The mouse goes over a slot with the button down: right puts one there, left shares the stack among all of them. */
   over (at: Place): void {
     const { drag, client: { state: { inventory } } } = this, there = inventory.at(at)
-    if (!drag || drag.swaps || (there && !sameItem(there, drag.item)) || drag.cells.some(cell => slotKey(cell.at) === slotKey(at))) return
+    if (!drag || (there && !sameItem(there, drag.item)) || [drag.swapped, ...drag.cells.map(cell => cell.at)].some(cell => cell && slotKey(cell) === slotKey(at))) return
+    const { swapped } = drag
+    if (swapped) {
+      if (drag.button === 'right') return
+      // the stacks change back, and the drag starts here
+      drag.swapped = undefined
+      this.send(() => new Draft(this.client.state).swap(swapped, CURSOR), () => draftOf('clickSlot', { at }, this.client.state))
+      drag.cells.push({ at, before: there?.count ?? 0 })
+      return
+    }
     const { cells, button, item: { count: total } } = drag, each = Math.floor(total / (cells.length + 1))
     if (button === 'right' || !cells.length) this.act('clickSlot', { at, button })
     else {
@@ -106,9 +116,9 @@ export class Pointer {
       const extra = cells.map(({ at: from, before }) => ({ from, count: (inventory.at(from)?.count ?? 0) - before - each }))
       // the second slot makes the client take the first one's share up, and put it down again
       const [only, second] = extra
-      if (only && !second) moves.push({ from: only.from, to: CURSOR, count: only.count + each }, { from: CURSOR, to: only.from, count: only.count + each })
+      if (only && !second) moves.push({ from: only.from, to: CURSOR, count: only.count + each }, ...(each ? [{ from: CURSOR, to: only.from, count: only.count + each }] : []))
       let need = each
-      for (const { from, count } of extra) {
+      for (const { from, count } of only && !second && !each ? [] : extra) {
         const given = Math.min(count, need)
         need -= given
         moves.push({ from, to: at, count: given }, { from, to: CURSOR, count: count - given })
@@ -140,13 +150,34 @@ export class Pointer {
     }))
   }
 
-  /** Clicks beside the screen: drops what is on the cursor, or one of it. */
-  drop (button: Button = 'left'): void {
-    const { client, client: { state: { inventory, player } } } = this, held = inventory.at(CURSOR)
-    if (!held) return
-    client.send('animate', swingArm(player.entityId, SwingSource.DropItem))
-    this.act('drop', { from: CURSOR, count: button === 'right' ? 1 : held.count })
+  /** The second click of two on a slot. A full stack that the first one took goes on to where the shift key sends it. */
+  clickAgain (at: Place): void {
+    const { inventory, globals: { items } } = this.client.state, held = inventory.at(CURSOR)
+    if (!held) this.press(at)
+    else if (inventory.at(at) || held.count < items.stackSize(held.name)) this.gather(at)
+    else if (at.container !== 'furnace_output') {
+      const { state } = this.client, makes = at.container === 'armor' || at.container === 'offhand' ? [] : this.sends(at, held)
+      this.release()
+      this.send(() => draftOf('clickSlot', { at }, state), ...makes)
+    }
   }
+
+  /** Clicks beside the screen: drops what is on the cursor, or one of it. */
+  drop (button: Button = 'left'): void { this.throw(CURSOR, button === 'left') }
+
+  /** The key that drops, with the mouse over a slot: one of what is on the cursor, or else one of the slot or all of it. */
+  dropKey (under?: Place, all = false): void {
+    if (!this.client.state.inventory.at(CURSOR)) { if (under) this.throw(under, all) } else if (!all) this.throw(CURSOR, false)
+  }
+
+  private throw (from: Place, all: boolean): void {
+    const held = this.client.state.inventory.at(from)
+    if (!held) return
+    this.swing()
+    this.act('drop', { from, count: all ? held.count : 1 })
+  }
+
+  private swing (): void { this.client.send('animate', swingArm(this.client.state.player.entityId, SwingSource.DropItem)) }
 
   /** The button goes up. */
   release (): void {
@@ -155,8 +186,27 @@ export class Pointer {
     this.lifting = false
   }
 
-  /** With the shift key: the stack goes from a slot of the screen to the player's slots. */
-  shiftClick (from: Place): void { this.act('sendHome', { from }) }
+  /** With the shift key: the stack goes from a slot of the screen to the player's slots, and from those to the screen, or from the hotbar to the others and back. */
+  shiftClick (from: Place): void {
+    const item = this.client.state.inventory.at(from)
+    if (item) this.send(...this.sends(from, item))
+  }
+
+  private sends (from: Place, item: Item): Array<() => Draft> {
+    const { state } = this.client, to = isOwn(from) ? this.beyond(from, item) : PLAYER.map(({ slot }): Place => ({ container: 'hotbar_and_inventory', slot }))
+    return to.map(() => () => draftOf('sendTo', { from, to }, state))
+  }
+
+  private beyond (from: Place, { name }: Item): Place[] {
+    const { state: { inventory, screen: { window } } } = this.client, slots = stationSlots(window?.type, name)
+    if (isStore(window?.type)) return Array.from({ length: inventory.size }, (_, slot) => this.open(slot))
+    return slots.length ? slots : PLAYER.filter(({ container }) => container !== own(from.slot as PlayerSlot).container)
+  }
+
+  /** A number key with the mouse over a slot. A furnace has none of it. */
+  numberKey (at: Place, slot: PlayerSlot): void {
+    if (!isFurnace(this.client.state.screen.window?.type)) this.act('useNumberKey', { at, hotbar: own(slot) })
+  }
 
   /** Does one of the actions of src/actions at once, such as the button of an enchanting table or a beacon. */
   act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): void { this.send(() => draftOf(name, args, this.client.state)) }
@@ -169,9 +219,10 @@ export class Pointer {
     if (globals.version.choosesStone && screen.window?.type === 'stonecutter') client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, index))
   }
 
-  /** Clicks the result that a workstation shows: onto the cursor, or with the shift key to the player's slots. */
-  takeResult (shift = false): void {
-    const { state } = this.client, { screen, inventory } = state, to = shift ? {} : { to: CURSOR }, repeats = state.globals.version.repeats.has('craft_recipe')
+  /** Clicks the result that a workstation shows: onto the cursor, or with the shift key to the player's slots. A number key takes it to an empty slot of the hotbar. */
+  takeResult (shift = false, key?: PlayerSlot): void {
+    const { state } = this.client, { screen, inventory } = state, at = key === undefined ? CURSOR : own(key), to = shift ? {} : { to: at }, repeats = state.globals.version.repeats.has('craft_recipe')
+    if (key !== undefined && (inventory.at(at) || screen.window?.type === 'smithing_table')) return
     switch (screen.window?.type ?? 'inventory') {
       case 'stonecutter': {
         const recipe = stoneRecipes(state, inventory.at(STONECUTTER.input))[screen.chosen ?? -1]
@@ -188,7 +239,7 @@ export class Pointer {
         if (shift) this.craftAll()
         else {
           const recipe = recipeInGrid(state)
-          if (recipe) this.act('craftFromGrid', { recipe: recipe.id, ...to })
+          if (recipe && this.takes(recipe)) this.act('craftFromGrid', { recipe: recipe.id, ...to })
         }
         break
       }
@@ -202,7 +253,7 @@ export class Pointer {
         // until 1.26.30 the client rolls for how the anvil wears: this one never does
         if (state.globals.version.protocol < 2168 && screen.window?.position) this.client.send('anvil_damage', anvilDamage(screen.window.position))
         // from 1.19.50 it goes to the player's slots with every click
-        this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...(state.globals.version.protocol < 560 && to) })
+        this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...((key !== undefined || state.globals.version.protocol < 560) && to) })
         break
       case 'cartography': if (locksMap(inventory.at) || this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
       case 'grindstone': if (!grindsNothing(new Draft(state))) this.act('grind', to); break
@@ -245,7 +296,11 @@ export class Pointer {
   /** Puts what the screen has lent back to the player: to the slots, or on the ground when they are full. */
   giveBack (): void {
     this.release()
-    this.send(...lentTo(this.client.state.screen.window?.type).flatMap(from => this.back(from)))
+    this.send(...lentTo(this.client.state.screen.window?.type).flatMap(from => this.back(from)).map(make => () => {
+      const draft = make()
+      if (draft.actions[0]?.type === 'drop') this.swing()
+      return draft
+    }))
   }
 
   /** Closes the screen in the next tick. What it has lent goes back first, if it has not been given back yet; the client does not wait for the answer. */
@@ -298,6 +353,12 @@ export class Pointer {
     return findRecipe(state, station, places.flatMap(place => state.inventory.at(place) ?? [])) !== undefined
   }
 
+  /** Whether what a recipe makes goes onto the cursor. */
+  private takes ({ results }: Recipe): boolean {
+    const made = results[0]!, { inventory, globals: { items } } = this.client.state, held = inventory.at(CURSOR)
+    return !held || (sameItem(held, made) && held.count + made.count <= items.stackSize(made.name))
+  }
+
   /** How often a recipe fills one stack. */
   private inStack ({ results: [made] }: Recipe): number {
     return made ? Math.max(1, Math.floor(this.client.state.globals.items.stackSize(made.name) / made.count)) : 1
@@ -310,12 +371,19 @@ export class Pointer {
     const make = (): Draft => {
       const recipe = recipeInGrid(state), counts = cellsOf(state.screen.window?.type).flatMap(cell => state.inventory.at(cell)?.count ?? [])
       const times = recipe && state.globals.version.repeats.has('craft_recipe') ? Math.min(...counts, this.inStack(recipe)) : 1
-      if (!recipe) return new Draft(state)
+      if (!recipe || !this.fits(recipe, times)) return new Draft(state)
       const other = more && goesOn(recipe, state.globals.version.protocol) ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined
       more = true
       return draftOf('craftFromGrid', { recipe: other?.id ?? recipe.id, like: other && recipe.id, times }, state)
     }
     this.send(...Array.from({ length: 64 }, () => make))
+  }
+
+  /** Whether the player's slots have room for what a recipe makes. */
+  private fits ({ results }: Recipe, times: number): boolean {
+    const made = results[0]!, { inventory, globals: { items } } = this.client.state
+    const size = items.stackSize(made.name), room = PLAYER.map(at => inventory.at(at)).reduce((sum, there) => sum + (!there ? size : sameItem(there, made) ? size - there.count : 0), 0)
+    return room >= made.count * times
   }
 
   /** The client makes the locked copy as soon as the table shows it. */
