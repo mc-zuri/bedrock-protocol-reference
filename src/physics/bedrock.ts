@@ -41,6 +41,8 @@ function leapOf ({ jumpRidingTicks: ticks = 0, jumpRidingScale: scale = 0, wasJu
   return Math.floor(f(last * 100))
 }
 
+const paddlesOf = (boat: EngineVehicle['boat']): Steered['paddles'] => boat && { left: boat.paddles[0].rowTime, right: boat.paddles[1].rowTime }
+
 /** What the server is told of a vehicle that is the client's own. */
 const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, stood, boat }: EngineVehicle, flew: boolean, leap: number | undefined): Steered => ({
   entityId,
@@ -51,7 +53,7 @@ const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, 
   before: plain(posPrev!),
   onGround,
   stood,
-  paddles: boat && { left: boat.paddles[0].rowTime, right: boat.paddles[1].rowTime },
+  paddles: paddlesOf(boat),
   lands: flew && onGround && !boat,
   leap
 })
@@ -303,6 +305,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     }
     this.hadRocket = this.hasRocket
     player.steered = owned ? steeredBy(vehicle, flew, leap) : undefined
+    player.paddles = !owned && vehicle?.predicted && state.globals.version.paddles ? paddlesOf(vehicle.boat) : undefined
     entities.predict(player.tick, vehicle)
     if (this.body.bedrock?.flying !== undefined) state.player.abilities.flying = this.body.bedrock.flying
     if (owned) vehicle.predicted = false

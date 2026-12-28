@@ -464,6 +464,20 @@ test('before 1.19.10 a rider is where the last frame drew it, and before 1.19.70
   near(await boatAt('1.19.10', 1), await boatAt('1.19.10', 0))
 })
 
+test('on 1.20.60 a boat is not the client\'s own, but still says how it rows', async () => {
+  const rows = async (version: string) => {
+    const { client, connection, add, link, ticks } = await onFloor(version)
+    add('boat', { x: 4, y: 1.375, z: 4 })
+    link(1)
+    client.input.setKey(ControlKey.Forward, true)
+    connection.sent.length = 0
+    await ticks(4)
+    const times = connection.sent.flatMap(({ name, params }) => name === 'animate' && 'boat_rowing_time' in params ? [params.boat_rowing_time ?? 0] : [])
+    return [times.length, Math.max(0, ...times) > 0, connection.names().includes('move_entity')]
+  }
+  assert.deepEqual([await rows('1.20.50'), await rows('1.20.61'), await rows('1.20.71')], [[8, true, true], [8, true, false], [0, false, false]])
+})
+
 test('the server is told of the boat and the horse that are the client\'s own', async () => {
   const jumps = async (version: string, held: number) => {
     const { client, connection, player, add, link, ticks } = await onFloor(version)
