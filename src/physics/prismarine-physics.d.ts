@@ -61,7 +61,7 @@ export interface PredictedMovement {
   addActor: (pos: At, rot: Turn, headYaw: number, velocity: At, time: number) => void
   addMove: (pos: At, rot: Turn, headYaw: number, full: boolean, time: number) => void
   addMotion: (velocity: At, onGround: boolean, time: number) => void
-  tick: (now: number, entity: { pos: At, rot: Turn, headYaw?: number, onGround?: boolean }, clientPredicted: boolean, playerControl: boolean) => { setPos?: At, setRot?: Turn }
+  tick: (now: number, entity: { pos: At, rot: Turn, headYaw?: number, onGround?: boolean }, clientPredicted: boolean, playerControl: boolean) => { outcome: string, setPos?: At, setRot?: Turn }
   step: (pos: At, rot: Turn) => { pos: At, rot: Turn }
 }
 
