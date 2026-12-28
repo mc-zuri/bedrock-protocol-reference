@@ -104,12 +104,12 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
 
 /**
  * This client asks with the next input what the vanilla client has asked for before it. So the answer to a request of the same tick
- * comes within that input, and one that the vanilla client had not read when it called a stack by the id of the request comes after it.
+ * comes within that input, as does what it says of the slots after an edit of a book, and one that the vanilla client had not read when it called a stack by the id of the request comes after it.
  * So does a move of what the player has just left: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
 function inTheOrderRead (all: Read[]): Read[] {
   const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
-  let asked = new Set<number>(), left: string | undefined, late: ((entry: Read) => void) | undefined, to = 0
+  let asked = new Set<number>(), edits = false, left: string | undefined, late: ((entry: Read) => void) | undefined, to = 0
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
   /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
   const askedUnread = (from: number, ids: number[]): number | undefined => {
@@ -127,8 +127,10 @@ function inTheOrderRead (all: Read[]): Read[] {
     const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined, now = asks === undefined ? ids.some(id => asked.has(id)) : inputAfter(asks) === inputAfter(i)
     if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_entity_id'] ?? entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
+    edits ||= 'packet' in entry && entry.serverbound && entry.packet.name === 'book_edit'
     // and what it says of them until then
     if (late && 'packet' in entry && entry.packet.name === 'inventory_slot') late(entry)
+    else if (edits && 'packet' in entry && !entry.serverbound && /^(inventory_(content|slot|transaction)|player_hotbar)$/.test(entry.packet.name)) read.push({ ...entry, within: true })
     else if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
     else if (asks === undefined && !now) read.push(entry)
     else {
@@ -140,6 +142,7 @@ function inTheOrderRead (all: Read[]): Read[] {
     }
     if (isInput(entry)) {
       asked = new Set()
+      edits = false
       left = undefined
       if (i >= to) late = undefined
       read.push(...held.get(i) ?? [])
@@ -349,7 +352,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     if (blob) world.blobs.set(hash, blob)
   }
 
-  const asked = new Set<number>(), missing = new Set<string>()
+  const asked = new Set<number>(), answered = new Set<number>(), missing = new Set<string>()
   /** What is sent up to the next input. A case that ends before it still has it. */
   let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
   let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
@@ -393,6 +396,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     tick.ours.push(...connection.sent.map(packet => packet as PacketOut).filter(({ name }) => !IGNORED.has(name)).map(bytesOf))
   }
   const before: Array<() => void> = [], unanswered: number[] = []
+  /** What the vanilla client has not asked for, or has long had an answer to, has none, and does not go on into the next case. */
+  const refuse = (): void => { if (unanswered.length) connection.receive('item_stack_response', { responses: unanswered.splice(0).map(id => ({ status: 'error', request_id: id })) }) }
   const playPart = (name: string, requests: readonly StackRequest[] = []): void => {
     // closing gives back only what there is
     const at = parts.findIndex(({ by }) => by ? by === name : name !== 'drag stop')
@@ -482,6 +487,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
         last = open = { name: String(name), inputs: 0, differ: 0, near: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
         details = entry.log
+        refuse()
         steps.starts(entry.log)
         ticks.set(open, [])
       } else if (type === 'test-case-end') open = undefined
@@ -527,6 +533,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       // the server may answer before the next input: this client has yet to close it then
       if (name === 'container_close' && closing) { closed = params; continue }
       if (entry.within) { within.push(entry.packet as PacketIn); continue }
+      for (const { request_id: id } of answersOf(entry)) answered.add(id)
       connection.receive(name as keyof PacketsIn, params)
       if (name === 'entity_event' && params.event_id === 'death_animation' && BigInt(params.runtime_entity_id) === player.entityId) dead = true
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
@@ -571,6 +578,11 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       if (dead && DEAD.has(name === 'player_action' ? params.action : name)) {
         rest(name === 'respawn' ? deed : undefined)
         if (name === 'player_action' && params.action === 'respawn') dead = false
+        continue
+      }
+      // the key came up in a frame before the tick, in which the client had yet to say what is in the hand
+      if (deed && name === 'player_action' && params.action === 'stop_item_use_on' && !tick.vanilla.some(said => said.name === 'mob_equipment' || (said.params as Sayings).action === 'start_item_use_on')) {
+        before.push(deed)
         continue
       }
       // the use in the air that goes with a placement is not another one of the user's
@@ -649,7 +661,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     } else [inStep, boarded, same, off] = [true, 0, 0, 0]
     for (const { name: by, params: said } of sent) {
       const { requests = [], item_stack_request: worn } = said as { requests?: Asks, item_stack_request?: Asks[number] }
-      for (const { request_id: id } of by === 'item_stack_request' ? requests : worn ? [worn] : []) if (!asked.has(id)) unanswered.push(id)
+      for (const { request_id: id } of by === 'item_stack_request' ? requests : worn ? [worn] : []) if (!asked.has(id) || answered.has(id)) unanswered.push(id)
     }
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
@@ -683,8 +695,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     if (!open) {
       if (last) after.set(last, { tick: BigInt(params.tick) + 1n, ours: others(sent.slice(at + 1)) })
       last = undefined
-      // what the vanilla client has not asked for has no answer, and does not go on into the next case
-      if (unanswered.length) connection.receive('item_stack_response', { responses: unanswered.splice(0).map(id => ({ status: 'error', request_id: id })) })
+      refuse()
     }
     tick = { tick: 0n, vanilla: [], ours: others(sent.slice(at + 1)) }
   }
