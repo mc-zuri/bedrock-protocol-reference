@@ -34,8 +34,10 @@ export function startUse (state: ClientState): void {
 }
 
 /** Whether the use that starts in this tick is that of a trident with Riptide out of water: then it does not. */
-export const startsDry = ({ player: { using, tick, inWater } }: ClientState): boolean =>
-  using?.since === tick && !inWater && using.item.name === 'trident' && enchantmentIn(using.item.nbt, Enchantment.Riptide) > 0
+export function startsDry ({ player: { using, tapped, tick, inWater } }: ClientState): boolean {
+  const use = using ?? tapped
+  return use?.since === tick && !inWater && use.item.name === 'trident' && enchantmentIn(use.item.nbt, Enchantment.Riptide) > 0
+}
 
 /** It is over when its time is, or when the item in the hand is another one, or has changed: the server loads a crossbow. */
 export function endUse (state: ClientState): void {

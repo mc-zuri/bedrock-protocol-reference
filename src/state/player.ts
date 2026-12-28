@@ -154,6 +154,8 @@ export interface PlayerState {
   credits?: 'shown' | 'seen' | 'placed' | undefined
   digging?: Digging | undefined
   using?: ItemUse | undefined
+  /** A use that was over before the input that it starts with: that still says so. */
+  tapped?: ItemUse | undefined
   /** The player has used a rocket in the air since the last input. */
   rocket: boolean
   /** The level of Riptide on the trident that the player has let go since the last input, 0 without one. */

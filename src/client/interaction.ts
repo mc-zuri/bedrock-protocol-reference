@@ -240,6 +240,7 @@ export class Interaction {
     const spin = player.riptide > 0 && player.inWater ? startSpin(state) : undefined
     if (spin) this.client.send('player_action', spin)
     this.tell(shot(state), told => this.client.send('inventory_transaction', releaseItem(state, told)))
+    player.tapped = using?.since === player.tick ? using : undefined
     player.using = undefined
   }
 
