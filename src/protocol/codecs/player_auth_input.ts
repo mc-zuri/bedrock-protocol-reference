@@ -50,6 +50,7 @@ export interface AuthInputContext extends HeldContext {
     readonly teleported: boolean
     readonly digging?: Digging | undefined
     readonly using?: { readonly since: bigint } | undefined
+    readonly tapped?: { readonly since: bigint } | undefined
   }
   readonly globals: HeldContext['globals'] & { readonly serverBreaks: boolean }
 }
@@ -59,7 +60,7 @@ type InputFlagName = Extract<Out['input_data'], readonly unknown[]>[number]
 
 /** What the player does in a tick: hardware input or physics-simulated movement, look, and digging. */
 export function playerAuthInput (state: AuthInputContext, options: { input?: InputSnapshot, physics?: AuthInputPhysics, request?: NonNullable<Out['item_stack_request']> } = {}): Out {
-  const { player: { position: playerPos, rotation, tick, teleported, digging, using }, globals: { version } } = state
+  const { player: { position: playerPos, rotation, tick, teleported, digging, using, tapped }, globals: { version } } = state
   const { input, physics, request } = options
   const pitch = physics?.pitch ?? input?.camera?.pitch ?? rotation.pitch
   const yaw = physics?.yaw ?? input?.camera?.yaw ?? rotation.yaw
@@ -71,7 +72,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
   const actions = version.digsInInput ? blockActions(state) : []
   const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined
 
-  const flags = collectFlags({ version, teleported, startsUse: using?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, hasRequest: request !== undefined, input, physics })
+  const flags = collectFlags({ version, teleported, startsUse: (using ?? tapped)?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, hasRequest: request !== undefined, input, physics })
   const inputData: Out['input_data'] = version.inputForm === 'list'
     ? flags as InputFlagName[]
     : { ...RELEASED, _value: version.smallIds ? 0 : 0n, ...Object.fromEntries(flags.map(flag => [flag, true])) }

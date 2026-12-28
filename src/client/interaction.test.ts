@@ -86,6 +86,10 @@ test('who eats says it in the next input, and may stop', async () => {
   const [released] = connection.sent
   assert.ok(released?.name === 'inventory_transaction')
   assert.deepEqual([released.params.transaction.transaction_type, client.state.player.using], ['item_release', undefined])
+  // the key goes up before the input
+  client.interaction.useItem()
+  client.interaction.releaseItem()
+  assert.deepEqual([await starts(), await starts(), client.state.player.using], [true, false, undefined])
 })
 
 test('a rocket in the air, and a trident with Riptide that is held for long enough', async () => {

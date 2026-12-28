@@ -295,7 +295,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.sunk = this.body.bedrock!.eyeOffset
     state.player.enters = this.body.bedrock!.entrySpeed
     if (!startsDry(state)) return fields
-    state.player.using = undefined
+    state.player.using = state.player.tapped = undefined
     return { ...fields, input_data: fields.input_data.filter(flag => flag !== 'start_using_item') }
   }
 
@@ -357,7 +357,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     Object.assign(this.body, { flying, mayFly, noClip, instabuild: instantBuild, flySpeed, verticalFlySpeed })
   }
 
-  private takeUse ({ player: { using, tick, rocket, riptide, uniqueId }, entities, globals }: ClientState): void {
+  private takeUse ({ player: { using, tapped, tick, rocket, riptide, uniqueId }, entities, globals }: ClientState): void {
     const { body } = this
     // before the server tells of the boost, it lasts until the rocket on the player bursts, from 1.20.0 until a tick after it is gone
     if (!globals.version.movementEffects) {
@@ -367,7 +367,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       this.hasRocket = has
       rocket = false
     }
-    Object.assign(body, { usingItem: using !== undefined, itemUseStarted: using?.since === tick, fireworkUsed: rocket, riptideLaunch: body.isInWater ? riptide : 0 })
+    Object.assign(body, { usingItem: using !== undefined, itemUseStarted: (using ?? tapped)?.since === tick, fireworkUsed: rocket, riptideLaunch: body.isInWater ? riptide : 0 })
   }
 
   private takeEquipment ({ inventory }: ClientState): void {
