@@ -317,6 +317,28 @@ test('who stands builds every 4 ticks with the key held, and who sneaks every 6'
   }
 })
 
+test('with the key held the arm does not start again within 4 ticks, and before 1.20.0 each block says that it is used', async () => {
+  for (const version of ['1.19.80', '1.20.0']) {
+    const { client, state, connection, at } = holding(version), count = () => state.inventory.at({ container: 'hotbar', slot: 0 })?.count ?? 0
+    Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+    client.interaction.useItem({ held: true })
+    const built: Array<{ tick: number, swings: boolean, starts: boolean }> = []
+    for (let tick = 0; tick < 20; tick++) {
+      const before = count()
+      await at(6 - tick * 0.3)
+      const names = connection.names()
+      if (count() < before) built.push({ tick, swings: names.includes('animate'), starts: names.includes('player_action') })
+    }
+    assert.ok(built.length > 3)
+    let swung = -Infinity
+    for (const [i, { tick, swings, starts }] of built.entries()) {
+      assert.deepEqual([swings, starts], [tick - swung >= 4, i === 0 || version === '1.19.80'], `${version}: ${JSON.stringify(built)}`)
+      if (swings) swung = tick
+    }
+    assert.ok(built.some(({ swings }) => !swings))
+  }
+})
+
 test('what stops no body is built where the player is', async () => {
   const { client, state, at } = holding('1.26.70', 'torch')
   client.interaction.useItem({ held: true })
