@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { isDeepStrictEqual } from 'node:util'
 import { SwingSource } from '../protocol/codecs/animate.ts'
 import { BlockFace } from '../protocol/enums.ts'
 import { compounds, root, short } from '../protocol/nbt.ts'
@@ -374,6 +375,22 @@ test('with the key held the arm does not start again within 4 ticks, and before 
     }
     assert.ok(built.some(({ swings }) => !swings))
   }
+})
+
+test('on 1.19.0 the block that begins a line is named as the clicked one, and later versions name what it is built on', async () => {
+  const named = async (version: string) => {
+    const { client, state, connection, at } = holding(version), starts: boolean[] = []
+    Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+    client.interaction.useItem({ held: true })
+    for (let tick = 0; tick < 20; tick++) {
+      await at(6 - tick * 0.3)
+      for (const { name, params } of connection.sent) {
+        if (name === 'player_action' && params.action === 'start_item_use_on') starts.push(isDeepStrictEqual(params.position, params.result_position))
+      }
+    }
+    return starts.slice(0, 4)
+  }
+  assert.deepEqual([await named('1.19.1'), await named('1.19.10')], [[false, true, false, false], [false, false, false, false]])
 })
 
 test('what stops no body is built where the player is', async () => {

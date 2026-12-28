@@ -187,7 +187,9 @@ export class Interaction {
       state.requests.last -= 2
       return
     }
-    const start = this.pressed && state.globals.version.protocol >= STARTS_ONCE ? undefined : startItemUseOn(state, { position: line || !gone ? position : built, result: built, face })
+    // on 1.19.0 the block that begins a line is named as the one that is clicked too
+    const itself = !line && (gone || (last !== undefined && state.globals.version.protocol < 534))
+    const start = this.pressed && state.globals.version.protocol >= STARTS_ONCE ? undefined : startItemUseOn(state, { position: itself ? built : position, result: built, face })
     if (start) client.send('player_action', start)
     if (this.swung === undefined || player.tick - this.swung >= SWING) {
       this.swung = player.tick
