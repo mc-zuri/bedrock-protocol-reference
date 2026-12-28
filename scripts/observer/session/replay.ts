@@ -324,6 +324,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
   let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
   const ticks = new Map<CaseResult, Tick[]>()
+  /** What we sent right after the last input of a case. */
+  const after = new Map<CaseResult, Pick<Tick, 'tick' | 'ours'>>()
   /** The inputs that differ only in what they say of blocks: what comes of them is seen at the end of the case. */
   const digs = new Map<CaseResult, { said: Digs[], input: NonNullable<CaseResult['input']>, noWorld: boolean }>()
   const bytesOf = (packet: PacketOut): Sent => {
@@ -589,13 +591,14 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       }
     }
     if (!open) {
+      if (last) after.set(last, { tick: BigInt(params.tick) + 1n, ours: others(sent.slice(at + 1)) })
       last = undefined
       // what the vanilla client has not asked for has no answer, and does not go on into the next case
       if (unanswered.length) connection.receive('item_stack_response', { responses: unanswered.splice(0).map(id => ({ status: 'error', request_id: id })) })
     }
     tick = { tick: 0n, vanilla: [], ours: others(sent.slice(at + 1)) }
   }
-  for (const [one, of] of ticks) one.packets = packetDifferences(of)
+  for (const [one, of] of ticks) one.packets = packetDifferences(of, after.get(one))
   for (const [one, { said, input, noWorld }] of digs) {
     if (digsByFrame(said)) { one.near += said.length; continue }
     one.differ += said.length

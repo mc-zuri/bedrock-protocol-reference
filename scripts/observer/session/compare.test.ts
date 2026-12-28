@@ -38,6 +38,13 @@ test('packetDifferences: what goes with the frames may be 2 ticks away', () => {
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [aim, a], ours: [a, aim] }]), [])
 })
 
+test('packetDifferences: what goes with the frames may come when the ticks are over', () => {
+  const aim = sent('client_camera_aim_assist', 1), a = sent('a', 2)
+  const over = (vanilla: Sent, tick: bigint, ours = [vanilla]) => packetDifferences([{ tick: 1n, vanilla: [vanilla], ours: [] }], { tick, ours })
+  assert.deepEqual([over(aim, 3n), over(aim, 4n), over(aim, 2n, []), over(a, 2n)], [[], ['missing client_camera_aim_assist'], ['missing client_camera_aim_assist'], ['missing a']])
+  assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [], ours: [] }], { tick: 2n, ours: [aim] }), [])
+})
+
 test('digsByFrame: what is said of blocks may be a tick off, and cracks do not count', () => {
   const [start, crack, abort] = ['start_break', 'crack_break', 'abort_break'].map(action => ({ action, position: { x: 1, y: 2, z: 3 } })), at = (vanilla: unknown[][], ours: unknown[][]) => digsByFrame(vanilla.map((actions, i) => ({ tick: BigInt(i), vanilla: actions, ours: ours[i]! })))
   assert.deepEqual([at([[start, abort], []], [[start], [abort]]), at([[start, crack], []], [[start, crack], [crack]])], [true, true])

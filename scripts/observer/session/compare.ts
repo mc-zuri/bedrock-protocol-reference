@@ -159,9 +159,10 @@ function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent
 
 /**
  * What differs in them, each difference once: "missing" when only vanilla sent the packet, "extra" when only we did, "differs" when both
- * sent it with other contents, "late" or "early" when it is the same on another tick, and "order".
+ * sent it with other contents, "late" or "early" when it is the same on another tick, and "order". `after`: what we sent when they were
+ * over, in which a frame of theirs may have its like.
  */
-export function packetDifferences (compared: readonly Tick[]): string[] {
+export function packetDifferences (compared: readonly Tick[], after?: Pick<Tick, 'tick' | 'ours'>): string[] {
   const all = afterRides(compared)
   const [theirs, own] = (['vanilla', 'ours'] as const).map(side => betweenTicks(all, side).union(triesAgain(all, side))) as [Set<Sent>, Set<Sent>]
   // who mines swings in each frame: twice or more in a tick
@@ -185,7 +186,7 @@ export function packetDifferences (compared: readonly Tick[]): string[] {
   const left = vanilla.filter(sent => {
     const same = take(one => alike(one, sent))
     if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[labelOf(sent)] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
-    return !same
+    return !same && !after?.ours.some(one => alike(one, sent) && after.tick - sent.tick <= (BY_FRAME[labelOf(sent)] ?? -1n))
   })
   // what is left may have its like among those that only the frames decide
   const brief = (side: 'vanilla' | 'ours', frames: Set<Sent>) => all.flatMap(({ tick, [side]: packets }) => packets.filter(sent => frames.has(sent)).map(sent => ({ ...sent, tick })))
