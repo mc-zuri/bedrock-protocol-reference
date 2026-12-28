@@ -51,6 +51,18 @@ test('a rider goes where the server moves the entity, in three steps', async () 
   assert.deepEqual([xs.at(-1), xs.every((x, i) => i === 0 || x >= xs[i - 1]!), xs.some(x => x > 4 && x < 7)], [7, true, true], xs.join())
 })
 
+test('on 1.16.201 it goes a third of the way in each tick, from the one after the move', async () => {
+  const { player, add, move, link, ticks } = await onFloor('1.16.201')
+  add('pig', { x: 4, y: 1, z: 4 })
+  player.seat = { x: 0, y: 2, z: 0 }
+  link(2)
+  await ticks(2)
+  move({ x: 7, y: 1, z: 4 })
+  const xs: number[] = []
+  for (let i = 0; i < 5; i++) { await ticks(1); xs.push(Math.round(player.position.x * 100) / 100) }
+  assert.deepEqual(xs, [4, 5, 6, 7, 7])
+})
+
 test('before 1.26.60 it plays the moves late, and gets there too', async () => {
   const { player, connection, add, move, link, ticks } = await onFloor('1.21.42')
   add('pig', { x: 4, y: 1, z: 4 })

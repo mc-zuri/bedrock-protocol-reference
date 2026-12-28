@@ -43,6 +43,8 @@ export interface View {
   gone?: boolean
   /** What the server has last said that the horse does, while the player steers it. */
   flags?: unknown
+  /** Where the server has moved it in this tick, on 1.16.201: it goes there from the next one. */
+  next?: { pos: Vec3, rot: Turn } | undefined
   /** Its yaw before the last tick. */
   turnedFrom: number
   /** How far a horse has reared, now and before this tick. */
@@ -53,7 +55,7 @@ export interface View {
 }
 
 export interface EntityRules {
-  /** What the server says is played late, from a history: before 1.26.60. */
+  /** What the server says is played late, from a history: from 1.16.210 to before 1.26.60. */
   history: boolean
   /** The client moves the boat, or the tame horse, that the player steers. The server moves all others, such as a minecart. */
   steers: boolean
@@ -180,6 +182,8 @@ export class Entities {
         view.position = plain(vehicle.pos)
         view.turn = { x: vehicle.pitch, y: vehicle.yaw }
       }
+      if (view.next) goTo(view, view.next)
+      view.next = undefined
       if (steered && this.rules.pulls) continue
       if ((this.rules.history || steered) && !view.gone) this.play(id, view, tick, steered, ridden && !steered && vehicle.controlling)
       view.gone = false
@@ -341,20 +345,26 @@ export class Entities {
   private move (id: bigint, vehicle: EngineVehicle | undefined): void {
     const entity = this.state.entities.get(id), view = this.views.get(id)
     if (!entity || !view || steers(vehicle, id)) return
-    const { position, rotation: { pitch, yaw, headYaw }, onGround } = entity, { follower, follower: { interpolator } } = view
+    const { position, rotation: { pitch, yaw, headYaw }, onGround } = entity, { follower } = view
     const { quantise } = this.rules, rot = { x: quantise(pitch), y: quantise(yaw) }
     view.onGround = onGround
     if (view.left && this.remembers(id)) view.position = view.said
     view.left = false
     view.said = position
     if (this.rules.history && follower.accepting) follower.addMove(position, rot, quantise(headYaw), onGround, this.now)
-    else Object.assign(interpolator, { pos: { ...position }, rot, headYaw: 0, headYawSteps: 0, positionSteps: 3, rotationSteps: 3 })
+    else if (this.rules.vehiclesFirst && !BOATS.has(kindOf(entity))) view.next = { pos: position, rot }
+    else goTo(view, { pos: position, rot })
   }
 
   private push (id: bigint, velocity: Vec3, onGround: boolean, vehicle: EngineVehicle | undefined): void {
     const view = this.views.get(id)
     if (view && this.rules.history && !steers(vehicle, id) && view.follower.accepting) view.follower.addMotion({ ...velocity }, onGround, this.now)
   }
+}
+
+/** It goes there in three steps. */
+function goTo ({ follower }: View, { pos, rot }: { readonly pos: Vec3, readonly rot: Turn }): void {
+  Object.assign(follower.interpolator, { pos: { ...pos }, rot, headYaw: 0, headYawSteps: 0, positionSteps: 3, rotationSteps: 3 })
 }
 
 /** The client moves it itself, and does not listen to the server. */
