@@ -145,6 +145,8 @@ export interface BedrockPhysics {
   playerAuthInput: (body: EngineBody) => AuthInputPhysics
   /** Puts the rider next to its vehicle. */
   dismount: (body: EngineBody, world: EngineWorld, byRider: boolean) => void
+  /** The cell of the block that the player stands on; the one of its eyes when nothing solid is 0.2 under its feet, as on a boat. */
+  standingOn: (body: EngineBody) => { x: number, y: number, z: number }
   /** Farmland or mud that becomes a whole block lifts who stands in it. */
   blockReplaced: (body: EngineBody, at: { x: number, y: number, z: number }, before: string) => void
 }

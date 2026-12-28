@@ -162,6 +162,8 @@ export interface PlayerState {
   riptide: number
   /** The middle of the body, where most of its sounds are. */
   middle: Vec3
+  /** The cell of the block on which it has last landed. */
+  landedOn?: Vec3 | undefined
   /** What the player has moved in the last tick, with the push of the water, when that has brought it into water. */
   enters?: Vec3 | undefined
   /** How far the eyes that see are under those that the server hears of: who swims or sneaks looks from lower. */
