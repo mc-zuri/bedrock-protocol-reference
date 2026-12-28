@@ -43,6 +43,8 @@ export interface InputState {
   dismount?: boolean | undefined
   /** A screen has the keys. It fades in and out by the frames, so not just while the server has one open. */
   screen?: boolean | undefined
+  /** How the player picks what to use. The client keeps it for as long as it runs. Before 1.19.50 it is one or the other, and no packet says which. */
+  interactionModel?: 'touch' | 'crosshair' | 'classic' | undefined
 }
 
 /** Snapshot latched at the start of a simulation tick before physics runs. */
@@ -54,6 +56,7 @@ export interface LatchedInput {
   readonly camera: Readonly<CameraState>
   readonly dismount?: boolean
   readonly screen?: boolean
+  readonly interactionModel?: InputState['interactionModel']
 }
 
 const noKeys = (): HeldKeys => ({ forward: false, back: false, left: false, right: false, jump: false, sneak: false, sprint: false })
@@ -103,6 +106,7 @@ export function latchInput (input: InputState): LatchedInput {
     releasedEdges: { ...input.releasedEdges },
     ...(input.dismount && { dismount: true }),
     ...(input.screen && { screen: true }),
+    ...(input.interactionModel && { interactionModel: input.interactionModel }),
     ...(input.raw && { raw: { ...input.raw } }),
     camera: { ...input.camera }
   }
