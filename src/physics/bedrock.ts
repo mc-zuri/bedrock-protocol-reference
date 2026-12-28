@@ -29,9 +29,10 @@ function quantiseAngle (degrees: number): number {
 const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Globals): boolean =>
   inputFlags.has('client_predicted_vehicle') && (version['<']('1.21.130') || version['>=']('1.26.10'))
 
-/** Before that the vehicle is the client's own: it tells the server where it goes, and the input only where the rider is seen. */
 /** How far the eyes that see are lower for who swims, before 1.20.0. */
 const SWIMS_LOWER = 1.2
+
+/** Before that the vehicle is the client's own: it tells the server where it goes, and the input only where the rider is seen. */
 const ownsVehicles = ({ registry: { version } }: Globals): boolean => version['<']('1.20.61')
 
 /** What a horse would leap, in percent, when its rider lets go the jump. `lags`: the engine has not counted the last tick yet. */
@@ -97,6 +98,10 @@ function leavesByJump ({ player: { riding }, entities }: ClientState): boolean {
   return flags !== undefined && flags['tamed'] === true && !['can_power_jump', 'can_dash', 'can_fly'].some(flag => flags[flag] === true)
 }
 
+const RADIANS = Math.PI / 180
+/** The sine as the game has it, from a table of a whole turn. A quarter turn on, 16384, it is the cosine. */
+const sine = (angle: number, on = 0): number => f(Math.sin((Math.trunc(angle * 10430.378 + on) & 65535) * Math.PI / 32768))
+
 export class BedrockPhysicsEngine implements PhysicsEngine {
   autoJump: boolean
   drawsFrames: boolean
@@ -127,6 +132,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private owns = false
   /** Before 1.21.120 who gets on something stops in that tick, and not in the next. */
   private sitsStill = false
+  private hopsOff = false
   /** The jump key has gone down, and gets the player off in the next tick. */
   private leaves = false
   /** The player has jumped off in the last tick, and whether the server has said so since. */
@@ -154,6 +160,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.low = version['<']('1.21.30')
     this.owns = ownsVehicles(state.globals)
     this.sitsStill = version['<']('1.21.120')
+    this.hopsOff = version['<']('1.16.210')
     const entities = this.entities = new Entities(state, {
       history: version['>=']('1.16.210') && version['<']('1.26.60'),
       steers: this.owns || steersVehicles(state.globals),
@@ -258,13 +265,15 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
     this.waiting = () => waiting ?? Math.random()
     // the player gets off where the vehicle was before it goes on
-    if (getsOff) {
+    const getOff = () => {
       player.riding = undefined
       this.ride(player, true)
     }
+    if (getsOff && !this.hopsOff) getOff()
     const framed = this.frames.length > 0
     entities.step(ridden, letGo, framed ? this.frames.shift() : 1, framed)
     if (!getsOff) this.ride(player, false)
+    else if (this.hopsOff) getOff()
     if (entities.rules.pulls && this.body.vehicle?.predicted) entities.pull(this.body.vehicle, player.tick, this.body.vehicle !== ridden)
     // for who jumps off the aim assist is cleared only when the server answers within a tick
     if (jumpsOff) player.rideChanged = false
@@ -342,6 +351,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       else entities.follow(vehicle, vehicle.controlling)
       physics.dismount(this.body, this.world!, byRider)
       if (this.low) this.body.pos.y -= 0.001
+      if (this.hopsOff && byRider) this.hop(vehicle)
       const { x, y, z } = this.body.pos
       if (byRider) player.left = { entityId: vehicle.entityId, position: { x: f(x), y: f(f(y) + f(physics.eyeHeight)), z: f(z) } }
     }
@@ -355,6 +365,17 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       if (this.sitsStill) this.body.vel.set(0, 0, 0)
     }
     player.rideChanged = vehicle !== undefined || next !== undefined
+  }
+
+  /** On 1.16.201 the rider goes 1.6 blocks from where the vehicle goes, up and a bit to where it looks: the higher in the world, the less. */
+  private hop (vehicle: EngineVehicle): void {
+    const { eyeHeight } = this.physics!, { x, y, z } = this.entities!.goes(vehicle), { yaw, pitch } = this.state!.input.camera
+    const turn = f(f(-yaw * f(RADIANS)) - f(Math.PI)), level = f(-sine(f(-pitch * f(RADIANS)), 16384)), east = f(sine(turn) * level), south = f(sine(turn, 16384) * level)
+    const up = f(vehicle.pos.y + vehicle.seat.y - eyeHeight + 1.9), length = Math.hypot(east, up, south) / 1.6
+    // from the top of a block when it sat above its feet
+    const from = vehicle.seat.y > eyeHeight ? y + 1 : y
+    this.body.pos.set(f(x + east / length), f(f(from + up / length) - eyeHeight), f(z + south / length))
+    this.body.onGround = false
   }
 
   private take (state: ClientState): void {

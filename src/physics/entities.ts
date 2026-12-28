@@ -256,6 +256,12 @@ export class Entities {
     if (vehiclesFirst) view.before = plain(pos)
   }
 
+  /** Where it goes in this tick. The water slows a boat twice. */
+  goes ({ entityId, predicted, pos, vel, kind, onGround }: EngineVehicle): Vec3 {
+    const slowed = isBoat(kind) ? f(0.9) * f(0.9) : 1
+    return predicted ? { x: f(pos.x + f(vel.x * slowed)), y: onGround ? pos.y : f(pos.y + vel.y), z: f(pos.z + f(vel.z * slowed)) } : this.views.get(entityId)!.position
+  }
+
   /** Before 1.21.30 who gets off does so from where the last input had it. */
   followBack (vehicle: EngineVehicle): void {
     const view = this.views.get(vehicle.entityId)
@@ -352,7 +358,8 @@ export class Entities {
     view.left = false
     view.said = position
     if (this.rules.history && follower.accepting) follower.addMove(position, rot, quantise(headYaw), onGround, this.now)
-    else if (this.rules.vehiclesFirst && !BOATS.has(kindOf(entity))) view.next = { pos: position, rot }
+    else if (this.rules.vehiclesFirst && BOATS.has(kindOf(entity))) Object.assign(view, { position, turn: rot })
+    else if (this.rules.vehiclesFirst) view.next = { pos: position, rot }
     else goTo(view, { pos: position, rot })
   }
 
