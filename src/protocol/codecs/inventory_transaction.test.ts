@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { breakBlock, clickAir, clickBlock, clickEntity, releaseItem } from './inventory_transaction.ts'
+import { breakBlock, clickAir, clickBlock, clickEntity, dropItem, releaseItem } from './inventory_transaction.ts'
 import { BlockFace } from '../enums.ts'
 import type { PacketsOut } from '../packets.ts'
 import { Wire } from '../wire.ts'
@@ -34,6 +34,14 @@ test('clickAir and clickEntity', () => {
   const air = sent('1.21.42', clickAir), entity = sent('1.21.42', state => clickEntity(state, 9n))
   assert.deepEqual([air.transaction_type, air.transaction_data.action_type], ['item_use', 'click_air'])
   assert.deepEqual([entity.transaction_type, entity.transaction_data.action_type], ['item_use_on_entity', 'interact'])
+})
+
+test('dropItem: what is thrown comes before the slot, from 1.26.30 after it, where each says that it has a window and flags', () => {
+  const stick = (count: number) => ({ name: 'stick', count, metadata: 0, stackId: 0 }), slot = ['container', 2, 1], out = ['world_interaction', 0, 1]
+  const drops = (version: string) => sent(version, state => dropItem(state, stick(1), { id: -3, changes: [{ place: { container: 'inventory', slot: 1 }, before: stick(2), after: stick(1) }] })).actions as Array<Record<string, unknown> & { old_item: { count?: number }, new_item: { count: number } }>
+  const order = (version: string) => drops(version).map(({ source_type: type, old_item: before, new_item: after }) => [type, before.count ?? 0, after.count])
+  assert.deepEqual([order('1.21.42'), order('1.26.20'), order('1.26.30')], [[out, slot], [out, slot], [slot, out]])
+  assert.deepEqual(drops('1.26.30').map(action => [action['container_presence'], action['flag_presence']]), [[true, true], [true, true]])
 })
 
 test('releaseItem has the eyes, in each form of the packet', () => {

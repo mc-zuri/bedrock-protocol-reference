@@ -20,7 +20,9 @@ export interface Told {
 
 const ARMOR = 6
 /** The protocol from which the slots come before what is thrown. */
-const THROWN_LAST = 860
+const THROWN_LAST = 1001
+/** From 1.26.30 to 1.26.45 an action says that it has a window and flags, also when they are none. */
+const PRESENT = { container_presence: true, flag_presence: true }
 const ZERO: Vec3 = { x: 0, y: 0, z: 0 }
 
 /** Uses the item in the hand on a block, which it names by its runtime id. `at` is where on the block, from 0 to 1. */
@@ -73,7 +75,7 @@ function transaction ({ version, items }: Context, type: 'normal' | 'inventory_m
   }])
   const out = thrown ? [{ source_type: 'world_interaction', flags: 0, slot: 0, old_item: write(undefined), new_item: write(thrown) }] : []
   const creative = traded ? changes.flatMap(({ before, after }) => [[undefined, before], [after, undefined]].map(([old, now], slot) => ({ source_type: 'creative', slot, old_item: write(old), new_item: write(now) }))) : []
-  const actions = protocol >= THROWN_LAST ? [...slots, ...out, ...creative] : [...out, ...slots, ...creative]
+  const actions = (protocol >= THROWN_LAST ? [...slots, ...out, ...creative] : [...out, ...slots, ...creative]).map(action => ({ ...PRESENT, ...action }))
   const by = Map.groupBy(changes.filter(({ after }) => after && id), ({ place }) => place.container === 'armor' ? ARMOR : inventoryContainer)
   // the server needs the id for the stacks that are left only
   const legacy = by.size ? { legacy_request_id: id, legacy_transactions: [...by].map(([container_id, all]) => ({ container_id, changed_slots: all.map(({ place }) => ({ slot_id: place.slot })) })) } : { legacy_request_id: 0 }
