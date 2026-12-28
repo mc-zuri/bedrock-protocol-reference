@@ -299,7 +299,7 @@ export class Entities {
 
   /** The player has left a vehicle that it steered: the entity goes on from there. */
   release (vehicle: EngineVehicle): void {
-    const { entityId, pitch, yaw, onGround = false } = vehicle, still = this.rules.owns && isBoat(vehicle.kind)
+    const { entityId, pitch, yaw, onGround = false } = vehicle, still = this.rules.vehiclesFirst && this.rules.owns && isBoat(vehicle.kind)
     const pos = still ? this.goes(vehicle) : vehicle.pos
     const view = this.views.get(entityId)
     if (!view) return
