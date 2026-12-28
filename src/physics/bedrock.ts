@@ -314,6 +314,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     for (const { name, params } of this.early.splice(0)) session.handlePacket(name, params)
     state.player.position = fields.position
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
+    if (this.body.onGround && !state.player.onGround) state.player.landedOn = physics.standingOn(this.body)
     state.player.onGround = Boolean(this.body.onGround)
     state.player.fallen = this.body.bedrock!.fallDistance
     state.player.own = this.own()

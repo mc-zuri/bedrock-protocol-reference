@@ -25,12 +25,13 @@ function moving (version: string, moves: Array<Partial<PlayerState>>, block = 's
   return connection.sent.flatMap(({ name, params }) => name === 'level_sound_event' ? [params] : [])
 }
 
+const GROUND = { x: 0, y: 100, z: 0 }
 const at = (feet: number) => ({ x: 0.5, y: feet + 1.62001, z: 0.5 })
 /** From so high above the block to it, after a fall of so many blocks. */
-const landing = (fallen: number, block?: string, more: Partial<PlayerState> = {}, version = '1.18.30') => moving(version, [{ position: at(101), onGround: true }], block, { position: at(101.5), onGround: false, fallen, ...more }).map(({ sound_id: sound }) => sound)
+const landing = (fallen: number, block?: string, more: Partial<PlayerState> = {}, version = '1.18.30') => moving(version, [{ position: at(101), onGround: true, landedOn: GROUND }], block, { position: at(101.5), onGround: false, fallen, ...more }).map(({ sound_id: sound }) => sound)
 
 test('it lands, or falls when it hurts, where the tick started', () => {
-  const [said] = moving('1.18.30', [{ position: at(101), onGround: true }], 'stone', { position: at(101.5), onGround: false, fallen: 1 })
+  const [said] = moving('1.18.30', [{ position: at(101), onGround: true, landedOn: GROUND }], 'stone', { position: at(101.5), onGround: false, fallen: 1 })
   assert.deepEqual([said?.sound_id, said?.position.y.toFixed(3), said?.entity_type], ['Land', '101.500', 'minecraft:player'])
   assert.deepEqual([landing(2.9), landing(3.1), landing(3.1, 'slime')], [['Land'], ['Fall'], ['Land']])
   assert.deepEqual(landing(1, 'stone', {}, '1.16.201'), [35])
@@ -73,9 +74,10 @@ test('who is in a boat is not in the water', () => {
   assert.deepEqual([splashes('minecraft:boat'), splashes('minecraft:pig')], [0, 1])
 })
 
-test('who lands just above a block lands on what is there', () => {
-  const lands = (feet: number) => moving('1.18.30', [{ position: at(feet), onGround: true }], 'stone', { position: at(101.5), onGround: false, fallen: 1 }).map(said => 'extra_data' in said && said.extra_data)
-  assert.notDeepEqual(lands(101.05), lands(101))
+test('the sound of a landing names the block that the physics has found under the player', () => {
+  const lands = (landedOn: typeof GROUND) => moving('1.18.30', [{ position: at(101), onGround: true, landedOn }], 'stone', { position: at(101.5), onGround: false, fallen: 1 }).map(said => 'extra_data' in said && said.extra_data)
+  const [[air], [stone]] = [lands({ ...GROUND, y: 102 }), lands(GROUND)]
+  assert.ok(air !== undefined && stone !== undefined && air !== stone)
 })
 
 test('it does not splash in a column that the server has not sent', () => {
