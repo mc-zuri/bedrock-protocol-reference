@@ -76,6 +76,21 @@ test('the seat turns with the entity only when frames are drawn', async () => {
   assert.deepEqual([await seatIn(true), await seatIn(false)], [[3, 4], [4, 5]])
 })
 
+test('who gets off a boat that no frame has shown does so from a seat that has not turned', async () => {
+  const leaves = async (drawsFrames: boolean) => {
+    const { player, client, add, link, ticks } = await onFloor('1.26.20', drawsFrames)
+    add('chest_boat', { x: 4.5, y: 1.375, z: 4.5 }, {}, { yaw: 90 })
+    player.seat = { x: 0.2, y: 1, z: 0 }
+    link(1)
+    await ticks(2)
+    client.state.input.dismount = true
+    await ticks(1)
+    return Math.round((player.position.x % 1) * 10) / 10
+  }
+  assert.notEqual(await leaves(true), await leaves(false))
+  assert.equal(await leaves(false), 0.7)
+})
+
 test('it turns as the server says: by less than a full turn', async () => {
   const { player, add, move, link, ticks } = await onFloor()
   add('pig', { x: 4, y: 1, z: 4 })

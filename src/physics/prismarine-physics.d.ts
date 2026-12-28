@@ -32,6 +32,7 @@ export interface EngineVehicle {
   seat: { x: number, y: number, z: number }
   /** The rotation that the client last drew it at. */
   renderYaw?: number
+  undrawn?: boolean
   /** The rider only asks to get off: the server takes it off. */
   serverAuthOnlyDismount?: boolean
   angularVelocity: number
