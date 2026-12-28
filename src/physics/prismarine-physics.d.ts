@@ -103,7 +103,9 @@ export interface EngineBody {
   depthStrider?: number
   soulSpeed?: number
   swiftSneak?: number
-  attributes?: Record<string, unknown>
+  attributes?: Record<string, { current: number } | undefined>
+  speed?: number
+  slowness?: number
   usingItem?: boolean
   itemUseStarted?: boolean
   /** Used in this tick, in the air. */
@@ -116,7 +118,7 @@ export interface EngineBody {
   vehicle?: EngineVehicle | undefined
   /** What the client draws for a big wave under a boat, 0 to 1. */
   bigWaveRoll?: () => number
-  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entryFlow?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, wasJumpingBefore?: boolean, jumpRidingTicks?: number, jumpRidingScale?: number }
+  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entryFlow?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, wasJumpingBefore?: boolean, jumpRidingTicks?: number, jumpRidingScale?: number, sneaking?: boolean, sprinting?: boolean, gliding?: boolean, spinning?: boolean, swimming?: boolean, height?: number }
 }
 
 export interface EngineFrame {

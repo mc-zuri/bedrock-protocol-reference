@@ -177,3 +177,15 @@ test('a screen takes the sneak key: the player stands up, and its input goes on 
   sneaks(false)
   assert.deepEqual([sneaks(false), sneaks(true)], [['sneaking', 'sneak_down', 'sneak_current_raw'], ['sneaking', 'stop_sneaking', 'sneak_current_raw']])
 })
+
+test('the state has how the player moves itself: with the effects in its speed, before the server says it', () => {
+  const { connection, client, state } = inAir()
+  client.step()
+  assert.deepEqual(state.player.own, { flags: { sneaking: false, sprinting: false, gliding: false, spinAttack: false, swimming: false }, height: Math.fround(1.8), speed: Math.fround(0.1) })
+  connection.receive('mob_effect', { runtime_entity_id: 1n, event_id: 'add', effect_id: 2, amplifier: 1, particles: false, duration: 100, tick: 0n, ambient: false } as never)
+  client.step()
+  assert.equal(state.player.own?.speed, 0.07000000029802322)
+  connection.receive('update_attributes', { runtime_entity_id: 1n, tick: 0n, attributes: [{ name: 'minecraft:movement', min: 0, max: 1, current: 0.14, default: 0.2, default_min: 0, default_max: 1, modifiers: [{ id: '', name: '', amount: -0.3, operation: 2, operand: 2, serializable: false }] }] } as never)
+  client.step()
+  assert.equal(state.player.own?.speed, Math.fround(0.14))
+})
