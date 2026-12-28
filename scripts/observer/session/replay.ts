@@ -2,6 +2,7 @@
 // each of its packets has to be the vanilla client's: the same bytes, on the same tick, in the same order. Nothing is put right between
 // the cases.
 import { statSync } from 'node:fs'
+import prismarineRegistry from 'prismarine-registry'
 import { feet } from '../../../src/client/systems/sounds.ts'
 import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
@@ -109,10 +110,11 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
  * This client asks with the next input what the vanilla client has asked for before it. So the answer to a request of the same tick
  * comes within that input, as does what it says of the slots after an edit of a book. One whose request the next one still calls a stack by is read
  * for the hand, but not yet for the screen.
- * A move of what the player has just left comes within the input too: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
+ * From 1.26.60 a move of what the player has just left comes within the input too: it got off where that went before. Until then a move goes
+ * there a few ticks later only. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
-function inTheOrderRead (all: Read[]): Read[] {
-  const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
+function inTheOrderRead (all: Read[], movesAtOnce: boolean): Read[] {
+  const read: Read[] = [], others = new Set<string>()
   let asked = new Set<number>(), edits = false, left: string | undefined, late: ((entry: Read) => void) | undefined
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
   const tickOf = (from: number) => all.findLastIndex((entry, i) => i < from && isInput(entry)) + 1
@@ -136,7 +138,7 @@ function inTheOrderRead (all: Read[]): Read[] {
     // and what it says of them until then
     if (late && 'packet' in entry && entry.packet.name === 'inventory_slot') late(entry)
     else if (edits && 'packet' in entry && !entry.serverbound && /^(inventory_(content|slot|transaction)|player_hotbar)$/.test(entry.packet.name)) read.push({ ...entry, within: true })
-    else if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
+    else if (movesAtOnce && left !== undefined && !others.has(left) && movedBy(entry) === left) read.push({ ...entry, within: true })
     else if (asks !== undefined) {
       const input = all[inputAfter(asks)]
       read.push({ ...entry, unread: input && 'packet' in input ? Number((input.packet.params as { tick?: bigint }).tick) : Infinity })
@@ -152,7 +154,6 @@ function inTheOrderRead (all: Read[]): Read[] {
       edits = false
       left = undefined
       late = undefined
-      read.push(...held.get(i) ?? [])
     }
   }
   return read
@@ -324,7 +325,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
   if (!version) return { ...result, skipped: 'it has no login' }
   result.version = version
 
-  const wire = new Wire(version), all = deathsAsRead(inTheOrderRead(read(file, version, unread, wire)))
+  const wire = new Wire(version), plays = prismarineRegistry(`bedrock_${version}`).version, all = deathsAsRead(inTheOrderRead(read(file, version, unread, wire), plays['>=']('1.26.60') || plays['<']('1.16.210')))
   const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), loaded = { world: false, screen: false }
   // how long the client loads is not in what the server says
   /** When the vanilla client made its last input, in ns. */
