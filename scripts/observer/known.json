@@ -7,8 +7,5 @@
   "1.20.80.5/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks.",
   "1.21.93.1/reduced_stations/station.small_chest_screen.chest.double_click": "The vanilla client made the second click before it read the answer to the first, and sent it after it: which of the two comes first is between the ticks.",
   "1.21.93.1/reduced_stonecutter/stonecutter.stonecutter_screen.chiseled_deepslate_from_cobbled_deepslate_stonecutting": "The client counts to its movement sync over from the world before: nothing in the recording has asked for it.",
-  "1.26.20.4/coverage_mounts/c_ride_oak_chest_boat_forward": "The client clears the aim assist with a frame, before or after the input of the tick: the case ends between the two.",
-  "1.26.20.4/coverage_mounts/c_ride_oak_chest_boat_onto_shore": "The client clears the aim assist with a frame, before or after the input of the tick: the case ends between the two.",
-  "1.26.20.4/coverage_mounts/c_ride_oak_chest_boat_turn": "The client clears the aim assist with a frame, before or after the input of the tick: the case ends between the two.",
   "1.26.70.3/containers_compound_creator/containers.compound_creator": "The client counts to its movement sync over from the world before: nothing in the recording has asked for it."
 }
