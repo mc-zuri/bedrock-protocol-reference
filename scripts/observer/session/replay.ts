@@ -10,11 +10,13 @@ import type { FormHandle, ModalValue } from '../../../src/client/forms.ts'
 import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
 import { openInventory } from '../../../src/protocol/codecs/interact.ts'
 import type { BlockFace, HotbarSlot } from '../../../src/protocol/enums.ts'
+import type { Item } from '../../../src/protocol/items.ts'
 import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
+import { readResponses, type Response } from '../../../src/protocol/requests.ts'
 import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
 import { Wire, type AnyPacket, type PacketIn, type PacketOut } from '../../../src/protocol/wire.ts'
 import { blobsIn } from '../../../src/state/columns.ts'
-import { applyPacket, type ClientState } from '../../../src/state/index.ts'
+import { applyPacket, slotKey, type ClientState } from '../../../src/state/index.ts'
 import { directionTo } from '../../../src/client/crosshair.ts'
 import { add, subtract } from '../../../src/client/look.ts'
 import { asks, hashOf, type WorldState } from '../../../src/state/world.ts'
@@ -60,7 +62,7 @@ export interface SessionResult extends Session {
   error?: string
 }
 
-type Read = Logged | { time: number, serverbound: boolean, packet: AnyPacket, bytes: Buffer, /** read within the next tick, after what the user does in it */ within?: boolean, /** the ids of the requests that it answers, by which the next one still calls their stacks */ unread?: number[] }
+type Read = Logged | { time: number, serverbound: boolean, packet: AnyPacket, bytes: Buffer, /** read within the next tick, after what the user does in it */ within?: boolean, /** until this tick a request still calls the stacks by the ids of the requests that it answers */ unread?: number }
 
 function blobHashes ({ name, params }: AnyPacket): string[] {
   if (name === 'level_chunk') return params.cache_enabled ? blobsIn(params).map(String) : []
@@ -105,17 +107,18 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
 
 /**
  * This client asks with the next input what the vanilla client has asked for before it. So the answer to a request of the same tick
- * comes within that input, as does what it says of the slots after an edit of a book. One whose request the next one still calls a stack by comes after that, but in the same tick
- * the vanilla client has read it for the hand, and only the screen has not.
+ * comes within that input, as does what it says of the slots after an edit of a book. One whose request the next one still calls a stack by is read
+ * for the hand, but not yet for the screen.
  * So does a move of what the player has just left: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
 function inTheOrderRead (all: Read[]): Read[] {
   const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
-  let asked = new Set<number>(), edits = false, left: string | undefined, late: ((entry: Read) => void) | undefined, to = 0
+  let asked = new Set<number>(), edits = false, left: string | undefined, late: ((entry: Read) => void) | undefined
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
-  /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
+  const tickOf = (from: number) => all.findLastIndex((entry, i) => i < from && isInput(entry)) + 1
+  /** The next request, or one of the same tick, when it comes within two ticks and calls a stack by one of these ids. */
   const askedUnread = (from: number, ids: number[]): number | undefined => {
-    for (let at = from + 1, inputs = 0; at < all.length && inputs < 3; at++) {
+    for (let at = tickOf(from), inputs = 0; at < all.length && inputs < 3; at++) {
       const asks = requestsOf(all[at]!)
       if (isInput(all[at]!)) inputs++
       if (!asks.length) continue
@@ -126,7 +129,7 @@ function inTheOrderRead (all: Read[]): Read[] {
   }
   for (const [i, entry] of all.entries()) {
     for (const { request_id: id } of requestsOf(entry)) asked.add(id)
-    const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined, now = asks === undefined ? ids.some(id => asked.has(id)) : inputAfter(asks) === inputAfter(i)
+    const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined
     if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_entity_id'] ?? entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
     edits ||= 'packet' in entry && entry.serverbound && entry.packet.name === 'book_edit'
@@ -134,20 +137,21 @@ function inTheOrderRead (all: Read[]): Read[] {
     if (late && 'packet' in entry && entry.packet.name === 'inventory_slot') late(entry)
     else if (edits && 'packet' in entry && !entry.serverbound && /^(inventory_(content|slot|transaction)|player_hotbar)$/.test(entry.packet.name)) read.push({ ...entry, within: true })
     else if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
-    else if (asks === undefined && !now) read.push(entry)
-    else if (now && asks !== undefined) read.push({ ...entry, unread: ids })
+    else if (asks !== undefined) {
+      const input = all[inputAfter(asks)]
+      read.push({ ...entry, unread: input && 'packet' in input ? Number((input.packet.params as { tick?: bigint }).tick) : Infinity })
+    } else if (!ids.some(id => asked.has(id))) read.push(entry)
     else {
       // what the server says of the slots comes with its answer
       const answer = [...read.splice(read.findLastIndex(before => !('packet' in before && before.packet.name === 'inventory_slot')) + 1), entry]
-      to = asks === undefined ? 0 : inputAfter(asks)
-      late = now ? one => { read.push({ ...one, within: true }) } : one => { held.set(to, [...held.get(to) ?? [], one]) }
+      late = one => { read.push({ ...one, within: true }) }
       answer.forEach(late)
     }
     if (isInput(entry)) {
       asked = new Set()
       edits = false
       left = undefined
-      if (i >= to) late = undefined
+      late = undefined
       read.push(...held.get(i) ?? [])
     }
   }
@@ -367,20 +371,28 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       try { does() } catch (error) { client.problems.push(error as Error) }
     })
   }
-  /** For what the user does in the next tick the stacks still have the ids of these requests. */
-  const callsByRequest = (ids: number[]): void => {
-    const { inventory } = client.state, emptied = [...inventory.emptied].filter(([, by]) => ids.includes(by))
-    const stop = client.input.onTick(() => {
-      stop()
-      const called = [...inventory.slots].filter(([, item]) => item?.request !== undefined && ids.includes(item.request))
-      inventory.apply(called.map(([key, item]) => [key, { ...item!, stackId: item!.request! }]))
+  /** The answers that the vanilla client had read for the hand, but until a tick not for the screen, and the slots that their requests had emptied. */
+  let unreadYet: Array<{ until: number, answers: Response[], emptied: Array<[string, number]> }> = []
+  const called: Array<[key: string, as: Item, known: Item]> = []
+  // before all that the user does in the tick: until it is over the stacks keep the ids of these requests
+  client.input.onTick(() => {
+    const { inventory } = client.state
+    for (const { answers, emptied } of unreadYet) {
+      for (const { id, slots } of answers) {
+        for (const slot of slots) {
+          const key = slotKey(slot), item = inventory.slots.get(key)
+          if (item && item.stackId === slot.stackId) called.push([key, { ...item, stackId: id }, item])
+        }
+      }
       for (const [key, by] of emptied) if (!inventory.slots.get(key)) inventory.emptied.set(key, by)
-      const known = client.input.onTick(() => {
-        known()
-        for (const [key, item] of called) if (inventory.slots.get(key)?.stackId === item!.request) inventory.apply([[key, item]])
-        for (const [key, by] of emptied) if (inventory.emptied.get(key) === by) inventory.emptied.delete(key)
-      })
-    })
+    }
+    inventory.apply(called.map(([key, as]) => [key, as]))
+  })
+  const readUntil = (tick: number): void => {
+    const { inventory } = client.state
+    inventory.apply(called.splice(0).filter(([key, as]) => inventory.slots.get(key) === as).map(([key, , known]) => [key, known]))
+    for (const { emptied } of unreadYet) for (const [key, by] of emptied) if (inventory.emptied.get(key) === by) inventory.emptied.delete(key)
+    unreadYet = unreadYet.filter(({ until }) => until > tick)
   }
   /** Who is dead has no input that says when: a tick for each thing that the vanilla client does. */
   let dead = false, rested = false, transferred = false
@@ -532,7 +544,10 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       if (name === 'container_close' && closing) { closed = params; continue }
       if (entry.within) { within.push(entry.packet as PacketIn); continue }
       for (const { request_id: id } of answersOf(entry)) answered.add(id)
-      if (entry.unread) callsByRequest(entry.unread)
+      if (entry.unread !== undefined) {
+        const answers = readResponses(params as Parameters<typeof readResponses>[0]), emptied = [...client.state.inventory.emptied].filter(([, by]) => answers.some(({ id }) => id === by))
+        unreadYet.push({ until: entry.unread, answers, emptied })
+      }
       connection.receive(name as keyof PacketsIn, params)
       if (name === 'entity_event' && params.event_id === 'death_animation' && BigInt(params.runtime_entity_id) === player.entityId) dead = true
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
@@ -634,6 +649,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
     if (clicked) client.state.input.camera.eyes = eyesAt(client.state, clicked.use)
     clicked = undefined
     client.step()
+    readUntil(Number(params.tick))
     closing = placed = false
     if (closed) connection.receive('container_close', closed)
     closed = undefined
