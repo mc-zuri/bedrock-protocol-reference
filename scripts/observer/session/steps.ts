@@ -65,7 +65,7 @@ export class Steps {
   constructor (client: Client) { this.client = client }
 
   /** What the observer says about a case that starts. */
-  starts ({ gesture, index, mode }: { gesture?: unknown, index?: unknown, mode?: unknown }): void {
+  starts ({ gesture, index, name, mode = name }: { gesture?: unknown, index?: unknown, name?: unknown, mode?: unknown }): void {
     this.first = /^D[LR]\d$/.test(String(gesture)) ? Number(index) : 0
     this.mode = String(mode)
   }
@@ -149,7 +149,7 @@ export class Steps {
   private direct (area: string, index: number): Part[] {
     const { pointer } = this.client
     return [{ does: () => {
-      if (RESULT.test(area)) { if (!/hotkey|drop/.test(this.mode)) pointer.takeResult(this.mode.endsWith('shift')) }
+      if (RESULT.test(area)) { if (!/hotkey|drop/.test(this.mode)) pointer.takeResult(/shift$|mixed/.test(this.mode)) }
       else if (this.mode.endsWith('hotkey') && area === 'hotbar_items' && index === 8) pointer.takeResult(false, index)
       else pointer.click(this.need(area, index), area.startsWith('crafting') ? 'right' : 'left')
     } }]
@@ -174,7 +174,7 @@ export class Steps {
     // an older observer has not written whether its click has hit: the client's request says so
     return [{ ...(type === 'craft' && { by: 'item_stack_request' }), does: () => {
       if (mode === 'auto') pointer.craft(recipe, { all: all === true })
-      else pointer.select(recipe, { all: all === true || Number(sets) > 1 || this.mode.startsWith('mouse_book_shift'), shift: this.mode === 'book_select_shift', take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
+      else pointer.select(recipe, { all: all === true || Number(sets) > 1 || /^mouse_book_shift|select_shift|select_button/.test(this.mode), shift: this.mode.includes('select_shift'), take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
     } }]
   }
 
