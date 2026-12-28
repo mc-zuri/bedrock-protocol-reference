@@ -10,7 +10,7 @@ import { OFFHAND, own, type Place } from '../../../src/state/inventory.ts'
 import type { Recipe } from '../../../src/state/recipes.ts'
 
 /** What the vanilla client sends when it does a step: the first of them says when it did. */
-export const OF_STEPS: ReadonlySet<string> = new Set(['item_stack_request', 'container_close', 'drag start', 'drag stop', 'serverbound_stonecutter_set_recipe', 'toggle_crafter_slot_request', 'lectern_update', 'block_entity_data', 'book_edit'])
+export const OF_STEPS: ReadonlySet<string> = new Set(['item_stack_request', 'container_close', 'drag start', 'drag stop', 'serverbound_stonecutter_set_recipe', 'toggle_crafter_slot_request', 'lectern_update', 'structure_block_update', 'block_entity_data', 'book_edit'])
 
 const SLOTS: Readonly<Record<string, Place>> = {
   anvil_input_items: ANVIL.input, anvil_material_items: ANVIL.material, beacon_payment_items: BEACON.payment,
@@ -102,6 +102,7 @@ export class Steps {
     if (text === 'close screen' || text === 'key esc') {
       if (screen.sign) return [{ by: 'block_entity_data', does: () => { this.client.writing.sign() } }]
       if (screen.window?.type === 'lectern') return [{ by: 'lectern_update', does: () => { pointer.leave() } }]
+      if (screen.window?.type === 'structure_editor') return [{ by: 'structure_block_update', does: () => { pointer.leave() } }]
       let gives = true
       return [{ by: 'item_stack_request', does: () => { pointer.giveBack(); gives = false } }, { by: 'container_close', does: () => { pointer.leave({ gives }) } }]
     }
