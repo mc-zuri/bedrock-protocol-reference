@@ -11,6 +11,7 @@ import type { LatchedInput } from '../state/input.ts'
 import type { PlayerState, Riding, Steered } from '../state/player.ts'
 import type { ClientState, Globals } from '../state/state.ts'
 import type { PhysicsEngine } from './types.ts'
+import { startsDry } from '../state/using.ts'
 import { Entities, plain } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
@@ -290,7 +291,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.inWater = this.body.isInWater === true
     state.player.middle = middleOf(this.body.bedrock!.aabb)
     state.player.pushed = this.body.bedrock!.entryFlow
-    return fields
+    if (!startsDry(state)) return fields
+    state.player.using = undefined
+    return { ...fields, input_data: fields.input_data.filter(flag => flag !== 'start_using_item') }
   }
 
   private own (): OwnMovement {

@@ -5,6 +5,7 @@ import { Client } from '../client/client.ts'
 import { ManualClock } from '../client/clock.ts'
 import { compounds, root, short } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import type { Item } from '../protocol/items.ts'
 import { ControlKey } from '../state/input.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
@@ -616,6 +617,21 @@ test('what is worn, a correction that comes too soon, a block that is replaced, 
   client.input.setKey(ControlKey.Jump, true)
   await ticks(3)
   assert.ok(player.abilities.flying && player.position.y > 1 + EYES)
+})
+
+test('a trident with Riptide is not drawn on land', async () => {
+  const { client, player, state, ticks, said } = await onFloor()
+  const flags = () => said().input_data as unknown as string[]
+  state.globals.items.register([{ name: 'minecraft:trident', runtime_id: 5 }])
+  const hold = (more: Partial<Item>) => { state.inventory.apply([['inventory 0', { name: 'trident', count: 1, metadata: 0, stackId: 1, ...more }]]) }
+  hold({ nbt: root({ ench: compounds([{ id: short(30), lvl: short(3) }]) }) })
+  client.interaction.useItem()
+  await ticks(1)
+  assert.deepEqual([player.using, flags().includes('start_using_item')], [undefined, false])
+  hold({})
+  client.interaction.useItem()
+  await ticks(1)
+  assert.deepEqual([player.using?.item.name, flags().includes('start_using_item')], ['trident', true])
 })
 
 test('a trident with Riptide takes the player with it in water, and not on land', async () => {
