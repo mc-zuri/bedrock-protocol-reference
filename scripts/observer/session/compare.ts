@@ -1,5 +1,5 @@
 // What differs between the packets of the vanilla client and ours.
-export interface Sent { name: string, params: unknown, bytes: Buffer }
+export interface Sent { name: string, params: unknown, bytes: Buffer, /** The camera still comes down from what the player has left. */ comesDown?: boolean }
 
 /** Not compared: they follow from the connection, or from what the client has cached, not from what the player does. */
 export const IGNORED: ReadonlySet<string> = new Set([
@@ -11,9 +11,10 @@ export const IGNORED: ReadonlySet<string> = new Set([
  * They go with the frames that the vanilla client draws, not with its ticks: the same packet up to so many ticks away is not late or early.
  * A container that the server closes is gone a tick later, with the screen animations off, and so is the screen of a villager that is killed.
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
+ * The camera of a frame is between the last two ticks, and what it points at is said in the frame after.
  * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 1n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
+const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -53,6 +54,8 @@ export function detailOf (vanilla: Readonly<Record<string, unknown>>, ours: Read
 
 /** The point in which the crosshair meets an entity follows from the camera, which turns between the ticks. */
 const POINTS: Readonly<Record<string, number>> = { position: 0.6, click_pos: 0.6 }
+/** While the camera comes down from the saddle the crosshair goes over the back of the horse, which is so long. */
+const BACK = 1.6
 /** How loud a splash is comes of a speed that no packet says. */
 const LOUDNESS = 1
 
@@ -74,7 +77,7 @@ function alike (a: Sent, b: Sent): boolean {
     if (typeof one === 'number' && typeof other === 'number') return Math.abs(one - other) <= far
     if (label === 'command_request' && typeof one === 'string' && UUID.test(one) && typeof other === 'string') return UUID.test(other)
     if (!isRecord(one) || !isRecord(other)) return json(one) === json(other)
-    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : POINTS[key] ?? far))
+    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : key in POINTS ? a.comesDown && b.comesDown ? BACK : POINTS[key] : far))
   }
   return same(a.params, b.params)
 }
@@ -86,6 +89,7 @@ export interface Tick { tick: bigint, vanilla: Sent[], ours: Sent[] }
 const OFTEN: ReadonlySet<string> = new Set(['animate swing_arm', 'respawn'])
 
 const TARGET = 'interact mouse_over_entity'
+const targetOf = ({ params }: Sent): number => isRecord(params) ? Number(params['target_entity_id'] ?? params['target_runtime_entity_id']) : 0
 
 /**
  * What only the frames decide, which nothing in a recording says: a target that is said again right after its first time, which may be
@@ -97,7 +101,7 @@ function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Se
   for (const { tick, [side]: packets } of ticks) {
     for (const sent of packets) {
       if (labelOf(sent) !== TARGET || !isRecord(sent.params)) continue
-      const id = Number(sent.params['target_entity_id'] ?? sent.params['target_runtime_entity_id']), since = first ? tick - first.tick : Infinity
+      const id = targetOf(sent), since = first ? tick - first.tick : Infinity
       if (id === target) { if (id !== 0 && since <= 2) out.add(sent); continue }
       if (id === 0 && since <= 1) { out.add(first!.sent).add(sent) }
       first = id === 0 ? undefined : { sent, tick }
@@ -105,6 +109,19 @@ function betweenTicks (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Se
     }
   }
   return out
+}
+
+/** With a mark on the targets of the tick in which the player gets off, and of the two after it. */
+function afterRides (ticks: readonly Tick[]): Tick[] {
+  const marked = (side: 'vanilla' | 'ours') => {
+    let left: bigint | undefined
+    return ticks.map(({ tick, [side]: packets }) => packets.map(sent => {
+      if (labelOf(sent) === 'interact leave_vehicle') left = tick
+      return labelOf(sent) === TARGET && left !== undefined && tick - left <= 2n ? { ...sent, comesDown: true } : sent
+    }))
+  }
+  const [vanilla, ours] = [marked('vanilla'), marked('ours')]
+  return ticks.map(({ tick }, i) => ({ tick, vanilla: vanilla[i]!, ours: ours[i]! }))
 }
 
 /** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press. Without a block in the hand nothing can come of it. */
@@ -123,7 +140,8 @@ function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent
  * What differs in them, each difference once: "missing" when only vanilla sent the packet, "extra" when only we did, "differs" when both
  * sent it with other contents, "late" or "early" when it is the same on another tick, and "order".
  */
-export function packetDifferences (all: readonly Tick[]): string[] {
+export function packetDifferences (compared: readonly Tick[]): string[] {
+  const all = afterRides(compared)
   const [theirs, own] = (['vanilla', 'ours'] as const).map(side => betweenTicks(all, side).union(triesAgain(all, side))) as [Set<Sent>, Set<Sent>]
   // who mines swings in each frame: twice or more in a tick
   const swings = new Set<string>(), once = (sent: Sent): boolean => !OFTEN.has(labelOf(sent)) || (!swings.has(sent.bytes.toString('hex')) && Boolean(swings.add(sent.bytes.toString('hex'))))
@@ -142,7 +160,7 @@ export function packetDifferences (all: readonly Tick[]): string[] {
     vanilla.push(...theirs.map(sent => ({ ...sent, tick: at.tick })))
     ours.push(...mine.map(sent => ({ ...sent, tick: at.tick })))
   }
-  const take = (is: (sent: Sent) => boolean) => { const at = ours.findIndex(is); return at < 0 ? undefined : ours.splice(at, 1)[0] }
+  const take = (is: (sent: Sent & { tick: bigint }) => boolean) => { const at = ours.findIndex(is); return at < 0 ? undefined : ours.splice(at, 1)[0] }
   const left = vanilla.filter(sent => {
     const same = take(one => alike(one, sent))
     if (same && (same.tick > sent.tick ? same.tick - sent.tick : sent.tick - same.tick) > (BY_FRAME[labelOf(sent)] ?? 0n)) found.add(`${same.tick > sent.tick ? 'late' : 'early'} ${labelOf(sent)}`)
@@ -156,7 +174,12 @@ export function packetDifferences (all: readonly Tick[]): string[] {
     return at >= 0
   }
   const ourBrief = hasLike(brief('ours', own)), theirBrief = hasLike(brief('vanilla', theirs))
-  for (const sent of left.filter(sent => !ourBrief(sent))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
+  // the like of a target that we say twice stands for both
+  const twice = (sent: Sent & { tick: bigint }): boolean => {
+    if (labelOf(sent) === TARGET) take(one => labelOf(one) === TARGET && targetOf(one) === targetOf(sent) && one.tick <= sent.tick && sent.tick - one.tick <= 2n)
+    return true
+  }
+  for (const sent of left.filter(sent => !(ourBrief(sent) && twice(sent)))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
   for (const sent of ours.filter(sent => !theirBrief(sent))) found.add(`extra ${labelOf(sent)}`)
   return [...found]
 }
