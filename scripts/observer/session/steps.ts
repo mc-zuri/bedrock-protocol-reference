@@ -59,11 +59,16 @@ export class Steps {
   private writes = false
   /** The slot that a drag starts at: its step does not say it. */
   private first = 0
+  /** What a case of an older observer is about: its steps do not say when the shift key is down. */
+  private mode = ''
 
   constructor (client: Client) { this.client = client }
 
   /** What the observer says about a case that starts. */
-  starts ({ gesture, index }: { gesture?: unknown, index?: unknown }): void { this.first = /^D[LR]\d$/.test(String(gesture)) ? Number(index) : 0 }
+  starts ({ gesture, index, mode }: { gesture?: unknown, index?: unknown, mode?: unknown }): void {
+    this.first = /^D[LR]\d$/.test(String(gesture)) ? Number(index) : 0
+    this.mode = String(mode)
+  }
 
   /** What the observer has written with `log`. */
   note ({ text, collection, index }: { text?: unknown, collection?: unknown, index?: unknown }): void {
@@ -124,6 +129,8 @@ export class Steps {
         else pointer.numberKey(this.need(under, Number(cell)), slot)
       } }]
     }
+    const [, area, place] = /^ui ([a-z0-9_]+)\[(\d+)\]$/.exec(text) ?? []
+    if (area) return this.direct(area, Number(place))
     if (!control) return undefined
     if (twice && RESULT.test(control)) return [{ does: () => { pointer.takeResult() } }, { by: 'item_stack_request', does: () => { pointer.takeResult() } }]
     if (twice) return [{ does: () => { pointer.click(this.need(control, index)) } }, { by: 'item_stack_request', does: () => { pointer.clickAgain(this.need(control, index)) } }]
@@ -131,11 +138,21 @@ export class Steps {
     return [{ does: () => {
       if (control === 'stones' || control === 'patterns') pointer.choose(index)
       else if (control === 'enchant_buttons') pointer.act('enchantItem', { offer: index as EnchantOffer })
-      else if (control === 'confirm') { if (this.effect) pointer.act('payBeacon', { primary: this.effect }) } else if (RESULT.test(control)) { if (button === 'left' || shift || /^crafting/.test(control)) pointer.takeResult(shift !== undefined) }
+      else if (control === 'confirm') { if (this.effect) pointer.act('payBeacon', { primary: this.effect }) } else if (RESULT.test(control)) { if (button === 'left' || shift || /^crafting/.test(control)) pointer.takeResult(shift !== undefined && this.mode !== 'mouse_book_shift_output') }
       else if (control === 'recipe_book') this.create(index, { button: button as 'left' | 'right', shift: shift !== undefined })
       else if (shift) pointer.shiftClick(this.need(control, index))
       else pointer.press(this.need(control, index), button as 'left' | 'right')
     } }, { by: 'drag stop', does: () => { pointer.release() } }]
+  }
+
+  /** An older observer has called the screen itself: one item goes into every cell of the grid, and the case says how the result is taken. */
+  private direct (area: string, index: number): Part[] {
+    const { pointer } = this.client
+    return [{ does: () => {
+      if (RESULT.test(area)) { if (!/hotkey|drop/.test(this.mode)) pointer.takeResult(this.mode.endsWith('shift')) }
+      else if (this.mode.endsWith('hotkey') && area === 'hotbar_items' && index === 8) pointer.takeResult(false, index)
+      else pointer.click(this.need(area, index), area.startsWith('crafting') ? 'right' : 'left')
+    } }]
   }
 
   /** The name that a request of the vanilla client gives: what has been typed. */
@@ -157,7 +174,7 @@ export class Steps {
     // an older observer has not written whether its click has hit: the client's request says so
     return [{ ...(type === 'craft' && { by: 'item_stack_request' }), does: () => {
       if (mode === 'auto') pointer.craft(recipe, { all: all === true })
-      else pointer.select(recipe, { all: all === true || Number(sets) > 1, take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
+      else pointer.select(recipe, { all: all === true || Number(sets) > 1 || this.mode.startsWith('mouse_book_shift'), shift: this.mode === 'book_select_shift', take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
     } }]
   }
 

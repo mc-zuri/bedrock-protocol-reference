@@ -488,3 +488,17 @@ test('the second click of two gathers, or sends a full stack on', () => {
   assert.equal(twice(offhand, [[offhand, { name: 'arrow', count: 64 }]], 'inventory').at(offhand), '64 arrow')
   assert.equal(twice(output, [[output, { name: 'iron_ingot', count: 64 }]], 'furnace').at(CURSOR), '64 iron_ingot')
 })
+
+test('of two recipes for the same, a grid filled by hand makes the first and the recipe book takes the last', () => {
+  const twin = { ...STICKS, id: 2 }
+  const chosen = (use: (pointer: Playing['client']['pointer']) => void, items: Array<[Place, ItemLike]>) => {
+    const { client: { pointer }, connection, at } = playing('inventory', items, { recipes: [STICKS, twin] })
+    use(pointer)
+    const ids = connection.requests().flatMap(({ actions }) => actions).flatMap(action => 'recipe_network_id' in action ? [action.recipe_network_id] : [])
+    return [ids, at(CURSOR), at(own(0))]
+  }
+  const planks = { name: 'planks', count: 1 }
+  assert.deepEqual(chosen(pointer => { pointer.takeResult() }, cells({ 28: planks, 30: planks })), [[1], '4 stick', undefined])
+  assert.deepEqual(chosen(pointer => { pointer.select(STICKS); pointer.takeResult() }, [[own(0), { name: 'planks', count: 2 }]]), [[2], '4 stick', undefined])
+  assert.deepEqual(chosen(pointer => { pointer.select(STICKS, { take: true, shift: true }) }, [[own(0), { name: 'planks', count: 2 }]]), [[2], undefined, '4 stick'])
+})

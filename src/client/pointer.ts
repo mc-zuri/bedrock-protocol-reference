@@ -55,6 +55,8 @@ export class Pointer {
   /** The button goes up in the next tick. */
   private lifting = false
   private leaving = false
+  /** The recipe that the recipe book has put into the grid. */
+  private laid: number | undefined
 
   constructor (client: Client) { this.client = client }
 
@@ -238,7 +240,7 @@ export class Pointer {
       case 'inventory': case 'workbench': {
         if (shift) this.craftAll()
         else {
-          const recipe = recipeInGrid(state)
+          const recipe = recipeInGrid(state, this.laid)
           if (recipe && this.takes(recipe)) this.act('craftFromGrid', { recipe: recipe.id, ...to })
         }
         break
@@ -276,8 +278,8 @@ export class Pointer {
     for (let times = all ? this.inStack(recipe) : 1; times > 0; times--) if (allocate(state.inventory.own(), recipe, times)) { this.act('craftFromBook', { recipe: recipe.id, times }); return }
   }
 
-  /** Puts the ingredients of a recipe from the recipe book into the grid; with `take` it also takes the result, as the search does. */
-  select (like: Recipe, { all = false, take = false }: { all?: boolean, take?: boolean } = {}): void {
+  /** Puts the ingredients of a recipe from the recipe book into the grid; with `take` it also takes the result, as the search does: onto the cursor, or with the shift key to the player's slots. */
+  select (like: Recipe, { all = false, take = false, shift = false }: { all?: boolean, take?: boolean, shift?: boolean } = {}): void {
     const { state } = this.client, recipe = this.variantOf(like), cells = cellsFor(state, recipe)
     if (!cells) return
     const stacks = state.inventory.own(), only = { ...recipe, ingredients: cells.map(({ ingredient }) => ingredient) }
@@ -290,7 +292,8 @@ export class Pointer {
     if (!uses) return
     const moves = uses.flatMap((of, i) => of.map(({ place, count }) => ({ from: { container: 'hotbar_and_inventory' as const, slot: place.slot }, to: cells[i]!.cell, count })))
     this.send(...moves.map(({ from, to, count }) => () => new Draft(state).move(from, to, count)),
-      ...(take ? [() => draftOf('craftFromGrid', { recipe: recipe.id, to: CURSOR }, state)] : []))
+      ...(take ? [() => draftOf('craftFromGrid', { recipe: recipe.id, ...(!shift && { to: CURSOR }) }, state)] : []))
+    this.laid = recipe.id
   }
 
   /** Puts what the screen has lent back to the player: to the slots, or on the ground when they are full. */
@@ -369,7 +372,7 @@ export class Pointer {
     const { state, state: { globals: { recipes } } } = this.client
     let more = false
     const make = (): Draft => {
-      const recipe = recipeInGrid(state), counts = cellsOf(state.screen.window?.type).flatMap(cell => state.inventory.at(cell)?.count ?? [])
+      const recipe = recipeInGrid(state, this.laid), counts = cellsOf(state.screen.window?.type).flatMap(cell => state.inventory.at(cell)?.count ?? [])
       const times = recipe && state.globals.version.repeats.has('craft_recipe') ? Math.min(...counts, this.inStack(recipe)) : 1
       if (!recipe || !this.fits(recipe, times)) return new Draft(state)
       const other = more && goesOn(recipe, state.globals.version.protocol) ? recipes.find(({ name }) => name === FOR_MORE[recipe.results[0]!.name]) : undefined
