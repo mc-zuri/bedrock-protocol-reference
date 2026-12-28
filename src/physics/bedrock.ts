@@ -155,7 +155,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     this.owns = ownsVehicles(state.globals)
     this.sitsStill = version['<']('1.21.120')
     const entities = this.entities = new Entities(state, {
-      history: version['<']('1.26.60'),
+      history: version['>=']('1.16.210') && version['<']('1.26.60'),
       steers: this.owns || steersVehicles(state.globals),
       owns: this.owns,
       landsHorses: this.owns && version['>=']('1.20.0'),
