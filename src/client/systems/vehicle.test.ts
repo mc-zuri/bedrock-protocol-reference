@@ -8,7 +8,7 @@ import type { Steered } from '../../state/player.ts'
 
 const STILL = { x: 0, y: 0, z: 0 }
 /** A boat or a horse at `x`, which was at `from`. */
-const at = (x: number, more: Partial<Steered> = {}, from = x): Steered => ({ entityId: 9n, position: { x, y: 1, z: 0 }, velocity: STILL, pitch: 0, yaw: 0, before: { position: { x: from, y: 1, z: 0 }, pitch: 0, yaw: 0 }, onGround: true, ...more })
+const at = (x: number, more: Partial<Steered> = {}, from = x): Steered => ({ entityId: 9n, position: { x, y: 1, z: 0 }, velocity: STILL, pitch: 0, yaw: 0, before: { x: from, y: 1, z: 0 }, onGround: true, ...more })
 const boat = (x: number, from: number, time = 0, more: Partial<Steered> = {}): Steered => at(x, { paddles: { right: time, left: time / 2 }, ...more }, from)
 
 /** What is said in each tick of what the player steers in it. */

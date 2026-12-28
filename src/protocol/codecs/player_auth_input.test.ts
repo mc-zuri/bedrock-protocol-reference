@@ -69,6 +69,14 @@ test('uses physics-computed movement fields when provided', () => {
   assert.deepEqual([turn, vehicle, 'predicted_vehicle' in out], [{ x: 0, z: 90 }, 90n, false])
 })
 
+test('1.20.60 tells how the vehicle has turned as the look: only the head yaw is the player\'s', () => {
+  const said = (version: string) => {
+    const { pitch, yaw, head_yaw: headYaw, vehicle_rotation: turn } = playerAuthInput(stateOf({}, version), { physics: { pitch: 30, yaw: 10, head_yaw: 10, position: POSITION, delta: { x: 0, y: 0, z: 0 }, move_vector: { x: 0, z: 0 }, analogue_move_vector: { x: 0, z: 0 }, raw_move_vector: { x: 0, z: 0 }, camera_orientation: { x: 0, y: 0, z: 1 }, interact_rotation: { x: 30, z: 10 }, input_data: [], vehicle_rotation: { x: 15, z: 8 }, predicted_vehicle: 90n } })
+    return [pitch, yaw, headYaw, turn !== undefined]
+  }
+  assert.deepEqual([said('1.20.61').slice(0, 3), said('1.20.71').slice(0, 3)], [[15, 8, 10], [30, 10, 10]])
+})
+
 test('it says what the player digs; to a server that leaves it to the client, the end has the item use that breaks the block', () => {
   const said = (version: string, serverBreaks: boolean, stage: Digging['stage']) => {
     const state = stateOf({ player: { digging: { position: POSITION, face: 1, stage } } }, version)

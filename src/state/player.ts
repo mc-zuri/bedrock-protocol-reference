@@ -68,9 +68,11 @@ export interface Steered {
   velocity: Vec3
   pitch: number
   yaw: number
-  /** Before the tick. */
-  before: { position: Vec3, pitch: number, yaw: number }
+  /** Where it was before the tick. */
+  before: Vec3
   onGround: boolean
+  /** A horse has come to the ground in this tick. */
+  lands?: boolean | undefined
   /** How long the paddles of a boat have rowed. */
   paddles?: { right: number, left: number } | undefined
   /** The rider has let go the jump in this tick: how far a horse will leap, in percent. */

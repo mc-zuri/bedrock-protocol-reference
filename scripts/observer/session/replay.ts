@@ -2,6 +2,7 @@
 // each of its packets has to be the vanilla client's: the same bytes, on the same tick, in the same order. Nothing is put right between
 // the cases.
 import { statSync } from 'node:fs'
+import { feet } from '../../../src/client/systems/sounds.ts'
 import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
 import type { FormCancelReason } from '../../../src/protocol/codecs/modal_form_response.ts'
@@ -245,7 +246,9 @@ function frameOf (seat: (at: number) => Vec3, place: Vec3): number | undefined {
 const WAVE = 0.001
 /** Less than what moves goes in a tick. */
 const NEAR = 0.1
-const isNear = (a: object, b: object): boolean => Object.entries(b).every(([key, value]) => Math.abs((a as Record<string, number>)[key]! - value) <= NEAR)
+/** What the place of a boat, a little off by the time, changes its speed by, at most. */
+const SLOW = 0.0005
+const isNear = (a: object, b: object, by = NEAR): boolean => Object.entries(b).every(([key, value]) => Math.abs((a as Record<string, number>)[key]! - value) <= by)
 
 /** What says where a rider gets off and where its vehicle is. */
 const SEATED: ReadonlySet<string> = new Set(['leave_vehicle', 'move_entity'])
@@ -254,7 +257,7 @@ const kindOf = ({ name, params }: { name: string, params: unknown }): string => 
 /** An input with the places and the turn of another one that are near its own. */
 function nearly (input: PacketOut, other: Record<string, unknown>): PacketOut {
   const params = input.params as unknown as Record<string, unknown>
-  const taken = ['position', 'vehicle_rotation'].filter(key => params[key] && other[key] && isNear(params[key], other[key])).map(key => [key, other[key]])
+  const taken = ['position', 'delta', 'vehicle_rotation'].filter(key => params[key] && other[key] && isNear(params[key], other[key], key === 'delta' ? SLOW : NEAR)).map(key => [key, other[key]])
   return { ...input, params: { ...params, ...Object.fromEntries(taken) } } as unknown as PacketOut
 }
 
@@ -347,8 +350,8 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
-    physics.drawnAt = seat => place && frameOf(seat, place)
   }
+  physics.drawnAt = seat => place && frameOf(seat, { ...place, y: feet(place.y) })
   const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
   const usesAirNext = (from: number): boolean => {
     const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
@@ -487,7 +490,7 @@ function play (session: Session, waves: ReadonlySet<number>): SessionResult & { 
     tick.ours.push(...others(sent.slice(0, at)))
     if (!saysWaves && player.riding && /boat/.test(client.state.entities.get(player.riding.entityId)?.type ?? '')) {
       const [theirs, mine] = [vanilla, sent[at]?.params].map(said => (said as { delta?: Vec3 } | undefined)?.delta?.y)
-      if (theirs !== mine) result.wave ??= Number(params.tick)
+      if (guessesTime ? Math.abs(theirs! - mine!) > SLOW : theirs !== mine) result.wave ??= Number(params.tick)
       // the client's own boat is told only by the place of its rider: where it was before the tick, which the wave of the last one has moved
       const apart = Math.abs(params.position.y - (sent[at]!.params as { position: Vec3 }).position.y)
       if (inStep && apart > WAVE) result.wave ??= Number(params.tick) - 2
