@@ -2,8 +2,8 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { Glides } from './glides.ts'
-import { directionTo, intoCell, isSolid, lookedAt, pointsAt, type Hit } from './crosshair.ts'
-import { add, directionOf, faceTowards, middleOf } from './look.ts'
+import { directionTo, goesThrough, intoCell, isSolid, lookedAt, pointsAt, REACH, type Hit } from './crosshair.ts'
+import { add, directionOf, faceAlong, faceTowards, middleOf, subtract } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { replacePage } from '../protocol/codecs/book_edit.ts'
 import { eating } from '../protocol/codecs/entity_event.ts'
@@ -25,13 +25,8 @@ import { EYE_HEIGHT } from '../state/player.ts'
 import { feet } from './systems/sounds.ts'
 import { changeBlock } from '../state/world.ts'
 
-/**
- * The ticks from one block to the next with the use key held. The time that a block comes late counts for the next one.
- * Mojang's BuildActionSimulationRate.md says 300 ms, 200 ms and up to 180 ms; who walked built after 2 to 2.5 ticks.
- */
-const REST = { sneaking: 6, standing: 4, moving: 2.5 }
-/** The protocol of 1.18.30, from which the held key builds as above. 1.16.201 waits longer, by how much is not known, and tries nothing in between. */
-const BUILDS_ON = 503
+/** The ms from one block to the next with the use key held: also who stands still or walks waits as who sneaks until two blocks are in a line. */
+const REST = { sneaking: 300, standing: 200, moving: 180 }
 /** The protocol of 1.20.0: before it the held key says for each block that it starts to use the item, and from there for the first one only. */
 const STARTS_ONCE = 589
 /** The arm that swings for a block does not start again so many ticks. */
@@ -44,8 +39,8 @@ const HALF_WIDTH = 0.3
 /** Their slot among the armor. */
 const BOOTS = 3
 
-/** The use key is held: the block that was built last, since when the next one waits, and where the player was. */
-interface Building { last?: Vec3 | undefined, since: number, from: Vec3 }
+/** The use key is held: the block that was built last, the line that it is in, since when the next one waits, and where the player was. */
+interface Building { last?: Vec3 | undefined, line?: { face: BlockFace, next: Vec3 }, since: number, from: Vec3 }
 
 const AXES = ['x', 'y', 'z'] as const
 
@@ -114,7 +109,7 @@ export class Interaction {
   }
 
   /** Where on a block the crosshair is, from 0 to 1. */
-  private pointOn ({ position, distance }: Hit): Vec3 {
+  private pointOn ({ position, distance }: Pick<Hit, 'position' | 'distance'>): Vec3 {
     const { input: { camera }, player: { position: eyes } } = this.client.state, to = directionTo(camera)
     return { x: eyes.x + to.x * distance - position.x, y: eyes.y + to.y * distance - position.y, z: eyes.z + to.z * distance - position.z }
   }
@@ -130,23 +125,37 @@ export class Interaction {
   }
 
   private holdKey (last?: Vec3): void {
-    const { state: { player: { tick, position }, globals: { version } } } = this.client
-    if (version.protocol >= BUILDS_ON) this.building = { last, since: last ? Number(tick) : -Infinity, from: position }
+    const { client, client: { state: { player: { position } } } } = this
+    this.building = { last, since: last ? client.time() : -Infinity, from: position }
   }
 
   /** Internal: the use key is held, and what is in the hand is not in use. */
   get isTrying (): boolean { return this.building !== undefined && !this.client.state.player.using }
 
-  /** Internal: with the use key held, tries to build at the crosshair, on from the last block. The cell has to be free of the player. */
+  /**
+   * Internal: with the use key held, tries to build at the crosshair. Who walks builds on from the last block, the way they go. Two blocks
+   * side by side make a line: then only its next cell is built, while the crosshair goes through it. The cell has to be free of the player.
+   */
   build (): void {
-    const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), tick = Number(player.tick)
+    const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), now = client.time()
     if (!building) return
-    const { last, since, from } = building, rest = player.flags.sneaking ? REST.sneaking : isDeepStrictEqual(from, player.position) ? REST.standing : REST.moving
+    const { last, line, since, from } = building, moved = subtract(player.position, from), goes = Math.hypot(moved.x, moved.y, moved.z)
     building.from = player.position
+    const rest = player.flags.sneaking || (item?.blockId && !line) ? REST.sneaking : goes ? REST.moving : REST.standing
     const { block: aimed } = lookedAt(state)
-    if (!item || !this.isTrying || !aimed || tick - since < rest || takesClick(state, aimed.position)) return
-    const cell = add(aimed.position, directionOf(aimed.face)), on = last && faceTowards(last, cell)
-    const position = on === undefined ? aimed.position : last!, face = on ?? aimed.face, at = this.pointOn({ ...aimed, position })
+    if (!item || !this.isTrying || now - since < rest) return
+    let position: Vec3, face: BlockFace
+    if (line) {
+      if (!goesThrough(state, line.next, aimed?.distance)) return
+      face = line.face
+      position = subtract(line.next, directionOf(face))
+    } else {
+      if (!aimed || takesClick(state, aimed.position)) return
+      const walks = last && item.blockId && goes > 0.1
+      position = walks && !player.flags.sneaking ? last : aimed.position
+      face = walks ? faceAlong(moved) : aimed.face
+    }
+    const cell = add(position, directionOf(face)), at = this.pointOn({ distance: REACH, ...aimed, position })
     const fails = item.blockId && !this.isInTheWay(item, cell) ? undefined : 'failure' as const
     const click = (told?: Told) => { client.send('inventory_transaction', clickBlock(state, { position, face, at, block: client.world.runtimeIdAt(position)! }, told, fails, 'simulation_tick')) }
     if (fails || !item.blockId) {
@@ -164,7 +173,11 @@ export class Interaction {
     this.tell(usedOnBlock(state, position).changes, click)
     changeBlock(world, cell, item.blockId)
     this.pressed = { cell }
-    this.building = { last: cell, since: last ? Math.max(since + rest, tick - rest) : tick, from: player.position }
+    const beside = last && !player.flags.sneaking ? line?.face ?? faceTowards(last, cell) : undefined
+    this.building = {
+      last: cell, since: goes ? Math.max(since + rest, now - REST.moving) : now, from: player.position,
+      ...(beside !== undefined && { line: { face: beside, next: add(cell, directionOf(beside)) } })
+    }
   }
 
   private isInTheWay ({ blockId }: Item, cell: Vec3): boolean { return Boolean(blockId) && isSolid(this.client.state.world, blockId!) && this.isIn(cell) }

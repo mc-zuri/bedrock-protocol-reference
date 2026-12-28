@@ -343,7 +343,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   /** The id of the first request that the vanilla client has sent since the last input. */
   let request: number | undefined
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
-  let closing = false, placed = false, using = false, closed: object | undefined
+  let closing = false, placed = false, using = false, useIsDown = false, closed: object | undefined
   const within: PacketIn[] = []
   const steps = new Steps(client), did = (does: () => void): void => {
     const stop = client.input.onTick(() => {
@@ -405,13 +405,13 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     const frame = later[0]!, other = frame > 0.95 ? frame - FRAME : frame < 0.05 ? frame + FRAME : frame
     return Math.abs(other - at) < Math.abs(frame - at) ? other : frame
   }
-  const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
-  /** Two steps of a case that only say "attack" are the key that goes down and up, a single one is a hit. */
-  const comesUp = (from: number): boolean => {
+  const [hasAttackKey, hasUseKey] = ['attack', 'use'].map(key => all.some(entry => 'log' in entry && entry.log['key'] === key))
+  /** Two steps of a case that only say "attack", or "use", are the key that goes down and up, a single one is a hit. */
+  const comesUp = (from: number, key: 'attack' | 'use'): boolean => {
     for (const entry of all.slice(from + 1)) {
       if (!('log' in entry)) continue
       if (entry.log['type'] === 'test-case-end') return false
-      if (entry.log['type'] === 'step' && entry.log['text'] === 'attack') return true
+      if (entry.log['type'] === 'step' && entry.log['text'] === key) return true
     }
     return false
   }
@@ -442,7 +442,11 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'step') {
         const text = String(entry.log['text']), next = steps.read(text)
-        if (text === 'attack' && !hasAttackKey) client.input.attack(!client.state.input.attack && comesUp(i))
+        if (text === 'attack' && !hasAttackKey) client.input.attack(!client.state.input.attack && comesUp(i, 'attack'))
+        if (text === 'use' && !hasUseKey) {
+          if (useIsDown) did(() => { client.interaction.release() })
+          useIsDown = !useIsDown && comesUp(i, 'use')
+        }
         if (text === 'key shift' && player.riding && !saysItLeaves(i)) client.state.input.dismount = true
         // the vanilla client has sent nothing for the last one
         if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }

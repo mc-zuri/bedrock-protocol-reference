@@ -85,6 +85,13 @@ export function intoCell (state: ClientState, position: Vec3): Hit | undefined {
   return into && { position, ...into }
 }
 
+/** Whether the crosshair goes through a cell before it meets something. */
+export function goesThrough (state: ClientState, cell: Vec3, distance = REACH): boolean {
+  const position = eyesOf(state), to = directionTo(state.input.camera), sides = AXES.map(axis => [(cell[axis] - position[axis]) / to[axis], (cell[axis] + 1 - position[axis]) / to[axis]] as const)
+  const near = Math.max(0, ...sides.map(([a, b]) => Math.min(a, b))), far = Math.min(distance, ...sides.map(([a, b]) => Math.max(a, b)))
+  return near <= far
+}
+
 function boxOf ({ type, metadata, box }: Entity): Boxes {
   if (box) return [box.map((side, i) => side + (i < 3 ? -MARGIN : MARGIN))]
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
