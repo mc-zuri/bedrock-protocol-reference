@@ -469,6 +469,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
         last = open = { name: String(name), inputs: 0, differ: 0, near: 0, packets: [], problems: [], noWorld: false }
         result.cases.push(open)
         details = entry.log
+        steps.starts(entry.log)
         ticks.set(open, [])
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'step') {

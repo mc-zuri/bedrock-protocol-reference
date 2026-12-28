@@ -66,11 +66,39 @@ test('what the server has refused is shared with the next slot', () => {
   assert.deepEqual([at(CURSOR), at(chest(0)), at(chest(1))], [undefined, undefined, '10 stick'])
 })
 
-test('a click on something else swaps, and does not spread', () => {
-  const { client: { pointer }, at, sent } = playing('container', [[CURSOR, sticks(5)], [chest(0), { name: 'diamond', count: 1 }]])
+test('a click on something else swaps; when the left button goes on to another slot, that is undone and the stack goes there', () => {
+  const swapped = (button: 'left' | 'right', ...over: number[]) => {
+    const { client: { pointer }, at, sent } = playing('container', [[CURSOR, sticks(5)], [chest(0), { name: 'diamond', count: 1 }]])
+    pointer.press(chest(0), button)
+    for (const slot of over) pointer.over(chest(slot))
+    return [sent().flat(2).join(), at(CURSOR), at(chest(0)), at(chest(1)), at(chest(2))]
+  }
+  assert.deepEqual(swapped('right', 1), ['swap', '1 diamond', '5 stick', undefined, undefined])
+  assert.deepEqual(swapped('left', 0), ['swap', '1 diamond', '5 stick', undefined, undefined])
+  assert.deepEqual(swapped('left', 1, 0).slice(1), [undefined, '1 diamond', '5 stick', undefined])
+  assert.deepEqual(swapped('left', 1, 2).slice(1), ['1 stick', '1 diamond', '2 stick', '2 stick'])
+})
+
+test('the stack that a drag takes along goes on top of the same item', () => {
+  const { client: { pointer }, at } = playing('container', [[CURSOR, sticks(5)], [chest(0), { name: 'diamond', count: 1 }], [chest(1), sticks(2)]])
   pointer.press(chest(0))
   pointer.over(chest(1))
-  assert.deepEqual([sent(), at(CURSOR), at(chest(0)), at(chest(1))], [[['swap']], '1 diamond', '5 stick', undefined])
+  assert.deepEqual([at(CURSOR), at(chest(0)), at(chest(1))], [undefined, '1 diamond', '7 stick'])
+})
+
+test('the grid makes nothing that has no room: neither on the cursor nor in the slots', () => {
+  const grid = cells({ 28: { name: 'planks', count: 2 }, 30: { name: 'planks', count: 2 } })
+  const made = (items: Array<[Place, ItemLike]>, shift = false) => { const { client, sent } = playing('inventory', [...grid, ...items], { recipes: [STICKS] }); client.pointer.takeResult(shift); return sent().length }
+  const full = (first: ItemLike) => Array.from({ length: 36 }, (_, slot): [Place, ItemLike] => [own(slot as PlayerSlot), slot ? { name: 'diamond', count: 64 } : first])
+  assert.deepEqual([made([[CURSOR, sticks(60)]]), made([[CURSOR, sticks(61)]]), made([[CURSOR, { name: 'diamond', count: 1 }]])], [1, 0, 0])
+  assert.deepEqual([made(full(sticks(1)), true) > 0, made(full(sticks(64)), true)], [true, 0])
+})
+
+test('what is not enough for the slots of a drag stays on the cursor', () => {
+  const { client: { pointer }, at } = playing('container', [[CURSOR, sticks(1)]])
+  pointer.press(chest(0))
+  pointer.over(chest(1))
+  assert.deepEqual([at(CURSOR), at(chest(0)), at(chest(1))], ['1 stick', undefined, undefined])
 })
 
 test('gather takes the same items from all slots until the stack is full', () => {
@@ -250,7 +278,7 @@ test('leave puts back what the screen has lent, drops what has no room, and clos
   const full = playing(undefined, [[CURSOR, sticks(5)], ...Array.from({ length: 36 }, (_, slot): [Place, ItemLike] => [own(slot as PlayerSlot), { name: 'diamond', count: 64 }])])
   full.client.pointer.leave()
   await full.clock.tick()
-  assert.deepEqual([full.sent(), said(full)], [[['drop']], ['item_stack_request']])
+  assert.deepEqual([full.sent(), said(full)], [[['drop']], ['animate', 'item_stack_request']])
 })
 
 test('gather starts where the first click was, goes on from the block to the inventory and the hotbar, and leaves full stacks to the end', () => {
@@ -394,4 +422,69 @@ test('a glass pane beside a map makes a locked copy of it', () => {
   const unknown = playing('cartography', [[CARTOGRAPHY.input, { name: 'filled_map', count: 1 }], [CURSOR, pane]])
   unknown.client.pointer.click(CARTOGRAPHY.additional)
   assert.ok(!unknown.connection.names().includes('map_create_locked_copy'), 'a map without an id')
+})
+
+test('the shift key sends a stack to the screen, or from the hotbar to the others and back', () => {
+  const sent = (window: Parameters<typeof playing>[0], from: Place, name: string, to: Place, count = 3) => {
+    const { client: { pointer }, at } = playing(window, [[from, { name, count }]])
+    pointer.shiftClick(from)
+    return at(to)
+  }
+  assert.equal(sent('container', own(4), 'stick', chest(0)), '3 stick')
+  assert.equal(sent('inventory', own(4), 'stick', own(9)), '3 stick')
+  assert.equal(sent('workbench', own(12), 'stick', own(0)), '3 stick')
+  assert.equal(sent('furnace', own(4), 'coal', { container: 'furnace_fuel', slot: 1 }), '3 coal')
+  assert.equal(sent('smoker', own(4), 'beef', { container: 'smoker_ingredient', slot: 0 }), '3 beef')
+  assert.equal(sent('enchantment', own(4), 'lapis_lazuli', { container: 'enchanting_lapis', slot: 15 }), '3 lapis_lazuli')
+  assert.equal(sent('beacon', own(4), 'iron_ingot', { container: 'beacon_payment', slot: 27 }), '1 iron_ingot')
+  assert.equal(sent('anvil', own(4), 'iron_sword', ANVIL.input, 1), '1 iron_sword')
+  const { client: { pointer }, connection } = playing('container', [])
+  pointer.shiftClick(own(0))
+  assert.deepEqual(connection.sent, [])
+})
+
+test('a number key changes a slot and one of the hotbar, but not in a furnace, and takes a result to an empty one', () => {
+  const { client: { pointer }, at } = playing('container', [[chest(0), sticks(3)]])
+  pointer.numberKey(chest(0), 2)
+  assert.deepEqual([at(chest(0)), at(own(2))], [undefined, '3 stick'])
+  const furnace = playing('furnace', [[own(2), { name: 'coal', count: 3 }]])
+  furnace.client.pointer.numberKey({ container: 'furnace_fuel', slot: 1 }, 2)
+  assert.deepEqual(furnace.sent(), [])
+  const grid = cells({ 28: { name: 'planks', count: 1 }, 30: { name: 'planks', count: 1 } })
+  const free = playing('inventory', grid, { recipes: [STICKS] })
+  free.client.pointer.takeResult(false, 8)
+  assert.equal(free.at(own(8)), '4 stick')
+  const taken = playing('inventory', [...grid, [own(8), sticks(1)]], { recipes: [STICKS] })
+  taken.client.pointer.takeResult(false, 8)
+  assert.deepEqual(taken.sent(), [])
+})
+
+test('the drop key drops one of the cursor, or from the slot under it', () => {
+  const { client: { pointer }, at } = playing('container', [[chest(0), sticks(5)]])
+  pointer.dropKey()
+  pointer.dropKey(chest(1))
+  pointer.dropKey(chest(0))
+  assert.equal(at(chest(0)), '4 stick')
+  pointer.dropKey(chest(0), true)
+  assert.equal(at(chest(0)), undefined)
+  const held = playing('container', [[CURSOR, sticks(5)], [chest(0), sticks(5)]])
+  held.client.pointer.dropKey(chest(0), true)
+  held.client.pointer.dropKey(chest(0))
+  assert.deepEqual([held.at(CURSOR), held.at(chest(0))], ['4 stick', '5 stick'])
+})
+
+test('the second click of two gathers, or sends a full stack on', () => {
+  const twice = (from: Place, items: Array<[Place, ItemLike]>, window: Parameters<typeof playing>[0] = 'container') => {
+    const game = playing(window, items)
+    game.client.pointer.click(from)
+    game.client.pointer.clickAgain(from)
+    return game
+  }
+  const full = twice(chest(0), [[chest(0), sticks(64)]])
+  assert.deepEqual([full.at(CURSOR), full.at(chest(0)), full.at(own(0)), said(full)], [undefined, undefined, '64 stick', ['item_stack_request', 'item_stack_request']])
+  assert.equal(twice(chest(0), [[chest(0), sticks(5)], [chest(3), sticks(4)]]).at(CURSOR), '9 stick')
+  assert.equal(twice(chest(0), [[CURSOR, sticks(5)]]).at(CURSOR), '5 stick')
+  const offhand: Place = { container: 'offhand', slot: 1 }, output: Place = { container: 'furnace_output', slot: 2 }
+  assert.equal(twice(offhand, [[offhand, { name: 'arrow', count: 64 }]], 'inventory').at(offhand), '64 arrow')
+  assert.equal(twice(output, [[output, { name: 'iron_ingot', count: 64 }]], 'furnace').at(CURSOR), '64 iron_ingot')
 })

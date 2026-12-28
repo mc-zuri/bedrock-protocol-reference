@@ -57,8 +57,13 @@ export class Steps {
   /** What has been typed into the book that is open, until it is said. */
   private words: string | undefined
   private writes = false
+  /** The slot that a drag starts at: its step does not say it. */
+  private first = 0
 
   constructor (client: Client) { this.client = client }
+
+  /** What the observer says about a case that starts. */
+  starts ({ gesture, index }: { gesture?: unknown, index?: unknown }): void { this.first = /^D[LR]\d$/.test(String(gesture)) ? Number(index) : 0 }
 
   /** What the observer has written with `log`. */
   note ({ text, collection, index }: { text?: unknown, collection?: unknown, index?: unknown }): void {
@@ -96,12 +101,12 @@ export class Steps {
     if (inBook) return inBook
     const [, dragged, cells, over = ''] = /^(left|right) drag over (\d+) cells of ([a-z0-9_]+)$/.exec(text) ?? []
     // the text that is typed next is not in the log
-    if (/^left click at /.test(text) && this.client.state.screen.window?.type === 'anvil') { this.named = true; return [] }
+    if (/^left click at (?!230,0$)/.test(text) && this.client.state.screen.window?.type === 'anvil') { this.named = true; return [] }
     const outside = /^(left|right) click at -?\d+,-?\d+$/.exec(text)?.[1]
     if (outside && this.client.state.screen.window?.type !== 'trading') return [{ does: () => { pointer.drop(outside as 'left' | 'right') } }]
     if (dragged) {
       const parts = Array.from({ length: Number(cells) }, (_, i): Part => ({ by: 'item_stack_request', does: () => {
-        const at = this.need(over, i)
+        const at = this.need(over, this.first + i)
         if (i) pointer.over(at)
         else pointer.press(at, dragged as 'left' | 'right')
       } }))
@@ -110,13 +115,23 @@ export class Steps {
     const [, shift, button = '', control = '', number, twice] = /^(shift )?(left|right) click #?([a-z0-9_]+)\[(\d+)\]( x2)?$/.exec(text) ?? [], index = Number(number)
     const [, number2, entry] = /^key (\d) over recipe_book\[(\d+)\]$/.exec(text) ?? []
     if (number2) return [{ does: () => { this.create(Number(entry), { to: own(Number(number2) - 1 as PlayerSlot) }) } }]
+    const [, all, letter = '', under = '', cell] = /^key (ctrl\+)?(\d|q) over ([a-z0-9_]+)\[(\d+)\]$/.exec(text) ?? []
+    if (letter) {
+      const result = RESULT.test(under), slot = Number(letter) - 1 as PlayerSlot
+      return [{ does: () => {
+        if (letter === 'q') pointer.dropKey(result ? undefined : this.need(under, Number(cell)), all !== undefined)
+        else if (result) pointer.takeResult(false, slot)
+        else pointer.numberKey(this.need(under, Number(cell)), slot)
+      } }]
+    }
     if (!control) return undefined
-    if (twice) return [{ does: () => { pointer.click(this.need(control, index)) } }, { by: 'item_stack_request', does: () => { pointer.gather(this.need(control, index)) } }]
+    if (twice && RESULT.test(control)) return [{ does: () => { pointer.takeResult() } }, { by: 'item_stack_request', does: () => { pointer.takeResult() } }]
+    if (twice) return [{ does: () => { pointer.click(this.need(control, index)) } }, { by: 'item_stack_request', does: () => { pointer.clickAgain(this.need(control, index)) } }]
     if (control in EFFECTS) { this.effect = EFFECTS[control]; return [] }
     return [{ does: () => {
       if (control === 'stones' || control === 'patterns') pointer.choose(index)
       else if (control === 'enchant_buttons') pointer.act('enchantItem', { offer: index as EnchantOffer })
-      else if (control === 'confirm') { if (this.effect) pointer.act('payBeacon', { primary: this.effect }) } else if (RESULT.test(control)) pointer.takeResult(shift !== undefined)
+      else if (control === 'confirm') { if (this.effect) pointer.act('payBeacon', { primary: this.effect }) } else if (RESULT.test(control)) { if (button === 'left' || shift || /^crafting/.test(control)) pointer.takeResult(shift !== undefined) }
       else if (control === 'recipe_book') this.create(index, { button: button as 'left' | 'right', shift: shift !== undefined })
       else if (shift) pointer.shiftClick(this.need(control, index))
       else pointer.press(this.need(control, index), button as 'left' | 'right')

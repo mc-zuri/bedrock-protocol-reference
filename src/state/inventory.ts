@@ -44,6 +44,9 @@ export class InventoryState {
   /** The empty slots that a request without an answer has emptied, and its id. */
   readonly emptied = new Map<string, number>()
 
+  /** How many slots the open block has. */
+  size = 27
+
   /** The server has written into a slot that the window does not have. */
   mismatch = false
 
@@ -58,6 +61,7 @@ export class InventoryState {
 
   setAll (area: WindowArea, items: Array<Item | undefined>): void {
     this.clear(area)
+    if (area === 'open' && items.length) this.size = items.length
     items.forEach((item, slot) => this.setSlot(area, slot, item))
   }
 
