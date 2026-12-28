@@ -162,6 +162,8 @@ export interface PlayerState {
   middle: Vec3
   /** What the player has moved in the last tick, with the push of the water, when that has brought it into water. */
   enters?: Vec3 | undefined
+  /** How far the eyes that see are under those that the server hears of: who swims or sneaks looks from lower. */
+  sunk: number
   /** The body touched water in the last tick. */
   inWater: boolean
   /** What the server has set in `adventure_settings`, until 1.19.0. */
@@ -197,6 +199,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   rideChanged: false,
   rocket: false,
   riptide: 0,
+  sunk: 0,
   inWater: false,
   tick: 0n,
   selected: 0,

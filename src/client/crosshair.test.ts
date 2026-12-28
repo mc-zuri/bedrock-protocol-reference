@@ -32,6 +32,13 @@ test('the first block, and the face that the ray enters', () => {
   assert.deepEqual([seen(-90, 0), seen(0, 180)], [undefined, undefined])
 })
 
+test('who swims looks from lower', () => {
+  const { state } = standing({ stone: { x: 0, y: 101, z: 3 }, dirt: { x: 0, y: 100, z: 3 } }), looksAt = () => lookedAt(state).block?.position.y
+  assert.equal(looksAt(), 101)
+  state.player.sunk = 1.22
+  assert.equal(looksAt(), 100)
+})
+
 test('a block that is too far', () => {
   const { state: { world } } = standing({ stone: { x: 0, y: 101, z: 6 } }), ahead = directionTo({ pitch: 0, yaw: 0 })
   assert.equal(blockOnRay(world, EYES, ahead)?.distance, 5.5)
