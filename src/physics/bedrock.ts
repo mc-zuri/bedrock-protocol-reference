@@ -300,6 +300,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       bedrockPitch: input.camera.pitch
     })
     const { vehicle } = this.body, owned = this.owns && vehicle?.predicted === true
+    if (owned && vehicle !== ridden) entities.stays(vehicle)
     if (vehicle && (owned || !vehicle.predicted) && entities.views.has(vehicle.entityId)) {
       const { x, y, z } = entities.seat(vehicle, this.drawsFrames)
       this.body.pos.set(x, y, z)
