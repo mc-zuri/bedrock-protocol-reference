@@ -21,7 +21,7 @@ const BOAT = /(boat|raft)$/, TNT = /^(minecraft:)?tnt$/
 const MARGIN = 0.1, WIND_CHARGE = /wind_charge_projectile$/
 
 /** Where the player looks from. */
-const eyesOf = ({ player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => ({ x, y: y - sunk, z })
+const eyesOf = ({ input: { camera: { eyes } }, player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => eyes ?? { x, y: y - sunk, z }
 
 export interface Hit { position: Vec3, face: BlockFace, distance: number }
 
@@ -88,9 +88,9 @@ export function intoCell (state: ClientState, position: Vec3): Hit | undefined {
   return into && { position, ...into }
 }
 
-/** Whether the crosshair goes through a cell before it meets something. */
-export function goesThrough (state: ClientState, cell: Vec3, distance = REACH): boolean {
-  const position = eyesOf(state), to = directionTo(state.input.camera), sides = AXES.map(axis => [(cell[axis] - position[axis]) / to[axis], (cell[axis] + 1 - position[axis]) / to[axis]] as const)
+/** Whether the crosshair goes through a cell before it meets something, from the eyes or from where they were. */
+export function goesThrough (state: ClientState, cell: Vec3, distance = REACH, position = eyesOf(state)): boolean {
+  const to = directionTo(state.input.camera), sides = AXES.map(axis => [(cell[axis] - position[axis]) / to[axis], (cell[axis] + 1 - position[axis]) / to[axis]] as const)
   const near = Math.max(0, ...sides.map(([a, b]) => Math.min(a, b))), far = Math.min(distance, ...sides.map(([a, b]) => Math.max(a, b)))
   return near <= far
 }

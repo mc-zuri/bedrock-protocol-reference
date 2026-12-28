@@ -380,6 +380,21 @@ test('a block that the server takes back is built again in its own cell, and bef
   }
 })
 
+test('who draws says where the eyes were: a line goes on when it still did a tick before that frame', async () => {
+  for (const [eyes, built] of [[undefined, []], [{ x: 0.5, y: 101.62, z: 3.22 }, ['0 100 5 2 success']]] as const) {
+    const { at, client, state } = holding('1.26.70')
+    Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+    client.interaction.useItem({ held: true })
+    const said: string[] = []
+    for (let i = 0; i < 9 && said.at(-1) !== '0 100 6 2 success'; i++) said.push(...await at(5.6 - i * 0.2))
+    assert.equal(said.at(-1), '0 100 6 2 success')
+    // from here the ray does not go through the next cell any more
+    assert.deepEqual(await at(3.2), [])
+    state.input.camera.eyes = eyes
+    assert.deepEqual([await at(3.2), state.input.camera.eyes], [built, undefined])
+  }
+})
+
 test('nothing is built over what stands in the way of a line', async () => {
   const { at, client, state, idOf } = holding('1.26.70')
   Object.assign(state.input.camera, { pitch: 65, yaw: 0 })

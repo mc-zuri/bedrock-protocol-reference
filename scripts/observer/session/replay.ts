@@ -14,7 +14,9 @@ import type { PacketsIn, Vec3 } from '../../../src/protocol/packets.ts'
 import { enumOf, findField, schemaOf } from '../../../src/protocol/schema.ts'
 import { Wire, type AnyPacket, type PacketIn, type PacketOut } from '../../../src/protocol/wire.ts'
 import { blobsIn } from '../../../src/state/columns.ts'
-import { applyPacket } from '../../../src/state/index.ts'
+import { applyPacket, type ClientState } from '../../../src/state/index.ts'
+import { directionTo } from '../../../src/client/crosshair.ts'
+import { add, subtract } from '../../../src/client/look.ts'
 import { hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
@@ -147,7 +149,7 @@ function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
 }
 
 interface Change { source_type?: string, new_item?: { network_id?: number } }
-interface Use { action_type?: string, trigger_type?: string, client_prediction?: string, entity_runtime_id?: bigint | number, block_position?: Vec3, face?: BlockFace }
+interface Use { action_type?: string, trigger_type?: string, client_prediction?: string, entity_runtime_id?: bigint | number, block_position?: Vec3, face?: BlockFace, click_pos?: Vec3 }
 interface Sayings {
   name?: string
   path?: string
@@ -244,6 +246,18 @@ function frameOf (seat: (at: number) => Vec3, place: Vec3, since = 0): number | 
   // the clock of most of them has whole milliseconds
   const whole = Math.round(at * 50) / 50
   return seat(whole)[axis] === place[axis] ? whole : Math.min(1, Math.max(0, at))
+}
+
+/** Where the eyes were in the frame that a click was made in, on their way in the last tick: the crosshair met the block there. */
+function eyesAt ({ input: { camera }, player: { past, tick, position: to } }: ClientState, { block_position: block, click_pos: at }: Use): Vec3 | undefined {
+  const from = past.get(tick - 2n)?.position, look = directionTo(camera), up = (['x', 'y', 'z'] as const).reduce((a, b) => Math.abs(look[b]) > Math.abs(look[a]) ? b : a)
+  if (!from || !block || !at || isSame(from, to)) return undefined
+  const met = add(block, at), meets = (eyes: Vec3) => { const far = (met[up] - eyes[up]) / look[up]; return { x: eyes.x + look.x * far, y: eyes.y + look.y * far, z: eyes.z + look.z * far } }
+  const start = meets(from), way = subtract(meets(to), start), gone = subtract(met, start), length = way.x ** 2 + way.y ** 2 + way.z ** 2
+  const part = (gone.x * way.x + gone.y * way.y + gone.z * way.z) / length
+  if (!(part > -0.02 && part < 1.02)) return undefined
+  const eyes = { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part, z: from.z + (to.z - from.z) * part }
+  return isNear(meets(eyes), met, 0.02) ? eyes : undefined
 }
 
 /** The frames come 64 times in a second, which is 16 in five ticks. */
@@ -386,6 +400,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
   const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
+  /** The click since the last input that has placed something, or else the first one. */
+  let clicked: { use: Use, places: boolean } | undefined
   let place: Vec3 | undefined, rode = false, inStep = false, boarded = 0, same = 0, off = 0
   if (guessesTime) {
     // the random seed says the tick clock too, but not where the frames were
@@ -511,6 +527,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
       if (OF_STEPS.has(moment)) playPart(moment)
       if (name === 'container_close') closing = true
+      if (transaction?.transaction_data?.action_type === 'click_block' && !clicked?.places) clicked = { use: transaction.transaction_data, places: changesIn(transaction).length > 0 }
       // the user does it before the next input, when the client has read what the server said
       let deed = deedOf(client, name, params)
       if (hasAttackKey && transaction?.transaction_data?.action_type === 'attack') deed = () => {}
@@ -540,7 +557,11 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
         const stop = client.input.onTick(() => {
           stop()
           if (id) client.state.requests.last = id + 2
+          // the key goes down in a frame, before the tick that it is done in here
+          const now = ticked
+          ticked = entry.time + READING
           deed()
+          ticked = now
         })
       }
       continue
@@ -576,6 +597,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     }
     if (!saysWaves) physics.waves = [waves.has(Number(params.tick)) ? 0 : 1]
     place = params.position
+    if (clicked) client.state.input.camera.eyes = eyesAt(client.state, clicked.use)
+    clicked = undefined
     client.step()
     closing = placed = false
     if (closed) connection.receive('container_close', closed)
