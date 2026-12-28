@@ -33,8 +33,8 @@ export interface VersionInfo {
   asksToFly: boolean
   /** The server tells how long a firework boosts a glide (`movement_effect`). */
   movementEffects: boolean
-  /** The sounds of the player that the client says itself: falling until 1.20.0, splashing from 1.17 to 1.20.15, armor that it puts on (seen on 1.19.80 only), and hitting the block that it breaks until 1.20.80. */
-  playerSounds: { falls: boolean, splashes: boolean, wears: boolean, hits: boolean, named: boolean }
+  /** The sounds of the player that the client says itself: falling until 1.20.0, splashing from 1.17 to 1.20.15, hitting an entity until then, armor that it puts on (seen on 1.19.80 only), and hitting the block that it breaks until 1.20.80. */
+  playerSounds: { falls: boolean, splashes: boolean, wears: boolean, hits: boolean, attacks: boolean, named: boolean }
   /** The input flags that player_auth_input supports in this version, in the order of their bits. */
   inputFlags: ReadonlySet<string>
   /** 1.16.201 has a smaller number for an entity's id in some packets, and for the buttons. */
@@ -126,7 +126,7 @@ export function versionInfo (version: string): VersionInfo {
     asksToFly: types['packet_request_ability'] !== undefined,
     movementEffects: Boolean(types['packet_movement_effect']),
     ...(types['packet_client_movement_prediction_sync'] && { predictionSync: protocol >= 2259 ? 3n : protocol >= 2225 ? 0n : 'after 200' }),
-    playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, wears: protocol >= 582 && protocol < 594, hits: protocol < 685, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
+    playerSounds: { falls: protocol < 594, splashes: protocol >= 440 && protocol < 618, wears: protocol >= 582 && protocol < 594, hits: protocol < 685, attacks: protocol < 618, named: findField(types['packet_level_sound_event'], 'extra_data') !== undefined },
     aimAssist: types['packet_client_camera_aim_assist'] !== undefined && protocol >= 786,
     inputFlags,
     smallIds: !Array.isArray(transactions),

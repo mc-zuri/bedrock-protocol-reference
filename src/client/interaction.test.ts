@@ -427,6 +427,19 @@ test('a hit: two swings around it, and where the crosshair is, both by version',
   }
 })
 
+test('until 1.20.15 a hit is heard from the middle of what is hit', () => {
+  const heard = (version: string, metadata: Array<[string, unknown]> = [['boundingbox_height', 0.9]]) => {
+    const { connection, client } = joined(version)
+    client.state.entities.set(9n, entityOf('pig', 9n, { position: { x: 2.5, y: 101, z: 0.5 }, metadata: new Map(metadata) }))
+    connection.sent.length = 0
+    for (const id of [9n, 10n]) client.interaction.attack(id)
+    return connection.sent.flatMap(({ name, params }, i) => name === 'level_sound_event' ? [[params.sound_id, params.position.y, params.entity_type, connection.sent[i + 1]?.name]] : [])
+  }
+  assert.deepEqual(heard('1.20.10'), [['AttackStrong', 101.45, 'minecraft:player', 'inventory_transaction']])
+  assert.equal(heard('1.20.10', [['boundingbox_height', 0.9], ['scale', 0.5]])[0]?.[1], 101.225, 'a young one')
+  assert.deepEqual([heard('1.16.201')[0]?.[0], heard('1.20.10', [])[0]?.[1], heard('1.20.30')], [43, 101, []])
+})
+
 test('a player who has just come is looked at a tick later, a painting at once', async () => {
   const { connection, clock, client } = joined(), { state } = client
   connection.emit('spawn')

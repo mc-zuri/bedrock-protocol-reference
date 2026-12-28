@@ -211,11 +211,16 @@ export class Interaction {
 
   /** Hits an entity with what is in the hand. The arm swings for the key and for the hit. */
   attack (entityId: bigint): void {
-    const { client, client: { state, state: { globals: { version: { protocol } } } } } = this
+    const { client, client: { state, state: { globals: { version: { protocol, playerSounds } } } } } = this, target = state.entities.get(entityId)
     const swing = () => { client.send('animate', swingArm(state.player.entityId, SwingSource.Attack)) }
-    const at = this.over?.entityId === entityId ? this.over.at : state.entities.get(entityId)?.position
+    const at = this.over?.entityId === entityId ? this.over.at : target?.position
     swing()
     if (protocol < HIT_BETWEEN) swing()
+    if (target && playerSounds.attacks) {
+      const { position: { x, y, z }, metadata } = target
+      const height = Number(metadata.get('boundingbox_height') ?? 0) * Number(metadata.get('scale') ?? 1)
+      client.send('level_sound_event', playerSound('AttackStrong', { x, y: y + height / 2, z }, -1, playerSounds.named))
+    }
     client.send('inventory_transaction', clickEntity(state, entityId, 'attack', protocol >= HIT_SAYS_WHERE ? at : undefined))
     if (protocol >= HIT_BETWEEN) swing()
   }
