@@ -35,9 +35,9 @@ const CLIENT_BREAKS: Record<DigStage, Name[]> = {
   start: ['start_break', 'crack_break'], next: ['abort_break', 'start_break', 'crack_break'], 'go on': ['crack_break'], end: ['stop_break', 'crack_break'], 'at once': ['start_break', 'stop_break', 'crack_break'], 'let go': ['abort_break']
 }
 
-export function blockActions ({ player: { digging, gameMode }, globals: { serverBreaks } }: DiggingContext): BlockAction[] {
-  // in creative nothing is let go: what breaks at once is gone
-  if (!digging || (!serverBreaks && gameMode === 'creative' && digging.stage === 'let go')) return []
+export function blockActions ({ player: { digging, gameMode }, globals: { serverBreaks, version } }: DiggingContext): BlockAction[] {
+  // until 1.21.50 nothing is let go in creative: what breaks at once is gone
+  if (!digging || ((!serverBreaks || version.protocol < 776) && gameMode === 'creative' && digging.stage === 'let go')) return []
   const { position, face, last = position, stage, progress = 0 } = digging
   return (serverBreaks ? SERVER_BREAKS : CLIENT_BREAKS)[stage].map(action => action === 'abort_break'
     // it has the progress in percent in place of the face

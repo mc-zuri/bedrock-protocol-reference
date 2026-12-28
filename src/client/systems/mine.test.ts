@@ -94,13 +94,15 @@ test('to a server that leaves it to the client the cracks go on until the next b
   assert.deepEqual(said().filter(line => !/^\d+: crack z2 2$/.test(line)), ['0: start z2 2, crack z2 2', '2: stop z2 2, crack z2 2', '7: abort z2 0, start z3 2, crack z3 2', '8: crack z3 2', '9: crack z3 2'])
 })
 
-test('at once in creative, also when the key is up again before the tick', async () => {
-  const { connection, clock, client, said } = looking({ mode: 'creative' })
-  client.input.attack(true)
-  client.input.attack(false)
-  await clock.tick(3)
-  assert.deepEqual(said(), ['0: start z2 2, predict z2 2', '1: abort z2 0'])
-  assert.ok(connection.names().includes('player_action'))
+test('at once in creative, also when the key is up again before the tick; from 1.21.60 it lets go too', async () => {
+  for (const [version, more] of [['1.21.50', []], ['1.21.60', ['1: abort z2 0']]] as const) {
+    const { connection, clock, client, said } = looking({ version, mode: 'creative' })
+    client.input.attack(true)
+    client.input.attack(false)
+    await clock.tick(3)
+    assert.deepEqual(said(), ['0: start z2 2, predict z2 2', ...more])
+    assert.ok(connection.names().includes('player_action'))
+  }
 })
 
 test('an entity is hit once for each press, and a dig that goes on is left alone', async () => {
@@ -117,7 +119,7 @@ test('an entity is hit once for each press, and a dig that goes on is left alone
 })
 
 test('a block that the server does not break is broken again', async () => {
-  const { clock, client, put, said } = looking({ mode: 'creative' })
+  const { clock, client, put, said } = looking({ version: '1.21.60', mode: 'creative' })
   put(FAR, 'air')
   client.input.attack(true)
   await clock.tick(22)
