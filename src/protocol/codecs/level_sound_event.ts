@@ -2,7 +2,7 @@ import type { PacketsOut, Vec3 } from '../packets.ts'
 
 /** Their numbers in 1.16.201, which has no names for them. */
 const NUMBERS = { Hit: 1, Fall: 9, Land: 35, Splash: 27, AttackStrong: 43 }
-export type PlayerSound = Exclude<keyof typeof NUMBERS, 'Hit'> | ReturnType<typeof wearSound>
+export type PlayerSound = Exclude<keyof typeof NUMBERS, 'Hit'> | ReturnType<typeof wearSound> | 'Disappeared' | 'Reappeared'
 
 const MATERIALS = { leather: 'ArmorEquipLeather', chainmail: 'ArmorEquipChain', iron: 'ArmorEquipIron', golden: 'ArmorEquipGold', diamond: 'ArmorEquipDiamond', elytra: 'ArmorEquipElytra' } as const
 
@@ -14,7 +14,7 @@ const soundOf = (sound: PlayerSound | 'Hit', entity: string, position: Vec3, dat
   position, entity_type: entity, is_baby_mob: false, is_global: false
 }) as PacketsOut['level_sound_event']
 
-/** A sound of the player that the client says itself. `data` is the block that it lands on, how loud it is, or -1 for armor and an attack. */
+/** A sound of the player that the client says itself. `data` is the block that it lands on, how loud it is, or -1 for armor, an attack and a death. */
 export const playerSound = (sound: PlayerSound, position: Vec3, data: number, named: boolean): PacketsOut['level_sound_event'] => soundOf(sound, 'minecraft:player', position, data, named)
 
 /** The hand hits the block that it breaks: from its middle. */

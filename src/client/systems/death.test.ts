@@ -73,3 +73,23 @@ test('who leaves the credits after the End is brought home as after a death, and
   await clock.tick(2)
   assert.deepEqual([said(), client.state.player.credits], [['credits 1', 'respawn'], undefined])
 })
+
+test('until 1.20.15 the client says itself that the body disappears after 20 ticks, unless the server does first, and that it is back', async () => {
+  const sounds = async (version: string, serverSays = false) => {
+    const { connection, clock, client, place } = killed(version), said: string[] = []
+    const listen = () => { for (const { name, params } of connection.sent.splice(0)) if (name === 'level_sound_event') said.push(`${String(params.sound_id)} ${params.position.y.toFixed(2)}`) }
+    client.state.player.position = { x: 1, y: 11.62, z: 3 }
+    await clock.tick(18)
+    listen()
+    assert.deepEqual(said, [])
+    if (serverSays) connection.receive('level_sound_event', { sound_id: 'Disappeared', position: { x: 1, y: 10.1, z: 3 }, extra_data: -1, entity_type: 'minecraft:player', is_baby_mob: false, is_global: false })
+    await clock.tick(4)
+    client.respawn()
+    place()
+    await clock.tick()
+    listen()
+    return said
+  }
+  assert.deepEqual([await sounds('1.19.80'), await sounds('1.19.80', true)], [['Disappeared 10.10', 'Reappeared 0.48'], ['Reappeared 0.48']])
+  assert.deepEqual([await sounds('1.18.30'), await sounds('1.20.30')], [[], []])
+})
