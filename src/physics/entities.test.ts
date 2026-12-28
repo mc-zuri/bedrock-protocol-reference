@@ -324,7 +324,7 @@ test('before 1.20.60 a boat is the client\'s own: the input only says where its 
   assert.ok(!player.riding)
 })
 
-test('a boat that was the client\'s own goes back from 1.20.0, to where the server had it, with the first move after the ride', async () => {
+test('a boat that was the client\'s own goes back until 1.17.40 and from 1.20.0, to where the server had it, with the first move after the ride', async () => {
   const goesBack = async (version: string) => {
     const { client, physics, state, add, move, link, ticks } = await onFloor(version), water = state.globals.registry.blocksByName['water']!.defaultState!
     for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 3; y++) setBlock(state.world, { x, y, z }, water)
@@ -341,7 +341,7 @@ test('a boat that was the client\'s own goes back from 1.20.0, to where the serv
     await ticks(1)
     return [Math.hypot(left.x - 4, left.z - 4) > 1, Math.hypot(view().x - 4, view().z - 4) < 0.5]
   }
-  assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.19.80')], [[true, true], [true, false]])
+  assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.17.10'), await goesBack('1.19.80')], [[true, true], [true, true], [true, false]])
 })
 
 test('before 1.19.10 a rider is where the last frame drew it, and before 1.19.70 on what the server moves', async () => {
@@ -396,6 +396,50 @@ test('the server is told of the boat and the horse that are the client\'s own', 
   client.input.setKey(ControlKey.Forward, true)
   await ticks(4)
   assert.ok(player.steered!.paddles!.left > 0 && player.steered!.paddles!.left === player.steered!.paddles!.right)
+})
+
+test('a horse still turns to where the server has turned it before the ride; from 1.20.0 to 1.20.50 it stays there until then', async () => {
+  const rides = async (version: string) => {
+    const { client, player, add, move, link, ticks } = await onFloor(version)
+    add('horse', { x: 4, y: 1, z: 4 }, { saddled: true, tamed: true })
+    await ticks(6)
+    move({ x: 4, y: 1, z: 4 }, { rotation: { yaw: 0, pitch: 90, head_yaw: 90 } })
+    link(1)
+    client.input.setKey(ControlKey.Forward, true)
+    const turns: number[] = [], ways: number[] = []
+    for (let i = 0; i < 24; i++) {
+      await ticks(1)
+      const { yaw, position: { x, z } } = player.steered!
+      turns.push(yaw)
+      ways.push(Math.hypot(x - 4, z - 4))
+    }
+    return { most: Math.max(...turns), last: turns.at(-1)!, ways }
+  }
+  const [old, kept, forgot] = [await rides('1.17.40'), await rides('1.20.50'), await rides('1.18.0')]
+  assert.ok(old.most > 40 && old.last < old.most / 2, `${old.most} ${old.last}`)
+  assert.ok(kept.most > 40 && kept.last < kept.most / 2, `${kept.most} ${kept.last}`)
+  assert.ok(forgot.most < old.most, `${forgot.most}`)
+  // one tick's way from where it stood
+  const starts = (ways: number[]) => ways.filter(way => Math.abs(way - 0.25) < 1e-3).length
+  assert.ok(starts(kept.ways) > starts(old.ways) && starts(forgot.ways) === 1, `${starts(kept.ways)} ${starts(old.ways)} ${starts(forgot.ways)}`)
+  assert.ok([old, kept, forgot].every(({ ways }) => ways.at(-1)! > 1))
+})
+
+test('before 1.20.60 a horse that has leapt rears until the server says that it does not, and says when it lands', async () => {
+  const { client, connection, player, add, link, ticks } = await onFloor('1.19.80')
+  add('horse', { x: 4, y: 1, z: 4 }, { can_power_jump: true, tamed: true, saddled: true })
+  link(1)
+  await ticks(2)
+  const sits = player.position.y
+  client.input.setKey(ControlKey.Jump, true)
+  await ticks(5)
+  client.input.setKey(ControlKey.Jump, false)
+  await ticks(40)
+  assert.deepEqual(connection.sent.flatMap(({ name, params }) => name === 'entity_event' ? [params] : []), [{ runtime_entity_id: 9n, event_id: 'fall', data: 0 }])
+  assert.ok(player.position.y > sits + 0.1)
+  connection.receive('set_entity_data', { runtime_entity_id: 9n, metadata: [{ key: 'flags', type: 'long', value: { can_power_jump: true, tamed: true, saddled: true } }], properties: { ints: [], floats: [] }, tick: 0n })
+  await ticks(20)
+  near(player.position.y, sits)
 })
 
 test('from 1.19.60 to 1.20.15 who gets off says so, and from 1.20.10 who gets on', async () => {

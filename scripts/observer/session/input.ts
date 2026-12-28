@@ -17,7 +17,8 @@ export function press ({ state: { input } }: Client, params: Readonly<Record<str
   input.raw = Object.fromEntries(RAW.map(([flag, name]) => [name, flags.has(flag)]))
   // only a screen leaves the player sneaking without a key for it
   input.screen = flags.has('sneaking') && !flags.has('sneak_down') && !flags.has('descend')
-  setLook(input, look)
+  // 1.20.60 has the turn of the vehicle there
+  setLook(input, params['predicted_vehicle'] !== undefined && params['vehicle_rotation'] === undefined ? { pitch: input.camera.pitch, yaw: look.head_yaw } : look)
   // the camera is where the last frame had it, and nothing in a recording says when the frames were
   Object.assign(input.camera, { headYaw: look.head_yaw, interactRotation: look.interact_rotation, orientation: look.camera_orientation })
 }

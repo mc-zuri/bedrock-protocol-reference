@@ -64,6 +64,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
   const pitch = physics?.pitch ?? input?.camera?.pitch ?? rotation.pitch
   const yaw = physics?.yaw ?? input?.camera?.yaw ?? rotation.yaw
   const headYaw = input?.camera?.headYaw ?? physics?.head_yaw ?? yaw
+  const turned = version.looksAsVehicle ? physics?.vehicle_rotation : undefined
   const position = physics?.position ?? playerPos
   const delta = physics?.delta ?? { x: 0, y: 0, z: 0 }
   const move = physics?.move_vector ?? moveVectorOf(input?.held)
@@ -76,8 +77,8 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     : { ...RELEASED, _value: version.smallIds ? 0 : 0n, ...Object.fromEntries(flags.map(flag => [flag, true])) }
 
   return {
-    pitch,
-    yaw,
+    pitch: turned?.x ?? pitch,
+    yaw: turned?.z ?? yaw,
     head_yaw: headYaw,
     position,
     move_vector: move,

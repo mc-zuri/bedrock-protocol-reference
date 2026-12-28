@@ -23,6 +23,9 @@ export const moveVehicle = (context: Pick<Context, 'version'>, entityId: bigint,
 /** That it goes at another speed, but not at which, and not even what. */
 export const vehicleMotion = (context: Pick<Context, 'version'>): PacketsOut['set_entity_motion'] => ({ runtime_entity_id: runtimeId(0n, context), velocity: { x: 0, y: 0, z: 0 }, tick: 0n })
 
+/** It has come to the ground. */
+export const landed = (context: Pick<Context, 'version'>, entityId: bigint): PacketsOut['entity_event'] => ({ runtime_entity_id: runtimeId(entityId, context), event_id: 'fall', data: 0 })
+
 /** How long a paddle has rowed. */
 export const row = (playerId: bigint, side: 'right' | 'left', time: number): PacketsOut['animate'] => ({ action_id: `row_${side}`, runtime_entity_id: playerId, data: 0, boat_rowing_time: time, has_swing_source: false })
 

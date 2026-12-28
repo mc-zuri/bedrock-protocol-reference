@@ -38,6 +38,10 @@ export interface View {
   said: Vec3
   /** The ride is over, and the server has not moved it since. */
   left?: boolean
+  /** What the server has last said that the horse does, while the player steers it. */
+  flags?: unknown
+  /** Its yaw before the last tick. */
+  turnedFrom: number
   /** How far a horse has reared, now and before this tick. */
   rearing: number
   rearedBefore: number
@@ -54,6 +58,10 @@ export interface EntityRules {
   owns: boolean
   /** Before 1.18.0 (not on 1.16.201) and from 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until all of it is played, and goes back there after the ride. */
   remembers: boolean
+  /** What the server has said before the ride still moves what the player steers: before 1.20.80. */
+  pulls: boolean
+  /** From 1.20.0 a horse is put there at once for as long as it is not all played. */
+  landsHorses: boolean
   /** Before 1.21.130 (seen up to 1.21.124, not on 1.26.10) who takes the reins starts where the vehicle was going, and not where it is shown. */
   startsAhead: boolean
   /** The client moves its vehicle before it reads the keys and the packets of the tick, and is moved to the last of what the server has said too. */
@@ -111,9 +119,15 @@ export class Entities {
     for (const [id, view] of this.views) {
       view.before = view.position
       if (drawnAt !== undefined) view.drawnYaw = between(view.turnBefore.y, view.turn.y, drawnAt)
+      view.turnedFrom = view.turnBefore.y
       view.turnBefore = view.turn
       if (steers(vehicle, id)) {
         if (framed) vehicle!.renderYaw = view.drawnYaw
+        const { horse } = vehicle!, flags = this.entity(id).metadata.get('flags')
+        view.rearedBefore = horse?.standAnimO ?? 0
+        // what is the client's own rears until the server says that it does not
+        if (horse && this.rules.owns && flags !== view.flags) horse.standing = isSet(this.entity(id), 'rearing')
+        view.flags = flags
         continue
       }
       const { pos, rot } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
@@ -140,7 +154,7 @@ export class Entities {
         view.position = plain(vehicle.pos)
         view.turn = { x: vehicle.pitch, y: vehicle.yaw }
       }
-      if (steered && this.rules.owns) continue
+      if (steered && this.rules.pulls) continue
       if (this.rules.history || steered) {
         const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
         if (setPos) view.position = plain(setPos)
@@ -165,23 +179,46 @@ export class Entities {
   seat (vehicle: EngineVehicle, turned: boolean): Vec3 {
     const view = this.views.get(vehicle.entityId)!, { eyeHeight, showsFrames, drawnAt } = this.rules, { before, turnBefore } = view
     view.told = before
-    if (!showsFrames(vehicle.predicted)) return seatOf(vehicle, view, turned, eyeHeight)
-    const [to, yaw] = vehicle.predicted ? [vehicle.pos, vehicle.yaw] : [view.position, view.turn.y]
-    const seat = (at: number) => seatOf(vehicle, { ...view, before: along(before, to, at), drawnYaw: between(turnBefore.y, yaw, at) }, turned, eyeHeight)
+    if (!showsFrames(vehicle.predicted)) {
+      if (!vehicle.predicted || !this.rules.owns) return seatOf(vehicle, view, turned, eyeHeight)
+      const turning = (at: number) => seatOf(vehicle, { ...view, drawnYaw: between(view.turnedFrom, turnBefore.y, at) }, turned, eyeHeight)
+      return turning(drawnAt(turning) ?? 1)
+    }
+    const [to, yaw, reared = view.rearedBefore] = vehicle.predicted ? [vehicle.pos, vehicle.yaw, vehicle.horse?.standAnimO] : [view.position, view.turn.y]
+    const seat = (at: number) => seatOf(vehicle, { ...view, before: along(before, to, at), drawnYaw: between(turnBefore.y, yaw, at), rearedBefore: f(view.rearedBefore + f(f(reared - view.rearedBefore) * f(at))) }, turned, eyeHeight)
     const at = drawnAt(seat) ?? 1
     view.told = along(before, to, at)
     return seat(at)
   }
 
   /** What the server has said of a vehicle until the player steers it is played to its end: the client moves it on from there. */
-  pull (vehicle: EngineVehicle, tick: bigint): void {
-    const view = this.views.get(vehicle.entityId)!
-    const { outcome } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: 0, onGround: view.onGround }, false, false), { items, interpolator } = view.follower, { pos } = interpolator
+  pull (vehicle: EngineVehicle, tick: bigint, mounts: boolean): void {
+    const view = this.views.get(vehicle.entityId)!, { items, interpolator } = view.follower, { remembers, landsHorses, vehiclesFirst } = this.rules
+    const place = ({ x, y, z }: Vec3) => {
+      vehicle.pos.set(x, y, z)
+      vehicle.box = undefined
+    }
+    const decide = () => view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: 0, onGround: view.onGround }, false, false).outcome === 'interpolated'
+    if (HORSES.has(vehicle.kind)) {
+      // a horse goes there in steps, and has no speed of its own until it is there; the step of the tick in which the player gets on is done
+      if (!mounts) {
+        if (interpolator.positionSteps > 0) vehicle.vel.set(0, 0, 0)
+        const { pos, rot } = view.follower.step(view.position, view.turn)
+        place(pos)
+        vehicle.yaw = rot.y
+      }
+      if (remembers && decide() && landsHorses) {
+        place(interpolator.pos)
+        vehicle.vel.set(0, 0, 0)
+      }
+      return
+    }
+    if (!mounts && !remembers) return
+    const interpolated = decide(), { pos } = interpolator
     interpolator.positionSteps = interpolator.rotationSteps = 0
-    if (outcome !== 'interpolated' || (items.length < 2 && !this.rules.vehiclesFirst)) return
-    vehicle.pos.set(pos.x, pos.y, pos.z)
-    vehicle.box = undefined
-    if (this.rules.vehiclesFirst) view.before = plain(pos)
+    if (!interpolated || (items.length < 2 && !vehiclesFirst)) return
+    place(pos)
+    if (vehiclesFirst) view.before = plain(pos)
   }
 
   /** Before 1.21.30 who gets off does so from where the last input had it. */
@@ -258,7 +295,7 @@ export class Entities {
     if (!entity) return
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
-      position, before: position, told: position, said: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
+      position, before: position, told: position, said: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, turnedFrom: yaw, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
       follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: this.rules.steers || !BOATS.has(kind) })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)

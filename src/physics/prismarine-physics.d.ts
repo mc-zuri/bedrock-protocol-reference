@@ -48,7 +48,7 @@ export interface EngineVehicle {
   canPowerJump?: boolean
   /** What the engine has of one that is steered. The left paddle comes first. */
   boat?: { paddles: readonly [{ rowTime: number }, { rowTime: number }] } | undefined
-  horse?: { standAnim: number, standAnimO: number } | undefined
+  horse?: { standing: boolean, standAnimO: number } | undefined
 }
 
 interface At { x: number, y: number, z: number }
