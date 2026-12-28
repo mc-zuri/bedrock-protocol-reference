@@ -58,7 +58,8 @@ export function usedOnBlock (state: ClientState, position: Vec3): { changes: Slo
   if (!item) return { changes: [], places: false }
   const block = nameAt(state.world, position)
   const turns = (after: Item | undefined, places: boolean) => ({ changes: isEndless(state) ? [] : inHandTurns(state, item, after), places })
-  if ((block === 'jukebox' && item.name.startsWith('music_disc_')) || (block === 'lectern' && /^(writable|written)_book$/.test(item.name))) return turns(one(item), false)
+  // until 1.26.51 the client leaves it to the server to take it
+  if ((block === 'jukebox' && item.name.startsWith('music_disc_')) || (block === 'lectern' && /^(writable|written)_book$/.test(item.name))) return state.globals.version.protocol < 2225 ? { changes: [], places: false } : turns(one(item), false)
   if (takesClick(state, position)) return { changes: [], places: false }
   const { nbt: _nbt, ...plain } = item
   if (item.name === 'water_bucket' || item.name === 'lava_bucket') return turns({ ...plain, name: 'bucket' }, true)

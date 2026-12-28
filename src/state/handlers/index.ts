@@ -7,6 +7,7 @@ import { addPlayer } from './add_player.ts'
 import { blockEntityData } from './block_entity_data.ts'
 import { bossEvent } from './boss_event.ts'
 import { blockEvent } from './block_event.ts'
+import { cameraInstruction } from './camera_instruction.ts'
 import { changeDimension } from './change_dimension.ts'
 import { clientCacheMissResponse } from './client_cache_miss_response.ts'
 import { clientboundCloseForm } from './clientbound_close_form.ts'
@@ -82,6 +83,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   block_entity_data: blockEntityData,
   block_event: blockEvent,
   boss_event: bossEvent,
+  camera_instruction: cameraInstruction,
   change_dimension: changeDimension,
   client_cache_miss_response: clientCacheMissResponse,
   clientbound_close_form: clientboundCloseForm,

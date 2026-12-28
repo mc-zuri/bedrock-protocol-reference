@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cellAt } from './slots.ts'
 import type { ItemLike } from '../protocol/items.ts'
-import { root } from '../protocol/nbt.ts'
+import { int, root } from '../protocol/nbt.ts'
 import { own, type Place } from '../state/inventory.ts'
 import { recipe } from '../../test/support/fake.ts'
 import { make } from '../../test/support/make.ts'
@@ -29,4 +29,10 @@ test('what is crafted onto a stack takes over its tags', () => {
   const recipes = [recipe(5, 'crafting_table', ['planks'], [{ name: 'decorated_pot', count: 1 }]), recipe(9, 'crafting_table', [], [], { kind: 'multi' })]
   const { draft } = make('craftFromGrid', { recipe: 9, like: 5 }, [[cellAt(28), { name: 'planks', count: 1 }], [own(0), { name: 'decorated_pot', count: 1 }]], { recipes })
   assert.deepEqual([draft.at(own(0))?.count, draft.at(own(0))?.nbt], [2, undefined])
+})
+
+test('a tool out of the recipe book has its damage on 1.19.0 and 1.19.10, but not in the request', () => {
+  const recipes = [recipe(5, 'crafting_table', ['planks'], [{ name: 'iron_sword', count: 1 }])]
+  const made = (version: string) => { const { draft, tags } = make('craftFromBook', { recipe: 5, to: own(0) }, [[own(3), { name: 'planks', count: 1 }]], { version, recipes }); return [tags, draft.actions.some(action => action.type === 'results_deprecated' && action.items.some(item => item.nbt))] }
+  assert.deepEqual([made('1.18.30'), made('1.19.1'), made('1.19.20')], [[{}, false], [{ Damage: int(0) }, false], [{}, false]])
 })

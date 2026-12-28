@@ -180,6 +180,8 @@ export interface PlayerState {
   seat?: Vec3 | undefined
   /** The player has got on or off since the last input. */
   rideChanged: boolean
+  /** What the server did to the camera since the last input: it took it (true), or gave it back. */
+  cameraTurns: boolean[]
   /** The player has got off by itself, which the server does not know yet. */
   left?: { entityId: bigint, position: Vec3 } | undefined
 }
@@ -203,6 +205,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   movementAuthority: 'server',
   teleported: false,
   rideChanged: false,
+  cameraTurns: [],
   rocket: false,
   riptide: 0,
   sunk: 0,
