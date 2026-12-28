@@ -3,6 +3,7 @@ import type { Client } from '../client.ts'
 import { playerSound, type PlayerSound } from '../../protocol/codecs/level_sound_event.ts'
 import { BlockLayer } from '../../protocol/enums.ts'
 import type { Vec3 } from '../../protocol/packets.ts'
+import { isBoat, kindOf } from '../../physics/entities.ts'
 import { EYE_HEIGHT } from '../../state/player.ts'
 
 const f = Math.fround
@@ -29,8 +30,9 @@ export function createSounds (client: Client): () => () => void {
     return [BlockLayer.Normal, BlockLayer.Liquid].some(layer => /^(flowing_)?water\b/.test(world.blockAt(cell, layer) ?? ''))
   })))
   const splash = ({ x, y, z }: Vec3) => {
-    const before = wet
-    wet = inWater(player.position)
+    const before = wet, ridden = player.riding && client.state.entities.get(player.riding.entityId)
+    // who is in a boat is not in the water
+    wet = !(ridden && isBoat(kindOf(ridden))) && inWater(player.position)
     if (wet && !before) say('Splash', player.middle, Math.trunc(Math.min(1, f(f(Math.sqrt(f(f(f(f(x * x) * FIFTH) + f(y * y)) + f(f(z * z) * FIFTH)))) * FIFTH)) * 2 ** 24))
   }
 
@@ -42,7 +44,7 @@ export function createSounds (client: Client): () => () => void {
       // what it has moved sideways, and not what it had: it also swims
       if (splashes && looksAfter) splash(enters ?? { x: to.x - from.x + pushed.x, y: velocity.y + pushed.y, z: to.z - from.z + pushed.z })
       if (falls && player.onGround && !onGround && !player.teleported && !player.riding && !player.effects.has(SLOW_FALLING) && !inWater(to)) {
-        const ground = { x: Math.floor(to.x), y: Math.floor(feet(to.y) - 0.2), z: Math.floor(to.z) }, block = world.runtimeIdAt(ground), name = world.blockAt(ground) ?? ''
+        const ground = { x: Math.floor(to.x), y: Math.floor(feet(to.y) - 0.01), z: Math.floor(to.z) }, block = world.runtimeIdAt(ground), name = world.blockAt(ground) ?? ''
         const safe = SAFE + (player.effects.get(JUMP_BOOST)?.amplifier ?? -1) + 1
         // what slows a fall down makes it silent, and only scaffolding does not
         if (block !== undefined && (fallen > 0 || name.startsWith('scaffolding'))) say(fallen + from.y - to.y > safe && !name.startsWith('slime') ? 'Fall' : 'Land', { ...from, y: feet(from.y) }, block)

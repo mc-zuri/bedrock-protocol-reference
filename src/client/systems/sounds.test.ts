@@ -57,6 +57,27 @@ test('the splash is as loud as the push of the water makes it, in the middle of 
   assert.deepEqual([said?.position.y, said && 'extra_data' in said && said.extra_data], [101.4, 21008])
 })
 
+test('who is in a boat is not in the water', () => {
+  const splashes = (type: string) => {
+    const connection = new FakeConnection(), client = new Client(connection, '1.18.30', { clock: new ManualClock(), physics: { step: () => undefined } }), { state } = client
+    connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, player_gamemode: 'survival', itemstates: [], dimension: 'overworld', player_position: at(100.5) })
+    connection.receive('add_entity', { runtime_id: 9n, unique_id: 90n, entity_type: type, position: at(100), velocity: { x: 0, y: 0, z: 0 }, pitch: 0, yaw: 0, head_yaw: 0, attributes: [], metadata: [] })
+    connection.receive('set_entity_link', { link: { ridden_entity_id: 90n, rider_entity_id: 1n, type: 1 } })
+    client.step()
+    columnAt(state.world, 0, 0)
+    connection.receive('update_block', { position: { x: 0, y: 100, z: 0 }, coordinates: { x: 0, y: 100, z: 0 }, block_runtime_id: state.globals.registry.blocksByName['water']!.defaultState, layer: 0 })
+    connection.emit('spawn')
+    for (let i = 0; i < 3; i++) client.step()
+    return connection.sent.filter(({ name }) => name === 'level_sound_event').length
+  }
+  assert.deepEqual([splashes('minecraft:boat'), splashes('minecraft:pig')], [0, 1])
+})
+
+test('who lands just above a block lands on what is there', () => {
+  const lands = (feet: number) => moving('1.18.30', [{ position: at(feet), onGround: true }], 'stone', { position: at(101.5), onGround: false, fallen: 1 }).map(said => 'extra_data' in said && said.extra_data)
+  assert.notDeepEqual(lands(101.05), lands(101))
+})
+
 test('it does not splash in a column that the server has not sent', () => {
   const away = { x: 99.5, y: 100.5, z: 0.5 }
   assert.deepEqual(moving('1.18.30', [{ position: away }], 'water', { position: at(103), onGround: false }), [])
