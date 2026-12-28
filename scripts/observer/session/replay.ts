@@ -382,7 +382,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     })
   }
   /** Who is dead has no input that says when: a tick for each thing that the vanilla client does. */
-  let dead = false, rested = false
+  let dead = false, rested = false, transferred = false
+  const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
   const DEAD: ReadonlySet<unknown> = new Set(['respawn', 'dimension_change_ack', 'serverbound_loading_screen'])
   const rest = (does?: () => void): void => {
     rested = true
@@ -511,6 +512,15 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       continue
     }
     const { serverbound, packet: { name, params }, bytes } = entry
+    // on the other server it is another client, that logs in
+    if (transferred && open && name === 'request_network_settings') {
+      connection.sent.length = 0
+      client.step()
+      tick.ours.push(...others((connection.sent as PacketOut[]).filter(sent => sent.name !== 'player_auth_input')))
+      ticks.get(open)!.push(tick)
+      break
+    }
+    transferred ||= name === 'transfer'
     if (serverbound) ticked = entry.time + READING
     else came.set(params, entry.time)
     if (!serverbound) {
@@ -618,7 +628,6 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     closed = undefined
     request = undefined
     const sent = connection.sent.map(packet => packet as PacketOut), at = sent.findIndex(packet => packet.name === 'player_auth_input')
-    const others = (packets: PacketOut[]) => packets.filter(packet => !IGNORED.has(packet.name)).map(bytesOf)
     tick.tick = BigInt(params.tick)
     tick.ours.push(...others(sent.slice(0, at)))
     if (!saysWaves && player.riding && /boat/.test(client.state.entities.get(player.riding.entityId)?.type ?? '')) {

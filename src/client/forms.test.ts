@@ -109,6 +109,12 @@ test('until 1.26.60 the screen has a count of its own, and a button of a custom 
   assert.deepEqual([said(), client.forms.script], [[{ ...pressed, path: 'closeButton.onClick', path_update_count: 1 }, { form_id: 5, close_reason: 'clientcanceled' }], undefined])
 })
 
+test('who is sent to another server closes the screen of a script', () => {
+  const { connection, client, said } = scripted('1.26.60', 'message_box', [])
+  for (let i = 0; i < 2; i++) connection.receive('transfer', { server_address: 'localhost', port: 19132, reload_world: false })
+  assert.deepEqual([said(), client.forms.script], [[{ form_id: 5, close_reason: 'clientcanceled' }], undefined])
+})
+
 test('the server closes a script\'s screen by its id or whatever is open, and takes the values back', () => {
   const { connection, client, said } = scripted('1.26.70', 'custom_form', [{ change_type: 'change', name: 'minecraft.custom_form_data_12.title', update_count: 1 }, { change_type: 'update', name: 'x', path: 'y', update_count: 2 }])
   const close = (id?: number) => { connection.receive('clientbound_data_driven_ui_close_screen', { form_id: id }); return said() }

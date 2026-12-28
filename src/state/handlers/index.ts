@@ -62,6 +62,7 @@ import { startGame } from './start_game.ts'
 import { subchunk } from './subchunk.ts'
 import { text } from './text.ts'
 import { toastRequest } from './toast_request.ts'
+import { transfer } from './transfer.ts'
 import { updateAbilities } from './update_abilities.ts'
 import { updateAttributes } from './update_attributes.ts'
 import { updateBlock } from './update_block.ts'
@@ -136,6 +137,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   subchunk,
   text,
   toast_request: toastRequest,
+  transfer,
   update_abilities: updateAbilities,
   update_attributes: updateAttributes,
   update_block: updateBlock,

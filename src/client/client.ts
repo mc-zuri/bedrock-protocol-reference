@@ -312,7 +312,7 @@ export class Client {
     if (this.state.screen.virtual?.asked) this.screens.closeVirtual()
     for (const id of wantedMaps(this.state)) this.send('map_info_request', askForMap(id))
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
-    for (const gone of this.state.forms.gone.splice(0)) this.send('serverbound_data_driven_screen_closed', screenClosed(gone, true))
+    for (const gone of this.state.forms.gone.splice(0)) this.send('serverbound_data_driven_screen_closed', screenClosed(gone, !gone.left))
     this.interaction.release(this.state.player.tick)
   }
 
