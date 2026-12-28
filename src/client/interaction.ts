@@ -114,7 +114,7 @@ export class Interaction {
 
   /** Where on a block the crosshair is, from 0 to 1. */
   private pointOn ({ position, distance }: Pick<Hit, 'position' | 'distance'>): Vec3 {
-    const { input: { camera }, player: { position: eyes } } = this.client.state, to = directionTo(camera)
+    const { input: { camera }, player } = this.client.state, eyes = camera.eyes ?? player.position, to = directionTo(camera)
     return { x: eyes.x + to.x * distance - position.x, y: eyes.y + to.y * distance - position.y, z: eyes.z + to.z * distance - position.z }
   }
 
@@ -150,7 +150,9 @@ export class Interaction {
     if (!item || !this.isTrying || now - since < rest) return
     let position: Vec3, face: BlockFace
     if (line) {
-      if (!goesThrough(state, line.next, aimed?.distance)) return
+      // whether it still goes on is of a frame before the one that it is built in, which is up to a tick older
+      const before = state.input.camera.eyes && player.past.get(player.tick - 2n)?.position
+      if (!goesThrough(state, line.next, aimed?.distance, before)) return
       face = line.face
       position = subtract(line.next, directionOf(face))
     } else {

@@ -24,6 +24,8 @@ export interface CameraState {
   /** Optional decoupled camera rotation/orientation (when mouse moves apart from body). */
   interactRotation?: { readonly x: number, readonly z: number } | undefined
   orientation?: Vec3 | undefined
+  /** Where the last frame had the eyes, for who draws: the crosshair of the keys looks from there in the next tick. Else from where the player is. */
+  eyes?: Vec3 | undefined
 }
 
 export interface InputState {
@@ -117,5 +119,6 @@ export function latchInput (input: InputState): LatchedInput {
   input.dismount = false
   input.camera.deltaPitch = 0
   input.camera.deltaYaw = 0
+  input.camera.eyes = undefined
   return snapshot
 }
