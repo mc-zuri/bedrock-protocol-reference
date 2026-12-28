@@ -66,6 +66,13 @@ test('packetDifferences: who gets off a horse looks along its back while the cam
   for (const differs of [compared(at(1), at(3), 1), compared(at(1), at(2, 6), 1), compared(at(1), at(2), 3), compared(at(1), at(2), 1, [])]) assert.deepEqual(differs, ['differs interact mouse_over_entity'])
 })
 
+test('packetDifferences: the hand is heard on a block every fourth or fifth tick', () => {
+  const hit = (x = 0) => sent('level_sound_event', x, { sound_id: 'Hit', position: { x, y: 0, z: 0 }, entity_type: '' })
+  const compared = (vanilla: number[], ours: number[], x = 0) => packetDifferences(Array.from({ length: 21 }, (_, i) => ({ tick: BigInt(i), vanilla: vanilla.includes(i) ? [hit()] : [], ours: ours.includes(i) ? [hit(x)] : [] })))
+  assert.deepEqual([compared([0, 4, 9, 14], [0, 5, 10]), compared([0, 5], [0, 5, 10])], [[], []])
+  assert.deepEqual([compared([0, 5, 20], [0, 5]), compared([0], []), compared([0], [0], 1)], [['missing level_sound_event Hit'], ['missing level_sound_event Hit'], ['differs level_sound_event Hit']])
+})
+
 test('packetDifferences: a command has an id that the client makes up', () => {
   const command = (uuid: string, text = '/x') => sent('command_request', uuid.charCodeAt(0) + text.length, { command: text, origin: { uuid } }), id = (digit: string) => `${digit.repeat(8)}-1111-4111-8111-111111111111`
   const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])

@@ -2,6 +2,7 @@ import type { Client } from '../client.ts'
 import { lookedAt, type Hit } from '../crosshair.ts'
 import { SwingSource, swingArm } from '../../protocol/codecs/animate.ts'
 import type { DigStage } from '../../protocol/codecs/digging.ts'
+import { hitSound } from '../../protocol/codecs/level_sound_event.ts'
 import { blockKey, blockName } from '../../state/world.ts'
 
 /** The ticks from the end of a block to the start of the next one. */
@@ -10,6 +11,8 @@ const REST = 6n
 const ANSWER = 20n
 /** The ticks between two swings of the arm. */
 const SWING = 4n
+/** The ticks from one sound of the hand on the block to the next: more than 200 ms. */
+const SOUND = 5n
 
 /** 0 for grass and torches, which break at once. */
 export function breaksAtOnce ({ state: { player, world, globals } }: Client, runtimeId: number): boolean {
@@ -18,16 +21,23 @@ export function breaksAtOnce ({ state: { player, world, globals } }: Client, run
 
 /** What the attack key does: it hits the entity that the player looks at, or breaks blocks while it is held, one after another. */
 export function createMining (client: Client): () => void {
-  const { state, state: { player, world, input } } = client
+  const { state, state: { player, world, input, globals: { version: { playerSounds } } } } = client
   /** The block that is broken, what it is, and since which tick. */
   let target: Hit | undefined, block: number | undefined, since = 0n
   /** When the arm began to swing: it goes on in the same time from block to block. */
   let swings = 0n
   /** The last block that the client has broken, and when. */
   let gone: { key: string, tick: bigint } | undefined
+  let heard = -SOUND
 
   const speed = () => world.breaking.get(blockKey(target!.position)) ?? 0
   const say = (hit: Hit, stage: DigStage, more: { progress?: number, last?: Hit['position'] | undefined } = {}) => { player.digging = { position: hit.position, face: hit.face, stage, ...more } }
+
+  function hits (): void {
+    if (!playerSounds.hits || player.tick - heard < SOUND) return
+    heard = player.tick
+    client.send('level_sound_event', hitSound(target!.position, block!, playerSounds.named))
+  }
 
   function start (hit: Hit): void {
     const key = blockKey(hit.position), last = target?.position
@@ -38,6 +48,7 @@ export function createMining (client: Client): () => void {
     const atOnce = breaksAtOnce(client, block!)
     say(hit, atOnce ? 'at once' : last ? 'next' : 'start', { last })
     if (atOnce) gone = { key, tick: player.tick }
+    else hits()
   }
 
   return () => {
@@ -65,7 +76,9 @@ export function createMining (client: Client): () => void {
       else if (state.globals.serverBreaks) player.digging = undefined
       else say(target, 'go on')
     } else if (blockKey(hit.position) !== blockKey(target.position) || client.world.runtimeIdAt(target.position) !== block) start(hit)
-    else if (speed() && tick - since >= BigInt(Math.ceil(1 / speed())) - 1n) {
+    else {
+      hits()
+      if (!speed() || tick - since < BigInt(Math.ceil(1 / speed())) - 1n) return
       say(target, 'end')
       gone = { key: blockKey(target.position), tick }
     }
