@@ -50,6 +50,9 @@ const alike = (a: Item | undefined, b: Item | undefined): boolean => a === b || 
 /** Whether two stacks are of the same item: how much it has worn, its enchantments, or what is written in it do not matter. */
 const isSameKind = (a: Item, b: Item): boolean => a.name === b.name && kindOfItem(a) === kindOfItem(b)
 
+/** The player has put another stack there that is not quite the same: the server's answer has given it its id. */
+const isSwapped = (item: Item, before: Item): boolean => item.request !== undefined && item.request !== before.request && item.stackId !== before.stackId && !isDeepStrictEqual(item.nbt, before.nbt)
+
 /** From how many degrees on the player has turned: a teleport that keeps the view rounds it. */
 const TURNS = 0.01
 
@@ -378,7 +381,7 @@ export class Interaction {
     this.held = { slot, item }
     this.noticed.main = undefined
     // an item that only wears, or a stack that grows, does not change what the player points at, and it is not said twice
-    if (this.pointed !== state.player.tick && !(item && before && isSameKind(item, before))) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
+    if (this.pointed !== state.player.tick && !(item && before && isSameKind(item, before) && !isSwapped(item, before))) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }
