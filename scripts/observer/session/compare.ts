@@ -13,10 +13,11 @@ export const IGNORED: ReadonlySet<string> = new Set([
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
  * The camera of a frame is between the last two ticks, and what it points at is said in the frame after.
  * The hand is heard on a block in the first frame after 200 ms: on every fourth or fifth tick.
+ * 1.16.201 cracks a block, and lets go of it, in its frames with packets of their own.
  * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const HIT = 'level_sound_event Hit'
-const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
+const HIT = 'level_sound_event Hit', CRACK = 'player_action continue_break', LET_GO = 'player_action abort_break'
+const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, [CRACK]: 2n, [LET_GO]: 1n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -92,6 +93,8 @@ export function digsByFrame (inputs: readonly Digs[]): boolean {
 const POINTS: Readonly<Record<string, number>> = { position: 0.6, click_pos: 0.6 }
 /** While the camera comes down from the saddle the crosshair goes over the back of the horse, which is so long. */
 const BACK = 1.6
+/** What a tick breaks of a block that takes 15 of them, in percent: the client counts it by its frames. */
+const BROKEN = 7
 /** How loud a splash is comes of a speed that no packet says. */
 const LOUDNESS = 1
 
@@ -102,7 +105,7 @@ const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 function alike (a: Sent, b: Sent): boolean {
   if (a.bytes.equals(b.bytes)) return true
   const label = labelOf(a)
-  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity (interact|attack)|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage|map_create_locked_copy)$/.test(label)) return false
+  if (label !== labelOf(b) || !/^(interact mouse_over_entity|inventory_transaction item_use_on_entity (interact|attack)|inventory_transaction item_use click_block|command_request|level_sound_event|anvil_damage|map_create_locked_copy|player_action abort_break)$/.test(label)) return false
   // whether the anvil wears is a roll of the dice
   if (label === 'anvil_damage') return isRecord(a.params) && isRecord(b.params) && json(a.params['position']) === json(b.params['position'])
   // the client makes up the id of the copy
@@ -113,7 +116,7 @@ function alike (a: Sent, b: Sent): boolean {
     if (typeof one === 'number' && typeof other === 'number') return Math.abs(one - other) <= far
     if (label === 'command_request' && typeof one === 'string' && UUID.test(one) && typeof other === 'string') return UUID.test(other)
     if (!isRecord(one) || !isRecord(other)) return json(one) === json(other)
-    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : key in POINTS ? a.comesDown && b.comesDown ? BACK : POINTS[key] : far))
+    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : label === LET_GO ? key === 'face' ? BROKEN : 0 : key in POINTS ? a.comesDown && b.comesDown ? BACK : POINTS[key] : far))
   }
   return same(a.params, b.params)
 }
@@ -214,8 +217,8 @@ export function packetDifferences (compared: readonly Tick[], after?: Pick<Tick,
     return at >= 0
   }
   const ourBrief = hasLike(brief('ours', own)), theirBrief = hasLike(brief('vanilla', theirs))
-  // one sound more or less on the same block
-  const heardBy = (side: 'vanilla' | 'ours') => (sent: Sent & { tick: bigint }): boolean => labelOf(sent) === HIT && all.some(({ tick, [side]: packets }) => Math.abs(Number(tick - sent.tick)) <= Number(BY_FRAME[HIT]) && packets.some(one => alike(one, sent)))
+  // one sound, or crack, more or less on the same block
+  const heardBy = (side: 'vanilla' | 'ours') => (sent: Sent & { tick: bigint }): boolean => [HIT, CRACK].includes(labelOf(sent)) && all.some(({ tick, [side]: packets }) => Math.abs(Number(tick - sent.tick)) <= Number(BY_FRAME[labelOf(sent)]) && packets.some(one => alike(one, sent)))
   // the like of a target that we say twice stands for both
   const twice = (sent: Sent & { tick: bigint }): boolean => {
     if (labelOf(sent) === TARGET) take(one => labelOf(one) === TARGET && targetOf(one) === targetOf(sent) && one.tick <= sent.tick && sent.tick - one.tick <= 2n)

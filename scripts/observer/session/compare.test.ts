@@ -125,3 +125,14 @@ test('packetDifferences: without a block in the hand the tries of the held key d
   assert.deepEqual([compared(tries(0)), compared(tries(7))], [[], ['missing inventory_transaction item_use click_block']])
   assert.deepEqual([compared(copy(1, 2), copy(1, 3)), compared(copy(1, 2), copy(2, 2))], [[], ['differs map_create_locked_copy']])
 })
+
+test('packetDifferences: 1.16.201 cracks a block and lets go of it in its frames', () => {
+  const dig = (action: string, face = 1, x = 1) => sent('player_action', face * 8 + x, { action, position: { x, y: 2, z: 3 }, face })
+  const over = (vanilla: Sent[][], ours: Sent[][]) => packetDifferences(vanilla.map((packets, i) => ({ tick: BigInt(i), vanilla: packets, ours: ours[i]! })))
+  const crack = dig('continue_break'), [near, far] = [61, 66].map(face => dig('abort_break', face)) as [Sent, Sent]
+  assert.deepEqual([over([[crack], [], []], [[crack], [crack], [crack]]), over([[near], []], [[], [far]])], [[], []])
+  assert.deepEqual(over([[crack], [], [], []], [[crack], [], [], [crack]]), ['extra player_action continue_break'])
+  assert.deepEqual(over([[crack]], [[dig('continue_break', 1, 2)]]), ['differs player_action continue_break'])
+  assert.deepEqual([over([[near]], [[dig('abort_break', 69)]]), over([[near], [], []], [[], [], [near]])], [['differs player_action abort_break'], ['late player_action abort_break']])
+  assert.deepEqual(over([[dig('stop_break')], []], [[], [dig('stop_break')]]), ['late player_action stop_break'])
+})
