@@ -20,6 +20,15 @@ test('a section that the server has not sent is a floor under the feet, and one 
   assert.deepEqual([at(319), at(320)], ['bedrock', undefined], 'nor over it')
 })
 
+test('a section that the player has not read is solid', () => {
+  const world = emptyWorld(), adapter = createWorldAdapter(world, () => 40.5), at = () => adapter.getBlock({ x: 0, y: 41, z: 0 })?.name
+  columnAt(world, 0, 0)
+  world.air.set('0 0', new Set([2]))
+  assert.equal(at(), 'air')
+  world.unread.set('0 0', new Set([2]))
+  assert.equal(at(), 'bedrock')
+})
+
 test('createWorldAdapter returns cached prismarine-block instances with position and layer-1 waterlogging', () => {
   const world = emptyWorld()
   const adapter = createWorldAdapter(world)

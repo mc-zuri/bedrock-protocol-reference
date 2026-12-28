@@ -12,6 +12,7 @@ const LIQUID = /water|lava/
 /**
  * Creates an EngineWorld backed by `world`, caching prismarine-block prototypes by runtime state id and attaching layer-1 liquid.
  * A section that the server has not sent is not air: it is a floor under `feet`, so that the player stands where it is until it comes.
+ * One that is `unread` is solid, and pushes the player out.
  */
 export function createWorldAdapter (world: WorldState, feet: () => number = () => -Infinity): Pick<EngineWorld, 'getBlock'> & Required<Pick<EngineWorld, 'pistonProgress'>> {
   const Block = prismarineBlock(world.registry)
@@ -35,11 +36,12 @@ export function createWorldAdapter (world: WorldState, feet: () => number = () =
     },
     getBlock (pos) {
       const at = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) }
-      const stateId = runtimeIdAt(world, at, BlockLayer.Normal)
+      const unread = world.unread.get(columnKey(at.x >> 4, at.z >> 4))?.has(at.y >> 4) === true
+      const stateId = unread ? undefined : runtimeIdAt(world, at, BlockLayer.Normal)
       if (stateId === undefined) {
         const { minCY = -Infinity, maxCY = Infinity } = world.columns.get(columnKey(at.x >> 4, at.z >> 4)) ?? {}
         const floor = world.registry.blocksByName['bedrock']?.defaultState
-        if (floor === undefined || at.y >= Math.floor(feet()) || at.y >> 4 < minCY || at.y >> 4 >= maxCY) return null
+        if (floor === undefined || (at.y >= Math.floor(feet()) && !unread) || at.y >> 4 < minCY || at.y >> 4 >= maxCY) return null
         return Object.assign(Object.create(blockOf(floor)) as EngineBlock, { position: new Vec3(at.x, at.y, at.z) })
       }
       const block = Object.assign(Object.create(blockOf(stateId)) as EngineBlock, { position: new Vec3(at.x, at.y, at.z) })

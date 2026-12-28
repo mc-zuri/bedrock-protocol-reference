@@ -34,7 +34,7 @@ export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet)
   const { middle } = player, to = packet.position
   player.middle = { x: middle.x + to.x - x, y: middle.y + to.y - y, z: middle.z + to.z - z }
   player.position = to
-  if (player.travel) player.travel.moved = true
+  if (player.travel) Object.assign(player.travel, { moved: true, placed: true, loaded: undefined })
   if (mode === MoveMode.Teleport) {
     player.velocity = { x: 0, y: 0, z: 0 }
     player.teleported = true

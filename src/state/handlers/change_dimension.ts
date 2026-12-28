@@ -7,7 +7,7 @@ const f = Math.fround
 /** Another world: nothing of the last one is left but the blobs. The position is of the feet, also where the server names the eyes. */
 export const changeDimension: Handler<'change_dimension'> = ({ world, player }, { dimension, position: { x, y, z }, loading_screen_id: screen }) => {
   world.dimension = toDimension(dimension)
-  for (const known of [world.columns, world.air, world.blockEntities, world.breaking, world.viewers, world.falling, world.changed]) known.clear()
+  for (const known of [world.columns, world.air, world.unread, world.blockEntities, world.breaking, world.viewers, world.falling, world.changed]) known.clear()
   world.waiting = []
   world.wanted = []
   player.position = { x, y: f(f(y) + f(EYE_HEIGHT)), z }
