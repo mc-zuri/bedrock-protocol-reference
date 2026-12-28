@@ -112,6 +112,11 @@ test('packetDifferences: what is said in each frame counts once, and how an anvi
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [wear(1)], ours: [wear(1, 5)] }]), ['differs anvil_damage'])
 })
 
+test('packetDifferences: an orb that only we ask for is a roll of the dice', () => {
+  const orb = sent('spawn_experience_orb')
+  assert.deepEqual([packetDifferences([{ tick: 1n, vanilla: [], ours: [orb] }]), packetDifferences([{ tick: 1n, vanilla: [orb], ours: [] }])], [[], ['missing spawn_experience_orb']])
+})
+
 test('packetDifferences: how often the held key tries to build in a tick does not count', () => {
   const click = (trigger: string, prediction: string) => sent('inventory_transaction', trigger.charCodeAt(0) + prediction.charCodeAt(0), { transaction: { transaction_type: 'item_use', transaction_data: { action_type: 'click_block', trigger_type: trigger, client_prediction: prediction } } })
   const press = click('player_input', 'failure'), fails = click('simulation_tick', 'failure'), builds = click('simulation_tick', 'success')

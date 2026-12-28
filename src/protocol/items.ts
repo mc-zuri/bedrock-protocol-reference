@@ -34,6 +34,9 @@ export interface Item {
   request?: number
 }
 
+/** Which of the items of one name it is. */
+export const kindOfItem = ({ metadata = 0, variant = metadata }: Pick<ItemLike, 'metadata' | 'variant'>): number => variant
+
 export type ItemLike = Pick<Item, 'name' | 'count'> & Partial<Item>
 
 export type Ingredient =

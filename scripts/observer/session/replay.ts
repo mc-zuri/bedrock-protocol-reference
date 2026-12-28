@@ -17,7 +17,7 @@ import { blobsIn } from '../../../src/state/columns.ts'
 import { applyPacket, type ClientState } from '../../../src/state/index.ts'
 import { directionTo } from '../../../src/client/crosshair.ts'
 import { add, subtract } from '../../../src/client/look.ts'
-import { hashOf, type WorldState } from '../../../src/state/world.ts'
+import { asks, hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
 import { detailOf, digsByFrame, IGNORED, inputDifferences, onlyDigs, packetDifferences, type Digs, type Sent, type Tick } from './compare.ts'
@@ -107,7 +107,7 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
  */
 function inTheOrderRead (all: Read[]): Read[] {
   const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
-  let asked = new Set<number>(), left: string | undefined
+  let asked = new Set<number>(), left: string | undefined, late: ((entry: Read) => void) | undefined, to = 0
   const inputAfter = (from: number) => { const at = all.findIndex((entry, i) => i > from && isInput(entry)); return at < 0 ? all.length : at }
   /** The next request, when it comes within two ticks and calls a stack by one of these ids. */
   const askedUnread = (from: number, ids: number[]): number | undefined => {
@@ -125,17 +125,21 @@ function inTheOrderRead (all: Read[]): Read[] {
     const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined, now = asks === undefined ? ids.some(id => asked.has(id)) : inputAfter(asks) === inputAfter(i)
     if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_entity_id'] ?? entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
-    if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
+    // and what it says of them until then
+    if (late && 'packet' in entry && entry.packet.name === 'inventory_slot') late(entry)
+    else if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
     else if (asks === undefined && !now) read.push(entry)
     else {
       // what the server says of the slots comes with its answer
       const answer = [...read.splice(read.findLastIndex(before => !('packet' in before && before.packet.name === 'inventory_slot')) + 1), entry]
-      if (now) read.push(...answer.map(one => ({ ...one, within: true })))
-      else held.set(inputAfter(asks!), [...held.get(inputAfter(asks!)) ?? [], ...answer])
+      to = asks === undefined ? 0 : inputAfter(asks)
+      late = now ? one => { read.push({ ...one, within: true }) } : one => { held.set(to, [...held.get(to) ?? [], one]) }
+      answer.forEach(late)
     }
     if (isInput(entry)) {
       asked = new Set()
       left = undefined
+      if (i >= to) late = undefined
       read.push(...held.get(i) ?? [])
     }
   }
@@ -145,7 +149,7 @@ function inTheOrderRead (all: Read[]): Read[] {
 /** Whether a section next to the player waits for a blob. A column whose sections the client asks for waits only for its biomes. */
 function lacksBlocks ({ waiting }: WorldState, { x, y, z }: Vec3): boolean {
   const near = (a: number, b: number) => Math.abs(a - Math.floor(b / 16)) <= 1
-  return waiting.some(at => at.kind === 'column' ? at.packet.sub_chunk_count >= 0 && at.packet.highest_subchunk_count === undefined && near(at.packet.x, x) && near(at.packet.z, z) : near(at.x, x) && near(at.y, y) && near(at.z, z))
+  return waiting.some(at => at.kind === 'column' ? !asks(at.packet) && near(at.packet.x, x) && near(at.packet.z, z) : near(at.x, x) && near(at.y, y) && near(at.z, z))
 }
 
 interface Change { source_type?: string, new_item?: { network_id?: number } }
@@ -187,6 +191,7 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   if (name === 'modal_form_response') return () => { if (forms.current?.id === form) answer(forms.current, data, reason) }
   // which button it was says only the packet
   if (name === 'serverbound_data_store') return () => { forms.press(/([^.]+)\.onClick$/.exec(path ?? store ?? '')?.[1] ?? '') }
+  if (name === 'filter_text_packet') return () => { client.pointer.type(String((params as { text: string }).text)) }
   if (name === 'text' && message) return () => { client.chat.say(message) }
   if (name === 'server_settings_request') return () => { forms.openSettings() }
   if (name === 'block_pick_request' || name === 'entity_pick_request') return () => { interaction.pick() }
@@ -526,7 +531,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       if (transaction?.transaction_type === 'normal' && id) request ??= id
       if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
-      if (OF_STEPS.has(moment)) playPart(moment)
+      if (OF_STEPS.has(moment) || (name === 'animate' && parts[0]?.by === name)) playPart(moment)
       if (name === 'container_close') closing = true
       if (transaction?.transaction_data?.action_type === 'click_block' && !clicked?.places) clicked = { use: transaction.transaction_data, places: changesIn(transaction).length > 0 }
       // the user does it before the next input, when the client has read what the server said

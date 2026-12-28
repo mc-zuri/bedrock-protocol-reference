@@ -35,6 +35,8 @@ export interface WorldState {
   /** What the client has kept of columns, by hash. */
   blobs: Map<string, Buffer>
   waiting: Waiting[]
+  /** What the server has changed in those since, by the block's key and layer. */
+  changed: Map<string, { position: Vec3, runtimeId: number, layer: BlockLayer }>
   /** Hashes that the server has sent, and that the client has not answered yet. */
   unanswered: bigint[]
   wanted: Wanted[]
@@ -54,6 +56,7 @@ export const createWorld = (registry: Registry, problems: Error[] = []): WorldSt
   falling: new Map(),
   blobs: new Map(),
   waiting: [],
+  changed: new Map(),
   unanswered: [],
   wanted: [],
   problems
@@ -79,17 +82,33 @@ export function setBlock ({ columns }: WorldState, { x, y, z }: Vec3, runtimeId:
 }
 
 /** The runtime id of a block; undefined where the server has not sent it yet. */
-export function runtimeIdAt ({ columns, air, registry }: WorldState, { x, y, z }: Vec3, layer: BlockLayer = BlockLayer.Normal): number | undefined {
+export function runtimeIdAt ({ columns, air, registry, changed }: WorldState, { x, y, z }: Vec3, layer: BlockLayer = BlockLayer.Normal): number | undefined {
   const key = columnKey(x >> 4, z >> 4)
   const known = columns.get(key)?.getBlockStateId({ x: x & 15, y, z: z & 15, l: layer })
-  return known ?? (air.get(key)?.has(y >> 4) ? registry.blocksByName['air']?.defaultState : undefined)
+  return known ?? (air.get(key)?.has(y >> 4) ? registry.blocksByName['air']?.defaultState : changed.size ? changed.get(`${blockKey({ x, y, z })} ${layer}`)?.runtimeId : undefined)
 }
 
-/** The server changes a block. In a section that it has yet to send it changes nothing: what comes has the change. */
-export function changeBlock (world: WorldState, position: Vec3, runtimeId: number, layer?: BlockLayer): void {
+/** Whether the client asks for the sections: -1 and -2 before 1.26.40, then a field that is there or not. */
+export const asks = (packet: PacketsIn['level_chunk']): boolean => packet.sub_chunk_count < 0 || packet.highest_subchunk_count !== undefined
+
+const waitsFor = ({ waiting }: WorldState, position: Vec3): boolean => {
   const [x, y, z] = [position.x >> 4, position.y >> 4, position.z >> 4]
-  const sent = !world.air.has(columnKey(x, z)) || runtimeIdAt(world, position) !== undefined || world.waiting.some(at => at.kind === 'section' && at.x === x && at.y === y && at.z === z)
-  if (sent) setBlock(world, position, runtimeId, layer)
+  return waiting.some(at => at.kind === 'column' ? !asks(at.packet) && at.packet.x === x && at.packet.z === z : at.x === x && at.y === y && at.z === z)
+}
+
+/** The server changes a block. In a section that it has yet to send it changes nothing: what comes has the change. In one that waits for its blobs it is made when they are there. */
+export function changeBlock (world: WorldState, position: Vec3, runtimeId: number, layer: BlockLayer = BlockLayer.Normal): void {
+  if (waitsFor(world, position)) world.changed.set(`${blockKey(position)} ${layer}`, { position, runtimeId, layer })
+  else if (!world.air.has(columnKey(position.x >> 4, position.z >> 4)) || runtimeIdAt(world, position) !== undefined) setBlock(world, position, runtimeId, layer)
+}
+
+/** The blobs have come: makes the changes that have waited for them. */
+export function makeChanges (world: WorldState): void {
+  for (const [key, { position, runtimeId, layer }] of world.changed) {
+    if (waitsFor(world, position)) continue
+    world.changed.delete(key)
+    setBlock(world, position, runtimeId, layer)
+  }
 }
 
 /** The block with a runtime id: the number of its state, or a hash when the server says so. */

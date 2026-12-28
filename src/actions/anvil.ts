@@ -20,6 +20,13 @@ export function changesNothing (draft: Draft): boolean {
   return !input || (material !== undefined && damageOf(input) === 0 && material.name !== 'enchanted_book' && !material.nbt?.value['ench'])
 }
 
+/** How many levels it costs, as far as the client can say without the enchantments of a book. */
+export function levelsFor (draft: Draft, renamed: boolean): number | undefined {
+  const input = draft.need(ANVIL.input), material = draft.at(ANVIL.material), before = (item: Item | undefined) => numberIn(item?.nbt?.value['RepairCost']) ?? 0
+  if (material?.nbt?.value['ench']) return undefined
+  return before(input) + before(material) + Number(renamed) + (!material ? 0 : material.name === input.name ? 2 : materialsUsed(draft))
+}
+
 /** What the client expects of the anvil; the server says the exact damage and the name. */
 function worked (draft: Draft, count: number): ItemLike {
   const input = draft.need(ANVIL.input), material = draft.at(ANVIL.material), { items } = draft.state.globals

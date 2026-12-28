@@ -1,6 +1,6 @@
 import { readColumn, readSection } from '../columns.ts'
 import type { Handler } from './handler.ts'
-import { hashOf } from '../world.ts'
+import { hashOf, makeChanges } from '../world.ts'
 
 /** The blobs that the client did not have, for the columns and sections that wait for them. */
 export const clientCacheMissResponse: Handler<'client_cache_miss_response'> = ({ world }, { blobs }) => {
@@ -9,4 +9,5 @@ export const clientCacheMissResponse: Handler<'client_cache_miss_response'> = ({
     if (waiting.kind === 'column') readColumn(waiting, world)
     else readSection(waiting, world)
   }
+  makeChanges(world)
 }

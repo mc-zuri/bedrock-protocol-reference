@@ -1,6 +1,6 @@
 // A request in the making.
 import { isDeepStrictEqual } from 'node:util'
-import type { Item, ItemLike } from '../protocol/items.ts'
+import { kindOfItem, type Item, type ItemLike } from '../protocol/items.ts'
 import { numberIn } from '../protocol/nbt.ts'
 import type { Action, Cause, Request, Response, SlotRef } from '../protocol/requests.ts'
 import { ItemStackResult } from '../protocol/results.ts'
@@ -9,7 +9,7 @@ import type { ClientState } from './state.ts'
 
 /** Whether two stacks can be one. */
 export const sameItem = (a: Item, b: ItemLike): boolean =>
-  a.name === b.name && a.metadata === (b.metadata ?? 0) && isDeepStrictEqual(a.nbt?.value ?? {}, b.nbt?.value ?? {})
+  a.name === b.name && kindOfItem(a) === kindOfItem(b) && isDeepStrictEqual(a.nbt?.value ?? {}, b.nbt?.value ?? {})
 
 /** One request: every action changes the draft's slots, so that the next ones name the stacks as the server will. */
 export class Draft {
