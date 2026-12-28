@@ -312,7 +312,9 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   const wire = new Wire(version), all = deathsAsRead(inTheOrderRead(read(file, version, unread, wire)))
   const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), loaded = { world: false, screen: false }
   // how long the client loads is not in what the server says
-  const client = new Client(connection, version, { clock: new ManualClock(), physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
+  /** When the vanilla client made its last input, in ns. */
+  let ticked = 0
+  const client = new Client(connection, version, { clock: new ManualClock(), time: () => ticked / 1e6, physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
   const { player, world } = client.state
   for (const hash of new Set(all.flatMap(entry => 'packet' in entry && !entry.serverbound ? blobHashes(entry.packet) : []))) {
     const blob = readBlob(hash, version)
@@ -377,7 +379,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
   const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
-  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false, boarded = 0, same = 0, off = 0
+  let place: Vec3 | undefined, rode = false, inStep = false, boarded = 0, same = 0, off = 0
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => {
@@ -529,7 +531,10 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
     const { item_stack_request: wear } = params as { item_stack_request?: { request_id: number } }
-    if (wear) client.state.requests.last = wear.request_id + 2
+    if (wear) {
+      client.state.requests.last = wear.request_id + 2
+      asked.add(wear.request_id)
+    }
     connection.sent.length = 0
     for (const does of before.splice(0)) does()
     if (within.length) {
@@ -567,7 +572,10 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       off = off * 0.8 + apart * 0.2
       inStep = apart < WAVE / 4 || (inStep && apart <= WAVE)
     } else [inStep, boarded, same, off] = [true, 0, 0, 0]
-    for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
+    for (const { name: by, params: said } of sent) {
+      const { requests = [], item_stack_request: worn } = said as { requests?: Asks, item_stack_request?: Asks[number] }
+      for (const { request_id: id } of by === 'item_stack_request' ? requests : worn ? [worn] : []) if (!asked.has(id)) unanswered.push(id)
+    }
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
       if (guessesTime) {
