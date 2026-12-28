@@ -319,7 +319,7 @@ test('before 1.20.60 a boat is the client\'s own: the input only says where its 
   for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 3; y++) setBlock(state.world, { x, y, z }, water)
   add('boat', { x: 4, y: 3, z: 4 })
   await ticks(2)
-  for (let i = 1; i <= 4; i++) { move({ x: 4 + i / 5, y: 3, z: 4 }); if (i < 4) await ticks(1) }
+  for (let i = 1; i <= 4; i++) { move({ x: 4 + i / 5, y: 3, z: 4 }, { flags: 0 }); if (i < 4) await ticks(1) }
   link(1)
   // what the server has said until now is played, but for the last of it
   const seen: number[] = []
@@ -491,6 +491,18 @@ test('a boat goes by what the client draws for its big waves', async () => {
   const [small, again, big] = [await heights(0.5), await heights(0.5), await heights(0.01)]
   assert.deepEqual(again, small)
   assert.notDeepEqual(big, small)
+})
+
+test('a boat that waits has big waves too', async () => {
+  const ages = async (type: string, roll: number) => {
+    const { physics, add, ticks } = await onFloor('1.20.50')
+    add(type, { x: 4, y: 3, z: 4 })
+    await ticks(1)
+    const age = () => (physics as unknown as { entities: { views: Map<bigint, { age: number }> } }).entities.views.get(9n)!.age, from = age()
+    for (let tick = 0; tick < 3; tick++) { physics.waves.push(roll); await ticks(1) }
+    return age() - from
+  }
+  assert.deepEqual([await ages('boat', 0.5), await ages('boat', 0.01), await ages('pig', 0.01)], [3, 30, 3])
 })
 
 test('who jumps off clears the aim assist only when the server answers within a tick', async () => {

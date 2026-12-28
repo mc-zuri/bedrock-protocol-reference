@@ -133,6 +133,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private feet = 0
   private hasRocket = false
   private hadRocket = false
+  private waiting = Math.random
   /** Corrections that came too soon: an input tells of one two ticks after the tick that it corrects. */
   private readonly early: PacketIn[] = []
 
@@ -160,13 +161,16 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       remembers: version['<']('1.20.80') && (version['>=']('1.20.0') || (version['>=']('1.16.210') && version['<']('1.18.0'))),
       vehiclesFirst: state.globals.version.vehiclesFirst,
       startsAhead: version['<']('1.21.130'),
+      remembersBoats: version['<']('1.20.80') && (version['>=']('1.20.0') || (version['>=']('1.16.210') && version['<']('1.17.30'))),
       jumpsBoats: version['<']('1.21.0'),
-      boatsFirst: version['>=']('1.19.70') && version['<']('1.21.0'),
+      glidesBoats: version['>=']('1.21.0') || (version['>=']('1.17.40') && version['<']('1.18.11')),
+      boatsFirst: (version['>=']('1.17.40') && version['<']('1.18.11')) || (version['>=']('1.20.0') && version['<']('1.21.0')),
       showsFrames: steered => steered ? state.globals.version.vehiclesFirst : version['<']('1.19.70'),
       drawnAt: seat => this.drawnAt(seat),
       eyeHeight: this.eyeHeight,
+      wave: () => this.waiting(),
       time: packet => this.time(packet),
-      follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20'), waits: version['<']('1.21.0') }),
+      follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20') }),
       quantise: quantiseAngle
     })
     this.world = {
@@ -246,8 +250,9 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const letGo = !input.held.jump && bedrock?.wasJumping === true && (bedrock.jumpRidingTicks ?? 0) >= 0
     const leap = this.owns && letGo && ridden?.horse && ridden.predicted ? leapOf(bedrock!, state.globals.registry.version['<']('1.19.10')) : undefined
     if (asks) player.left = { entityId: ridden.entityId, position: { ...player.position } }
-    const waves = this.waves.splice(0), flew = ridden?.onGround === false
+    const waves = this.waves.splice(0), [waiting] = waves, flew = ridden?.onGround === false
     this.body.bigWaveRoll = () => waves.shift() ?? Math.random()
+    this.waiting = () => waiting ?? Math.random()
     // the player gets off where the vehicle was before it goes on
     if (getsOff) {
       player.riding = undefined
