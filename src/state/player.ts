@@ -160,8 +160,8 @@ export interface PlayerState {
   riptide: number
   /** The middle of the body, where most of its sounds are. */
   middle: Vec3
-  /** The push of the water that the player has come into in the last tick. */
-  pushed?: Vec3 | undefined
+  /** What the player has moved in the last tick, with the push of the water, when that has brought it into water. */
+  enters?: Vec3 | undefined
   /** The body touched water in the last tick. */
   inWater: boolean
   /** What the server has set in `adventure_settings`, until 1.19.0. */

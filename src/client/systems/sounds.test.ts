@@ -53,7 +53,7 @@ test('it splashes: until 1.20.0 where it has come to, and then in the tick after
 })
 
 test('the splash is as loud as the push of the water makes it, in the middle of the body', () => {
-  const [said] = moving('1.18.30', [{ position: at(100.5), middle: { x: 0.5, y: 101.4, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, pushed: { x: 0, y: 0, z: 0.014 } }], 'water', { position: { ...at(100.5), y: 110 }, onGround: false })
+  const [said] = moving('1.18.30', [{ position: at(100.5), middle: { x: 0.5, y: 101.4, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, enters: { x: 0, y: 0, z: 0.014 } }], 'water', { position: { ...at(100.5), y: 110 }, onGround: false })
   assert.deepEqual([said?.position.y, said && 'extra_data' in said && said.extra_data], [101.4, 21008])
 })
 

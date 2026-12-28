@@ -54,7 +54,7 @@ export function detailOf (vanilla: Readonly<Record<string, unknown>>, ours: Read
 /** The point in which the crosshair meets an entity follows from the camera, which turns between the ticks. */
 const POINTS: Readonly<Record<string, number>> = { position: 0.6, click_pos: 0.6 }
 /** How loud a splash is comes of a speed that no packet says. */
-const LOUDNESS = 16
+const LOUDNESS = 1
 
 /** The client makes one up for each command. */
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
