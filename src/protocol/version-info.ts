@@ -82,6 +82,8 @@ export interface VersionInfo {
   looksAsVehicle: boolean
   /** From 1.20.40 the paddles of a boat are told before it is, and it where it has gone in the tick. */
   paddlesFirst: boolean
+  /** Until 1.20.60 the client tells how long the paddles have rowed: after that the input says that they do. */
+  paddles: boolean
   /** From 1.19.60 to 1.20.15 who gets off tells the server too that it does, and from 1.20.10 says who has got on what after the server. */
   tellsLinks: 'none' | 'off' | 'both'
 }
@@ -148,6 +150,7 @@ export function versionInfo (version: string): VersionInfo {
     vehiclesFirst: protocol < 465 || (protocol >= 486 && protocol < 534),
     looksAsVehicle: protocol === 649,
     paddlesFirst: protocol >= 622,
+    paddles: protocol < 662,
     tellsLinks: protocol < 567 || protocol >= 618 ? 'none' : protocol < 594 ? 'off' : 'both',
     ...(!slot && { containerNumbers: containerNumbers() })
   }

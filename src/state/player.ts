@@ -172,6 +172,8 @@ export interface PlayerState {
   settings?: PacketsIn['adventure_settings'] | undefined
   riding?: Riding | undefined
   steered?: Steered | undefined
+  /** The same of a boat that is not the client's own, on 1.20.60: it only tells how that rows. */
+  paddles?: Steered['paddles']
   /** Where the player sits in a vehicle, from its position. */
   seat?: Vec3 | undefined
   /** The player has got on or off since the last input. */

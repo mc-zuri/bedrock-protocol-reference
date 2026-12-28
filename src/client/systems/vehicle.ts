@@ -4,7 +4,7 @@ import { inByte, landed, moveVehicle, riderJump, row, vehicleMotion } from '../.
 import type { Vec3 } from '../../protocol/packets.ts'
 import type { Steered } from '../../state/player.ts'
 
-/** What a boat on land has fallen since it came, without going anywhere: any speed that is told. */
+/** What a boat on land has fallen since it came, without going anywhere, before 1.20.40: any speed that is told. */
 const GATHERED: Vec3 = { x: 0, y: -1, z: 0 }
 /** What it has to move, and how much its speed has to change, to be told; and to turn, by more than one byte. */
 const MOVED = 0.01, FASTER = 0.2, TURNED = 360 / 256
@@ -40,6 +40,7 @@ export function createVehicle (client: Client): () => void {
         paddle(rode.paddles)
       }
       rode = told = undefined
+      paddle(player.paddles)
       return
     }
     const { entityId, paddles, leap } = steered, starts = told?.entityId !== entityId
@@ -48,7 +49,7 @@ export function createVehicle (client: Client): () => void {
     rode = steered
     if (leap !== undefined) client.send('rider_jump', riderJump(leap))
     if (starts && vehiclesFirst) return
-    const gathers = !last.position && steered.stood, velocity = gathers ? GATHERED : steered.velocity
+    const gathers = !last.position && steered.stood, velocity = gathers && !paddlesFirst ? GATHERED : steered.velocity
     if (steered.lands) client.send('entity_event', landed(globals, entityId))
     if (paddlesFirst) paddle(paddles)
     // until 1.20.30 a boat tells where it was, but how it has turned
