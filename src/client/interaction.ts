@@ -50,6 +50,9 @@ const alike = (a: Item | undefined, b: Item | undefined): boolean => a === b || 
 /** Whether two stacks are of the same item: how much it has worn, its enchantments, or what is written in it do not matter. */
 const isSameKind = (a: Item, b: Item): boolean => a.name === b.name && kindOfItem(a) === kindOfItem(b)
 
+/** From how many degrees on the player has turned: a teleport that keeps the view rounds it. */
+const TURNS = 0.01
+
 export class Interaction {
   private readonly client: Client
   /** What the server has been told of the hand. */
@@ -337,7 +340,7 @@ export class Interaction {
   heard (entities: ReadonlySet<bigint>): void {
     const { over, looked, client: { state: { input: { camera: { pitch, yaw } } } } } = this
     if (!over || !entities.has(over.entityId)) return
-    if ((looked?.pitch === pitch && looked.yaw === yaw) || this.pointsAt()?.entityId === over.entityId) this.client.send('interact', lookAtEntity(over.entityId, over.at))
+    if ((looked && Math.hypot(looked.pitch - pitch, looked.yaw - yaw) < TURNS) || this.pointsAt()?.entityId === over.entityId) this.client.send('interact', lookAtEntity(over.entityId, over.at))
   }
 
   /** Says what is in the off hand when that has changed. */
