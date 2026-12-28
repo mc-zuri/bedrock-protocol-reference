@@ -14,10 +14,10 @@ export const IGNORED: ReadonlySet<string> = new Set([
  * The camera of a frame is between the last two ticks, and what it points at is said in the frame after.
  * The hand is heard on a block in the first frame after 200 ms: on every fourth or fifth tick.
  * 1.16.201 cracks a block, and lets go of it, in its frames with packets of their own.
- * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
+ * A craft, how the anvil wears, what it costs, and the experience of a furnace, is said in the frame of the click, and its request after the input of the tick.
  */
-const HIT = 'level_sound_event Hit', CRACK = 'player_action continue_break', LET_GO = 'player_action abort_break'
-const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, [CRACK]: 2n, [LET_GO]: 1n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
+const ORB = 'spawn_experience_orb', LEVELS = 'entity_event player_add_xp_levels', HIT = 'level_sound_event Hit', CRACK = 'player_action continue_break', LET_GO = 'player_action abort_break'
+const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, [CRACK]: 2n, [LET_GO]: 1n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, [ORB]: 1n, [LEVELS]: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -35,6 +35,7 @@ export function labelOf ({ name, params }: Pick<Sent, 'name' | 'params'>): strin
   if (name === 'player_action') return `${name} ${String(action)}`
   if (name === 'container_close' && params['window_id'] === 'none') return `${name} none`
   if (name === 'level_sound_event' && params['entity_type'] === '' && [1, 'Hit'].includes(params['sound_id'] as string)) return HIT
+  if (name === 'entity_event' && params['event_id'] === 'player_add_xp_levels') return LEVELS
   if (name === 'interact' || name === 'animate') return `${name} ${String(actionId)}`
   if (name !== 'inventory_transaction' || !isRecord(transaction)) return name
   const { transaction_type: type, transaction_data: data } = transaction
@@ -243,6 +244,7 @@ export function packetDifferences (compared: readonly Tick[], after?: Pick<Tick,
     return true
   }
   for (const sent of left.filter(sent => !(ourBrief(sent) && twice(sent)) && !heardBy('ours')(sent))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
-  for (const sent of ours.filter(sent => !theirBrief(sent) && !heardBy('vanilla')(sent))) found.add(`extra ${labelOf(sent)}`)
+  // whether something smelted gives experience is a roll of the dice, which we do not make
+  for (const sent of ours.filter(sent => labelOf(sent) !== ORB && !theirBrief(sent) && !heardBy('vanilla')(sent))) found.add(`extra ${labelOf(sent)}`)
   return [...found]
 }

@@ -122,6 +122,14 @@ test('drop throws one or all beside the screen; shiftClick sends a stack home', 
   assert.deepEqual([at(chest(0)), at(own(0))], [undefined, '3 diamond'])
 })
 
+test('until 1.19.0 the arm swings a tick before the server is asked to drop', async () => {
+  const game = playing('container', [[CURSOR, sticks(5)]], { version: '1.18.30' })
+  game.client.pointer.drop()
+  assert.deepEqual([said(game), game.at(CURSOR)], [['animate'], '5 stick'])
+  await game.clock.tick()
+  assert.deepEqual([said(game), game.at(CURSOR)], [['animate', 'item_stack_request'], undefined])
+})
+
 test('open: a barrel and a shulker box have slots of their own name', () => {
   const { client, state } = playing('container', []), { pointer } = client
   assert.equal(pointer.open(3).container, 'container')
@@ -175,6 +183,33 @@ test('takeResult: the loom, the map, the grindstone, the smithing table, and a s
   const stone = { name: 'diamond', count: 1 }
   assert.deepEqual([grab(playing('cartography', [[CARTOGRAPHY.input, stone]])), grab(playing('smithing_table', [[SMITHING.input, stone], [SMITHING.material, stone]]))], [0, 0])
   assert.throws(() => playing('beacon', []).client.pointer.takeResult(), /The screen beacon has no result to take/)
+})
+
+test('1.16.201 takes the levels for the anvil itself, but not for a book, and 1.17.0 does not say how it wears', () => {
+  const sword: ItemLike = { name: 'iron_sword', count: 1, nbt: root({ Damage: int(200), RepairCost: int(1) }) }
+  const take = (version: string, material?: ItemLike, typed?: string) => {
+    const game = playing('anvil', [[ANVIL.input, sword], ...(material ? [[ANVIL.material, material] as [Place, ItemLike]] : [])], { version, more: ['iron_ingot'] }), { screen } = game.state
+    Object.assign(screen, { typed, window: { ...screen.window!, position: { x: 1, y: 2, z: 3 } } })
+    game.client.pointer.takeResult()
+    return game.connection.sent.flatMap((packet): Array<number | string> => packet.name === 'entity_event' ? [-packet.params.data] : packet.name === 'anvil_damage' ? [packet.name] : [])
+  }
+  const book = { name: 'iron_sword', count: 1, nbt: root({ ench: compounds([]) }) }
+  assert.deepEqual([take('1.16.201', { name: 'iron_ingot', count: 9 }), take('1.16.201', sword), take('1.16.201', undefined, 'New'), take('1.16.201', book), take('1.17.0')],
+    [[5, 'anvil_damage'], [4, 'anvil_damage'], [2, 'anvil_damage'], ['anvil_damage'], []])
+})
+
+test('until 1.18.10 the server filters each name that is typed', () => {
+  const type = (version: string) => { const game = playing('anvil', [], { version }); game.client.pointer.type('a'); game.client.pointer.type('ab'); return [said(game), game.state.screen.typed] }
+  assert.deepEqual([type('1.18.11'), type('1.18.30')], [[['filter_text_packet', 'filter_text_packet'], 'ab'], [[], 'ab']])
+})
+
+test('until 1.18.0 the client says what gives experience', () => {
+  const output: Place = { container: 'furnace_output', slot: 2 }, enchanted = { name: 'iron_sword', count: 1, nbt: root({ ench: compounds([{ id: short(9), lvl: short(1) }]) }) }
+  const furnace = (version: string, does: 'press' | 'shiftClick') => { const game = playing('furnace', [[output, sticks(1)]], { version }); game.client.pointer[does](output); return said(game) }
+  const grind = (version: string, item: ItemLike = enchanted) => { const game = playing('grindstone', [[GRINDSTONE.input, item]], { version }); game.client.pointer.takeResult(); return said(game) }
+  const [with1, without] = [['spawn_experience_orb', 'item_stack_request'], ['item_stack_request']]
+  assert.deepEqual([furnace('1.18.0', 'press'), furnace('1.18.0', 'shiftClick'), furnace('1.18.11', 'press')], [with1, with1, without])
+  assert.deepEqual([grind('1.17.40'), grind('1.17.40', { name: 'iron_sword', count: 1 }), grind('1.18.0')], [with1, without, without])
 })
 
 /** How many requests taking the result makes. */
@@ -239,7 +274,6 @@ test('the recipe book: craft makes them from the player\'s slots, as many as the
   pointer.craft(STICKS, { all: true })
   assert.deepEqual([at(own(0)), at(own(1))], ['1 planks', '12 stick'])
   pointer.craft(STICKS)
-  pointer.select(STICKS)
   pointer.craft(recipe(5, 'crafting_table', ['iron_sword'], [{ name: 'diamond', count: 1 }]))
   pointer.craft(recipe(6, 'crafting_table', ['iron_sword'], []), { all: true })
   assert.equal(sent().length, 2)
@@ -254,6 +288,10 @@ test('the recipe book: select fills the grid, and with take it takes the result'
   assert.deepEqual([all.at(cellAt(28)), all.at(cellAt(30)), all.at(own(0))], ['3 planks', '3 planks', '1 planks'])
   taken.client.pointer.select(STICKS, { take: true })
   assert.deepEqual([taken.at(cellAt(28)), taken.at(own(0)), taken.at(CURSOR), taken.sent().length], [undefined, '5 planks', '4 stick', 3])
+  // of two planks there is one: it goes into the grid, and nothing is made
+  const short = playing(undefined, [[own(0), { name: 'planks', count: 1 }]], { recipes: [STICKS], more: ['stick'] })
+  short.client.pointer.select(STICKS, { take: true, all: true })
+  assert.deepEqual([short.at(cellAt(28)), short.at(cellAt(30)), short.at(CURSOR), short.sent().length], ['1 planks', undefined, undefined, 1])
   // it does not fit the grid of the inventory
   const wide = recipe(3, 'crafting_table', ['planks', 'planks', 'planks'], [{ name: 'diamond', count: 1 }], { width: 3, height: 1 }), small = game()
   small.client.pointer.select(wide)

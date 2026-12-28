@@ -108,7 +108,7 @@ export class Steps {
     // the text that is typed next is not in the log
     if (/^left click at (?!230,0$)/.test(text) && this.client.state.screen.window?.type === 'anvil') { this.named = true; return [] }
     const outside = /^(left|right) click at -?\d+,-?\d+$/.exec(text)?.[1]
-    if (outside && this.client.state.screen.window?.type !== 'trading') return [{ does: () => { pointer.drop(outside as 'left' | 'right') } }]
+    if (outside && this.client.state.screen.window?.type !== 'trading') return [{ by: 'animate', does: () => { pointer.drop(outside as 'left' | 'right') } }]
     if (dragged) {
       const parts = Array.from({ length: Number(cells) }, (_, i): Part => ({ by: 'item_stack_request', does: () => {
         const at = this.need(over, this.first + i)

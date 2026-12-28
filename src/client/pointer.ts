@@ -1,5 +1,5 @@
 // The mouse on the open screen: what it does is sent at once, as the vanilla client sends it.
-import { changesNothing, materialsUsed } from '../actions/anvil.ts'
+import { changesNothing, levelsFor, materialsUsed } from '../actions/anvil.ts'
 import { allocate } from '../actions/craft.ts'
 import { locksMap } from '../actions/cartography.ts'
 import { isBundle } from '../actions/bundle.ts'
@@ -7,7 +7,7 @@ import type { Button } from '../actions/click.ts'
 import { grindsNothing } from '../actions/grindstone.ts'
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
-import { CARTOGRAPHY, cellsOf, isFurnace, isStore, lentTo, SMITHING, STONECUTTER, stationSlots, TRADE } from '../actions/slots.ts'
+import { CARTOGRAPHY, cellsOf, GRINDSTONE, isFurnace, isStore, lentTo, SMITHING, STONECUTTER, stationSlots, TRADE } from '../actions/slots.ts'
 import { offersOf, paid } from '../actions/trading.ts'
 import type { Client } from './client.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
@@ -16,10 +16,13 @@ import { containerClose } from '../protocol/codecs/container_close.ts'
 import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
 import { lecternPage } from '../protocol/codecs/lectern_update.ts'
 import { lockedCopy } from '../protocol/codecs/maps.ts'
+import { experienceOrb } from '../protocol/codecs/spawn_experience_orb.ts'
 import { toggleCrafterSlot } from '../protocol/codecs/toggle_crafter_slot_request.ts'
+import { payLevels } from '../protocol/codecs/entity_event.ts'
+import { filterText } from '../protocol/codecs/filter_text.ts'
 import { chooseStone } from '../protocol/codecs/serverbound_stonecutter_set_recipe.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
-import type { Item } from '../protocol/items.ts'
+import { kindOfItem, type Item } from '../protocol/items.ts'
 import { longIn, numberIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { Draft, sameItem } from '../state/draft.ts'
@@ -55,6 +58,8 @@ export class Pointer {
   /** The button goes up in the next tick. */
   private lifting = false
   private leaving = false
+  /** What is asked for in the next tick. */
+  private readonly later: Array<() => void> = []
   /** The recipe that the recipe book has put into the grid. */
   private laid: number | undefined
 
@@ -83,6 +88,7 @@ export class Pointer {
       return
     }
     if (!item && !there && !isOwn(at) && this.client.state.screen.window?.type === 'crafter') { this.toggle(at.slot); return }
+    if (there) this.earn(at)
     if (!item || at.container === 'furnace_output') { this.act('clickSlot', { at, button }); return }
     if (version.cursorDrag) this.client.send('serverbound_cursor_item_drag', cursorDrag('start'))
     const swapped = there && !sameItem(there, item) ? at : undefined
@@ -176,7 +182,16 @@ export class Pointer {
     const held = this.client.state.inventory.at(from)
     if (!held) return
     this.swing()
-    this.act('drop', { from, count: all ? held.count : 1 })
+    const drops = () => { this.act('drop', { from, count: all ? held.count : 1 }) }
+    // until 1.19.0 the arm swings a tick before
+    if (this.client.state.globals.version.protocol < 534) this.later.push(drops)
+    else drops()
+  }
+
+  /** Until 1.18.0 the client says that what comes out of a furnace gives experience. The vanilla client rolls for it, by the item: this one always says one. */
+  private earn ({ container }: Place): void {
+    const { state: { player, globals: { version } } } = this.client
+    if (container === 'furnace_output' && version.protocol <= 475) this.client.send('spawn_experience_orb', experienceOrb(player.position))
   }
 
   private swing (): void { this.client.send('animate', swingArm(this.client.state.player.entityId, SwingSource.DropItem)) }
@@ -191,7 +206,9 @@ export class Pointer {
   /** With the shift key: the stack goes from a slot of the screen to the player's slots, and from those to the screen, or from the hotbar to the others and back. */
   shiftClick (from: Place): void {
     const item = this.client.state.inventory.at(from)
-    if (item) this.send(...this.sends(from, item))
+    if (!item) return
+    this.earn(from)
+    this.send(...this.sends(from, item))
   }
 
   private sends (from: Place, item: Item): Array<() => Draft> {
@@ -212,6 +229,13 @@ export class Pointer {
 
   /** Does one of the actions of src/actions at once, such as the button of an enchanting table or a beacon. */
   act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): void { this.send(() => draftOf(name, args, this.client.state)) }
+
+  /** Types in the name box of the anvil: `text` is all that is in it, after each key. */
+  type (text: string): void {
+    const { state: { screen, globals: { version } } } = this.client
+    screen.typed = text
+    if (version.protocol <= 486) this.client.send('filter_text_packet', filterText(text))
+  }
 
   /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, an offer of a villager, or a page on a lectern. */
   choose (index: number): void {
@@ -252,13 +276,22 @@ export class Pointer {
       }
       case 'anvil':
         if (changesNothing(new Draft(state))) break
-        // until 1.26.30 the client rolls for how the anvil wears: this one never does
-        if (state.globals.version.protocol < 2168 && screen.window?.position) this.client.send('anvil_damage', anvilDamage(screen.window.position))
+        if (state.globals.version.protocol < 428) {
+          const levels = levelsFor(new Draft(state), screen.typed !== undefined)
+          if (levels) this.client.send('entity_event', payLevels(state.player.entityId, state.globals, levels))
+        }
+        // until 1.26.30 the client rolls for how the anvil wears: this one never does. 1.17.0 does not say it
+        if (state.globals.version.protocol < 2168 && state.globals.version.protocol !== 440 && screen.window?.position) this.client.send('anvil_damage', anvilDamage(screen.window.position))
         // from 1.19.50 it goes to the player's slots with every click
         this.act('combineInAnvil', { count: materialsUsed(new Draft(state)), name: screen.typed, ...((key !== undefined || state.globals.version.protocol < 560) && to) })
         break
       case 'cartography': if (locksMap(inventory.at) || this.makes('cartography_table', CARTOGRAPHY.input, CARTOGRAPHY.additional)) this.act('drawMap', to); break
-      case 'grindstone': if (!grindsNothing(new Draft(state))) this.act('grind', to); break
+      case 'grindstone':
+        if (grindsNothing(new Draft(state))) break
+        // so do the enchantments that it takes off, until 1.17.40
+        if (state.globals.version.protocol < 475 && inventory.at(GRINDSTONE.input)?.nbt?.value['ench']) this.client.send('spawn_experience_orb', experienceOrb(state.player.position))
+        this.act('grind', to)
+        break
       // before 1.18.10 the server may not list these recipes
       case 'smithing_table': if (state.globals.version.protocol < 486 || this.makes('smithing_table', SMITHING.template, SMITHING.input, SMITHING.material)) this.act('smithItem', to); break
       default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
@@ -280,19 +313,20 @@ export class Pointer {
 
   /** Puts the ingredients of a recipe from the recipe book into the grid; with `take` it also takes the result, as the search does: onto the cursor, or with the shift key to the player's slots. */
   select (like: Recipe, { all = false, take = false, shift = false }: { all?: boolean, take?: boolean, shift?: boolean } = {}): void {
-    const { state } = this.client, recipe = this.variantOf(like), cells = cellsFor(state, recipe)
-    if (!cells) return
-    const stacks = state.inventory.own(), only = { ...recipe, ingredients: cells.map(({ ingredient }) => ingredient) }
+    const { state } = this.client, recipe = this.variantOf(like), needed = cellsFor(state, recipe), stacks = state.inventory.own()
+    if (!needed) return
+    const taking = (some: typeof needed) => ({ ...recipe, ingredients: some.map(({ ingredient }) => ingredient) })
+    // of a recipe that the player can not make, what there is goes into the grid
+    const cells = needed.reduce<typeof needed>((had, cell) => allocate(stacks, taking([...had, cell]), 1) ? [...had, cell] : had, []), only = taking(cells)
     const fits = (times: number) => {
       const uses = allocate(stacks, only, times)
       return uses?.every(of => of.reduce((sum, { count }) => sum + count, 0) <= Math.min(...of.map(({ item }) => state.globals.items.stackSize(item.name)))) ? uses : undefined
     }
     let times = all ? 64 : 1, uses = fits(times)
-    while (!uses && times > 1) uses = fits(--times)
-    if (!uses) return
+    while (!uses) uses = fits(--times)
     const moves = uses.flatMap((of, i) => of.map(({ place, count }) => ({ from: { container: 'hotbar_and_inventory' as const, slot: place.slot }, to: cells[i]!.cell, count })))
     this.send(...moves.map(({ from, to, count }) => () => new Draft(state).move(from, to, count)),
-      ...(take ? [() => draftOf('craftFromGrid', { recipe: recipe.id, ...(!shift && { to: CURSOR }) }, state)] : []))
+      ...(take && cells.length === needed.length ? [() => draftOf('craftFromGrid', { recipe: recipe.id, ...(!shift && { to: CURSOR }) }, state)] : []))
     this.laid = recipe.id
   }
 
@@ -313,7 +347,10 @@ export class Pointer {
   }
 
   /** Internal: the button of a click goes up in the tick after. */
-  lift (): void { if (this.lifting) this.release() }
+  lift (): void {
+    for (const does of this.later.splice(0)) does()
+    if (this.lifting) this.release()
+  }
 
   /** Internal: the screen closes when the server knows what is in the hand. */
   finish (): void {
@@ -345,8 +382,8 @@ export class Pointer {
 
   /** Of the recipes for the same item, the one that the recipe book takes: it fits the grid, and the player has what it needs. */
   private variantOf (like: Recipe): Recipe {
-    const { state } = this.client, own = state.inventory.own(), [made] = like.results
-    return best(state.globals.recipes.filter(recipe => recipe.station === like.station && recipe.results[0]?.name === made?.name && recipe.results[0]?.metadata === made?.metadata &&
+    const { state } = this.client, own = state.inventory.own(), made = ({ results: [item] }: Recipe) => item && `${item.name} ${kindOfItem(item)}`
+    return best(state.globals.recipes.filter(recipe => recipe.station === like.station && made(recipe) === made(like) &&
       cellsFor(state, recipe) && allocate(own, recipe, 1))) ?? like
   }
 

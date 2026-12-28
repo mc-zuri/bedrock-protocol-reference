@@ -1,7 +1,7 @@
 // Reads columns and sections, with their blobs from the cache.
 import { Dimension, toDimension } from '../protocol/enums.ts'
 import type { PacketsIn } from '../protocol/packets.ts'
-import { columnAt, columnKey, hashOf, type Waiting, type WorldState } from './world.ts'
+import { asks, columnAt, columnKey, hashOf, type Waiting, type WorldState } from './world.ts'
 
 /** The nether and the end begin at section 0, and this is how many they have. */
 const SECTIONS: Partial<Record<Dimension, number>> = { [Dimension.Nether]: 8, [Dimension.End]: 16 }
@@ -20,9 +20,6 @@ function blobsOf (waiting: Waiting, world: WorldState): Buffer[] | undefined {
   world.waiting.push(waiting)
   return undefined
 }
-
-/** Whether the client asks for the sections: -1 and -2 before 1.26.40, then a field that is there or not. */
-const asks = (packet: PacketsIn['level_chunk']): boolean => packet.sub_chunk_count < 0 || packet.highest_subchunk_count !== undefined
 
 /** `highest_subchunk_count` is a count, but from 1.19.20 to 1.26.20 the index of the highest section that is not only air. */
 const highestIsIndex = ({ registry: { version } }: WorldState): boolean => version['>=']('1.19.20') && version['<']('1.26.30')

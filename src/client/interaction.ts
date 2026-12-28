@@ -9,7 +9,7 @@ import { replacePage } from '../protocol/codecs/book_edit.ts'
 import { eating } from '../protocol/codecs/entity_event.ts'
 import { lookAtEntity, lookAway } from '../protocol/codecs/interact.ts'
 import { clickAir, clickBlock, clickEntity, dropItem, releaseItem, type Told } from '../protocol/codecs/inventory_transaction.ts'
-import type { Item } from '../protocol/items.ts'
+import { kindOfItem, type Item } from '../protocol/items.ts'
 import { holdOffhand, selectSlot } from '../protocol/codecs/mob_equipment.ts'
 import { pickBlock, pickEntity } from '../protocol/codecs/pick_request.ts'
 import { playerSound, wearSound } from '../protocol/codecs/level_sound_event.ts'
@@ -360,7 +360,7 @@ export class Interaction {
     this.held = { slot, item }
     this.noticed.main = undefined
     // an item that only wears, or a stack that grows, does not change what the player points at, and it is not said twice
-    if (this.pointed !== state.player.tick && !(item && before && item.name === before.name && item.metadata === before.metadata)) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
+    if (this.pointed !== state.player.tick && !(item && before && item.name === before.name && kindOfItem(item) === kindOfItem(before))) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }
