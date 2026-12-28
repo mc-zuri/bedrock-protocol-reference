@@ -612,7 +612,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type SkinImage = {
 		width: number;
 		height: number;
-		data: string | ByteArray;
+		data: ByteArray;
 	};
 	export type Skin = {
 		skin_id: string;
@@ -1764,8 +1764,6 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		collapse_enum: number;
 		/** Versions: 1.17.30 – 1.26.70 */
 		as_chained_command?: number | undefined;
-		/** Versions: 1.18.0 – 1.26.70 */
-		unknown2?: number | undefined;
 	};
 	export type packet_command_request = {
 		command: string;
@@ -2538,6 +2536,8 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		/** Versions: 1.21.30 – 1.26.30 */
 		down_right?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
+		start_using_item?: boolean | undefined;
+		/** Versions: 1.21.42 – 1.26.30 */
 		camera_relative_movement_enabled?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
 		rot_controlled_by_move_direction?: boolean | undefined;
@@ -2545,8 +2545,6 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		start_spin_attack?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
 		stop_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.50 – 1.26.30 */
-		start_using_item?: boolean | undefined;
 		/** Versions: 1.21.50 – 1.26.30 */
 		hotbar_only_touch?: boolean | undefined;
 		/** Versions: 1.21.50 – 1.26.30 */
@@ -2856,10 +2854,10 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		priority: boolean;
 	};
 	/**
-	 * Versions: 1.16.210 – 1.26.10
+	 * Versions: 1.16.210 – 1.26.70
 	 */
 	export type packet_debug_renderer = {
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		type: "clear" | "add_cube" | number | string;
 		/** Versions: 1.16.210 – 1.21.124 */
 		text?: string | undefined;
@@ -2875,9 +2873,9 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		alpha?: number | undefined;
 		/** Versions: 1.16.210 – 1.21.124 */
 		duration?: Int64 | undefined;
-		/** Versions: 1.21.130 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: DebugMarkerData | undefined;
 	};
 	/**
@@ -2979,7 +2977,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	 */
 	export type MapDecoration = {
 		/** Versions: 1.16.220 – 1.26.70 */
-		type: "marker_white" | "marker_green" | "marker_red" | "marker_blue" | "cross_white" | "triangle_red" | "square_white" | "marker_sign" | "marker_pink" | "marker_orange" | "marker_yellow" | "marker_teal" | "triangle_green" | "small_square_white" | "mansion" | "monument" | "no_draw" | "village_desert" | "village_plains" | "village_savanna" | "village_snowy" | "village_taiga" | "jungle_temple" | "witch_hut" | number | "witch_hut =>";
+		type: "marker_white" | "marker_green" | "marker_red" | "marker_blue" | "cross_white" | "triangle_red" | "square_white" | "marker_sign" | "marker_pink" | "marker_orange" | "marker_yellow" | "marker_teal" | "triangle_green" | "small_square_white" | "mansion" | "monument" | "no_draw" | "village_desert" | "village_plains" | "village_savanna" | "village_snowy" | "village_taiga" | "jungle_temple" | "witch_hut" | number | "trial_chambers" | "abandoned_camp" | "buried_ancient_city" | "buried_mineshaft" | "desert_pyramid" | "warm_ocean_ruins";
 		/** Versions: 1.16.220 – 1.26.70 */
 		rotation: number;
 		/** Versions: 1.16.220 – 1.26.70 */
@@ -4142,7 +4140,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	 */
 	export type packet_player_update_entity_overrides = {
 		/** Versions: 1.21.70 – 1.26.70 */
-		runtime_id: bigint;
+		entity_unique_id: bigint;
 		/** Versions: 1.21.70 – 1.26.70 */
 		property_index: number;
 		/** Versions: 1.21.70 – 1.26.70 */
@@ -4150,7 +4148,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		/** Versions: 1.21.70 – 1.26.70 */
 		value?: number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		legacy_type?: number | undefined;
+		type_name?: string | undefined;
 	};
 	/**
 	 * Versions: 1.21.80 – 1.26.70
@@ -4477,10 +4475,10 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	 */
 	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
 	/**
-	 * Versions: 1.21.90 – 1.26.70
+	 * Versions: 1.21.90 – 1.26.10
 	 */
 	export type packet_server_script_debug_drawer = {
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		shapes: {
 			network_id: bigint;
 			shape_type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
@@ -4495,6 +4493,23 @@ export namespace MCProtocol.Bedrock.Read.Types {
 			arrow_head_length?: number | undefined;
 			arrow_head_radius?: number | undefined;
 			segment_count?: number | undefined;
+			dimension_id?: number | undefined;
+			extra_shape_data_type?: "none" | "arrow" | "text" | "box" | "line" | "sphere" | number | undefined;
+			extra_shape_data?: {
+				end_location?: vec3f | undefined;
+				head_length?: number | undefined;
+				head_radius?: number | undefined;
+				segment_count?: number | undefined;
+			} | {
+				text: string;
+			} | {
+				bound: vec3f;
+			} | {
+				end_location: vec3f;
+			} | {
+				segment_count: number;
+			} | undefined;
+			attached_to_entity_id?: bigint | undefined;
 		}[];
 	};
 	/**
@@ -5293,7 +5308,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		network_id: bigint;
 		/** Versions: 1.26.20 – 1.26.70 */
-		type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
+		type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | "cylinder" | "pyramid" | "ellipsoid" | "cone" | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		location?: vec3f | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
@@ -5311,7 +5326,9 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		attached_to_entity_id?: bigint | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		extra_shape_data?: ShapeLine | ShapeBox | ShapeSphere | ShapeCircle | ShapeText | ShapeArrow | undefined;
+		extra_shape_data_type: "none" | "arrow" | "text" | "box" | "line" | "sphere" | number | "cylinder" | "pyramid" | "ellipsoid" | "cone";
+		/** Versions: 1.26.20 – 1.26.70 */
+		extra_shape_data?: ShapeArrow | ShapeText | ShapeBox | ShapeLine | ShapeSphere | ShapeCylinder | ShapePyramid | ShapeEllipsoid | ShapeCone | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -5332,7 +5349,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	 */
 	export type ShapeSphere = {
 		/** Versions: 1.26.20 – 1.26.70 */
-		segment_count?: number | undefined;
+		segment_count: number;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -5348,26 +5365,30 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		text: string;
 		/** Versions: 1.26.20 – 1.26.70 */
-		use_rotation?: boolean | undefined;
+		use_rotation: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
 		background_color?: number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		depth_test?: boolean | undefined;
+		depth_test: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
-		show_backface?: boolean | undefined;
+		show_backface: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
-		show_backface_text?: boolean | undefined;
+		show_backface_text: boolean;
+		/** Versions: 1.26.51 – 1.26.70 */
+		line_gap_height?: number | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
 	 */
 	export type ShapeArrow = {
 		/** Versions: 1.26.20 – 1.26.70 */
-		end_location: vec3f;
+		end_location?: vec3f | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		arrow_head_length: number;
+		arrow_head_length?: number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		arrow_head_radius: number;
+		arrow_head_radius?: number | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		segment_count?: number | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -5481,44 +5502,71 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	/**
 	 * Versions: 1.26.30 – 1.26.70
 	 */
+	export type ShapeCylinder = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radius_x: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		radius_z: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segment_count: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapePyramid = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		width: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		depth?: number | undefined;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapeEllipsoid = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radii: vec3f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segments_per_axis: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapeCone = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radii: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segment_count: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
 	export type packet_clientbound_update_sound_data = {
 		/** Versions: 1.26.30 – 1.26.70 */
 		server_sound_handle: ServerSoundHandle;
 		/** Versions: 1.26.30 */
 		sound_event?: string | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		stop?: {
-			unused: number;
-		} | undefined;
+		stop?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		volume?: {
-			unused: number;
-			volume: number;
-		} | number | undefined;
+		volume?: SoundDataUpdate | number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		pitch?: {
-			unused: number;
-			pitch: number;
-		} | number | undefined;
+		pitch?: SoundDataUpdate | number | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		fade?: {
-			unused: number;
-			target_volume: number;
-			duration: number;
-		} | undefined;
+		fade?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		seek_to?: {
-			unused: number;
-			seconds: number;
-		} | undefined;
+		seek_to?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		pause?: {
-			unused: number;
-		} | undefined;
+		pause?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		resume?: {
-			unused: number;
-		} | undefined;
+		resume?: SoundDataUpdate | undefined;
+		/** Versions: 1.26.60 – 1.26.70 */
+		event?: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
 		type?: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -5723,6 +5771,18 @@ export namespace MCProtocol.Bedrock.Read.Types {
 		block_runtime_id: number;
 		/** Versions: 1.26.40 – 1.26.70 */
 		extra?: ItemExtraDataWithBlockingTick | ItemExtraDataWithoutBlockingTick | undefined;
+	};
+	/**
+	 * Versions: 1.26.40 – 1.26.51
+	 */
+	export type SoundDataUpdate = {
+		/** Versions: 1.26.40 – 1.26.51 */
+		type: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number;
+		/** Versions: 1.26.40 – 1.26.51 */
+		value?: number | {
+			duration: number;
+			target_volume: number;
+		} | undefined;
 	};
 	/**
 	 * Versions: 1.26.40 – 1.26.70
@@ -6109,7 +6169,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Read.Types.packet_death_info;
 		debug_info: MCProtocol.Bedrock.Read.Types.packet_debug_info;
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		debug_renderer: MCProtocol.Bedrock.Read.Types.packet_debug_renderer;
 		/** Versions: 1.18.30 – 1.26.70 */
 		dimension_data: MCProtocol.Bedrock.Read.Types.packet_dimension_data;
@@ -6255,7 +6315,7 @@ export namespace MCProtocol.Bedrock.Read.Clientbound {
 		server_post_move: MCProtocol.Bedrock.Read.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Read.Types.packet_server_presence_info;
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Read.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Read.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Read.Types.packet_server_settings_response;
@@ -6492,7 +6552,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Read.Types.packet_death_info;
 		debug_info: MCProtocol.Bedrock.Read.Types.packet_debug_info;
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		debug_renderer: MCProtocol.Bedrock.Read.Types.packet_debug_renderer;
 		/** Versions: 1.18.30 – 1.26.70 */
 		dimension_data: MCProtocol.Bedrock.Read.Types.packet_dimension_data;
@@ -6638,7 +6698,7 @@ export namespace MCProtocol.Bedrock.Read.Serverbound {
 		server_post_move: MCProtocol.Bedrock.Read.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Read.Types.packet_server_presence_info;
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Read.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Read.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Read.Types.packet_server_settings_response;
@@ -7354,7 +7414,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type SkinImage = {
 		width: number;
 		height: number;
-		data: string | ByteArray;
+		data: ByteArray;
 	};
 	export type Skin = {
 		skin_id: string;
@@ -8506,8 +8566,6 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		collapse_enum: number;
 		/** Versions: 1.17.30 – 1.26.70 */
 		as_chained_command?: number | undefined;
-		/** Versions: 1.18.0 – 1.26.70 */
-		unknown2?: number | undefined;
 	};
 	export type packet_command_request = {
 		command: string;
@@ -9280,6 +9338,8 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		/** Versions: 1.21.30 – 1.26.30 */
 		down_right?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
+		start_using_item?: boolean | undefined;
+		/** Versions: 1.21.42 – 1.26.30 */
 		camera_relative_movement_enabled?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
 		rot_controlled_by_move_direction?: boolean | undefined;
@@ -9287,8 +9347,6 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		start_spin_attack?: boolean | undefined;
 		/** Versions: 1.21.42 – 1.26.30 */
 		stop_spin_attack?: boolean | undefined;
-		/** Versions: 1.21.50 – 1.26.30 */
-		start_using_item?: boolean | undefined;
 		/** Versions: 1.21.50 – 1.26.30 */
 		hotbar_only_touch?: boolean | undefined;
 		/** Versions: 1.21.50 – 1.26.30 */
@@ -9598,10 +9656,10 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		priority?: boolean | undefined;
 	};
 	/**
-	 * Versions: 1.16.210 – 1.26.10
+	 * Versions: 1.16.210 – 1.26.70
 	 */
 	export type packet_debug_renderer = {
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		type: "clear" | "add_cube" | number | string;
 		/** Versions: 1.16.210 – 1.21.124 */
 		text?: string | undefined;
@@ -9617,9 +9675,9 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		alpha?: number | undefined;
 		/** Versions: 1.16.210 – 1.21.124 */
 		duration?: Int64Write | undefined;
-		/** Versions: 1.21.130 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		has_data?: boolean | undefined;
-		/** Versions: 1.21.130 – 1.26.10 */
+		/** Versions: 1.21.130 – 1.26.70 */
 		data?: DebugMarkerData | undefined;
 	};
 	/**
@@ -9721,7 +9779,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	 */
 	export type MapDecoration = {
 		/** Versions: 1.16.220 – 1.26.70 */
-		type: "marker_white" | "marker_green" | "marker_red" | "marker_blue" | "cross_white" | "triangle_red" | "square_white" | "marker_sign" | "marker_pink" | "marker_orange" | "marker_yellow" | "marker_teal" | "triangle_green" | "small_square_white" | "mansion" | "monument" | "no_draw" | "village_desert" | "village_plains" | "village_savanna" | "village_snowy" | "village_taiga" | "jungle_temple" | "witch_hut" | number | "witch_hut =>";
+		type: "marker_white" | "marker_green" | "marker_red" | "marker_blue" | "cross_white" | "triangle_red" | "square_white" | "marker_sign" | "marker_pink" | "marker_orange" | "marker_yellow" | "marker_teal" | "triangle_green" | "small_square_white" | "mansion" | "monument" | "no_draw" | "village_desert" | "village_plains" | "village_savanna" | "village_snowy" | "village_taiga" | "jungle_temple" | "witch_hut" | number | "trial_chambers" | "abandoned_camp" | "buried_ancient_city" | "buried_mineshaft" | "desert_pyramid" | "warm_ocean_ruins";
 		/** Versions: 1.16.220 – 1.26.70 */
 		rotation: number;
 		/** Versions: 1.16.220 – 1.26.70 */
@@ -10884,7 +10942,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	 */
 	export type packet_player_update_entity_overrides = {
 		/** Versions: 1.21.70 – 1.26.70 */
-		runtime_id: bigint | number;
+		entity_unique_id: bigint | number;
 		/** Versions: 1.21.70 – 1.26.70 */
 		property_index: number;
 		/** Versions: 1.21.70 – 1.26.70 */
@@ -10892,7 +10950,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		/** Versions: 1.21.70 – 1.26.70 */
 		value?: number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		legacy_type?: number | undefined;
+		type_name?: string | undefined;
 	};
 	/**
 	 * Versions: 1.21.80 – 1.26.70
@@ -11219,10 +11277,10 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	 */
 	export type HeightMapDataType = "no_data" | "has_data" | "too_high" | "too_low" | "all_copied" | number;
 	/**
-	 * Versions: 1.21.90 – 1.26.70
+	 * Versions: 1.21.90 – 1.26.10
 	 */
 	export type packet_server_script_debug_drawer = {
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		shapes: {
 			network_id: bigint | number;
 			shape_type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
@@ -11237,6 +11295,23 @@ export namespace MCProtocol.Bedrock.Write.Types {
 			arrow_head_length?: number | undefined;
 			arrow_head_radius?: number | undefined;
 			segment_count?: number | undefined;
+			dimension_id?: number | undefined;
+			extra_shape_data_type?: "none" | "arrow" | "text" | "box" | "line" | "sphere" | number | undefined;
+			extra_shape_data?: {
+				end_location?: vec3f | undefined;
+				head_length?: number | undefined;
+				head_radius?: number | undefined;
+				segment_count?: number | undefined;
+			} | {
+				text: string;
+			} | {
+				bound: vec3f;
+			} | {
+				end_location: vec3f;
+			} | {
+				segment_count: number;
+			} | undefined;
+			attached_to_entity_id?: bigint | number | undefined;
 		}[];
 	};
 	/**
@@ -12035,7 +12110,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		network_id: bigint | number;
 		/** Versions: 1.26.20 – 1.26.70 */
-		type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | undefined;
+		type?: "line" | "box" | "sphere" | "circle" | "text" | "arrow" | number | "cylinder" | "pyramid" | "ellipsoid" | "cone" | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
 		location?: vec3f | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
@@ -12053,7 +12128,9 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		attached_to_entity_id?: bigint | number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		extra_shape_data?: ShapeLine | ShapeBox | ShapeSphere | ShapeCircle | ShapeText | ShapeArrow | undefined;
+		extra_shape_data_type: "none" | "arrow" | "text" | "box" | "line" | "sphere" | number | "cylinder" | "pyramid" | "ellipsoid" | "cone";
+		/** Versions: 1.26.20 – 1.26.70 */
+		extra_shape_data?: ShapeArrow | ShapeText | ShapeBox | ShapeLine | ShapeSphere | ShapeCylinder | ShapePyramid | ShapeEllipsoid | ShapeCone | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -12074,7 +12151,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	 */
 	export type ShapeSphere = {
 		/** Versions: 1.26.20 – 1.26.70 */
-		segment_count?: number | undefined;
+		segment_count: number;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -12090,26 +12167,30 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		/** Versions: 1.26.20 – 1.26.70 */
 		text: string;
 		/** Versions: 1.26.20 – 1.26.70 */
-		use_rotation?: boolean | undefined;
+		use_rotation: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
 		background_color?: number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		depth_test?: boolean | undefined;
+		depth_test: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
-		show_backface?: boolean | undefined;
+		show_backface: boolean;
 		/** Versions: 1.26.20 – 1.26.70 */
-		show_backface_text?: boolean | undefined;
+		show_backface_text: boolean;
+		/** Versions: 1.26.51 – 1.26.70 */
+		line_gap_height?: number | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
 	 */
 	export type ShapeArrow = {
 		/** Versions: 1.26.20 – 1.26.70 */
-		end_location: vec3f;
+		end_location?: vec3f | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		arrow_head_length: number;
+		arrow_head_length?: number | undefined;
 		/** Versions: 1.26.20 – 1.26.70 */
-		arrow_head_radius: number;
+		arrow_head_radius?: number | undefined;
+		/** Versions: 1.26.20 – 1.26.70 */
+		segment_count?: number | undefined;
 	};
 	/**
 	 * Versions: 1.26.20 – 1.26.70
@@ -12223,44 +12304,71 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	/**
 	 * Versions: 1.26.30 – 1.26.70
 	 */
+	export type ShapeCylinder = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radius_x: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		radius_z: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segment_count: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapePyramid = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		width: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		depth?: number | undefined;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapeEllipsoid = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radii: vec3f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segments_per_axis: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
+	export type ShapeCone = {
+		/** Versions: 1.26.30 – 1.26.70 */
+		radii: vec2f;
+		/** Versions: 1.26.30 – 1.26.70 */
+		height: number;
+		/** Versions: 1.26.30 – 1.26.70 */
+		segment_count: number;
+	};
+	/**
+	 * Versions: 1.26.30 – 1.26.70
+	 */
 	export type packet_clientbound_update_sound_data = {
 		/** Versions: 1.26.30 – 1.26.70 */
 		server_sound_handle: ServerSoundHandle;
 		/** Versions: 1.26.30 */
 		sound_event?: string | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		stop?: {
-			unused: number;
-		} | undefined;
+		stop?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		volume?: {
-			unused: number;
-			volume: number;
-		} | number | undefined;
+		volume?: SoundDataUpdate | number | undefined;
 		/** Versions: 1.26.40 – 1.26.70 */
-		pitch?: {
-			unused: number;
-			pitch: number;
-		} | number | undefined;
+		pitch?: SoundDataUpdate | number | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		fade?: {
-			unused: number;
-			target_volume: number;
-			duration: number;
-		} | undefined;
+		fade?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		seek_to?: {
-			unused: number;
-			seconds: number;
-		} | undefined;
+		seek_to?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		pause?: {
-			unused: number;
-		} | undefined;
+		pause?: SoundDataUpdate | undefined;
 		/** Versions: 1.26.40 – 1.26.51 */
-		resume?: {
-			unused: number;
-		} | undefined;
+		resume?: SoundDataUpdate | undefined;
+		/** Versions: 1.26.60 – 1.26.70 */
+		event?: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
 		type?: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number | undefined;
 		/** Versions: 1.26.60 – 1.26.70 */
@@ -12465,6 +12573,18 @@ export namespace MCProtocol.Bedrock.Write.Types {
 		block_runtime_id: number;
 		/** Versions: 1.26.40 – 1.26.70 */
 		extra?: ItemExtraDataWithBlockingTick | ItemExtraDataWithoutBlockingTick | undefined;
+	};
+	/**
+	 * Versions: 1.26.40 – 1.26.51
+	 */
+	export type SoundDataUpdate = {
+		/** Versions: 1.26.40 – 1.26.51 */
+		type: "stop" | "set_volume" | "set_pitch" | "fade" | "seek_to" | "pause" | "resume" | number;
+		/** Versions: 1.26.40 – 1.26.51 */
+		value?: number | {
+			duration: number;
+			target_volume: number;
+		} | undefined;
 	};
 	/**
 	 * Versions: 1.26.40 – 1.26.70
@@ -12851,7 +12971,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Write.Types.packet_death_info;
 		debug_info: MCProtocol.Bedrock.Write.Types.packet_debug_info;
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		debug_renderer: MCProtocol.Bedrock.Write.Types.packet_debug_renderer;
 		/** Versions: 1.18.30 – 1.26.70 */
 		dimension_data: MCProtocol.Bedrock.Write.Types.packet_dimension_data;
@@ -12997,7 +13117,7 @@ export namespace MCProtocol.Bedrock.Write.Clientbound {
 		server_post_move: MCProtocol.Bedrock.Write.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Write.Types.packet_server_presence_info;
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Write.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Write.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Write.Types.packet_server_settings_response;
@@ -13234,7 +13354,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		/** Versions: 1.19.10 – 1.26.70 */
 		death_info: MCProtocol.Bedrock.Write.Types.packet_death_info;
 		debug_info: MCProtocol.Bedrock.Write.Types.packet_debug_info;
-		/** Versions: 1.16.210 – 1.26.10 */
+		/** Versions: 1.16.210 – 1.26.70 */
 		debug_renderer: MCProtocol.Bedrock.Write.Types.packet_debug_renderer;
 		/** Versions: 1.18.30 – 1.26.70 */
 		dimension_data: MCProtocol.Bedrock.Write.Types.packet_dimension_data;
@@ -13380,7 +13500,7 @@ export namespace MCProtocol.Bedrock.Write.Serverbound {
 		server_post_move: MCProtocol.Bedrock.Write.Types.packet_server_post_move;
 		/** Versions: 1.26.20 – 1.26.70 */
 		server_presence_info: MCProtocol.Bedrock.Write.Types.packet_server_presence_info;
-		/** Versions: 1.21.90 – 1.26.70 */
+		/** Versions: 1.21.90 – 1.26.10 */
 		server_script_debug_drawer: MCProtocol.Bedrock.Write.Types.packet_server_script_debug_drawer;
 		server_settings_request: MCProtocol.Bedrock.Write.Types.packet_server_settings_request;
 		server_settings_response: MCProtocol.Bedrock.Write.Types.packet_server_settings_response;

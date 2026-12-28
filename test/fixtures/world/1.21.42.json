@@ -906,6 +906,7 @@
           "vertical_collision": false,
           "down_left": false,
           "down_right": false,
+          "start_using_item": false,
           "camera_relative_movement_enabled": false,
           "rot_controlled_by_move_direction": false,
           "start_spin_attack": false,
@@ -1024,10 +1025,11 @@
           "vertical_collision": true,
           "down_left": true,
           "down_right": true,
+          "start_using_item": true,
           "camera_relative_movement_enabled": true,
           "rot_controlled_by_move_direction": true,
           "start_spin_attack": true,
-          "stop_spin_attack": true
+          "stop_spin_attack": false
         },
         "input_mode": "unknown",
         "play_mode": "normal",
