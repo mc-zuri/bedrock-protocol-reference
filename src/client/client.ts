@@ -232,8 +232,8 @@ export class Client {
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) {
-      // a key that is held does its work before the client says what is in the hand
-      if (!this.interaction.isTrying && !this.state.input.attack) this.interaction.hold()
+      // a key that is held does its work before the client says what is in the hand, but not until 1.19.0
+      if (this.state.globals.version.protocol < 534 || (!this.interaction.isTrying && !this.state.input.attack)) this.interaction.hold()
       this.interaction.eat()
     }
     this.input.runTickHooks()

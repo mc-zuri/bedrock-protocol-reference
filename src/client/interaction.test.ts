@@ -380,6 +380,22 @@ test('a block that the server takes back is built again in its own cell, and bef
   }
 })
 
+test('what the held key has built is said of the hand in that tick, and until 1.19.0 in the next one', async () => {
+  const saidAfter = async (version: string) => {
+    const { at, client, state, connection } = holding(version)
+    Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+    client.interaction.useItem({ held: true })
+    const ticks: string[][] = []
+    for (let i = 0; i < 3; i++) {
+      await at(5.6)
+      ticks.push(connection.names().filter(name => name === 'mob_equipment' || name === 'inventory_transaction'))
+    }
+    const built = ticks.findIndex(names => names.includes('inventory_transaction'))
+    return ticks.findIndex((names, i) => i >= built && names.includes('mob_equipment')) - built
+  }
+  assert.deepEqual([await saidAfter('1.18.30'), await saidAfter('1.19.10')], [1, 0])
+})
+
 test('who draws says where the eyes were: a line goes on when it still did a tick before that frame', async () => {
   for (const [eyes, built] of [[undefined, []], [{ x: 0.5, y: 101.62, z: 3.22 }, ['0 100 5 2 success']]] as const) {
     const { at, client, state } = holding('1.26.70')
