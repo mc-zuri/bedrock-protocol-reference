@@ -109,7 +109,7 @@ const movedBy = (entry: Read): string | undefined => 'packet' in entry && /^move
  * This client asks with the next input what the vanilla client has asked for before it. So the answer to a request of the same tick
  * comes within that input, as does what it says of the slots after an edit of a book. One whose request the next one still calls a stack by is read
  * for the hand, but not yet for the screen.
- * So does a move of what the player has just left: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
+ * A move of what the player has just left comes within the input too: it got off where that was before. But a boat takes none until then, and a happy ghast is not left before the server says so.
  */
 function inTheOrderRead (all: Read[]): Read[] {
   const read: Read[] = [], held = new Map<number, Read[]>(), others = new Set<string>()
