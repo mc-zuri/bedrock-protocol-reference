@@ -30,6 +30,8 @@ const steersVehicles = ({ version: { inputFlags }, registry: { version } }: Glob
   inputFlags.has('client_predicted_vehicle') && (version['<']('1.21.130') || version['>=']('1.26.10'))
 
 /** Before that the vehicle is the client's own: it tells the server where it goes, and the input only where the rider is seen. */
+/** How far the eyes that see are lower for who swims, before 1.20.0. */
+const SWIMS_LOWER = 1.2
 const ownsVehicles = ({ registry: { version } }: Globals): boolean => version['<']('1.20.61')
 
 /** What a horse would leap, in percent, when its rider lets go the jump. `lags`: the engine has not counted the last tick yet. */
@@ -299,7 +301,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.own = this.own()
     state.player.inWater = this.body.isInWater === true
     state.player.middle = middleOf(this.body.bedrock!.aabb)
-    state.player.sunk = this.body.bedrock!.eyeOffset
+    // from 1.20.0 the eyes sink little by little
+    state.player.sunk = this.body.bedrock!.swimming && state.globals.registry.version['<']('1.20.0') ? SWIMS_LOWER : this.body.bedrock!.eyeOffset
     state.player.enters = this.body.bedrock!.entrySpeed
     if (!startsDry(state)) return fields
     state.player.using = state.player.tapped = undefined

@@ -607,6 +607,23 @@ test('a boat goes where the server moves it at once before 1.21.0, and from 1.19
   assert.ok(glides[2]! < 0.01, glides.join())
 })
 
+test('before 1.20.0 the eyes of who swims are lower at once, and then little by little', async () => {
+  const sinks = async (version: string) => {
+    const { client, connection, player, state, ticks } = await onFloor(version), water = state.globals.registry.blocksByName['water']!.defaultState!
+    for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 6; y++) setBlock(state.world, { x, y, z }, water)
+    await ticks(2)
+    client.input.setKey(ControlKey.Forward, true)
+    client.input.setKey(ControlKey.Sprint, true)
+    await ticks(1)
+    // it swims when the server says so
+    connection.receive('set_entity_data', { runtime_entity_id: 1n, metadata: [{ key: 'flags', type: 'long', value: { swimming: true, sprinting: true } }], tick: 0n })
+    const sunk = new Set<number>()
+    for (let i = 0; i < 8; i++) { await ticks(1); sunk.add(player.sunk) }
+    return [sunk.size > 3, sunk.has(1.2)]
+  }
+  assert.deepEqual([await sinks('1.19.80'), await sinks('1.20.80')], [[false, true], [true, false]])
+})
+
 test('who swims is faster near a dolphin, once it has looked for one', async () => {
   const swum = async (dolphin: boolean) => {
     const { state: { world, globals: { registry } }, player, client: { input }, add, ticks } = await onFloor()
