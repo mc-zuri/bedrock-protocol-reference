@@ -160,9 +160,10 @@ export class Entities {
         continue
       }
       if (view.gone) continue
-      const { pos, rot } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
+      const { pos, rot, rotPrev } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
       view.position = pos
       view.turn = rot
+      view.turnBefore = rotPrev
       if (HORSES.has(kind)) {
         if (letGo && !this.rules.steers && vehicle?.entityId === id && vehicle.controlling && isSet(entity, 'can_power_jump')) view.jumped = entity.metadata.get('flags')
         rear(view, entity)
