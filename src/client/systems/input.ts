@@ -64,6 +64,8 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     // until 1.21.80 who gets off does not clear it
     const aim = clearAimAssist(globals, client.state.input.aimAssist), ridesOn = player.rideChanged && (player.riding !== undefined || globals.version.protocol >= 800)
     if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || ridesOn)) client.send('client_camera_aim_assist', aim)
+    // a camera that is not at the player's eyes always lets the server help
+    for (const taken of aim ? player.cameraTurns.splice(0) : []) client.send('client_camera_aim_assist', clearAimAssist(globals, taken || client.state.input.aimAssist)!)
   }
   const stage = digging && NEXT[digging.stage]
   player.digging = stage && { ...digging, stage }
@@ -74,6 +76,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.teleported = false
   player.rideChanged = false
   player.rocket = false
+  player.cameraTurns = []
   player.riptide = 0
   player.left = undefined
 }

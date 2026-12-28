@@ -10,9 +10,9 @@ import { stateOf } from '../../test/support/fake.ts'
 
 const AT = { x: 0, y: 100, z: 0 }
 
-function holding (item: ItemLike | undefined, more: Record<string, ItemLike> = {}, player: Partial<PlayerState> = {}, block = 'stone') {
+function holding (item: ItemLike | undefined, more: Record<string, ItemLike> = {}, player: Partial<PlayerState> = {}, block = 'stone', version?: string) {
   const slots = Object.entries({ ...(item && { 'inventory 0': item }), ...more }).map(([key, one]) => [key, { metadata: 0, stackId: 1, ...one }] as [string, ItemLike & { metadata: number, stackId: number }])
-  const state = stateOf({ player, inventory: new InventoryState(slots) })
+  const state = stateOf({ player, inventory: new InventoryState(slots) }, version)
   columnAt(state.world, 0, 0)
   setBlock(state.world, AT, state.globals.registry.blocksByName[block]!.defaultState!)
   return state
@@ -33,12 +33,13 @@ test('what is thrown is gone, but not in creative', () => {
 })
 
 test('a click on a block: it is placed, or the block takes the item, or the click', () => {
-  const clicks = (item: ItemLike | undefined, block?: string, player?: Partial<PlayerState>) => { const { changes, places } = usedOnBlock(holding(item, {}, player, block), AT); return [places, ...said(changes)] }
+  const clicks = (item: ItemLike | undefined, block?: string, player?: Partial<PlayerState>, version?: string) => { const { changes, places } = usedOnBlock(holding(item, {}, player, block, version), AT); return [places, ...said(changes)] }
   const stone = { name: 'stone', count: 2, blockId: 1 }, sneaking = { sneaking: true, sprinting: false, gliding: false, swimming: false, spinAttack: false, crawling: false }
   assert.deepEqual(clicks(stone), [true, 'hotbar 0: 1 stone'])
   assert.deepEqual(clicks(stone, 'stone', { gameMode: 'creative' }), [true])
   assert.deepEqual([clicks(stone, 'crafting_table'), clicks(stone, 'crafting_table', { flags: sneaking })], [[false], [true, 'hotbar 0: 1 stone']])
-  assert.deepEqual([clicks({ name: 'music_disc_cat', count: 1 }, 'jukebox'), clicks({ name: 'writable_book', count: 1 }, 'lectern')], [[false, 'hotbar 0: -'], [false, 'hotbar 0: -']])
+  const plays = (version: string) => [clicks({ name: 'music_disc_cat', count: 1 }, 'jukebox', {}, version), clicks({ name: 'writable_book', count: 1 }, 'lectern', {}, version)]
+  assert.deepEqual([plays('1.26.60'), plays('1.26.45')], [[[false, 'hotbar 0: -'], [false, 'hotbar 0: -']], [[false], [false]]])
   assert.deepEqual([clicks({ name: 'water_bucket', count: 1 }), clicks({ name: 'bucket', count: 1 }, 'water')], [[true, 'hotbar 0: 1 bucket'], [true, 'hotbar 0: 1 water_bucket']])
   assert.deepEqual([clicks({ name: 'painting', count: 1 }), clicks({ name: 'stick', count: 1 }), clicks(undefined)], [[true, 'hotbar 0: -'], [false], [false]])
   assert.deepEqual(usedOnBlock(holding(stone), { x: 99, y: 0, z: 99 }).places, true) // a block that is not known

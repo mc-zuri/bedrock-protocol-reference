@@ -272,3 +272,17 @@ test('until 1.20.30 a player that begins to fly asks for it before its input', a
   await clock.tick()
   assert.deepEqual(connection.names(), ['request_ability', 'player_auth_input'])
 })
+
+test('a camera that the server takes, and gives back, clears the aim assist', async () => {
+  const cleared = async (version: string) => {
+    const { connection, clock } = joined(version)
+    connection.emit('spawn')
+    await clock.tick()
+    connection.sent.length = 0
+    connection.receive('camera_instruction', { instruction_set: { runtime_id: 3 } })
+    connection.receive('camera_instruction', { clear: true })
+    await clock.tick(2)
+    return connection.sent.flatMap(({ name, params }) => name === 'client_camera_aim_assist' ? [params.allow_aim_assist] : [])
+  }
+  assert.deepEqual([await cleared('1.21.42'), await cleared('1.26.60')], [[], [true, false]])
+})

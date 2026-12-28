@@ -1,5 +1,5 @@
 // What an item is after a craft, as the client expects it: the order of the tags is the vanilla client's.
-import type { Item, ItemCodec, ItemLike } from '../protocol/items.ts'
+import type { ItemCodec, ItemLike } from '../protocol/items.ts'
 import { compoundIn, int, numberIn, root, stringIn, type Tagged } from '../protocol/nbt.ts'
 
 export const damageOf = (item: ItemLike): number => numberIn(item.nbt?.value['Damage']) ?? 0
@@ -14,4 +14,4 @@ export const withTags = (item: ItemLike, tags: Tagged): ItemLike => {
 }
 
 /** A result as a crafting grid gives it. */
-export const worn = (item: Item, items: ItemCodec): ItemLike => withTags(item, tagsOf(item, items))
+export const worn = (item: ItemLike, items: ItemCodec): ItemLike => withTags(item, tagsOf(item, items))

@@ -40,7 +40,10 @@ export const craftFromBook: Build<To & { recipe: number, times?: number }> = (dr
   const ingredients = uses.flatMap(([use]): Ingredient[] => use
     ? [{ type: 'item', name: use.item.name, metadata: metadataOf(use), count: use.ingredient.count }]
     : [])
+  const { items, version: { protocol } } = draft.state.globals
   draft.craft({ type: 'craft_recipe_auto', recipe: id, times, ingredients }, resultsOf(recipe, uses.flat().map(use => use.item)), times, times)
+  // 1.19.0 and 1.19.10: a tool out of the book is worn by 0, as one out of the grid
+  if (protocol >= 527 && protocol < 544) draft.become(item => worn(item, items))
   for (const { place, count } of uses.flat()) draft.consume({ container: 'hotbar_and_inventory', slot: place.slot }, count)
   draft.output(to, { lastFirst: true })
 }

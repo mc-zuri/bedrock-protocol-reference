@@ -112,6 +112,12 @@ export class Draft {
     return this
   }
 
+  /** What the craft makes is not quite what the request says of it. */
+  become (change: (item: ItemLike) => ItemLike): this {
+    this.results = this.results.map(change)
+    return this
+  }
+
   /**
    * Puts the first result of the craft into `to` and the others into the player's slots; the recipe book starts with the last.
    * `first` is a slot that is filled before them. What the player has no room for goes into an empty one of `spare`.
