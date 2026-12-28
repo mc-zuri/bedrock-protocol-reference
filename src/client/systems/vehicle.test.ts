@@ -39,3 +39,9 @@ test('where the vehicles go first it is told a tick later, and still rows when i
   assert.deepEqual(steering('1.18.30', [boat(1, 0.5), boat(1.5, 1, 4), undefined, undefined]), ['', 'at 1, row_right 4, row_left 2', 'row_right 4, row_left 2', ''])
   assert.deepEqual(steering('1.18.30', [at(1), at(1.5), undefined]), ['', 'at 1.5', ''])
 })
+
+test('a boat that stood on land has a speed when its rider gets on, and none a tick later', () => {
+  const stood = boat(1, 1, 0, { stood: true, onGround: false }), rows = 'row_right 0, row_left 0'
+  assert.deepEqual(steering('1.20.30', [stood, stood, stood]), [`at 1, faster, ${rows}`, `faster, ${rows}`, rows])
+  assert.deepEqual(steering('1.18.30', [stood, stood, stood, stood]), ['', `at 1, faster, ${rows}`, `faster, ${rows}`, rows])
+})

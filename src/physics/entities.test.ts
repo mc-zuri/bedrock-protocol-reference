@@ -331,6 +331,7 @@ test('before 1.20.60 a boat is the client\'s own: the input only says where its 
   near(player.position.x, x)
   client.input.setKey(ControlKey.Forward, true)
   await ticks(6)
+  assert.equal(player.steered!.stood, false, 'in water')
   const { delta, input_data: flags, position } = said()
   assert.deepEqual([delta, Array.isArray(flags) && flags.includes('client_predicted_vehicle')], [STILL, false])
   assert.ok(Math.hypot(position.x - x, position.z - 4) > 0.3, `${position.x} ${position.z}`)
@@ -411,6 +412,7 @@ test('the server is told of the boat and the horse that are the client\'s own', 
   link(1)
   client.input.setKey(ControlKey.Forward, true)
   await ticks(4)
+  assert.equal(player.steered!.stood, true)
   assert.ok(player.steered!.paddles!.left > 0 && player.steered!.paddles!.left === player.steered!.paddles!.right)
 })
 

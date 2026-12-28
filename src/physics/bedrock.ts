@@ -12,7 +12,7 @@ import type { PlayerState, Riding, Steered } from '../state/player.ts'
 import type { ClientState, Globals } from '../state/state.ts'
 import type { PhysicsEngine } from './types.ts'
 import { startsDry } from '../state/using.ts'
-import { Entities, plain } from './entities.ts'
+import { BOAT_FLOOR, Entities, isBoat, plain } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
@@ -38,7 +38,7 @@ function leapOf ({ jumpRidingTicks: ticks = 0, jumpRidingScale: scale = 0, wasJu
 }
 
 /** What the server is told of a vehicle that is the client's own. */
-const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, boat }: EngineVehicle, flew: boolean, leap: number | undefined): Steered => ({
+const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, stood, boat }: EngineVehicle, flew: boolean, leap: number | undefined): Steered => ({
   entityId,
   position: plain(pos),
   velocity: plain(vel),
@@ -46,6 +46,7 @@ const steeredBy = ({ entityId, pos, posPrev, vel, pitch, yaw, onGround = false, 
   yaw,
   before: plain(posPrev!),
   onGround,
+  stood,
   paddles: boat && { left: boat.paddles[0].rowTime, right: boat.paddles[1].rowTime },
   lands: flew && onGround && !boat,
   leap
@@ -335,6 +336,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       const at = next.predicted ? this.startsAt(next.pos) : undefined
       if (at) next.pos.set(at.x, at.y, at.z)
       next.undrawn = !this.drawsFrames
+      next.stood = this.owns && next.predicted && isBoat(next.kind) && this.world!.getBlock({ x: next.pos.x, y: next.pos.y - BOAT_FLOOR - 0.01, z: next.pos.z })?.boundingBox === 'block'
       this.body.vehicle = next
       if (this.sitsStill) this.body.vel.set(0, 0, 0)
     }

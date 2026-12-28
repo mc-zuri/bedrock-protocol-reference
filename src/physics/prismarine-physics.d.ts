@@ -42,6 +42,8 @@ export interface EngineVehicle {
   box?: Box | undefined
   buoyancyData: string | undefined
   onGround?: boolean
+  /** The engine does not read it: a boat that stood on a block when the player got on. */
+  stood?: boolean
   width?: number
   height?: number
   movementSpeed?: number | undefined

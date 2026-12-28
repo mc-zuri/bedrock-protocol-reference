@@ -72,6 +72,8 @@ export interface Steered {
   /** Where it was before the tick. */
   before: Vec3
   onGround: boolean
+  /** A boat that stood on a block, and not in water, when the player got on. */
+  stood?: boolean | undefined
   /** A horse has come to the ground in this tick. */
   lands?: boolean | undefined
   /** How long the paddles of a boat have rowed. */
