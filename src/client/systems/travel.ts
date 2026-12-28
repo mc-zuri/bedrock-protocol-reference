@@ -47,17 +47,18 @@ export function travel (client: Client, loading: Loading): void {
   }
   if (acknowledges) {
     client.send('player_action', dimensionChangeAck(state))
-    if (screen === undefined && serverSays(state) && !lingers(state)) player.travel = undefined
+    // (who is dead is there when it stands up)
+    if (screen === undefined && serverSays(state) && !lingers(state) && !player.dead) player.travel = undefined
     else way.stage = 'acknowledged'
     if (waitsSilently(state)) travel(client, loading)
   } else if (stage === 'acknowledged' && screen === undefined && lingers(state)) {
     player.travel = undefined
-  } else if (stage === 'acknowledged' && screen === undefined) {
+  } else if (stage === 'acknowledged' && screen === undefined && !(player.dead && serverSays(state))) {
     const { x, y, z } = player.position
     if (runtimeIdAt(state.world, { x: Math.floor(x), y: Math.floor(y - EYE_HEIGHT), z: Math.floor(z) }) !== undefined) way.loaded ??= player.tick
     if (way.loaded !== undefined && (waitsSilently(state) || player.tick - way.loaded >= SETTLED)) player.travel = undefined
-  } else if (stage === 'acknowledged' && loading.screen(client)) {
-    client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.End, screen!))
+  } else if (stage === 'acknowledged' && screen !== undefined && loading.screen(client)) {
+    client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.End, screen))
     player.travel = undefined
   }
   // the dead see nothing

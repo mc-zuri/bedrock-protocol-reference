@@ -27,7 +27,9 @@ export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet)
   if (packet.pitch !== undefined && packet.yaw !== undefined) player.rotation = { pitch: packet.pitch, yaw: packet.yaw }
   const { x, y, z } = player.position, far = Math.hypot(packet.position.x - x, packet.position.y - y, packet.position.z - z) >= FAR
   if (mode === MoveMode.Reset || (mode === MoveMode.Teleport && far && !player.riding)) forgetHistory(player)
-  player.position = packet.position
+  const { middle } = player, to = packet.position
+  player.middle = { x: middle.x + to.x - x, y: middle.y + to.y - y, z: middle.z + to.z - z }
+  player.position = to
   if (player.travel) player.travel.moved = true
   if (mode === MoveMode.Teleport) {
     player.velocity = { x: 0, y: 0, z: 0 }

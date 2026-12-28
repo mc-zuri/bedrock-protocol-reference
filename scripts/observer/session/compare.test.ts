@@ -31,17 +31,17 @@ test('packetDifferences: each kind once', () => {
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [a], ours: [sent('a', 9)] }]), ['differs a'])
 })
 
-test('packetDifferences: what goes with the frames may be 2 ticks away', () => {
+test('packetDifferences: what goes with the frames may be some ticks away', () => {
   const aim = sent('client_camera_aim_assist', 1), a = sent('a', 2)
   const sentAt = (tick: bigint) => packetDifferences([{ tick: 1n, vanilla: [aim], ours: [] }, { tick, vanilla: [], ours: [aim] }])
-  assert.deepEqual([sentAt(3n), sentAt(4n)], [[], ['late client_camera_aim_assist']])
+  assert.deepEqual([sentAt(6n), sentAt(7n)], [[], ['late client_camera_aim_assist']])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [aim, a], ours: [a, aim] }]), [])
 })
 
 test('packetDifferences: what goes with the frames may come when the ticks are over', () => {
   const aim = sent('client_camera_aim_assist', 1), a = sent('a', 2)
   const over = (vanilla: Sent, tick: bigint, ours = [vanilla]) => packetDifferences([{ tick: 1n, vanilla: [vanilla], ours: [] }], { tick, ours })
-  assert.deepEqual([over(aim, 3n), over(aim, 4n), over(aim, 2n, []), over(a, 2n)], [[], ['missing client_camera_aim_assist'], ['missing client_camera_aim_assist'], ['missing a']])
+  assert.deepEqual([over(aim, 6n), over(aim, 7n), over(aim, 2n, []), over(a, 2n)], [[], ['missing client_camera_aim_assist'], ['missing client_camera_aim_assist'], ['missing a']])
   assert.deepEqual(packetDifferences([{ tick: 1n, vanilla: [], ours: [] }], { tick: 2n, ours: [aim] }), [])
 })
 

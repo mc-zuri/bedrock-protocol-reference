@@ -10,6 +10,9 @@ const f = Math.fround
 const FIFTH = f(0.2)
 /** The blocks of a fall that does not hurt yet: what is over 3 is rounded. */
 const SAFE = 3.5
+const WATER = /^(flowing_)?water\b/
+/** What takes a fall up without a sound: from 1.19.40 also a bubble column. */
+const SOFT = /^((flowing_)?water|bubble_column)\b/
 const JUMP_BOOST = 8, SLOW_FALLING = 27
 /** Where water counts, from the feet: not at the edges of the body. */
 const ACROSS = [-0.299, 0.299], UP = [0.401, 1.399]
@@ -25,14 +28,14 @@ export function createSounds (client: Client): () => () => void {
   let wet = false
 
   const say = (sound: PlayerSound, at: Vec3, data: number) => { client.send('level_sound_event', playerSound(sound, at, data, named)) }
-  const inWater = (at: Vec3): boolean => ACROSS.some(dx => ACROSS.some(dz => UP.some(dy => {
+  const touches = (at: Vec3, what: RegExp): boolean => ACROSS.some(dx => ACROSS.some(dz => UP.some(dy => {
     const cell = { x: Math.floor(at.x + dx), y: Math.floor(feet(at.y) + dy), z: Math.floor(at.z + dz) }
-    return [BlockLayer.Normal, BlockLayer.Liquid].some(layer => /^(flowing_)?water\b/.test(world.blockAt(cell, layer) ?? ''))
+    return [BlockLayer.Normal, BlockLayer.Liquid].some(layer => what.test(world.blockAt(cell, layer) ?? ''))
   })))
   const splash = ({ x, y, z }: Vec3) => {
     const before = wet, ridden = player.riding && client.state.entities.get(player.riding.entityId)
     // who is in a boat is not in the water
-    wet = !(ridden && isBoat(kindOf(ridden))) && inWater(player.position)
+    wet = !(ridden && isBoat(kindOf(ridden))) && touches(player.position, WATER)
     if (wet && !before) say('Splash', player.middle, Math.trunc(Math.min(1, f(f(Math.sqrt(f(f(f(f(x * x) * FIFTH) + f(y * y)) + f(f(z * z) * FIFTH)))) * FIFTH)) * 2 ** 24))
   }
 
@@ -43,7 +46,7 @@ export function createSounds (client: Client): () => () => void {
       const { position: to, enters } = player, pushed = player.teleported ? player.velocity : { x: 0, y: 0, z: 0 }
       // what it has moved sideways, and not what it had: it also swims
       if (splashes && looksAfter) splash(enters ?? { x: to.x - from.x + pushed.x, y: velocity.y + pushed.y, z: to.z - from.z + pushed.z })
-      if (falls && player.landedOn && player.onGround && !onGround && !player.teleported && !player.riding && !player.effects.has(SLOW_FALLING) && !inWater(to)) {
+      if (falls && player.landedOn && player.onGround && !onGround && !player.teleported && !player.riding && !player.effects.has(SLOW_FALLING) && !touches(to, protocol < 557 ? WATER : SOFT)) {
         const ground = player.landedOn, block = world.runtimeIdAt(ground), name = world.blockAt(ground) ?? ''
         const safe = SAFE + (player.effects.get(JUMP_BOOST)?.amplifier ?? -1) + 1
         // what slows a fall down makes it silent, and only scaffolding does not

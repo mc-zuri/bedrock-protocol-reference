@@ -12,12 +12,13 @@ export const IGNORED: ReadonlySet<string> = new Set([
  * A container that the server closes is gone a tick later, with the screen animations off, and so is the screen of a villager that is killed.
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
  * The camera of a frame is between the last two ticks, and what it points at is said in the frame after.
+ * The aim assist is cleared in the next frame, which takes some ticks when a world has just loaded: once for all that asked for it until then.
  * The hand is heard on a block in the first frame after 200 ms: on every fourth or fifth tick.
  * 1.16.201 cracks a block, and lets go of it, in its frames with packets of their own.
  * A craft, how the anvil wears, what it costs, and the experience of a furnace, is said in the frame of the click, and its request after the input of the tick.
  */
-const ORB = 'spawn_experience_orb', LEVELS = 'entity_event player_add_xp_levels', HIT = 'level_sound_event Hit', CRACK = 'player_action continue_break', LET_GO = 'player_action abort_break'
-const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, [CRACK]: 2n, [LET_GO]: 1n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, [ORB]: 1n, [LEVELS]: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
+const AIM = 'client_camera_aim_assist', ORB = 'spawn_experience_orb', LEVELS = 'entity_event player_add_xp_levels', HIT = 'level_sound_event Hit', CRACK = 'player_action continue_break', LET_GO = 'player_action abort_break'
+const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, [CRACK]: 2n, [LET_GO]: 1n, [AIM]: 5n, crafting_event: 1n, anvil_damage: 1n, [ORB]: 1n, [LEVELS]: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -236,8 +237,8 @@ export function packetDifferences (compared: readonly Tick[], after?: Pick<Tick,
     return at >= 0
   }
   const ourBrief = hasLike(brief('ours', own)), theirBrief = hasLike(brief('vanilla', theirs))
-  // one sound, or crack, more or less on the same block
-  const heardBy = (side: 'vanilla' | 'ours') => (sent: Sent & { tick: bigint }): boolean => [HIT, CRACK].includes(labelOf(sent)) && all.some(({ tick, [side]: packets }) => Math.abs(Number(tick - sent.tick)) <= Number(BY_FRAME[labelOf(sent)]) && packets.some(one => alike(one, sent)))
+  // one sound, or crack, more or less on the same block, and once for all in a frame
+  const heardBy = (side: 'vanilla' | 'ours') => (sent: Sent & { tick: bigint }): boolean => [HIT, CRACK, AIM].includes(labelOf(sent)) && all.some(({ tick, [side]: packets }) => Math.abs(Number(tick - sent.tick)) <= Number(BY_FRAME[labelOf(sent)]) && packets.some(one => alike(one, sent)))
   // the like of a target that we say twice stands for both
   const twice = (sent: Sent & { tick: bigint }): boolean => {
     if (labelOf(sent) === TARGET) take(one => labelOf(one) === TARGET && targetOf(one) === targetOf(sent) && one.tick <= sent.tick && sent.tick - one.tick <= 2n)

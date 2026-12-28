@@ -42,6 +42,8 @@ test('nothing is said of a fall that something has slowed down, but for scaffold
   assert.deepEqual([landing(0), landing(0, 'scaffolding'), landing(1, 'air')], [[], ['Land'], ['Land']])
   assert.deepEqual(landing(1, 'stone', { effects: new Map([[27, { amplifier: 0, duration: 100 }]]) }), [])
   assert.deepEqual(landing(1, 'stone', {}, '1.20.10'), [])
+  const sunk = (version: string) => moving(version, [{ position: at(100.2), onGround: true, landedOn: GROUND }], 'bubble_column', { position: at(100.5), onGround: false, fallen: 4 }).map(({ sound_id: sound }) => sound)
+  assert.deepEqual([sunk('1.19.30'), sunk('1.19.40')], [['Fall'], []])
 })
 
 test('it splashes: until 1.20.0 where it has come to, and then in the tick after', () => {
