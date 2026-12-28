@@ -28,8 +28,9 @@ import { kindOfItem, type Item } from '../protocol/items.ts'
 import { longIn, numberIn } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { Draft, sameItem } from '../state/draft.ts'
-import { best, cellsFor, recipeInGrid } from '../state/grid.ts'
+import { cellsFor, recipeInGrid } from '../state/grid.ts'
 import { CURSOR, isOwn, own, slotKey, type Place } from '../state/inventory.ts'
+import { bookChoice } from '../state/recipe-book.ts'
 import { findRecipe, stoneRecipes, type Recipe } from '../state/recipes.ts'
 
 /** The recipes whose results only the game knows, by their UUIDs: for more of the same the client goes on with them. */
@@ -405,8 +406,8 @@ export class Pointer {
   /** Of the recipes for the same item, the one that the recipe book takes: it fits the grid, and the player has what it needs. */
   private variantOf (like: Recipe): Recipe {
     const { state } = this.client, own = state.inventory.own(), made = ({ results: [item] }: Recipe) => item && `${item.name} ${kindOfItem(item)}`
-    return best(state.globals.recipes.filter(recipe => recipe.station === like.station && made(recipe) === made(like) &&
-      cellsFor(state, recipe) && allocate(own, recipe, 1))) ?? like
+    return bookChoice(state.globals, state.globals.recipes.filter(recipe => made(recipe) === made(like)),
+      recipe => recipe.station === like.station && cellsFor(state, recipe) !== undefined && allocate(own, recipe, 1) !== undefined) ?? like
   }
 
   /** Whether a workstation shows a result for what is in its slots. */

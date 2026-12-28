@@ -10,6 +10,8 @@ export interface Recipe {
   /** What the server calls it in every session. */
   uuid?: string
   name: string
+  /** With its namespace, where it has one. */
+  fullName?: string
   /** shaped, shapeless, multi, smithing_transform, smithing_trim... */
   kind: string
   /** The block it is for: crafting_table, stonecutter, smithing_table, cartography_table... */
@@ -39,6 +41,7 @@ export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
     return [{
       id: raw.network_id,
       name: shortName(raw.recipe_id ?? raw.uuid ?? kind),
+      ...(raw.recipe_id?.includes(':') && { fullName: raw.recipe_id }),
       ...(raw.uuid !== undefined && { uuid: raw.uuid }),
       kind,
       station: smithing ? 'smithing_table' : raw.block ?? '',
@@ -49,9 +52,9 @@ export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
     }]
   }
   if (packet.recipes) return packet.recipes.flatMap(({ type, recipe }) => read(String(type), recipe))
-  // from 1.26.40 there is a list for each kind
+  // from 1.26.40 there is a list for each kind, which the client reads in this order
   const kinds = {
-    shaped: packet.shaped_recipes, shapeless: packet.shapeless_recipes, multi: packet.multi_recipes, shulker_box: packet.shulker_box_recipes,
+    shapeless: packet.shapeless_recipes, shaped: packet.shaped_recipes, multi: packet.multi_recipes, shulker_box: packet.shulker_box_recipes,
     shapeless_chemistry: packet.shapeless_chemistry_recipes, shaped_chemistry: packet.shaped_chemistry_recipes,
     smithing_transform: packet.smithing_transform_recipes, smithing_trim: packet.smithing_trim_recipes
   }

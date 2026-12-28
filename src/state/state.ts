@@ -37,6 +37,8 @@ export interface Globals extends Context {
   /** The game rules, by their names in lower case. */
   rules: Map<string, unknown>
   recipes: Recipe[]
+  /** The names of the recipes that the player has unlocked, where the server says it. */
+  unlocked?: Set<string>
   creative: CreativeEntry[]
   /** Item tags sent by the server in item_component or item_registry (without minecraft: namespace). */
   itemTags: Map<string, Set<string>>

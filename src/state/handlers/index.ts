@@ -70,6 +70,7 @@ import { updateBlock } from './update_block.ts'
 import { updateBlockSynced } from './update_block_synced.ts'
 import { updateEquipment } from './update_equipment.ts'
 import { updateSubchunkBlocks } from './update_subchunk_blocks.ts'
+import { unlockedRecipes } from './unlocked_recipes.ts'
 import { updateTrade } from './update_trade.ts'
 import { showCredits } from './show_credits.ts'
 import { virtualContainerClose } from './virtual_container_close.ts'
@@ -148,6 +149,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   update_player_game_type: updatePlayerGameType,
   update_subchunk_blocks: updateSubchunkBlocks,
   show_credits: showCredits,
+  unlocked_recipes: unlockedRecipes,
   update_trade: updateTrade,
   virtual_container_close: virtualContainerClose,
   virtual_container_open: virtualContainerOpen
