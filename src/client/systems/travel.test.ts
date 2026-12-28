@@ -60,6 +60,49 @@ test('before 1.19.50 the client says it at once, and the player stands until the
   assert.equal(client.state.player.travel, undefined)
 })
 
+test('from 1.19.0 the player moves a tick after the blocks are there', async () => {
+  const { clock, client } = sent('1.19.1')
+  await clock.tick(2)
+  client.state.world.air.set('0 0', new Set([0]))
+  await clock.tick()
+  assert.ok(client.state.player.travel)
+  await clock.tick()
+  assert.equal(client.state.player.travel, undefined)
+})
+
+test('before 1.19.50 the player does not wait for the blocks of the Overworld', async () => {
+  const stands = async (version: string) => {
+    const { clock, client } = sent(version, { dimension: 0 })
+    await clock.tick()
+    return client.state.player.travel !== undefined
+  }
+  assert.deepEqual([await stands('1.17.10'), await stands('1.18.30'), await stands('1.19.40'), await stands('1.19.50')], [true, false, false, true])
+})
+
+test('before 1.19.50 who is put where the blocks are already moves at once, and who is put elsewhere waits for those', async () => {
+  const { connection, clock, client } = sent('1.19.40'), { world, player } = client.state
+  const put = (x: number) => { connection.receive('move_player', { runtime_id: 1, position: { x, y: 13.62, z: 4 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'reset', on_ground: true, ridden_runtime_id: 0, tick: 0n }) }
+  world.air.set('0 0', new Set([0]))
+  await clock.tick()
+  put(20)
+  await clock.tick(3)
+  assert.ok(player.travel)
+  world.air.set('1 0', new Set([0]))
+  columnAt(world, 1, -1)
+  player.position = { ...player.position, z: 0 }
+  await clock.tick()
+  assert.deepEqual([...world.unread], [['1 -1', new Set([0])]], 'what comes now is too late for the first move')
+  await clock.tick()
+  assert.equal(player.travel, undefined)
+  await clock.tick()
+  assert.equal(world.unread.size, 0)
+
+  player.position = { x: 4, y: 13.62, z: 4 }
+  player.travel = { arrived: false, stage: 'new', placed: true }
+  await clock.tick()
+  assert.equal(player.travel, undefined)
+})
+
 test('before 1.18.0 the client says nothing until the blocks are there, and then the player moves at once from its new place', async () => {
   const physics = new BedrockPhysicsEngine()
   const { connection, clock, client, said } = sent('1.17.10', {}, { physics }), inputs = () => connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' ? [params] : [])

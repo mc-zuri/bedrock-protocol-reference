@@ -84,10 +84,11 @@ async function main (): Promise<void> {
   for (const { file, error } of results) if (error) console.log(`Not played: ${file}: ${error}`)
   for (const [why, of = []] of Object.entries(Object.groupBy(results.filter(({ skipped }) => skipped), ({ skipped }) => skipped!))) console.log(`Not played, ${why}: ${of.length} recordings, such as ${of[0]!.file}`)
   for (const { id, status } of cases) if (status === 'fixed') console.log(`Passes now, take it out of known.json: ${id}`)
+  const broken = results.filter(({ error }) => error).length
   const near = cases.reduce((sum, one) => sum + one.near, 0)
   if (near) console.log(`${near} inputs of who rides, has just got off or digs are only near: their recordings do not say the time`)
   const missing = results.filter(({ missingBlobs }) => missingBlobs).length
   if (count(cases, 'no world')) console.log(`${missing} sessions name blobs that are nowhere: npm run observer:blobs gathers those of all recordings`)
-  console.log(`\n${count(cases, 'pass')} passed, ${count(cases, 'fail')} failed, ${count(cases, 'known')} known, ${count(cases, 'no world')} without the world, ${count(cases, 'empty')} without input; ${results.length} recordings`)
-  process.exitCode = count(cases, 'fail', 'fixed') || results.some(({ error }) => error) ? 1 : 0
+  console.log(`\n${count(cases, 'pass')} passed, ${count(cases, 'fail')} failed, ${count(cases, 'known')} known, ${count(cases, 'no world')} without the world, ${count(cases, 'empty')} without input; ${results.length} recordings${broken ? `, ${broken} NOT PLAYED` : ''}`)
+  process.exitCode = count(cases, 'fail', 'fixed') || broken ? 1 : 0
 }

@@ -90,6 +90,8 @@ export interface Travel {
   arrived: boolean
   /** The server has put the player at another place there, since the last input. */
   moved?: boolean
+  /** The server has done so at any time. */
+  placed?: boolean
   /** Since when the client has the blocks where the player stands. */
   loaded?: bigint
   /** What the client has said. */
