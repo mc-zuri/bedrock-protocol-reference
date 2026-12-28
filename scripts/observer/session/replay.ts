@@ -382,7 +382,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
   let place: Vec3 | undefined, rode = false, inStep = false, boarded = 0, same = 0, off = 0
   if (guessesTime) {
-    physics.time = packet => packet ? came.get(packet) : ticked
+    // the random seed says the tick clock too, but not where the frames were
+    if (!all.some(entry => 'log' in entry && 'tickClockNs' in entry.log)) physics.time = packet => packet ? came.get(packet) : ticked
     physics.startsAt = shown => {
       if (!place || isNear(shown, place)) return place
       // before 1.20.60 it is the rider that is told, in its seat
