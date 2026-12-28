@@ -14,6 +14,8 @@ interface Look { pitch: number, yaw: number, head_yaw: number, interact_rotation
 export function press ({ state: { input } }: Client, params: Readonly<Record<string, unknown>>): void {
   const flags = flagsOf(params['input_data']), look = params as unknown as Look
   for (const [key, flag] of Object.entries(KEYS)) setKey(input, key as ControlKey, flags.has(flag) || (key === 'sneak' && flags.has('sneak_current_raw')))
+  // hit and let go since the last input
+  if (flags.has('jump_pressed_raw') && flags.has('jump_released_raw') && !input.held.jump) for (const down of [true, false]) setKey(input, 'jump', down)
   input.raw = Object.fromEntries(RAW.map(([flag, name]) => [name, flags.has(flag)]))
   // only a screen leaves the player sneaking without a key for it
   input.screen = flags.has('sneaking') && !flags.has('sneak_down') && !flags.has('descend')

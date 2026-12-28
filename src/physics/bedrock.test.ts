@@ -171,6 +171,14 @@ test('a correction that comes with the way to another dimension: the player touc
   assert.deepEqual([touches(false), touches(true), touches(false, 0n)], [false, true, true])
 })
 
+test('a jump key that is hit and let go between two inputs is told, and nobody jumps', () => {
+  const state = stateOf({}, '1.26.20'), physics = new BedrockPhysicsEngine()
+  const jumps = () => physics.step(state, latchInput(state.input)).input_data.filter(flag => /jump/.test(flag))
+  jumps()
+  for (const down of [true, false]) setKey(state.input, ControlKey.Jump, down)
+  assert.deepEqual([jumps(), jumps()], [['jump_released_raw', 'jump_pressed_raw'], []])
+})
+
 test('a screen takes the sneak key: the player stands up, and its input goes on sneaking', () => {
   const state = stateOf({}, '1.26.70'), physics = new BedrockPhysicsEngine()
   setKey(state.input, ControlKey.Sneak, true)
