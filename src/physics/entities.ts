@@ -12,9 +12,10 @@ const TICK_NS = 50_000_000
 
 const HORSES: ReadonlySet<string> = new Set(['horse', 'donkey', 'mule', 'skeleton_horse', 'zombie_horse'])
 const BOATS: ReadonlySet<string> = new Set(['boat', 'chest_boat'])
+export const isBoat = (kind: string): boolean => BOATS.has(kind)
 const MINECARTS: ReadonlySet<string> = new Set(['minecart', 'chest_minecart', 'hopper_minecart', 'tnt_minecart', 'command_block_minecart'])
 /** The position of a boat is this much over its floor. */
-const BOAT_FLOOR = 0.375
+export const BOAT_FLOOR = 0.375
 /** Of the one who steers a boat, when the server does not say it. */
 const SEAT: Vec3 = { x: 0, y: 1.0200101, z: 0 }
 

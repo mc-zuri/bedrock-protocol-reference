@@ -4,6 +4,8 @@ import { inByte, landed, moveVehicle, riderJump, row, vehicleMotion } from '../.
 import type { Vec3 } from '../../protocol/packets.ts'
 import type { Steered } from '../../state/player.ts'
 
+/** What a boat on land has fallen since it came, without going anywhere: any speed that is told. */
+const GATHERED: Vec3 = { x: 0, y: -1, z: 0 }
 /** What it has to move, and how much its speed has to change, to be told; and to turn, by more than one byte. */
 const MOVED = 0.01, FASTER = 0.2, TURNED = 360 / 256
 
@@ -30,18 +32,19 @@ export function createVehicle (client: Client): () => void {
       rowed = told = undefined
       return
     }
-    const { entityId, paddles, velocity, leap } = steered, starts = told?.entityId !== entityId
+    const { entityId, paddles, leap } = steered, starts = told?.entityId !== entityId
     if (starts) told = { entityId, velocity: { x: 0, y: 0, z: 0 } }
     const last = told!
     rowed = paddles
     if (leap !== undefined) client.send('rider_jump', riderJump(leap))
     if (starts && vehiclesFirst) return
+    const gathers = !last.position && steered.stood, velocity = gathers ? GATHERED : steered.velocity
     if (steered.lands) client.send('entity_event', landed(globals, entityId))
     if (paddlesFirst) paddle(paddles)
     // until 1.20.30 a boat tells where it was, but how it has turned
     const { pitch, yaw } = steered, position = paddles && !paddlesFirst ? steered.before : steered.position, headYaw = paddles ? 0 : yaw, turn = [pitch, yaw, headYaw].map(inByte)
     if (!last.position || apart(position, last.position) > MOVED || turn.some((angle, i) => turnOf(angle, last.turn![i]!) > TURNED)) {
-      client.send('move_entity', moveVehicle(globals, entityId, { position, pitch, yaw, headYaw, onGround: steered.onGround }))
+      client.send('move_entity', moveVehicle(globals, entityId, { position, pitch, yaw, headYaw, onGround: steered.onGround || gathers === true }))
       Object.assign(last, { position, turn })
     }
     if (apart(velocity, last.velocity) > FASTER) {
