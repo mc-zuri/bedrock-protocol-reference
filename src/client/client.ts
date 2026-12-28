@@ -5,7 +5,7 @@
 //   3. steps the optional physics engine,
 //   4. runs outbound systems (player input / digging, chunk requests, custom systems),
 //   5. flushes problems and wakes waiters.
-import { syncPrediction } from './systems/prediction-sync.ts'
+import { syncPrediction, writePrediction } from './systems/prediction-sync.ts'
 import { createSounds } from './systems/sounds.ts'
 import { createVehicle } from './systems/vehicle.ts'
 import { Chat } from './chat.ts'
@@ -251,6 +251,7 @@ export class Client {
       this.vehicle()
       sendInput(this, latched, simulated)
       this.interaction.point()
+      writePrediction(this)
     }
   }
 

@@ -1,6 +1,7 @@
 // BedrockPhysicsEngine: wraps prismarine-physics' Bedrock engine and BedrockSession behind PhysicsEngine.
 import prismarinePhysics, { type Box, type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineVehicle, type EngineWorld } from 'prismarine-physics'
 import { Vec3 as Vector3 } from 'vec3'
+import type { OwnMovement } from '../protocol/codecs/client_movement_prediction_sync.ts'
 import type { AuthInputPhysics } from '../protocol/codecs/player_auth_input.ts'
 import { Enchantment } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
@@ -285,10 +286,19 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.velocity = { x: this.body.vel.x, y: this.body.vel.y, z: this.body.vel.z }
     state.player.onGround = Boolean(this.body.onGround)
     state.player.fallen = this.body.bedrock!.fallDistance
+    state.player.own = this.own()
     state.player.inWater = this.body.isInWater === true
     state.player.middle = middleOf(this.body.bedrock!.aabb)
     state.player.pushed = this.body.bedrock!.entryFlow
     return fields
+  }
+
+  private own (): OwnMovement {
+    const { sneaking = false, sprinting = false, gliding = false, spinning = false, swimming = false, height } = this.body.bedrock!, { speed = 0, slowness = 0 } = this.body
+    const walk = this.body.attributes?.['minecraft:movement']?.current ?? f(0.1)
+    // the engine applies the effects as it moves the player: the attribute is without them
+    const fast = f(f(f(f(0.2) * speed) + 1) * walk), slowed = f(f(f(f(-0.15) * slowness) + 1) * fast)
+    return { flags: { sneaking, sprinting, gliding, spinAttack: spinning, swimming }, height: f(height!), speed: Math.max(0, slowed) }
   }
 
   /** Nothing moves the player on its way to another dimension, and it touches what it did. */

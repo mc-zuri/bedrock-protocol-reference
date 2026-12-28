@@ -1,7 +1,8 @@
 // The player itself.
 import type { Digging } from '../protocol/codecs/digging.ts'
 import type { HotbarSlot } from '../protocol/enums.ts'
-import type { GameMode, PacketsIn, Vec3 } from '../protocol/packets.ts'
+import type { OwnMovement } from '../protocol/codecs/client_movement_prediction_sync.ts'
+import type { GameMode, PacketsIn, PacketsOut, Vec3 } from '../protocol/packets.ts'
 import type { ItemUse } from './using.ts'
 
 export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
@@ -135,6 +136,9 @@ export interface PlayerState {
   boundingBoxHeight?: number | undefined
   /** The client owes the server a client_movement_prediction_sync: after so many counts, from the tick after `since`. */
   sync?: { readonly left: number, readonly since: bigint, readonly goesBack: bigint, readonly asked: bigint } | undefined
+  /** What that packet says, as of the end of the last tick. */
+  predicts?: PacketsOut['client_movement_prediction_sync'] | undefined
+  own?: OwnMovement | undefined
   /** Where the player was after each of the last ticks. */
   past: Map<bigint, Pick<PlayerState, 'position' | 'velocity' | 'onGround'>>
   /** The oldest tick the client can go back to: a far teleport makes it forget the ones before. */

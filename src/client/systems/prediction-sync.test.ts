@@ -45,6 +45,18 @@ test('the client does not go back to before a far teleport or a respawn', () => 
   assert.deepEqual(synced('1.26.60', [[8, 'set_entity_motion', motion], [12, 'move_player', teleport(50)]]).said, [200])
 })
 
+test('it says how the player was at the end of the tick before: not what the server has said since', () => {
+  const { connection, client } = joined('1.26.60')
+  client.state.player.metadata = new Map<string, unknown>([['boundingbox_height', 1.5]])
+  connection.emit('spawn')
+  connection.emit('packet', { data: { name: 'set_entity_motion', params: { ...MOTION, tick: 1n } } })
+  while (client.state.player.tick < 200n) client.step()
+  client.state.player.metadata.set('boundingbox_height', 0.6)
+  client.step()
+  const sync = connection.sent.find(({ name }) => name === 'client_movement_prediction_sync')!
+  assert.equal((sync.params as unknown as { bounding_box: { height: number } }).bounding_box.height, 1.5)
+})
+
 test('what the server changes in the tick of a sync starts the next', () => {
   assert.deepEqual(synced('1.26.60', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }], [200, 'set_entity_motion', { ...MOTION, tick: 199n }]]).said, [200, 400])
 })
