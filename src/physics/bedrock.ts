@@ -185,7 +185,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       wave: () => this.waiting(),
       time: packet => this.time(packet),
       follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20') }),
-      quantise: quantiseAngle
+      quantise: quantiseAngle,
+      sinCosDeg: degrees => this.physics!.sinCosDeg(degrees)
     })
     this.world = {
       ...createWorldAdapter(state.world, () => this.feet),

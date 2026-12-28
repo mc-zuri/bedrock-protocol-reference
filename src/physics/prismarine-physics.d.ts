@@ -141,6 +141,8 @@ export interface EngineFrame {
 
 export interface BedrockPhysics {
   readonly eyeHeight: number
+  /** Of an angle in degrees, as the build computes them. */
+  sinCosDeg: (degrees: number) => { sin: number, cos: number }
   simulatePlayer: (body: EngineBody, world: EngineWorld) => EngineBody
   playerAuthInput: (body: EngineBody) => AuthInputPhysics
   /** Puts the rider next to its vehicle. */

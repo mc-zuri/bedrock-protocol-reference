@@ -100,6 +100,8 @@ export interface EntityRules {
   follow: (options: { time: number, sequence: { next: number }, interpolates: boolean, waits: boolean }) => PredictedMovement
   /** An angle as the packets of moves have it: a byte. */
   quantise: (degrees: number) => number
+  /** Of an angle in degrees, as the build computes them. */
+  sinCosDeg: (degrees: number) => { sin: number, cos: number }
 }
 
 /** How often a boat has a big wave. */
@@ -224,15 +226,15 @@ export class Entities {
 
   /** Where the input of the tick has the rider. */
   seat (vehicle: EngineVehicle, turned: boolean): Vec3 {
-    const view = this.views.get(vehicle.entityId)!, { eyeHeight, showsFrames, drawnAt } = this.rules, { before, turnBefore } = view
+    const view = this.views.get(vehicle.entityId)!, { showsFrames, drawnAt } = this.rules, { before, turnBefore } = view
     view.told = before
     if (!showsFrames(vehicle.predicted)) {
-      if (!vehicle.predicted || !this.rules.owns) return seatOf(vehicle, view, turned, eyeHeight)
-      const turning = (at: number) => seatOf(vehicle, { ...view, drawnYaw: between(view.turnedFrom, turnBefore.y, at) }, turned, eyeHeight)
+      if (!vehicle.predicted || !this.rules.owns) return seatOf(vehicle, view, turned, this.rules)
+      const turning = (at: number) => seatOf(vehicle, { ...view, drawnYaw: between(view.turnedFrom, turnBefore.y, at) }, turned, this.rules)
       return turning(drawnAt(turning) ?? 1)
     }
     const [to, yaw, reared = view.rearedBefore] = vehicle.predicted ? [vehicle.pos, vehicle.yaw, vehicle.horse?.standAnimO] : [view.position, view.turn.y]
-    const seat = (at: number) => seatOf(vehicle, { ...view, before: along(before, to, at), drawnYaw: between(turnBefore.y, yaw, at), rearedBefore: f(view.rearedBefore + f(f(reared - view.rearedBefore) * f(at))) }, turned, eyeHeight)
+    const seat = (at: number) => seatOf(vehicle, { ...view, before: along(before, to, at), drawnYaw: between(turnBefore.y, yaw, at), rearedBefore: f(view.rearedBefore + f(f(reared - view.rearedBefore) * f(at))) }, turned, this.rules)
     const at = drawnAt(seat) ?? 1
     view.told = along(before, to, at)
     return seat(at)
@@ -438,13 +440,13 @@ function rear (view: View, entity: Entity): void {
 const along = (from: Vec3, to: Vec3, at: number): Vec3 => ({ x: f(from.x + f(f(to.x - from.x) * f(at))), y: f(from.y + f(f(to.y - from.y) * f(at))), z: f(from.z + f(f(to.z - from.z) * f(at))) })
 
 /** Where the rider of a vehicle sits that the server moves: where the client shows it before the tick's step. `turned`: its frames are drawn. */
-function seatOf ({ seat }: EngineVehicle, { before, drawnYaw, rearedBefore }: View, turned: boolean, eyeHeight: number): Vec3 {
-  const radians = f((turned ? drawnYaw : 0) * f(0.017453292)), sin = f(Math.sin(radians)), cos = f(Math.cos(radians))
+function seatOf ({ seat }: EngineVehicle, { before, drawnYaw, rearedBefore }: View, turned: boolean, { eyeHeight, sinCosDeg }: EntityRules): Vec3 {
+  const heading = turned ? drawnYaw : 0, { sin, cos } = sinCosDeg(heading)
   const at = { x: f(f(seat.x * cos) - f(seat.z * sin)), z: f(f(seat.x * sin) + f(seat.z * cos)) }
   const y = f(before.y + f(seat.y))
   if (rearedBefore > 0) {
     // the client takes these from a table of a turn in 65,536 parts
-    const back = f(f(0.7) * rearedBefore), part = f(radians * f(10430.378)), sine = (index: number) => f(Math.sin((index & 65535) * Math.PI / 32768))
+    const back = f(f(0.7) * rearedBefore), part = f(f(heading * f(0.017453292)) * f(10430.378)), sine = (index: number) => f(Math.sin((index & 65535) * Math.PI / 32768))
     return { x: f(before.x + f(sine(Math.trunc(part)) * back)), y: f(f(y + f(f(0.15) * rearedBefore)) - f(eyeHeight)), z: f(before.z - f(sine(Math.trunc(f(part + 16384))) * back)) }
   }
   return { x: f(before.x + f(at.x)), y: f(y - f(eyeHeight)), z: f(f(at.z) + before.z) }
