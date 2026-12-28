@@ -137,6 +137,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   private leaves = false
   /** The player has jumped off in the last tick, and whether the server has said so since. */
   private jumped?: 'off' | 'told' | undefined
+  /** The player has been sent to another dimension, and the body is not there yet. */
+  private sent = false
   /** Where the feet are when the tick begins. */
   private feet = 0
   private hasRocket = false
@@ -203,6 +205,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (!this.session || !this.physics) return
     this.entities!.handlePacket(packet, this.body.vehicle)
     if (packet.name === 'set_entity_link' && packet.params.link.rider_entity_id === this.state!.player.uniqueId) this.jumped &&= 'told'
+    if (packet.name === 'change_dimension') this.sent = true
     // the player stands where it is put until it is there
     const { travel } = this.state!.player
     if (travel && PLACES.has(packet.name)) {
@@ -248,6 +251,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (!this.physics || !this.session) this.attach(state)
     const physics = this.physics!, session = this.session!
     if (state.player.travel) return this.stand(state, input)
+    if (this.sent) this.arrive(state.player)
     this.take(state)
     const { usingItem, itemUseStarted, fireworkUsed, riptideLaunch } = this.body
     // a jump that is let go before the input has not begun, but its key was hit
@@ -333,11 +337,16 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
 
   /** Nothing moves the player on its way to another dimension, and it touches what it did. */
   private stand ({ player }: ClientState, { camera: { pitch, yaw } }: LatchedInput): AuthInputPhysics {
-    this.placeEyes(player.position)
+    this.arrive(player)
     Object.assign(this.body, { bedrockPitch: pitch, bedrockYaw: yaw })
-    this.early.length = 0
     const fields = this.physics!.playerAuthInput(this.body)
     return { ...fields, position: player.position, delta: { x: 0, y: 0, z: 0 }, input_data: fields.input_data.filter(flag => TOUCHES.has(flag)) }
+  }
+
+  private arrive ({ position }: PlayerState): void {
+    this.placeEyes(position)
+    this.early.length = 0
+    this.sent = false
   }
 
   /** Gets the body on what the state says it rides, or off it. */

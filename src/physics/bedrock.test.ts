@@ -158,6 +158,18 @@ test('who may not fly any more falls, also when an effect of an earlier tick com
 
 const flagsIn = (data: string[] | Record<string, boolean>): string[] => Array.isArray(data) ? data : Object.keys(data).filter(flag => data[flag])
 
+test('before 1.18.0 who has the blocks of the other dimension in the same tick moves from there', () => {
+  const connection = new FakeConnection(), physics = new BedrockPhysicsEngine(), client = new Client(connection, '1.17.10', { clock: new ManualClock(), physics }), { state } = client
+  connection.receive('start_game', { runtime_entity_id: 1n, entity_id: 1n, player_gamemode: 'survival', world_gamemode: 'survival', player_position: { x: 0.5, y: 50, z: 0.5 }, rotation: { x: 0, z: 0 }, dimension: 0, movement_authority: 'server_with_rewind' } as never)
+  connection.emit('spawn')
+  client.step()
+  connection.receive('change_dimension', { dimension: 1, position: { x: 4.5, y: 36, z: 4.5 }, respawn: false } as never)
+  client.input.onTick(() => { state.world.air.set('0 0', new Set([2])) })
+  client.step()
+  const { position, delta } = connection.sent.findLast(({ name }) => name === 'player_auth_input')!.params as unknown as { position: { x: number, y: number }, delta: { y: number } }
+  assert.deepEqual([position.x, position.y.toFixed(2), delta.y < 0], [4.5, '37.62', true])
+})
+
 test('a correction that comes with the way to another dimension: the player touches nothing there, but for one of the last tick', () => {
   const touches = (between: boolean, ago = 2n) => {
     const { connection, client, last } = inAir()

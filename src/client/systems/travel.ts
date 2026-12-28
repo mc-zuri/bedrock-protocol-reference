@@ -21,6 +21,9 @@ const serverSays = ({ globals }: ClientState): boolean => !globals.registry.vers
 /** From 1.26.60 who comes back to life in another dimension, which has no screen, stands for a tick more. */
 const lingers = ({ globals }: ClientState): boolean => globals.registry.version['>=']('1.26.60')
 
+/** Before 1.18.0 the client says nothing until it has the blocks around the player, who moves at once then. */
+export const waitsSilently = ({ globals }: ClientState): boolean => globals.registry.version['<']('1.18.0')
+
 /** The ticks from the blocks around the player to its first move. */
 const SETTLED = 2n
 
@@ -46,12 +49,13 @@ export function travel (client: Client, loading: Loading): void {
     client.send('player_action', dimensionChangeAck(state))
     if (screen === undefined && serverSays(state) && !lingers(state)) player.travel = undefined
     else way.stage = 'acknowledged'
+    if (waitsSilently(state)) travel(client, loading)
   } else if (stage === 'acknowledged' && screen === undefined && lingers(state)) {
     player.travel = undefined
   } else if (stage === 'acknowledged' && screen === undefined) {
     const { x, y, z } = player.position
     if (runtimeIdAt(state.world, { x: Math.floor(x), y: Math.floor(y - EYE_HEIGHT), z: Math.floor(z) }) !== undefined) way.loaded ??= player.tick
-    if (way.loaded !== undefined && player.tick - way.loaded >= SETTLED) player.travel = undefined
+    if (way.loaded !== undefined && (waitsSilently(state) || player.tick - way.loaded >= SETTLED)) player.travel = undefined
   } else if (stage === 'acknowledged' && loading.screen(client)) {
     client.send('serverbound_loading_screen', loadingScreen(LoadingScreenType.End, screen!))
     player.travel = undefined

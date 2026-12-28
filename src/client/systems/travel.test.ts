@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { joined } from '../../../test/support/fake.ts'
 import type { ClientOptions } from '../client.ts'
+import { BedrockPhysicsEngine } from '../../physics/bedrock.ts'
 import { columnAt } from '../../state/world.ts'
 
 /** The server sends the player to the Nether. */
@@ -57,6 +58,18 @@ test('before 1.19.50 the client says it at once, and the player stands until the
   assert.ok(client.state.player.travel)
   await clock.tick()
   assert.equal(client.state.player.travel, undefined)
+})
+
+test('before 1.18.0 the client says nothing until the blocks are there, and then the player moves at once from its new place', async () => {
+  const physics = new BedrockPhysicsEngine()
+  const { connection, clock, client, said } = sent('1.17.10', {}, { physics }), inputs = () => connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' ? [params] : [])
+  const { tick } = client.state.player
+  await clock.tick(5)
+  assert.deepEqual([said(), inputs().length, client.state.player.tick - tick], [['dimension_change_ack'], 0, 5n])
+  client.state.world.air.set('0 0', new Set([0]))
+  await clock.tick()
+  const [{ position, delta } = assert.fail()] = inputs()
+  assert.deepEqual([position.x, position.z, delta.y < 0], [4, 4, true])
 })
 
 test('the one who has the client can say when it is loaded', async () => {

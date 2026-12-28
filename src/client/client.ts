@@ -27,7 +27,7 @@ import { askForChunks } from './systems/chunks.ts'
 import { sendInput, sendMoves } from './systems/input.ts'
 import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
-import { LOADING, travel, type Loading } from './systems/travel.ts'
+import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
@@ -249,7 +249,8 @@ export class Client {
       sendMoves(this, simulated?.input_data)
       heard?.()
       this.vehicle()
-      sendInput(this, latched, simulated)
+      if (this.state.player.travel && waitsSilently(this.state)) this.state.player.tick++
+      else sendInput(this, latched, simulated)
       this.interaction.point()
       writePrediction(this)
     }
