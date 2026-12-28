@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { joined } from '../../../test/support/fake.ts'
+import { applyPacket } from '../../state/handlers/index.ts'
 
 const MOTION = { runtime_entity_id: 1n, velocity: { x: 0, y: 0.4, z: 0 } }
 
@@ -59,6 +60,16 @@ test('it says how the player was at the end of the tick before: not what the ser
 
 test('what the server changes in the tick of a sync starts the next', () => {
   assert.deepEqual(synced('1.26.60', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }], [200, 'set_entity_motion', { ...MOTION, tick: 199n }]]).said, [200, 400])
+})
+
+test('an effect of the vehicle that the player steers counts, and of no other', () => {
+  const { client } = joined('1.21.80'), { player } = client.state
+  const owes = (entityId: bigint, steers: boolean) => {
+    Object.assign(player, { steers, sync: undefined, riding: { entityId: 5n, driver: true, angularVelocity: 0 } })
+    applyPacket(client.state, { name: 'mob_effect', params: { ...EFFECT, runtime_entity_id: entityId, event_id: 'remove', effect_id: 2 } } as never)
+    return player.sync !== undefined
+  }
+  assert.deepEqual([owes(5n, true), owes(5n, false), owes(6n, true), player.effects.size], [true, false, false, 0])
 })
 
 test('who steers a vehicle when it is due does not say it, and not later', () => {
