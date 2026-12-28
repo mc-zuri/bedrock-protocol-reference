@@ -25,10 +25,12 @@ import { OF_STEPS, Steps, type CraftLog, type Part } from './steps.ts'
 import { press } from './input.ts'
 import { readBlob, type Session } from './paths.ts'
 
+interface StackRequest { actions?: ReadonlyArray<{ destination?: { slot: number } }> }
+
 export interface CaseResult {
   name: string
   inputs: number
-  /** The first input that is not the vanilla client's. `at` counts from 1 in the case. */
+/** The first input that is not the vanilla client's. `at` counts from 1 in the case. */
   input?: { at: number, tick: string, differs: string[], detail: string }
   /** How many inputs differ. */
   differ: number
@@ -390,14 +392,19 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     tick.ours.push(...connection.sent.map(packet => packet as PacketOut).filter(({ name }) => !IGNORED.has(name)).map(bytesOf))
   }
   const before: Array<() => void> = [], unanswered: number[] = []
-  const playPart = (name: string): void => {
+  const playPart = (name: string, requests: readonly StackRequest[] = []): void => {
     // closing gives back only what there is
     const at = parts.findIndex(({ by }) => by ? by === name : name !== 'drag stop')
     if (at < 0) return
     const [part] = parts.splice(0, at + 1).slice(-1)
     // the button goes up before anything else that the tick does
     if (part && name === 'drag stop') before.push(part.does)
-    else if (part) did(part.does)
+    else if (part) {
+      // a fast drag is over more than one slot in a frame
+      const filled = new Set(requests.flatMap(({ actions = [] }) => actions.map(({ destination }) => destination?.slot))), frame = [part]
+      while (parts[0]?.over && filled.has(parts[0].over())) frame.push(parts.shift()!)
+      did(frame.length > 1 ? () => { client.stacks.together(() => { for (const { does } of frame) does() }) } : part.does)
+    }
   }
 
   /** Until 1.21.20 a click does not say what has made it. The first one of a key that goes down is the user's, the others the held key's. */
@@ -531,7 +538,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       if (transaction?.transaction_type === 'normal' && id) request ??= id
       if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
-      if (OF_STEPS.has(moment) || (name === 'animate' && parts[0]?.by === name)) playPart(moment)
+      if (OF_STEPS.has(moment) || (name === 'animate' && parts[0]?.by === name)) playPart(moment, (params as { requests?: StackRequest[] }).requests)
       if (name === 'container_close') closing = true
       if (transaction?.transaction_data?.action_type === 'click_block' && !clicked?.places) clicked = { use: transaction.transaction_data, places: changesIn(transaction).length > 0 }
       // the user does it before the next input, when the client has read what the server said

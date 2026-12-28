@@ -42,6 +42,15 @@ test('the right button puts one in every slot that it goes over, once', () => {
   assert.deepEqual([sent().length, [0, 1, 2, 3].map(slot => at(chest(slot))), at(CURSOR)], [2, ['1 stick', '1 stick', '1 diamond', undefined], '3 stick'])
 })
 
+test('a drag over two slots in one frame goes in one packet', () => {
+  const { client: { pointer, stacks }, at, connection } = playing('container', [[CURSOR, sticks(5)]])
+  stacks.together(() => { pointer.press(chest(0), 'right'); pointer.over(chest(1)) })
+  stacks.together(() => {})
+  pointer.over(chest(2))
+  const packets = connection.sent.flatMap(({ name, params }) => name === 'item_stack_request' ? [params.requests.length] : [])
+  assert.deepEqual([packets, at(CURSOR)], [[2, 1], '2 stick'])
+})
+
 test('the left button shares the stack among the slots, on top of what they had', () => {
   const { client: { pointer }, connection, at } = playing('container', [[CURSOR, sticks(10)], [chest(2), sticks(7)]])
   const shares = () => [...[0, 1, 2, 3].map(slot => at(chest(slot))), at(CURSOR)]
