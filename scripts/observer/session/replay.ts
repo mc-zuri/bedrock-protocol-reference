@@ -242,6 +242,8 @@ function frameOf (seat: (at: number) => Vec3, place: Vec3): number | undefined {
   return seat(whole)[axis] === place[axis] ? whole : Math.min(1, Math.max(0, at))
 }
 
+/** The frames come 64 times in a second, which is 16 in five ticks. */
+const ROUND = 5, FRAME = 5 / 16
 /** What a big wave changes the height of a boat by, at least. */
 const WAVE = 0.001
 /** Less than what moves goes in a tick. */
@@ -252,12 +254,18 @@ const isNear = (a: object, b: object, by = NEAR): boolean => Object.entries(b).e
 
 /** What says where a rider gets off and where its vehicle is. */
 const SEATED: ReadonlySet<string> = new Set(['leave_vehicle', 'move_entity'])
-const kindOf = ({ name, params }: { name: string, params: unknown }): string => (params as Sayings).action_id ?? name
+/** What says where it is after that: before 1.19.10 who gets off does so where the first frame of the tick drew the vehicle. */
+const AFTER: ReadonlySet<string> = new Set(['move_player', 'Land', 'Splash'])
+/** How far the eyes of who steers a boat are over it. */
+const SEAT = 1.02001
+/** What a boat that comes to rest goes in a tick, at most. */
+const SLIP = 0.005
+const kindOf = ({ name, params }: { name: string, params: unknown }): string => { const { action_id: action, sound_id: sound } = params as Sayings & { sound_id?: string }; return action ?? sound ?? name }
 
 /** An input with the places and the turn of another one that are near its own. */
-function nearly (input: PacketOut, other: Record<string, unknown>): PacketOut {
+function nearly (input: PacketOut, other: Record<string, unknown>, by = NEAR): PacketOut {
   const params = input.params as unknown as Record<string, unknown>
-  const taken = ['position', 'delta', 'vehicle_rotation'].filter(key => params[key] && other[key] && isNear(params[key], other[key], key === 'delta' ? SLOW : NEAR)).map(key => [key, other[key]])
+  const taken = ['position', 'delta', 'vehicle_rotation'].filter(key => params[key] && other[key] && isNear(params[key], other[key], key === 'delta' ? SLOW : by)).map(key => [key, other[key]])
   return { ...input, params: { ...params, ...Object.fromEntries(taken) } } as unknown as PacketOut
 }
 
@@ -269,31 +277,33 @@ const SOON = 30, WAITING = 8
 /** Chance makes some waves under a boat big ones. Until 1.26.10 a recording does not say which: they are found by the height of the boat, one after the other. */
 export function replay (session: Session): SessionResult {
   type Try = { waves: ReadonlySet<number>, result: ReturnType<typeof play> }
-  const first = play(session, new Set())
+  const plain = play(session, new Set()), { frames } = plain, first = frames!.size ? play(session, new Set(), false, frames) : plain
   if (first.wave === undefined) return first
   const reaches = ({ result }: Try): number => result.wave ?? Infinity
+  // a tick longer is worth as much as a ten thousandth of a block nearer
+  const fits = (one: Try): number => Math.min(reaches(one), Number.MAX_SAFE_INTEGER) - (one.result.off ?? 0) / 1e-4
   let tries: Try[] = [{ waves: new Set(), result: first }]
   for (;;) {
     const at = reaches(tries[0]!)
-    if (at === Infinity) return play(session, tries[0]!.waves)
+    if (at === Infinity) return play(session, tries[0]!.waves, false, frames)
     // the place of the rider shows a wave some ticks late: it was in the one after which the two stay together for longest
-    const next = tries.flatMap(({ waves, result: { wave, boarded } }) => [
-      ...BEFORE.map(ago => [wave! - ago]),
+    const next = tries.flatMap(({ waves, result: { wave, boarded, same } }) => [
+      ...[...new Set([wave!, same!].flatMap(tick => BEFORE.map(ago => tick - ago)))].map(tick => [tick]),
       // the boat had some before the player got on
       ...wave! - boarded! < SOON ? Array.from({ length: WAITING }, (_, i) => Array.from({ length: i + 1 }, (_, ago) => boarded! - 1 - ago)) : []
     ].filter(ticks => ticks.some(tick => !waves.has(tick))).map((ticks): Try => {
       const more = new Set([...waves, ...ticks])
-      return { waves: more, result: play(session, more, true) }
-    })).filter(one => reaches(one) > at + 1).sort((a, b) => reaches(b) - reaches(a))
-    if (!next.length) return play(session, tries[0]!.waves)
+      return { waves: more, result: play(session, more, true, frames) }
+    })).filter(one => reaches(one) > at + 1).sort((a, b) => fits(b) - fits(a))
+    if (!next.length) return play(session, tries[0]!.waves, false, frames)
     tries = next.slice(0, ALIKE)
   }
 }
 
 /** `trial`: only until the boat is not where it was. */
-function play (session: Session, waves: ReadonlySet<number>, trial = false): SessionResult & { wave?: number, boarded?: number } {
+function play (session: Session, waves: ReadonlySet<number>, trial = false, frames?: ReadonlyMap<number, number>): SessionResult & { wave?: number, boarded?: number, same?: number, frames?: Map<number, number>, off?: number } {
   const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
-  const result: SessionResult & { wave?: number, boarded?: number } = { ...session, time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
+  const result: SessionResult & { wave?: number, boarded?: number, same?: number, frames?: Map<number, number>, off?: number } = { ...session, frames: new Map(), time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
   const first = recording(file).find(({ serverbound }) => serverbound)?.id
   const version = first === 1 || first === 193 ? versionOf(file) : undefined
   if (!version) return { ...result, skipped: 'it has no login' }
@@ -363,12 +373,31 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false): Ses
   /** Older recordings do not have the attack key: what it hits is done from the packet. */
   const saysWaves = all.some(entry => 'log' in entry && entry.log['type'] === 'big-wave-roll')
   const came = new WeakMap<object, number>(), guessesTime = client.state.globals.registry.version['<']('1.26.60') && !all.some(entry => 'log' in entry && entry.log['type'] === 'tick-clock')
-  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false, boarded = 0
+  let ticked = 0, place: Vec3 | undefined, rode = false, inStep = false, boarded = 0, same = 0, off = 0
   if (guessesTime) {
     physics.time = packet => packet ? came.get(packet) : ticked
-    physics.startsAt = shown => place && isNear(shown, place) ? place : undefined
+    physics.startsAt = shown => {
+      if (!place || isNear(shown, place)) return place
+      // before 1.20.60 it is the rider that is told, in its seat
+      const y = Math.fround(place.y - SEAT)
+      return Math.abs(shown.y - y) < WAVE && Math.abs(shown.y - y) > WAVE / 40 ? { ...shown, y } : undefined
+    }
   }
-  physics.drawnAt = seat => place && frameOf(seat, { ...place, y: feet(place.y) })
+  physics.drawnAt = seat => {
+    const at = place && frameOf(seat, { ...place, y: feet(place.y) }), tick = Number(client.state.player.tick)
+    if (at === undefined || !/boat/.test(client.state.entities.get(client.state.player.riding?.entityId ?? -1n)?.type ?? '')) return at
+    const [from, to] = [seat(0), seat(1)]
+    if (Math.hypot(to.x - from.x, to.z - from.z) > SLOW) {
+      result.frames!.set(tick, at)
+      return at
+    }
+    // the height is what the waves change: a frame has the time of the ones that come a whole number of rounds after it
+    const later = [1, 2, 3, 4, 5].map(rounds => frames?.get(tick + rounds * ROUND)).filter(one => one !== undefined)
+    if (later.length < 2 || Math.abs(later[0]! - later[1]!) > 0.05) return at
+    // the last frame before a tick, or the first one after it: then the last one is a frame earlier or later
+    const frame = later[0]!, other = frame > 0.95 ? frame - FRAME : frame < 0.05 ? frame + FRAME : frame
+    return Math.abs(other - at) < Math.abs(frame - at) ? other : frame
+  }
   const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
   const usesAirNext = (from: number): boolean => {
     const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
@@ -514,17 +543,21 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false): Ses
       if (inStep && apart > WAVE) result.wave ??= Number(params.tick) - 2
       if (result.wave !== undefined) {
         result.boarded ??= boarded
+        result.same ??= same
+        result.off ??= off
         if (trial) return result
       }
+      if (apart < WAVE / 40) same = Number(params.tick)
+      off = off * 0.8 + apart * 0.2
       inStep = apart < WAVE / 4 || (inStep && apart <= WAVE)
-    } else [inStep, boarded] = [true, 0]
+    } else [inStep, boarded, same, off] = [true, 0, 0, 0]
     for (const { params: said } of sent) if ('requests' in said) for (const { request_id: id } of said.requests as Asks) if (!asked.has(id)) unanswered.push(id)
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
       if (guessesTime) {
         tick.ours = tick.ours.map(one => {
-          const like = SEATED.has(kindOf(one)) && tick.vanilla.find(other => kindOf(other) === kindOf(one))
-          return like ? bytesOf(nearly(one as PacketOut, like.params as unknown as Record<string, unknown>)) : one
+          const seated = SEATED.has(kindOf(one)), like = (seated || (rode && AFTER.has(kindOf(one)))) && tick.vanilla.find(other => kindOf(other) === kindOf(one))
+          return like ? bytesOf(nearly(one as PacketOut, like.params as unknown as Record<string, unknown>, seated ? NEAR : SLIP)) : one
         })
       }
       ticks.get(now)!.push(tick)
