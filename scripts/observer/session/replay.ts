@@ -405,6 +405,15 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     return Math.abs(other - at) < Math.abs(frame - at) ? other : frame
   }
   const hasAttackKey = all.some(entry => 'log' in entry && entry.log['key'] === 'attack')
+  /** Two steps of a case that only say "attack" are the key that goes down and up, a single one is a hit. */
+  const comesUp = (from: number): boolean => {
+    for (const entry of all.slice(from + 1)) {
+      if (!('log' in entry)) continue
+      if (entry.log['type'] === 'test-case-end') return false
+      if (entry.log['type'] === 'step' && entry.log['text'] === 'attack') return true
+    }
+    return false
+  }
   const usesAirNext = (from: number): boolean => {
     const next = all.slice(from + 1, from + 40).find(entry => 'packet' in entry && entry.serverbound && !IGNORED.has(entry.packet.name))
     return next !== undefined && 'packet' in next && (next.packet.params as Sayings).transaction?.transaction_data?.action_type === 'click_air'
@@ -432,6 +441,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       } else if (type === 'test-case-end') open = undefined
       else if (type === 'step') {
         const text = String(entry.log['text']), next = steps.read(text)
+        if (text === 'attack' && !hasAttackKey) client.input.attack(!client.state.input.attack && comesUp(i))
         if (text === 'key shift' && player.riding && !saysItLeaves(i)) client.state.input.dismount = true
         // the vanilla client has sent nothing for the last one
         if (next?.length) { for (const { by, does } of parts) if (!by) did(does); parts = next }

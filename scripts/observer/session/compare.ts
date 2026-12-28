@@ -61,16 +61,31 @@ export interface Digs { tick: bigint, vanilla: readonly unknown[], ours: readonl
 /** Whether two inputs differ in nothing but what they say of blocks. */
 export const onlyDigs = (differs: readonly string[]): boolean => differs.length > 0 && differs.every(field => /^([+-]?(block_action|item_interact)|transaction)$/.test(field))
 
+type Dig = { tick: bigint, action: unknown, at: string, broken: number }
+
+/** Who begins a tick earlier has broken a tick more of the block when it lets go: the face says how many percent. */
+function letsGoAfter (theirs: readonly Dig[], ours: readonly Dig[]): boolean {
+  const of = (digs: readonly Dig[], action: RegExp, at?: string) => digs.find(dig => action.test(String(dig.action)) && (at === undefined || dig.at === at))
+  const [end, mine] = [of(theirs, /^abort_break$/), of(ours, /^abort_break$/)]
+  const [from, since] = [of(theirs, /^(start|continue)_break$/, end?.at), of(ours, /^(start|continue)_break$/, mine?.at)]
+  if (!end || !mine || !from || !since || end.at !== mine.at) return false
+  const more = Number(from.tick - since.tick), ticks = Number(mine.tick - since.tick) - 1
+  return Math.abs(more) === 1 && Math.abs(mine.broken - end.broken - more * mine.broken / ticks) <= 1
+}
+
 /** The client digs in its frames, of which a tick has one, two or none: it says the same a tick earlier or later, and cracks the block more or less often. */
 export function digsByFrame (inputs: readonly Digs[]): boolean {
-  const said = (side: 'vanilla' | 'ours') => inputs.flatMap(({ tick, [side]: actions }) => actions.map(action => ({ tick, text: json(action) })))
-  const ours = said('ours')
+  const said = (side: 'vanilla' | 'ours') => inputs.flatMap(({ tick, [side]: actions }) => actions.map(one => {
+    const { action, position, face } = isRecord(one) ? one : {}
+    return { tick, text: json(one), action, at: json(position), broken: Number(face) }
+  }))
+  const ours = said('ours'), later = letsGoAfter(said('vanilla'), ours)
   const left = said('vanilla').filter(({ tick, text }) => {
     const at = ours.findIndex(one => one.text === text && Math.abs(Number(one.tick - tick)) <= 1)
     if (at >= 0) ours.splice(at, 1)
     return at < 0
   })
-  return [...left, ...ours].every(({ text }) => text.includes('"crack_break"'))
+  return [...left, ...ours].every(({ action }) => action === 'crack_break' || (later && action === 'abort_break'))
 }
 
 /** The point in which the crosshair meets an entity follows from the camera, which turns between the ticks. */
