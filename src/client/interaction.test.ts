@@ -377,6 +377,21 @@ test('with the key held the arm does not start again within 4 ticks, and before 
   }
 })
 
+test('who moves fast builds sooner: in the time for 0.9 of a block, outside creative after 100 ms at the least', async () => {
+  const builtBy = async (speed: number, gameMode: 'survival' | 'creative' = 'survival') => {
+    const { client, state, at, idOf } = holding('1.26.70'), built: number[] = []
+    state.player.gameMode = gameMode
+    Object.assign(state.input.camera, { pitch: 0, yaw: 0 })
+    state.player.position = { x: 0.5, y: 101.62001, z: 0.5 }
+    setBlock(state.world, { x: 0, y: 101, z: 6 }, idOf('stone')!)
+    client.interaction.clickBlock({ x: 0, y: 101, z: 6 }, BlockFace.North, { held: true })
+    setBlock(state.world, { x: 0, y: 101, z: 5 }, idOf('stone')!)
+    for (let tick = 1; tick < 14; tick++) if ((await at(tick % 2 ? 0.5 + speed : 0.5)).some(click => click.endsWith('success'))) built.push(tick)
+    return built
+  }
+  assert.deepEqual([await builtBy(0.1), await builtBy(0.4), await builtBy(1), await builtBy(1, 'creative')], [[7, 11], [8, 10, 12], [8, 9, 11], [8, 9, 10, 12]])
+})
+
 test('on 1.19.0 the block that begins a line is named as the clicked one, and later versions name what it is built on', async () => {
   const named = async (version: string) => {
     const { client, state, connection, at } = holding(version), starts: boolean[] = []
