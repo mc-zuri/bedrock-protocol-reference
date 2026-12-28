@@ -92,6 +92,17 @@ test('of an entity and a block the nearer one, and an entity alone', () => {
   assert.deepEqual(lookedAt(state), { entityId: 9n })
 })
 
+test('tnt is pointed at around its position, and a wind charge from a block away', () => {
+  const { state } = standing({}), looks = directionTo({ pitch: 0, yaw: 0 })
+  const above = (type: string, size: number, y: number) => {
+    state.entities.set(9n, entityOf(type, 9n, { position: { x: 0.5, y: EYES.y + y, z: 3 }, metadata: new Map([['boundingbox_width', size], ['boundingbox_height', size]]) }))
+    return entityOnRay(state, EYES, looks)?.entityId
+  }
+  assert.deepEqual([above('tnt', 0.98, 0.55), above('tnt', 0.98, 0.65), above('tnt', 0.98, -0.65)], [9n, undefined, undefined])
+  assert.deepEqual([above('tnt_minecart', 0.98, -0.65), above('tnt_minecart', 0.98, 0.55)], [9n, undefined])
+  assert.deepEqual([above('wind_charge_projectile', 0.3125, 0.95), above('wind_charge_projectile', 0.3125, 1.05)], [9n, undefined])
+})
+
 test('the nearest of the boxes of a block', () => {
   const { state: { world } } = standing({ stone: { x: 0, y: 101, z: 2 } }), { registry } = world
   for (const boxes of [[[0, 0, 0.5, 1, 1, 1], [0, 0, 0.2, 1, 1, 0.5]], [[0, 0, 0.2, 1, 1, 0.5], [0, 0, 0.5, 1, 1, 1]]]) {

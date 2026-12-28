@@ -16,9 +16,9 @@ const CUBE: Boxes = [[0, 0, 0, 1, 1, 1]]
 const THROUGH = /^(.*_)?air$|water|lava|^structure_void$|^light_block/
 /** What lies about or flies is not hit. */
 const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket|ender_pearl)$/
-const BOAT = /(boat|raft)$/
-/** The crosshair meets an entity so far before its body. */
-const MARGIN = 0.1
+const BOAT = /(boat|raft)$/, TNT = /^(minecraft:)?tnt$/
+/** The crosshair meets an entity so far before its body, and a wind charge from further off. */
+const MARGIN = 0.1, WIND_CHARGE = /wind_charge_projectile$/
 
 /** Where the player looks from. */
 const eyesOf = ({ player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => ({ x, y: y - sunk, z })
@@ -88,10 +88,10 @@ export function intoCell (state: ClientState, position: Vec3): Hit | undefined {
 function boxOf ({ type, metadata, box }: Entity): Boxes {
   if (box) return [box.map((side, i) => side + (i < 3 ? -MARGIN : MARGIN))]
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
-  // the position of a boat is above its floor
-  const floor = BOAT.test(type) ? -0.375 : 0
-  const side = width / 2 + MARGIN
-  return !width || NO_TARGET.test(type) ? [] : [[-side, floor - MARGIN, -side, side, floor + height + MARGIN, side]]
+  // the position of these is above their floor
+  const floor = BOAT.test(type) ? -0.375 : TNT.test(type) ? -0.49 : 0
+  const margin = WIND_CHARGE.test(type) ? 1 : MARGIN, side = width / 2 + margin
+  return !width || NO_TARGET.test(type) ? [] : [[-side, floor - margin, -side, side, floor + height + margin, side]]
 }
 
 /** The first entity on a ray, but for the player, what it rides and what is dying. */
