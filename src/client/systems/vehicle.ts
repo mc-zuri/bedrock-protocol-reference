@@ -60,9 +60,9 @@ export function createVehicle (client: Client): () => void {
     const gathers = !last.position && steered.stood, velocity = gathers && !paddlesFirst ? GATHERED : steered.velocity
     if (steered.lands) client.send('entity_event', landed(globals, entityId))
     if (paddlesFirst) paddle(paddles)
-    // until 1.20.30 a boat tells where it was, but how it has turned
-    const [at, goes] = paddles && !paddlesFirst ? [steered.before, { ...subtract(steered.position, steered.before), y: falls }] : [steered.position, steered.velocity]
-    moves(steered, at, goes, gathers === true)
+    // until 1.20.30 a boat tells where it was, but how it has turned; how fast it is, is what it has moved
+    const goes = paddles ? { ...subtract(steered.position, steered.before), y: falls } : steered.velocity
+    moves(steered, paddles && !paddlesFirst ? steered.before : steered.position, goes, gathers === true)
     if (apart(velocity, last.velocity) > FASTER) {
       client.send('set_entity_motion', vehicleMotion(globals))
       last.velocity = velocity
