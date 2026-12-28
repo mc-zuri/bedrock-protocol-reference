@@ -18,7 +18,7 @@ import { applyPacket } from '../../../src/state/index.ts'
 import { hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
-import { detailOf, IGNORED, inputDifferences, packetDifferences, type Sent, type Tick } from './compare.ts'
+import { detailOf, digsByFrame, IGNORED, inputDifferences, onlyDigs, packetDifferences, type Digs, type Sent, type Tick } from './compare.ts'
 import { OF_STEPS, Steps, type CraftLog, type Part } from './steps.ts'
 import { press } from './input.ts'
 import { readBlob, type Session } from './paths.ts'
@@ -30,7 +30,7 @@ export interface CaseResult {
   input?: { at: number, tick: string, differs: string[], detail: string }
   /** How many inputs differ. */
   differ: number
-  /** How many are only near, as the recording does not say the time to the millisecond, and the way of what the player rides goes by it. */
+  /** How many are only near, as the recording does not say the time to the millisecond, and the way of what the player rides goes by it, and digging by the frames. */
   near: number
   packets: string[]
   /** What the client could not handle. */
@@ -324,6 +324,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   let tick: Tick = { tick: 0n, vanilla: [], ours: [] }
   let open: CaseResult | undefined, last: CaseResult | undefined, spawned = false, started = false, lastTick = 0n
   const ticks = new Map<CaseResult, Tick[]>()
+  /** The inputs that differ only in what they say of blocks: what comes of them is seen at the end of the case. */
+  const digs = new Map<CaseResult, { said: Digs[], input: NonNullable<CaseResult['input']>, noWorld: boolean }>()
   const bytesOf = (packet: PacketOut): Sent => {
     try {
       const bytes = wire.write(packet)
@@ -574,11 +576,15 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       const mine = bytesOf(sent[at]!), near = guessesTime && rode && !mine.bytes.equals(bytes) && bytesOf(nearly(sent[at]!, vanilla)).bytes.equals(bytes)
       if (near) open.near++
       else if (!mine.bytes.equals(bytes)) {
-        open.differ++
-        if (!open.input) {
-          const ours = wire.read(mine.bytes).params as unknown as Record<string, unknown>, differs = inputDifferences(vanilla, ours)
-          open.input = { at: open.inputs, tick: String(params.tick), differs, detail: detailOf(vanilla, ours, differs) }
-          open.noWorld = lacksBlocks(client.state.world, params.position)
+        const ours = wire.read(mine.bytes).params as unknown as Record<string, unknown>, differs = inputDifferences(vanilla, ours)
+        const input = { at: open.inputs, tick: String(params.tick), differs, detail: detailOf(vanilla, ours, differs) }, noWorld = () => lacksBlocks(client.state.world, params.position)
+        if (onlyDigs(differs)) {
+          const [theirs, own] = [vanilla, ours].map(({ block_action: actions = [], transaction }) => [...actions as unknown[], ...(transaction ? [transaction] : [])]) as [unknown[], unknown[]]
+          if (!digs.has(open)) digs.set(open, { said: [], input, noWorld: noWorld() })
+          digs.get(open)!.said.push({ tick: BigInt(params.tick), vanilla: theirs, ours: own })
+        } else {
+          open.differ++
+          if (!open.input) Object.assign(open, { input, noWorld: noWorld() })
         }
       }
     }
@@ -590,6 +596,11 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     tick = { tick: 0n, vanilla: [], ours: others(sent.slice(at + 1)) }
   }
   for (const [one, of] of ticks) one.packets = packetDifferences(of)
+  for (const [one, { said, input, noWorld }] of digs) {
+    if (digsByFrame(said)) { one.near += said.length; continue }
+    one.differ += said.length
+    if (!one.input || one.input.at > input.at) Object.assign(one, { input, noWorld })
+  }
   for (const waiting of client.state.world.waiting) for (const hash of waiting.hashes) if (!client.state.world.blobs.has(hash)) missing.add(hash)
   result.missingBlobs = missing.size
   client.disconnect()

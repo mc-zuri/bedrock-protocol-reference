@@ -55,6 +55,24 @@ export function detailOf (vanilla: Readonly<Record<string, unknown>>, ours: Read
   return field in vanilla || field in ours ? `${field}: vanilla ${json(vanilla[field])}, ours ${json(ours[field])}` : field
 }
 
+/** What two inputs of a tick say of blocks: their actions, and the transaction that breaks one. */
+export interface Digs { tick: bigint, vanilla: readonly unknown[], ours: readonly unknown[] }
+
+/** Whether two inputs differ in nothing but what they say of blocks. */
+export const onlyDigs = (differs: readonly string[]): boolean => differs.length > 0 && differs.every(field => /^([+-]?(block_action|item_interact)|transaction)$/.test(field))
+
+/** The client digs in its frames, of which a tick has one, two or none: it says the same a tick earlier or later, and cracks the block more or less often. */
+export function digsByFrame (inputs: readonly Digs[]): boolean {
+  const said = (side: 'vanilla' | 'ours') => inputs.flatMap(({ tick, [side]: actions }) => actions.map(action => ({ tick, text: json(action) })))
+  const ours = said('ours')
+  const left = said('vanilla').filter(({ tick, text }) => {
+    const at = ours.findIndex(one => one.text === text && Math.abs(Number(one.tick - tick)) <= 1)
+    if (at >= 0) ours.splice(at, 1)
+    return at < 0
+  })
+  return [...left, ...ours].every(({ text }) => text.includes('"crack_break"'))
+}
+
 /** The point in which the crosshair meets an entity follows from the camera, which turns between the ticks. */
 const POINTS: Readonly<Record<string, number>> = { position: 0.6, click_pos: 0.6 }
 /** While the camera comes down from the saddle the crosshair goes over the back of the horse, which is so long. */
