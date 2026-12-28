@@ -160,11 +160,13 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       remembers: version['<']('1.20.80') && (version['>=']('1.20.0') || (version['>=']('1.16.210') && version['<']('1.18.0'))),
       vehiclesFirst: state.globals.version.vehiclesFirst,
       startsAhead: version['<']('1.21.130'),
+      jumpsBoats: version['<']('1.21.0'),
+      boatsFirst: version['>=']('1.19.70') && version['<']('1.21.0'),
       showsFrames: steered => steered ? state.globals.version.vehiclesFirst : version['<']('1.19.70'),
       drawnAt: seat => this.drawnAt(seat),
       eyeHeight: this.eyeHeight,
       time: packet => this.time(packet),
-      follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20') }),
+      follow: options => new prismarinePhysics.PredictedMovement({ ...options, fastMath: version['<']('1.26.20'), waits: version['<']('1.21.0') }),
       quantise: quantiseAngle
     })
     this.world = {
