@@ -15,6 +15,7 @@ import { connect, type Connection, type ConnectionOptions } from './connection.t
 import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
+import { STONECUTTER } from '../actions/slots.ts'
 import { askForMap } from '../protocol/codecs/maps.ts'
 import { wantedMaps } from '../state/maps.ts'
 import { Writing } from './writing.ts'
@@ -307,6 +308,7 @@ export class Client {
     }
     if (this.spawned) this.interaction.heard(heard)
     for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', answerBar(this.state.player, boss))
+    this.pointer.tellStones(this.state.inventory.at(STONECUTTER.input)?.name, true)
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
     if (this.state.screen.virtual?.asked) this.screens.closeVirtual()
