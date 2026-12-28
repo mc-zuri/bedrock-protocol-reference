@@ -59,6 +59,9 @@ export function outlineOf (world: WorldState, runtimeId: number): Boxes {
   return CUBE
 }
 
+/** Whether a block takes its place, as that of air, water or fire. */
+export const isBuiltOver = (world: WorldState, runtimeId: number): boolean => /^((.*_)?air|(flowing_)?(water|lava)|(soul_)?fire)$/.test(blockState(world, runtimeId).name.replace('minecraft:', ''))
+
 /** Whether it stops a body. */
 export function isSolid (world: WorldState, runtimeId: number): boolean {
   const known = world.registry.blockCollisionShapes?.blocks[blockState(world, runtimeId).name.replace('minecraft:', '')]

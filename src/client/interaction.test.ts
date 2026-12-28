@@ -358,6 +358,39 @@ test('a line is built on in its way while the crosshair goes through its next ce
   for (const z of [3.2, 3.05, 2.9, 2.75, 2.6]) assert.equal(await built(z), 0, 'the player is too far on')
 })
 
+test('a block that the server takes back is built again in its own cell, and before 1.18.0 not until it is there', async () => {
+  for (const [version, column] of [['1.19.80', ['0 100 6 1', '0 101 6 1']], ['1.17.40', []]] as const) {
+    const { at, client, state, connection, idOf } = holding(version), last = { x: 0, y: 100, z: 6 }
+    const tries = async (z: number) => {
+      await at(z)
+      return connection.sent.flatMap(({ name, params }) => {
+        const data = name === 'inventory_transaction' && params.transaction.transaction_data
+        return typeof data === 'object' && 'block_position' in data ? [`${Object.values(data.block_position).join(' ')} ${data.face}`] : []
+      })
+    }
+    Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+    client.interaction.useItem({ held: true })
+    assert.deepEqual(await tries(5.6), ['0 99 6 1'])
+    setBlock(state.world, last, idOf('air')!)
+    const said: string[] = []
+    for (let i = 1; i <= 10; i++) said.push(...await tries(5.6 - i * 0.2))
+    assert.deepEqual(said, column, version)
+    client.interaction.release()
+    if (column.length) assert.deepEqual(connection.sent.flatMap(({ name, params }) => name === 'player_action' ? [params.position.y] : []).at(-1), 102)
+  }
+})
+
+test('nothing is built over what stands in the way of a line', async () => {
+  const { at, client, state, idOf } = holding('1.26.70')
+  Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+  client.interaction.useItem({ held: true })
+  assert.deepEqual(await at(5.6), ['0 99 6 1 success'])
+  setBlock(state.world, { x: 0, y: 100, z: 5 }, idOf('dirt')!)
+  const said: string[] = []
+  for (let i = 1; i <= 6; i++) said.push(...await at(5.6 - i * 0.2))
+  assert.deepEqual([new Set(said), client.world.runtimeIdAt({ x: 0, y: 100, z: 5 })], [new Set(['0 100 6 2 failure']), idOf('dirt')])
+})
+
 test('the held key does nothing on what opens; without a block in the hand it fails, and not with food', async () => {
   const opens = holding('1.26.70', 'stone', 'crafting_table')
   opens.client.interaction.useItem({ held: true })
