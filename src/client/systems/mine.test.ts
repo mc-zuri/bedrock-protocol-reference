@@ -10,8 +10,8 @@ import { columnAt } from '../../state/world.ts'
 const NEAR = { x: 0, y: 101, z: 2 }, FAR = { x: 0, y: 101, z: 3 }
 
 /** The player looks at two blocks of stone, one behind the other. */
-function looking ({ version = '1.21.42', serverBreaks = true, mode = 'survival' } = {}) {
-  const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, version, { clock }), { state } = client
+function looking ({ version = '1.21.42', serverBreaks = true, mode = 'survival', time }: { version?: string, serverBreaks?: boolean, mode?: string, time?: () => number } = {}) {
+  const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, version, { clock, time }), { state } = client
   connection.receive('start_game', { entity_id: 1n, runtime_entity_id: 1n, player_gamemode: mode, itemstates: [], dimension: 'overworld', player_position: { x: 0.5, y: 101.62, z: 0.5 }, server_authoritative_block_breaking: serverBreaks })
   connection.emit('spawn')
   client.step()
@@ -57,8 +57,21 @@ test('one block after another while the key is held, and what is broken of the l
   await clock.tick(4)
   client.input.attack(false)
   await clock.tick(2)
-  assert.deepEqual(said(), ['0: start z2 2', '2: continue z2 2, predict z2 2', '8: continue z3 2', '13: abort z3 19'])
+  assert.deepEqual(said(), ['0: start z2 2', '2: continue z2 2, predict z2 2', '7: continue z3 2', '13: abort z3 24'])
   assert.deepEqual(new Set(swings()), new Set(['mine']))
+})
+
+test('the next block is begun 250 ms after the last one, however long the ticks are', async () => {
+  let now = 0
+  const { clock, client, put, breaks, said } = looking({ time: () => now })
+  const ticks = async (count: number, length: number) => { for (let i = 0; i < count; i++) { now += length; await clock.tick() } }
+  client.input.attack(true)
+  await ticks(1, 10)
+  breaks(NEAR, 3)
+  await ticks(2, 10)
+  put(NEAR, 'air')
+  await ticks(26, 10)
+  assert.deepEqual(said(), ['0: start z2 2', '2: continue z2 2, predict z2 2', '27: continue z3 2'])
 })
 
 test('it goes on when the server breaks the block first, and stops when nothing is left', async () => {
@@ -78,7 +91,7 @@ test('to a server that leaves it to the client the cracks go on until the next b
   await clock.tick()
   breaks(NEAR, 3)
   await clock.tick(9)
-  assert.deepEqual(said().filter(line => !/^\d+: crack z2 2$/.test(line)), ['0: start z2 2, crack z2 2', '2: stop z2 2, crack z2 2', '8: abort z2 0, start z3 2, crack z3 2', '9: crack z3 2'])
+  assert.deepEqual(said().filter(line => !/^\d+: crack z2 2$/.test(line)), ['0: start z2 2, crack z2 2', '2: stop z2 2, crack z2 2', '7: abort z2 0, start z3 2, crack z3 2', '8: crack z3 2', '9: crack z3 2'])
 })
 
 test('at once in creative, also when the key is up again before the tick', async () => {

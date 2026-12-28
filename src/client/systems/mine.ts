@@ -5,8 +5,8 @@ import type { DigStage } from '../../protocol/codecs/digging.ts'
 import { hitSound } from '../../protocol/codecs/level_sound_event.ts'
 import { blockKey, blockName } from '../../state/world.ts'
 
-/** The ticks from the end of a block to the start of the next one. */
-const REST = 6n
+/** The time from the end of a block to the start of the next one, in ms. */
+const REST = 250
 /** The ticks that the server has to say that a block is gone: after them it is still there. */
 const ANSWER = 20n
 /** The ticks between two swings of the arm. */
@@ -27,7 +27,7 @@ export function createMining (client: Client): () => void {
   /** When the arm began to swing: it goes on in the same time from block to block. */
   let swings = 0n
   /** The last block that the client has broken, and when. */
-  let gone: { key: string, tick: bigint } | undefined
+  let gone: { key: string, tick: bigint, time: number } | undefined
   let heard = -SOUND
 
   const speed = () => world.breaking.get(blockKey(target!.position)) ?? 0
@@ -47,7 +47,7 @@ export function createMining (client: Client): () => void {
     world.breaking.delete(key)
     const atOnce = breaksAtOnce(client, block!)
     say(hit, atOnce ? 'at once' : last ? 'next' : 'start', { last })
-    if (atOnce) gone = { key, tick: player.tick }
+    if (atOnce) gone = { key, tick: player.tick, time: client.time() }
     else hits()
   }
 
@@ -56,7 +56,8 @@ export function createMining (client: Client): () => void {
     input.attackPressed = false
     if (!held && !target) return
     const { tick } = player
-    if (gone && tick - gone.tick >= ANSWER) gone = undefined
+    const rests = gone !== undefined && client.time() - gone.time < REST
+    if (gone && !rests && tick - gone.tick >= ANSWER) gone = undefined
     const { block: hit, entityId } = held ? lookedAt(state, gone?.key) : {}
     if (pressed && entityId !== undefined) client.interaction.attack(entityId)
     if (!target) swings = tick
@@ -72,7 +73,7 @@ export function createMining (client: Client): () => void {
       say(target, 'let go', { progress: done ? 0 : Math.min(1, Number(tick - since - 1n) * speed()) })
       target = undefined
     } else if (done) {
-      if (tick - gone!.tick >= REST) start(hit)
+      if (!rests) start(hit)
       else if (state.globals.serverBreaks) player.digging = undefined
       else say(target, 'go on')
     } else if (blockKey(hit.position) !== blockKey(target.position) || client.world.runtimeIdAt(target.position) !== block) start(hit)
@@ -80,7 +81,7 @@ export function createMining (client: Client): () => void {
       hits()
       if (!speed() || tick - since < BigInt(Math.ceil(1 / speed())) - 1n) return
       say(target, 'end')
-      gone = { key: blockKey(target.position), tick }
+      gone = { key: blockKey(target.position), tick, time: client.time() }
     }
   }
 }

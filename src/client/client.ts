@@ -71,6 +71,8 @@ export interface ClientOptions {
   chunkCache?: boolean | undefined
   /** When another dimension is loaded: when its column is there, if it is not given. */
   loading?: Partial<Loading> | undefined
+  /** The time in ms, for what does not go by the ticks: 50 ms a tick when it is not given. */
+  time?: (() => number) | undefined
 }
 
 /** Runs in each tick, when the packets of the server are in the state. */
@@ -105,6 +107,8 @@ export class Client {
   readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
+  /** Internal: the time in ms. */
+  readonly time: () => number
   private readonly mine: () => void
   private readonly sounds: () => () => void
   private readonly vehicle: () => void
@@ -114,13 +118,14 @@ export class Client {
   private readonly stopTicking: () => void
   private handshaked = false
 
-  constructor (connection: Connection, version: string, { clock = new RealClock(), limits, physics, chunkCache, loading }: ClientOptions = {}) {
+  constructor (connection: Connection, version: string, { clock = new RealClock(), limits, physics, chunkCache, loading, time }: ClientOptions = {}) {
     this.connection = connection
     this.version = version
     this.clock = clock
     this.physics = physics
     this.chunkCache = chunkCache
     this.loading = { ...LOADING, ...loading }
+    this.time = time ?? (() => Number(this.state.player.tick) * 50)
     this.limits = { spawn: 600, answer: 100, click: 20, clickAgain: 6, ...limits }
     this.state = createState(createGlobals(version))
     this.physics?.attach?.(this.state)
@@ -156,8 +161,8 @@ export class Client {
   }
 
   /** Joins a server and waits until the player can act. */
-  static async connect ({ clock, limits, physics, chunkCache, ...options }: ConnectionOptions & ClientOptions): Promise<Client> {
-    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache }).join()
+  static async connect ({ clock, limits, physics, chunkCache, time, ...options }: ConnectionOptions & ClientOptions): Promise<Client> {
+    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, time }).join()
   }
 
   /** Waits until the player is in the world. */
