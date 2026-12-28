@@ -18,6 +18,10 @@ test('move_player handles teleport, normal, reset, rotation modes and tick catch
   ).player
   assert.deepEqual([normal.position, normal.rotation, normal.onGround, normal.teleported, normal.tick, normal.velocity], [POSITION, { pitch: 15, yaw: 90 }, false, false, 42n, { x: 1, y: 2, z: 3 }])
 
+  // the middle of the body goes along
+  const { x, y, z } = POSITION
+  assert.deepEqual(after('move_player', { runtime_id: 1, position: POSITION }, { player: { entityId: 1n, position: { x: x + 1, y, z }, middle: { x: x + 1, y: y - 1, z } } }).player.middle, { x, y: y - 1, z })
+
   // reset (respawn) mode updates position without setting teleported
   const reset = after(
     'move_player',

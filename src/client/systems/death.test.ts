@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { joined } from '../../../test/support/fake.ts'
 
-function killed (version: string, rules: Array<{ name: string, value: boolean }> = []) {
-  const { connection, clock, client } = joined(version)
+function killed (version: string, rules: Array<{ name: string, value: boolean }> = [], options: Parameters<typeof joined>[1] = {}) {
+  const { connection, clock, client } = joined(version, options)
   connection.emit('spawn')
   client.step()
   client.state.player.entityId = 1n
@@ -45,6 +45,17 @@ test('who has died in another dimension: before 1.19.50 it does not wait for the
     await clock.tick()
     assert.ok(said().includes('respawn -1'))
   }
+})
+
+test('who has died in another dimension stands up in the world that it has loaded before', async () => {
+  const { connection, clock, client, said, place } = killed('1.21.93', [], { loading: { world: () => true } })
+  client.respawn()
+  connection.receive('change_dimension', { dimension: 0, position: { x: 4, y: 12, z: 4 }, respawn: false })
+  await clock.tick(3)
+  assert.deepEqual([said(), client.state.player.travel?.stage], [['respawn', 'dimension_change_ack 0'], 'acknowledged'])
+  place()
+  await clock.tick()
+  assert.deepEqual([said().slice(0, 2), client.state.player.travel], [['respawn -1', 'client_camera_aim_assist'], undefined])
 })
 
 test('who leaves the credits after the End is brought home as after a death, and sends inputs all the time', async () => {
