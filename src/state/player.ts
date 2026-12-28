@@ -60,6 +60,23 @@ export interface Riding {
   angularVelocity: number
 }
 
+/** What the player steers where that is the client's own, before 1.20.60. */
+export interface Steered {
+  /** The runtime id. */
+  entityId: bigint
+  position: Vec3
+  velocity: Vec3
+  pitch: number
+  yaw: number
+  /** Before the tick. */
+  before: { position: Vec3, pitch: number, yaw: number }
+  onGround: boolean
+  /** How long the paddles of a boat have rowed. */
+  paddles?: { right: number, left: number } | undefined
+  /** The rider has let go the jump in this tick: how far a horse will leap, in percent. */
+  leap?: number | undefined
+}
+
 /** The way into another dimension: the player stands still until it ends. */
 export interface Travel {
   /** The loading screen that the client shows, when the server has named one. */
@@ -142,6 +159,7 @@ export interface PlayerState {
   /** What the server has set in `adventure_settings`, until 1.19.0. */
   settings?: PacketsIn['adventure_settings'] | undefined
   riding?: Riding | undefined
+  steered?: Steered | undefined
   /** Where the player sits in a vehicle, from its position. */
   seat?: Vec3 | undefined
   /** The player has got on or off since the last input. */

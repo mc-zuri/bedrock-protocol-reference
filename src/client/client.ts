@@ -7,6 +7,7 @@
 //   5. flushes problems and wakes waiters.
 import { syncPrediction } from './systems/prediction-sync.ts'
 import { createSounds } from './systems/sounds.ts'
+import { createVehicle } from './systems/vehicle.ts'
 import { Chat } from './chat.ts'
 import { RealClock, type Clock } from './clock.ts'
 import { Commands } from './commands.ts'
@@ -106,6 +107,7 @@ export class Client {
   private readonly loading: Loading
   private readonly mine: () => void
   private readonly sounds: () => () => void
+  private readonly vehicle: () => void
   private readonly packets: PacketIn[] = []
   private readonly systems: System[] = []
   private readonly waiters = new WaitQueue()
@@ -125,6 +127,7 @@ export class Client {
     this.mine = createMining(this)
     this.world = new World(this)
     this.sounds = createSounds(this)
+    this.vehicle = createVehicle(this)
     this.inventory = new Inventory(this)
     this.input = new Input(this)
     this.interaction = new Interaction(this)
@@ -245,6 +248,7 @@ export class Client {
       const simulated = this.physics?.step(this.state, latched)
       sendMoves(this, simulated?.input_data)
       heard?.()
+      this.vehicle()
       sendInput(this, latched, simulated)
       this.interaction.point()
     }
@@ -291,6 +295,7 @@ export class Client {
       this.physics?.handlePacket?.(packet)
       if (packet.name === 'animate' && packet.params.action_id === 'swing_arm' && BigInt(packet.params.runtime_entity_id) === this.state.player.entityId) this.interaction.swings(packet.params.swing_source)
       if (packet.name === 'entity_event' && packet.params.event_id === 'death_animation') this.leaveTrader(BigInt(packet.params.runtime_entity_id))
+      if (packet.name === 'set_entity_link' && packet.params.link.type !== 0 && packet.params.link.rider_entity_id === this.state.player.uniqueId && this.state.globals.version.tellsLinks === 'both') this.send('set_entity_link', { link: { ...packet.params.link, angular_velocity: 0 } })
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
     if (this.spawned) this.interaction.heard(heard)

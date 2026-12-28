@@ -76,6 +76,12 @@ export interface VersionInfo {
   textCategory: boolean
   /** Before 1.20.50 the client also sends move_player at spawn and on landing transitions. */
   legacyMoveReport: boolean
+  /** The client moves its vehicle before it reads the keys and the packets of the tick: until 1.17.10, and from 1.18.10 to 1.19.0. */
+  vehiclesFirst: boolean
+  /** From 1.20.40 the paddles of a boat are told before it is, and it where it has gone in the tick. */
+  paddlesFirst: boolean
+  /** From 1.19.60 to 1.20.15 who gets off tells the server too that it does, and from 1.20.10 says who has got on what after the server. */
+  tellsLinks: 'none' | 'off' | 'both'
 }
 
 const cache = new Map<string, VersionInfo>()
@@ -137,6 +143,9 @@ export function versionInfo (version: string): VersionInfo {
     formResponseForm: findField(types['packet_modal_form_response'], 'has_response_data') !== undefined ? 'optional' : 'data',
     textCategory: findField(types['packet_text'], 'category') !== undefined,
     legacyMoveReport: protocol < 630,
+    vehiclesFirst: protocol < 465 || (protocol >= 486 && protocol < 534),
+    paddlesFirst: protocol >= 622,
+    tellsLinks: protocol < 567 || protocol >= 618 ? 'none' : protocol < 594 ? 'off' : 'both',
     ...(!slot && { containerNumbers: containerNumbers() })
   }
   cache.set(version, info)
