@@ -21,7 +21,9 @@ export function death (client: Client): void {
   if (dead === 'dead' && globals.rules.get('doimmediaterespawn') === true) client.respawn()
   if (dead !== 'placed' && player.credits !== 'placed') return
   player.dead = player.credits = undefined
-  if (dead) puff('Reappeared')
+  // only who has disappeared comes back
+  if (dead && player.vanishes === undefined) puff('Reappeared')
+  player.vanishes = undefined
   client.send('player_action', respawned(state))
   const { travel } = player
   if (!travel) return

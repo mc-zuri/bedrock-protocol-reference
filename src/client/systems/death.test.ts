@@ -92,4 +92,10 @@ test('until 1.20.15 the client says itself that the body disappears after 20 tic
   }
   assert.deepEqual([await sounds('1.19.80'), await sounds('1.19.80', true)], [['Disappeared 10.10', 'Reappeared 0.48'], ['Reappeared 0.48']])
   assert.deepEqual([await sounds('1.18.30'), await sounds('1.20.30')], [[], []])
+  const { clock, client, said, place } = killed('1.19.80')
+  client.respawn()
+  place()
+  await clock.tick()
+  const names = said()
+  assert.deepEqual([names.includes('respawn -1'), names.includes('level_sound_event')], [true, false], 'back before it has disappeared')
 })
