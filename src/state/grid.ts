@@ -23,8 +23,8 @@ export function cellsFor ({ screen }: ClientState, { ingredients, width, height 
   return ingredients.flatMap((ingredient, i) => ingredient.type === 'empty' ? [] : [{ cell: cellAt(first + (width ? Math.floor(i / width) * size + i % width : i)), ingredient }])
 }
 
-/** The recipe that the grid has the ingredients of, and nothing else: the one with the lowest priority number, the last of equals. */
-export function recipeInGrid (state: ClientState): Recipe | undefined {
+/** The recipe that the grid has the ingredients of, and nothing else: the one with the lowest priority number, and of equals the one that the recipe book has `laid` there, or the first. */
+export function recipeInGrid (state: ClientState, laid?: number): Recipe | undefined {
   const { recipes, itemTags } = state.globals, rows = filled(state), items = rows.flat().filter(item => item !== undefined)
   const fits = (item: Item | undefined, ingredient: Ingredient | undefined) => !ingredient || ingredient.type === 'empty' ? !item : item !== undefined && matches(item, ingredient, itemTags)
   const shaped = (all: Row[], { ingredients, width = 0, height }: Recipe) => all.length === height && all[0]?.length === width &&
@@ -37,9 +37,11 @@ export function recipeInGrid (state: ClientState): Recipe | undefined {
     })
   }
   if (!items.length) return undefined
-  return best(recipes.filter(recipe => recipe.station === 'crafting_table' && recipe.results.length > 0 &&
-    (recipe.width ? shaped(rows, recipe) || shaped(rows.map(row => [...row].reverse()), recipe) : shapeless(recipe))))
+  const made = recipes.filter(recipe => recipe.station === 'crafting_table' && recipe.results.length > 0 &&
+    (recipe.width ? shaped(rows, recipe) || shaped(rows.map(row => [...row].reverse()), recipe) : shapeless(recipe)))
+  const lowest = Math.min(...made.map(({ priority }) => priority)), equal = made.filter(({ priority }) => priority === lowest)
+  return equal.find(({ id }) => id === laid) ?? equal[0]
 }
 
-/** The one that the vanilla client takes: with the lowest priority number, and of equals the last. */
+/** The one that the recipe book takes: with the lowest priority number, and of equals the last. */
 export const best = (recipes: Recipe[]): Recipe | undefined => recipes.reduce<Recipe | undefined>((a, b) => a && a.priority < b.priority ? a : b, undefined)
