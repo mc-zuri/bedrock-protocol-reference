@@ -292,6 +292,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.own = this.own()
     state.player.inWater = this.body.isInWater === true
     state.player.middle = middleOf(this.body.bedrock!.aabb)
+    state.player.sunk = this.body.bedrock!.eyeOffset
     state.player.enters = this.body.bedrock!.entrySpeed
     if (!startsDry(state)) return fields
     state.player.using = undefined

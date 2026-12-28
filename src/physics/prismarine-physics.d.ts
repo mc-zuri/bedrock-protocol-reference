@@ -121,7 +121,7 @@ export interface EngineBody {
   vehicle?: EngineVehicle | undefined
   /** What the client draws for a big wave under a boat, 0 to 1. */
   bigWaveRoll?: () => number
-  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entrySpeed?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, wasJumpingBefore?: boolean, jumpRidingTicks?: number, jumpRidingScale?: number, sneaking?: boolean, sprinting?: boolean, gliding?: boolean, spinning?: boolean, swimming?: boolean, height?: number }
+  bedrock?: { aabb: Box, flying?: boolean, fallDistance: number, entrySpeed?: { x: number, y: number, z: number } | undefined, wasJumping?: boolean, wasJumpingBefore?: boolean, jumpRidingTicks?: number, jumpRidingScale?: number, sneaking?: boolean, sprinting?: boolean, gliding?: boolean, spinning?: boolean, swimming?: boolean, height?: number, eyeOffset: number }
 }
 
 export interface EngineFrame {

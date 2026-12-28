@@ -20,6 +20,9 @@ const BOAT = /(boat|raft)$/
 /** The crosshair meets an entity so far before its body. */
 const MARGIN = 0.1
 
+/** Where the player looks from. */
+const eyesOf = ({ player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => ({ x, y: y - sunk, z })
+
 export interface Hit { position: Vec3, face: BlockFace, distance: number }
 
 /** From the eyes to what is looked at; pitch and yaw in degrees. */
@@ -77,8 +80,8 @@ export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: stri
 }
 
 /** Where the crosshair goes into a cell, whatever is in it. */
-export function intoCell ({ player: { position: from }, input: { camera } }: ClientState, position: Vec3): Hit | undefined {
-  const into = enters(from, directionTo(camera), position, CUBE)
+export function intoCell (state: ClientState, position: Vec3): Hit | undefined {
+  const into = enters(eyesOf(state), directionTo(state.input.camera), position, CUBE)
   return into && { position, ...into }
 }
 
@@ -106,7 +109,7 @@ export function entityOnRay ({ entities, player }: ClientState, from: Vec3, to: 
 
 /** The entity that the player points at, and where the ray meets it; undefined with a block before it. */
 export function pointsAt (state: ClientState, where?: (id: bigint, entity: Entity) => Vec3): { entityId: bigint, at: Vec3 } | undefined {
-  const { player: { position: from }, input: { camera }, world } = state, to = directionTo(camera), entity = entityOnRay(state, from, to, where)
+  const { input: { camera }, world } = state, from = eyesOf(state), to = directionTo(camera), entity = entityOnRay(state, from, to, where)
   if (!entity || entity.distance >= (blockOnRay(world, from, to)?.distance ?? Infinity)) return undefined
   const { entityId, distance } = entity
   return { entityId, at: { x: from.x + to.x * distance, y: from.y + to.y * distance, z: from.z + to.z * distance } }
@@ -114,7 +117,7 @@ export function pointsAt (state: ClientState, where?: (id: bigint, entity: Entit
 
 /** The block or the entity that is nearer. */
 export function lookedAt (state: ClientState, skip?: string): { block?: Hit, entityId?: bigint } {
-  const { player: { position }, input: { camera }, world } = state, to = directionTo(camera)
+  const { input: { camera }, world } = state, position = eyesOf(state), to = directionTo(camera)
   const block = blockOnRay(world, position, to, skip), entity = entityOnRay(state, position, to)
   if (entity && entity.distance < (block?.distance ?? Infinity)) return { entityId: entity.entityId }
   return block ? { block } : {}
