@@ -14,6 +14,7 @@ export interface InputSnapshot {
   }>
   readonly pressedEdges?: Readonly<Partial<Record<'jump' | 'sneak' | 'sprint', boolean>>>
   readonly raw?: Readonly<Record<string, boolean>> | undefined
+  readonly interactionModel?: 'touch' | 'crosshair' | 'classic' | undefined
   readonly camera?: Readonly<{
     pitch: number
     yaw: number
@@ -86,7 +87,7 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
     input_data: inputData,
     input_mode: 'mouse',
     play_mode: 'screen',
-    interaction_model: version.protocol < 560 ? 'crosshair' : 'touch',
+    interaction_model: input?.interactionModel ?? (version.protocol < 560 ? 'crosshair' : 'touch'),
     interact_rotation: input?.camera?.interactRotation ?? physics?.interact_rotation ?? { x: pitch, z: yaw },
     tick,
     ...(actions.length && { block_action: actions }),

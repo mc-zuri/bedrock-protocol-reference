@@ -504,7 +504,12 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
     }
     if (!spawned) continue
     // the client counts its ticks from when it was started
-    if (!started) { started = true; player.tick = BigInt(params.tick) }
+    if (!started) {
+      started = true
+      player.tick = BigInt(params.tick)
+      // the same for the whole session, and not the same in all of them
+      if (client.state.globals.registry.version['<']('1.19.50')) client.state.input.interactionModel = (params as { interaction_model?: 'touch' | 'crosshair' }).interaction_model
+    }
     // no input while the player is dead in another dimension, but the ticks go on
     else if (rested || BigInt(params.tick) > lastTick + 1n) player.tick = BigInt(params.tick)
     rested = false

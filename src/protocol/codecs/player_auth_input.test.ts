@@ -89,6 +89,7 @@ test('it says what the player digs; to a server that leaves it to the client, th
   assert.deepEqual(said('1.16.201', false, 'end'), [undefined, undefined])
 })
 
-test('the interaction model is the crosshair until 1.19.40', () => {
+test('the interaction model is the crosshair until 1.19.40, if the client does not say another', () => {
   assert.deepEqual(['1.19.40', '1.19.50'].map(version => input(version).interaction_model), ['crosshair', 'touch'])
+  assert.equal(playerAuthInput(stateOf({}, '1.19.40'), { input: latchInput({ ...createInput(), interactionModel: 'touch' }) }).interaction_model, 'touch')
 })
