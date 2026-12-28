@@ -85,7 +85,8 @@ export function createMining (client: Client): () => void {
       hits()
       if (!speed() || tick - since < BigInt(Math.ceil(1 / speed())) - early) return
       say(target, 'end')
-      gone = { key: blockKey(target.position), tick, time: client.time() }
+      // the hand does not rest after a block that takes one tick
+      gone = { key: blockKey(target.position), tick, time: speed() < 1 ? client.time() : -Infinity }
     }
   }
 }
