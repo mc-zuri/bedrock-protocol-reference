@@ -120,7 +120,7 @@ function inTheOrderRead (all: Read[]): Read[] {
   for (const [i, entry] of all.entries()) {
     for (const { request_id: id } of requestsOf(entry)) asked.add(id)
     const ids = answersOf(entry).map(({ request_id: id }) => id), asks = ids.length ? askedUnread(i, ids) : undefined, now = asks === undefined ? ids.some(id => asked.has(id)) : inputAfter(asks) === inputAfter(i)
-    if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_id']))
+    if ('packet' in entry && entry.packet.name === 'add_entity' && /boat$|happy_ghast$/.test(String(entry.packet.params['entity_type']))) others.add(String(entry.packet.params['runtime_entity_id'] ?? entry.packet.params['runtime_id']))
     left = leftBy(entry) ?? left
     if (left !== undefined && !others.has(left) && movedBy(entry) === left) held.set(inputAfter(i), [...held.get(inputAfter(i)) ?? [], entry])
     else if (asks === undefined && !now) read.push(entry)
