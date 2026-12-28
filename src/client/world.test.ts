@@ -98,7 +98,7 @@ test('dig: the client breaks the block when the server leaves it to the client',
 })
 
 test('dig: at once in creative, and it lets go of a block that is gone before', async () => {
-  const creative = digging('1.21.42', { server_authoritative_block_breaking: true, player_gamemode: 'creative' })
+  const creative = digging('1.21.60', { server_authoritative_block_breaking: true, player_gamemode: 'creative' })
   const done = creative.client.world.dig(AT)
   await creative.clock.tick()
   creative.update(AT, 'air')
