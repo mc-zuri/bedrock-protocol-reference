@@ -34,7 +34,7 @@ export interface FormsState {
   owed: Array<{ id: number, reason: 'busy' | 'closed' }>
   /** The screen that a script shows, from 1.26.10, and those that the server has closed since the last tick. */
   script?: ScriptScreen | undefined
-  gone: ScriptScreen[]
+  gone: Array<ScriptScreen & { /** The player has left the server. */ left?: boolean }>
   /** How often what they show has been written, by its name. */
   counts: Map<string, number>
   /** Every form received during the session (in arrival order). */
