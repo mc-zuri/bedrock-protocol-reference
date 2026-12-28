@@ -57,3 +57,9 @@ test('move_player handles teleport, normal, reset, rotation modes and tick catch
   ).player
   assert.deepEqual([airTeleport.onGround, airTeleport.wasOnGround, airTeleport.teleported, airTeleport.velocity], [false, false, true, { x: 0, y: 0, z: 0 }])
 })
+
+test('a teleport is what the client remembers of its last tick', () => {
+  const had = { position: { x: 9, y: 9, z: 9 }, velocity: { x: 0, y: -0.0784, z: 0 }, onGround: true }
+  const { past } = after('move_player', { runtime_id: 1, position: POSITION, mode: MoveMode.Teleport }, { player: { entityId: 1n, tick: 10n, past: new Map([[8n, had], [9n, had]]) } }).player
+  assert.deepEqual([past.get(9n), past.get(8n)], [{ position: POSITION, velocity: { x: 0, y: 0, z: 0 }, onGround: true }, had])
+})

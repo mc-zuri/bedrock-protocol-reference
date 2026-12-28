@@ -1,7 +1,7 @@
 import type { Handler } from './handler.ts'
 import { metadataIn } from './set_entity_data.ts'
 
-export const addEntity: Handler<'add_entity'> = ({ entities }, packet) => {
+export const addEntity: Handler<'add_entity'> = ({ entities, player }, packet) => {
   const id = packet.runtime_id ?? packet.runtime_entity_id
   const uniqueId = packet.unique_id ?? packet.entity_id_self
   if (id === undefined || uniqueId === undefined) return
@@ -15,6 +15,7 @@ export const addEntity: Handler<'add_entity'> = ({ entities }, packet) => {
     velocity: packet.velocity ?? { x: sx, y: sy, z: sz },
     onGround: false,
     attributes: new Map(packet.attributes.map(({ name, value }) => [name, value])),
-    metadata: metadataIn(packet.metadata)
+    metadata: metadataIn(packet.metadata),
+    since: player.tick
   })
 }

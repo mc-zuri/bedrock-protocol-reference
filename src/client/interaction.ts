@@ -47,6 +47,10 @@ const AXES = ['x', 'y', 'z'] as const
 /** The server gives a stack an id of its own when it says it again. */
 const alike = (a: Item | undefined, b: Item | undefined): boolean => a === b || (a !== undefined && b !== undefined && isDeepStrictEqual({ ...a, stackId: 0, request: 0 }, { ...b, stackId: 0, request: 0 }))
 
+/** Whether two stacks are of the same item with the same enchantments: how much it has worn, or what is written in it, does not matter. */
+const isSameKind = (a: Item, b: Item): boolean =>
+  a.name === b.name && kindOfItem(a) === kindOfItem(b) && isDeepStrictEqual(a.nbt?.value['ench'], b.nbt?.value['ench'])
+
 export class Interaction {
   private readonly client: Client
   /** What the server has been told of the hand. */
@@ -298,13 +302,23 @@ export class Interaction {
     if (ticks >= 7n && ticks % 4n === 3n) client.send('entity_event', eating(player.entityId, globals, using.item))
   }
 
+  private pointsAt (): ReturnType<typeof pointsAt> {
+    const { client } = this
+    return pointsAt(client.state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
+  }
+
+  /** Where the player looked when it last pointed. */
+  private looked: { pitch: number, yaw: number } | undefined
+
   /** Internal: says which entity the player points at, when that has changed. */
   point (): void {
     const { client, over } = this
     this.glides.step(client.state.entities)
-    const { state, state: { player: { tick } } } = client, found = pointsAt(state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
+    const { state, state: { player: { tick } } } = client, found = this.pointsAt(), { pitch, yaw } = state.input.camera
+    this.looked = { pitch, yaw }
     // a player who has just come is pointed at a tick later, and until then at nothing
-    if (found && state.entities.get(found.entityId)?.since === tick - 1n) {
+    const aimed = found && state.entities.get(found.entityId)
+    if (aimed?.type === 'minecraft:player' && aimed.since === tick - 1n) {
       this.over = undefined
       client.send('interact', lookAway())
       return
@@ -320,9 +334,11 @@ export class Interaction {
     if (source) this.client.send('animate', swingArm(this.client.state.player.entityId, source as SwingSource))
   }
 
-  /** Internal: the server has said something of these entities. When the player points at one, the client says so again. */
+  /** Internal: the server has said something of these entities. When the player points at one, and has not looked away since, the client says so again. */
   heard (entities: ReadonlySet<bigint>): void {
-    if (this.over && entities.has(this.over.entityId)) this.client.send('interact', lookAtEntity(this.over.entityId, this.over.at))
+    const { over, looked, client: { state: { input: { camera: { pitch, yaw } } } } } = this
+    if (!over || !entities.has(over.entityId)) return
+    if ((looked?.pitch === pitch && looked.yaw === yaw) || this.pointsAt()?.entityId === over.entityId) this.client.send('interact', lookAtEntity(over.entityId, over.at))
   }
 
   /** Says what is in the off hand when that has changed. */
@@ -360,7 +376,7 @@ export class Interaction {
     this.held = { slot, item }
     this.noticed.main = undefined
     // an item that only wears, or a stack that grows, does not change what the player points at, and it is not said twice
-    if (this.pointed !== state.player.tick && !(item && before && item.name === before.name && kindOfItem(item) === kindOfItem(before))) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
+    if (this.pointed !== state.player.tick && !(item && before && isSameKind(item, before))) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
   }
 }

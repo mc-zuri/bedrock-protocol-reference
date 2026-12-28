@@ -159,6 +159,22 @@ test('a tame horse with a saddle is steered, and one without is not', async () =
   assert.deepEqual([await steered({ tamed: true, saddled: true }), await steered({ tamed: true }), await steered({})], [90n, undefined, undefined])
 })
 
+test('a horse whose speed the server changes in the ride goes by the new one', async () => {
+  const { connection, state, player, add, link, ticks } = await onFloor()
+  const speed = (current: number) => { connection.receive('update_attributes', { runtime_entity_id: 9n, attributes: [{ name: 'minecraft:movement', min: 0, max: 1, current, default: 0.25, modifiers: [] }], tick: 0n }) }
+  add('horse', { x: 4, y: 1, z: 4 }, { tamed: true, saddled: true })
+  speed(0)
+  link(1)
+  state.input.held.forward = true
+  await ticks(5)
+  const { z } = player.position
+  await ticks(3)
+  near(player.position.z, z)
+  speed(0.25)
+  await ticks(5)
+  assert.ok(player.position.z > z + 0.3, `${player.position.z} is not far from ${z}`)
+})
+
 test('which versions let the client move a boat, and never a minecart', async () => {
   const steered = async (version: string, type: string) => {
     const { add, link, ticks, said } = await onFloor(version)
