@@ -333,9 +333,10 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
 
   private own (): OwnMovement {
     const { sneaking = false, sprinting = false, gliding = false, spinning = false, swimming = false, height } = this.body.bedrock!, { speed = 0, slowness = 0 } = this.body
-    const walk = this.body.attributes?.['minecraft:movement']?.current ?? f(0.1)
-    // the engine applies the effects as it moves the player: the attribute is without them
-    const fast = f(f(f(f(0.2) * speed) + 1) * walk), slowed = f(f(f(f(-0.15) * slowness) + 1) * fast)
+    const { base, current } = this.body.attributes?.['minecraft:movement'] ?? { base: f(0.1), current: f(0.1) }
+    // the engine applies the effects as it moves the player: the attribute is without them, and the sprint comes after them
+    const walk = speed || slowness ? base : current
+    const fast = f(f(f(f(0.2) * speed) + 1) * walk), slow = f(f(f(f(-0.15) * slowness) + 1) * fast), slowed = walk === current ? slow : f(f(1.3) * slow)
     return { flags: { sneaking, sprinting, gliding, spinAttack: spinning, swimming }, height: f(height!), speed: Math.max(0, slowed) }
   }
 
