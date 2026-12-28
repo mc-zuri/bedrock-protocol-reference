@@ -304,6 +304,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
       this.body.pos.set(x, y, z)
     }
     this.hadRocket = this.hasRocket
+    player.steers = vehicle?.predicted === true
     player.steered = owned ? steeredBy(vehicle, flew, leap) : undefined
     player.paddles = !owned && vehicle?.predicted && state.globals.version.paddles ? paddlesOf(vehicle.boat) : undefined
     entities.predict(player.tick, vehicle)

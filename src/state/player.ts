@@ -136,6 +136,8 @@ export interface PlayerState {
   flags: PlayerActorFlags
   /** Local player bounding box height when restated by `set_entity_data`. */
   boundingBoxHeight?: number | undefined
+  /** In its last tick the client moved what the player steers, and not the player. */
+  steers?: boolean | undefined
   /** The client owes the server a client_movement_prediction_sync: after so many counts, from the tick after `since`. */
   sync?: { readonly left: number, readonly since: bigint, readonly goesBack: bigint, readonly asked: bigint } | undefined
   /** What that packet says, as of the end of the last tick. */

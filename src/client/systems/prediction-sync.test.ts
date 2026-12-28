@@ -60,3 +60,16 @@ test('it says how the player was at the end of the tick before: not what the ser
 test('what the server changes in the tick of a sync starts the next', () => {
   assert.deepEqual(synced('1.26.60', [[5, 'set_entity_motion', { ...MOTION, tick: 5n }], [200, 'set_entity_motion', { ...MOTION, tick: 199n }]]).said, [200, 400])
 })
+
+test('who steers a vehicle when it is due does not say it, and not later', () => {
+  const { connection, client } = joined('1.21.70'), said: number[] = []
+  connection.emit('spawn')
+  for (let tick = 0; tick < 450; tick++) {
+    if (tick === 5) connection.emit('packet', { data: { name: 'set_entity_motion', params: { ...MOTION, tick: 5n } } })
+    client.state.player.steers = tick > 150 && tick < 250
+    connection.sent.length = 0
+    client.step()
+    if (connection.names().includes('client_movement_prediction_sync')) said.push(tick)
+  }
+  assert.deepEqual(said, [])
+})
