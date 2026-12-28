@@ -321,11 +321,11 @@ test('before 1.20.60 a boat is the client\'s own: the input only says where its 
   await ticks(2)
   for (let i = 1; i <= 4; i++) { move({ x: 4 + i / 5, y: 3, z: 4 }); if (i < 4) await ticks(1) }
   link(1)
-  // what the server has said until now is still played, but for the last of it
+  // what the server has said until now is played, but for the last of it
   const seen: number[] = []
   for (let i = 0; i < 8; i++) { await ticks(1); seen.push(player.position.x) }
   const x = seen.at(-1)!
-  assert.ok(x > seen[0]! + 0.05 && x < 4.75, seen.join())
+  assert.ok(x > 4.5 && x < 4.75, seen.join())
   move({ x: 9, y: 3, z: 4 })
   await ticks(4)
   near(player.position.x, x)
@@ -354,9 +354,9 @@ test('a boat that was the client\'s own goes back until 1.17.40 and from 1.20.0,
     link(0)
     await ticks(1)
     const view = () => (physics as unknown as { entities: { views: Map<bigint, { position: Vec3 }> } }).entities.views.get(9n)!.position, left = view()
-    move(({ x: left.x, y: 3, z: left.z }))
+    move({ x: left.x, y: 3, z: left.z }, { flags: 0 })
     await ticks(1)
-    return [Math.hypot(left.x - 4, left.z - 4) > 1, Math.hypot(view().x - 4, view().z - 4) < 0.5]
+    return [Math.hypot(left.x - 4, left.z - 4) > 1, Math.hypot(view().x - 4, view().z - 4) < Math.hypot(left.x - 4, left.z - 4) - 1]
   }
   assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.17.10'), await goesBack('1.19.80')], [[true, true], [true, true], [true, false]])
 })
@@ -577,6 +577,22 @@ test('a boat is solid: the player steps on it', async () => {
   let top = 0
   for (let i = 0; i < 20; i++) { await ticks(1); top = Math.max(top, player.position.y) }
   assert.ok(top > 1.4 + EYES, String(top))
+})
+
+test('a boat goes where the server moves it at once before 1.21.0, and from 1.19.70 before the player moves', async () => {
+  const lands = async (version: string) => {
+    const { player, connection, add, move, ticks } = await onFloor(version)
+    add('boat', { x: 0.5, y: 1.375, z: 0.5 })
+    connection.receive('move_player', { runtime_id: 1, position: { x: 0.5, y: 1.5 + EYES, z: 0.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'teleport', on_ground: true, ridden_runtime_id: 0, tick: 1n } as never)
+    move({ x: 0.5, y: 1.375, z: 0.5 })
+    await ticks(6)
+    const from = player.position.y, ys: number[] = []
+    for (let i = 1; i <= 8; i++) { move({ x: 0.5, y: 1.375 - i / 100, z: 0.5 }); await ticks(1); ys.push(Math.round((from - player.position.y) * 1000) / 1000) }
+    return ys
+  }
+  const [after, before, glides] = [await lands('1.19.60'), await lands('1.20.80'), await lands('1.21.0')]
+  assert.deepEqual([after[2], before[2]], [0.02, 0.03])
+  assert.ok(glides[2]! < 0.01, glides.join())
 })
 
 test('who swims is faster near a dolphin, once it has looked for one', async () => {

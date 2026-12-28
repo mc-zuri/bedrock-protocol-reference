@@ -154,7 +154,7 @@ export interface BedrockSession {
 
 export interface PrismarinePhysicsModule {
   Physics: (registry: Registry, world: EngineWorld) => BedrockPhysics
-  PredictedMovement: new (options: { time: number, sequence: { next: number }, interpolates: boolean, /** how the builds before 1.26.20 round */ fastMath: boolean }) => PredictedMovement
+  PredictedMovement: new (options: { time: number, sequence: { next: number }, interpolates: boolean, /** how the builds before 1.26.20 round */ fastMath: boolean, /** before 1.21.0: does not go back from a start that is still to come */ waits: boolean }) => PredictedMovement
   BedrockSession: new (options: { physics: BedrockPhysics, world: EngineWorld }) => BedrockSession
 }
 

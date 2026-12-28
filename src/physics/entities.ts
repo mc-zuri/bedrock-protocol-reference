@@ -39,6 +39,8 @@ export interface View {
   said: Vec3
   /** The ride is over, and the server has not moved it since. */
   left?: boolean
+  /** It has gone where the server's moves have it in this tick. */
+  gone?: boolean
   /** What the server has last said that the horse does, while the player steers it. */
   flags?: unknown
   /** Its yaw before the last tick. */
@@ -72,6 +74,10 @@ export interface EntityRules {
   /** How far into the tick that frame was, by where the rider would sit at each time: when no one else says it. */
   drawnAt: (seat: (at: number) => Vec3) => number | undefined
   eyeHeight: number
+  /** Before 1.21.0 a boat is at once where the server's moves have it, and does not go there in steps. */
+  jumpsBoats: boolean
+  /** From 1.19.70 until then such a boat goes there before the player moves. */
+  boatsFirst: boolean
   /** When a packet has come, or else the tick, in nanoseconds: when something else than the ticks tells the time. */
   time: (packet?: unknown) => number | undefined
   follow: (options: { time: number, sequence: { next: number }, interpolates: boolean }) => PredictedMovement
@@ -112,6 +118,13 @@ export class Entities {
 
   /** The step of all entities, before the player's. `letGo`: the rider has just let go a jump. `drawnAt`: how far into the tick before the last frame was drawn, which is known when `framed`. */
   step (vehicle: EngineVehicle | undefined, letGo: boolean, drawnAt: number | undefined, framed: boolean): void {
+    if (this.rules.boatsFirst) {
+      for (const [id, view] of this.views) {
+        if (vehicle?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
+        this.play(id, view, this.state.player.tick, false, false)
+        view.gone = true
+      }
+    }
     this.solid = [...this.views].flatMap(([id, view]) => {
       const entity = this.entity(id)
       if (BOATS.has(kindOf(entity))) return [this.boatBox(id, view)]
@@ -156,13 +169,17 @@ export class Entities {
         view.turn = { x: vehicle.pitch, y: vehicle.yaw }
       }
       if (steered && this.rules.pulls) continue
-      if (this.rules.history || steered) {
-        const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, ridden && !steered && vehicle.controlling)
-        if (setPos) view.position = plain(setPos)
-        if (setRot) view.turn = { ...setRot }
-      }
+      if ((this.rules.history || steered) && !view.gone) this.play(id, view, tick, steered, ridden && !steered && vehicle.controlling)
+      view.gone = false
       if (ridden && !steered) this.follow(vehicle, ridden && vehicle.controlling)
     }
+  }
+
+  /** A tick of what the server has said of an entity. */
+  private play (id: bigint, view: View, tick: bigint, steered: boolean, controlled: boolean): void {
+    const { setPos, setRot } = view.follower.tick(this.rules.time() ?? Number(tick) * TICK_NS, { pos: view.position, rot: view.turn, headYaw: this.entity(id).rotation.headYaw, onGround: view.onGround }, steered, controlled)
+    if (setPos) view.position = plain(setPos)
+    if (setRot) view.turn = { ...setRot }
   }
 
   /** The vehicle is where the entity is, or where it goes when its rider holds the reins. */
@@ -297,7 +314,7 @@ export class Entities {
     const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
     const view: View = {
       position, before: position, told: position, said: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, turnedFrom: yaw, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
-      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: this.rules.steers || !BOATS.has(kind) })
+      follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: !BOATS.has(kind) || (this.rules.steers && !this.rules.jumpsBoats) })
     }
     if (this.rules.history) view.follower.addActor(position, view.turn, headYaw, velocity, this.now)
     this.views.set(id, view)
