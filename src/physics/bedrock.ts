@@ -16,7 +16,8 @@ import { BOAT_FLOOR, Entities, isBoat, plain } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
 const f = Math.fround
-const middleOf = ({ minX, minY, minZ, maxX, maxY, maxZ }: Box): Vec3 => ({ x: f(f(minX + maxX) * 0.5), y: f(f(minY + maxY) * 0.5), z: f(f(minZ + maxZ) * 0.5) })
+const between = (min: number, max: number): number => f(f(f(max - min) * 0.5) + min)
+const middleOf = ({ minX, minY, minZ, maxX, maxY, maxZ }: Box): Vec3 => ({ x: between(minX, maxX), y: between(minY, maxY), z: between(minZ, maxZ) })
 
 /** An angle as the packets of moves have it: a byte, toward zero. */
 function quantiseAngle (degrees: number): number {
@@ -291,7 +292,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.own = this.own()
     state.player.inWater = this.body.isInWater === true
     state.player.middle = middleOf(this.body.bedrock!.aabb)
-    state.player.pushed = this.body.bedrock!.entryFlow
+    state.player.enters = this.body.bedrock!.entrySpeed
     if (!startsDry(state)) return fields
     state.player.using = undefined
     return { ...fields, input_data: fields.input_data.filter(flag => flag !== 'start_using_item') }

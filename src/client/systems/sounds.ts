@@ -38,9 +38,9 @@ export function createSounds (client: Client): () => () => void {
     const { position: from, velocity, onGround, fallen } = player
     if (splashes && !looksAfter) splash(velocity)
     return () => {
-      const { position: to, pushed = player.teleported ? player.velocity : { x: 0, y: 0, z: 0 } } = player
+      const { position: to, enters } = player, pushed = player.teleported ? player.velocity : { x: 0, y: 0, z: 0 }
       // what it has moved sideways, and not what it had: it also swims
-      if (splashes && looksAfter) splash({ x: to.x - from.x + pushed.x, y: velocity.y + pushed.y, z: to.z - from.z + pushed.z })
+      if (splashes && looksAfter) splash(enters ?? { x: to.x - from.x + pushed.x, y: velocity.y + pushed.y, z: to.z - from.z + pushed.z })
       if (falls && player.onGround && !onGround && !player.teleported && !player.riding && !player.effects.has(SLOW_FALLING) && !inWater(to)) {
         const ground = { x: Math.floor(to.x), y: Math.floor(feet(to.y) - 0.2), z: Math.floor(to.z) }, block = world.runtimeIdAt(ground), name = world.blockAt(ground) ?? ''
         const safe = SAFE + (player.effects.get(JUMP_BOOST)?.amplifier ?? -1) + 1
