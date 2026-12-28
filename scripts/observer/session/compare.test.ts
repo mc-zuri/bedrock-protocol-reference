@@ -52,6 +52,16 @@ test('digsByFrame: what is said of blocks may be a tick off, and cracks do not c
   assert.deepEqual([onlyDigs(['+block_action']), onlyDigs(['-block_action', 'block_action', '+item_interact', 'transaction']), onlyDigs(['block_action', 'delta']), onlyDigs([])], [true, true, false, false])
 })
 
+test('digsByFrame: who begins a tick earlier has broken a tick more', () => {
+  const at = (action: string, tick: bigint, face = 1, x = 1) => ({ tick, one: { action, position: { x, y: 2, z: 3 }, face } })
+  const digs = (vanilla: Array<ReturnType<typeof at>>, ours: Array<ReturnType<typeof at>>) => digsByFrame([...vanilla.map(({ tick, one }) => ({ tick, vanilla: [one], ours: [] })), ...ours.map(({ tick, one }) => ({ tick, vanilla: [], ours: [one] }))])
+  const theirs = [at('continue_break', 202n), at('abort_break', 214n, 61)]
+  const ours = (from: bigint, broken: number, x = 1) => digs(theirs, [at('continue_break', from, 1, x), at('abort_break', 214n, broken, x)])
+  assert.deepEqual([ours(201n, 66), ours(203n, 55)], [true, true])
+  assert.deepEqual([ours(201n, 61 + 9), ours(201n, 56), ours(202n, 66), ours(201n, 66, 2)], [false, false, false, false])
+  assert.equal(digs(theirs, [at('continue_break', 201n)]), false)
+})
+
 test('packetDifferences: a splash is as loud but for the last digits', () => {
   const splash = (loud: number, x = 1, id = 'Splash') => sent('level_sound_event', loud % 256, { sound_id: id, position: { x, y: 0, z: 0 }, extra_data: loud })
   const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])
