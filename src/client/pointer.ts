@@ -66,6 +66,8 @@ export class Pointer {
   private readonly later: Array<() => void> = []
   /** The recipe that the recipe book has put into the grid. */
   private laid: number | undefined
+  /** The ingredients that it has put there, and from which slots. */
+  private lent: Array<{ from: PlayerSlot, to: Place, count: number }> = []
 
   constructor (client: Client) { this.client = client }
 
@@ -317,8 +319,14 @@ export class Pointer {
 
   /** Puts the ingredients of a recipe from the recipe book into the grid; with `take` it also takes the result, as the search does: onto the cursor, or with the shift key to the player's slots. */
   select (like: Recipe, { all = false, take = false, shift = false }: { all?: boolean, take?: boolean, shift?: boolean } = {}): void {
-    const { state } = this.client, recipe = this.variantOf(like), needed = cellsFor(state, recipe), stacks = state.inventory.own()
+    const { state } = this.client, recipe = this.variantOf(like), needed = cellsFor(state, recipe)
     if (!needed) return
+    // what the recipe book has put into the grid before goes back to where it was, as long as all of it is there
+    const lies = new Map<string, number>()
+    for (const { to, count } of this.lent) lies.set(slotKey(to), (lies.get(slotKey(to)) ?? 0) + count)
+    const back = this.lent.every(({ to }) => state.inventory.at(to)?.count === lies.get(slotKey(to))) ? this.lent : [], emptied = new Draft(state)
+    for (const { from, to, count } of back) emptied.move(to, own(from), count)
+    const stacks = back.length ? Array.from({ length: 36 }, (_, slot) => own(slot as PlayerSlot)).flatMap(place => { const item = emptied.at(place); return item ? [{ place, item }] : [] }) : state.inventory.own()
     const taking = (some: typeof needed) => ({ ...recipe, ingredients: some.map(({ ingredient }) => ingredient) })
     // of a recipe that the player can not make, what there is goes into the grid
     const cells = needed.reduce<typeof needed>((had, cell) => allocate(stacks, taking([...had, cell]), 1) ? [...had, cell] : had, []), only = taking(cells)
@@ -329,9 +337,11 @@ export class Pointer {
     let times = all ? 64 : 1, uses = fits(times)
     while (!uses) uses = fits(--times)
     const moves = uses.flatMap((of, i) => of.map(({ place, count }) => ({ from: { container: 'hotbar_and_inventory' as const, slot: place.slot }, to: cells[i]!.cell, count })))
-    this.send(...moves.map(({ from, to, count }) => () => new Draft(state).move(from, to, count)),
+    this.send(...back.map(({ from, to, count }) => () => new Draft(state).move(to, own(from), count)),
+      ...moves.map(({ from, to, count }) => () => new Draft(state).move(from, to, count)),
       ...(take && cells.length === needed.length ? [() => draftOf('craftFromGrid', { recipe: recipe.id, ...(!shift && { to: CURSOR }) }, state)] : []))
     this.laid = recipe.id
+    this.lent = moves.map(({ from, to, count }) => ({ from: from.slot as PlayerSlot, to, count }))
   }
 
   /** Puts what the screen has lent back to the player: to the slots, or on the ground when they are full. */

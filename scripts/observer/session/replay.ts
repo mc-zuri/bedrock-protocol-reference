@@ -21,7 +21,7 @@ import { asks, hashOf, type WorldState } from '../../../src/state/world.ts'
 import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
 import { detailOf, digsByFrame, IGNORED, inputDifferences, onlyDigs, packetDifferences, type Digs, type Sent, type Tick } from './compare.ts'
-import { OF_STEPS, Steps, type CraftLog, type Part } from './steps.ts'
+import { OF_STEPS, Steps, WITHOUT_KEYS, type CraftLog, type Part } from './steps.ts'
 import { press } from './input.ts'
 import { readBlob, type Session } from './paths.ts'
 
@@ -372,7 +372,7 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
   let closing = false, placed = false, using = false, useIsDown = false, closed: object | undefined
   const within: PacketIn[] = []
-  const steps = new Steps(client), did = (does: () => void): void => {
+  const steps = new Steps(client, !WITHOUT_KEYS.test(file)), did = (does: () => void): void => {
     const stop = client.input.onTick(() => {
       stop()
       // one step that differs does not make all requests after it differ

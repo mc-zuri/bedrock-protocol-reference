@@ -6,7 +6,7 @@ import { offersOf } from '../../../src/actions/trading.ts'
 import { allocate } from '../../../src/actions/craft.ts'
 import { recipesFor } from '../../../src/screens/crafting.ts'
 import { customName } from '../../../src/actions/result.ts'
-import { OFFHAND, own, type Place } from '../../../src/state/inventory.ts'
+import { CURSOR, OFFHAND, own, type Place } from '../../../src/state/inventory.ts'
 import type { Recipe } from '../../../src/state/recipes.ts'
 
 /** What the vanilla client sends when it does a step: the first of them says when it did. */
@@ -51,8 +51,32 @@ const EFFECTS: Readonly<Record<string, BeaconPrimaryEffect>> = { speed: 1, haste
 /** What the observer writes about a click in the recipe book, and about its case. */
 export interface CraftLog { recipe?: unknown, matched?: unknown, mode?: unknown, collection?: unknown, all?: unknown, expect?: { recipe_id?: string }, set?: unknown, sets?: unknown, type?: unknown }
 
+/** What an older observer has called in the screen, case by case, where its steps do not say it: from the generator of those scenarios. */
+const CALLS: Readonly<Record<string, readonly string[]>> = {
+  clicks_take_half: ['half', 'all'],
+  clicks_take_amount: ['three', 'all'],
+  clicks_place_one: ['all', 'half', 'half', 'half', 'all'],
+  clicks_place_onto_same: ['half', 'all', 'all', 'all'],
+  clicks_shift_move: ['shift'],
+  clicks_shift_move_merge: ['half', 'all', 'shift'],
+  clicks_hotkey_to_hotbar: ['all', 'all', 'hover', 'key'],
+  clicks_hotkey_swap: ['all', 'all', 'hover', 'key'],
+  clicks_drop_all: ['drop all'],
+  clicks_drop_one: ['drop one'],
+  clicks_drop_cursor_all: ['all', 'throw all', 'all'],
+  clicks_drop_cursor_one: ['all', 'throw one'],
+  clicks_gather: ['half', 'all', 'half', 'all', 'all', 'gather', 'all']
+}
+
+/** The recordings of an observer whose keys have not reached the client while the mouse was over a slot: it has taken a click with shift for one without.
+ * Its choice in the recipe book lays as much as there is. */
+export const WITHOUT_KEYS = /1\.26\.51\.1-clicks_mouse|1\.26\.(20\.4|40\.5)-trace_clicks/
+
 export class Steps {
   private readonly client: Client
+  private readonly hasKeys: boolean
+  private calls: string[] = []
+  private hovered: Place | undefined
   /** The name box of the anvil has been clicked. */
   private named = false
   /** What the observer has said about the next click: what it types, or the slot at the point that it clicks. */
@@ -67,12 +91,16 @@ export class Steps {
   /** What a case of an older observer is about: its steps do not say when the shift key is down. */
   private mode = ''
 
-  constructor (client: Client) { this.client = client }
+  constructor (client: Client, hasKeys = true) {
+    this.client = client
+    this.hasKeys = hasKeys
+  }
 
   /** What the observer says about a case that starts. */
   starts ({ gesture, index, name, mode = name }: { gesture?: unknown, index?: unknown, name?: unknown, mode?: unknown }): void {
     this.first = /^D[LR]\d$/.test(String(gesture)) ? Number(index) : 0
     this.mode = String(mode)
+    this.calls = [...CALLS[String(name)] ?? []]
   }
 
   /** What the observer has written with `log`. */
@@ -82,7 +110,9 @@ export class Steps {
   }
 
   /** The parts of a step; none when there is nothing to do, and undefined for one that can not be played yet. */
-  read (text: string): Part[] | undefined {
+  read (said: string): Part[] | undefined {
+    const text = this.hasKeys ? said : said.replace(/^shift /, '')
+    if (!this.hasKeys && /^key \S+ over /.test(text)) return []
     if (/^(wait|watch for|screenshot|dump layout|log|look yaw|command|test case|case|craft|attack|inventory|key space)\b/.test(text)) return []
     const { pointer, state } = this.client, { screen, inventory, globals } = state
     // a villager's screen opens with the last offer that the player can pay for
@@ -99,7 +129,7 @@ export class Steps {
       if (input) screen.typed = (customName(input) ?? globals.items.displayName(input.name)) + this.text
       return []
     }
-    if (text === 'close screen' || text === 'key esc') {
+    if (text === 'close screen' || text === 'key esc' || text === 'left click close_button_image') {
       if (screen.sign) return [{ by: 'block_entity_data', does: () => { this.client.writing.sign() } }]
       if (screen.window?.type === 'lectern') return [{ by: 'lectern_update', does: () => { pointer.leave() } }]
       if (screen.window?.type === 'structure_editor') return [{ by: 'structure_block_update', does: () => { pointer.leave() } }]
@@ -153,11 +183,26 @@ export class Steps {
 
   /** An older observer has called the screen itself: one item goes into every cell of the grid, and the case says how the result is taken. */
   private direct (area: string, index: number): Part[] {
-    const { pointer } = this.client
+    const { pointer } = this.client, call = this.calls.shift()
+    if (call) return this.call(call, this.need(area, index), index)
     return [{ does: () => {
       if (RESULT.test(area)) { if (!/hotkey|drop/.test(this.mode)) pointer.takeResult(/shift$|mixed/.test(this.mode)) }
       else if (this.mode.endsWith('hotkey') && area === 'hotbar_items' && index === 8) pointer.takeResult(false, index)
       else pointer.click(this.need(area, index), area.startsWith('crafting') ? 'right' : 'left')
+    } }]
+  }
+
+  private call (call: string, at: Place, index: number): Part[] {
+    const { pointer } = this.client, { hovered } = this
+    if (call === 'hover') { this.hovered = at; return [] }
+    return [{ does: () => {
+      if (call === 'shift') pointer.shiftClick(at)
+      else if (call === 'key') pointer.numberKey(hovered!, index as PlayerSlot)
+      else if (call === 'three') pointer.act('move', { from: at, to: CURSOR, count: 3 })
+      else if (call === 'gather') pointer.act('move', { from: at, to: CURSOR })
+      else if (call.startsWith('drop')) pointer.dropKey(at, call === 'drop all')
+      else if (call.startsWith('throw')) pointer.drop(call === 'throw all' ? 'left' : 'right')
+      else pointer.click(at, call === 'half' ? 'right' : 'left')
     } }]
   }
 
@@ -180,7 +225,7 @@ export class Steps {
     // an older observer has not written whether its click has hit: the client's request says so
     return [{ ...(type === 'craft' && { by: 'item_stack_request' }), does: () => {
       if (mode === 'auto') pointer.craft(recipe, { all: all === true })
-      else pointer.select(recipe, { all: all === true || Number(sets) > 1 || /^mouse_book_shift|select_shift|select_button/.test(this.mode), shift: this.mode.includes('select_shift'), take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
+      else pointer.select(recipe, { all: all === true || !this.hasKeys || Number(sets) > 1 || /^mouse_book_shift|select_shift|select_button/.test(this.mode), shift: this.mode.includes('select_shift'), take: set === undefined ? collection === 'recipe_search' : set === 'book_select' })
     } }]
   }
 
