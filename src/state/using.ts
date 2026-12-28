@@ -1,6 +1,8 @@
 // An item whose use lasts: food that is eaten, a bow that is drawn.
 import { isDeepStrictEqual } from 'node:util'
+import { Enchantment } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
+import { enchantmentIn } from '../protocol/nbt.ts'
 import type { ClientState } from './state.ts'
 
 export interface ItemUse {
@@ -30,6 +32,10 @@ export function startUse (state: ClientState): void {
   if (ticks !== undefined) player.using = { item, since, until: since + BigInt(ticks) }
   else if (HELD.has(name)) player.using = { item, since }
 }
+
+/** Whether the use that starts in this tick is that of a trident with Riptide out of water: then it does not. */
+export const startsDry = ({ player: { using, tick, inWater } }: ClientState): boolean =>
+  using?.since === tick && !inWater && using.item.name === 'trident' && enchantmentIn(using.item.nbt, Enchantment.Riptide) > 0
 
 /** It is over when its time is, or when the item in the hand is another one, or has changed: the server loads a crossbow. */
 export function endUse (state: ClientState): void {
