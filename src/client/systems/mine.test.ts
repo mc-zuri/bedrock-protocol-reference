@@ -31,6 +31,20 @@ function looking ({ version = '1.21.42', serverBreaks = true, mode = 'survival' 
   return { connection, clock, client, put, breaks, said, swings }
 }
 
+test('until 1.20.80 the hand is heard on the block, each time after more than 200 ms', async () => {
+  const heard = async (version: string, mode?: string) => {
+    const { connection, clock, client } = looking({ version, ...(mode && { mode }) })
+    client.input.attack(true)
+    await clock.tick(11)
+    let input = 0
+    return connection.sent.flatMap(({ name, params }) => name === 'player_auth_input' ? (input++, []) : name === 'level_sound_event' ? [[input, params.sound_id, params.position, params.entity_type]] : [])
+  }
+  const middle = { x: 0.5, y: 101.5, z: 2.5 }
+  assert.deepEqual(await heard('1.20.80'), [0, 5, 10].map(tick => [tick, 'Hit', middle, '']))
+  assert.deepEqual((await heard('1.16.201')).map(([tick, sound]) => [tick, sound]), [[0, 1], [5, 1], [10, 1]])
+  assert.deepEqual([await heard('1.21.42'), await heard('1.20.80', 'creative')], [[], []])
+})
+
 test('one block after another while the key is held, and what is broken of the last one', async () => {
   const { clock, client, put, breaks, said, swings } = looking()
   client.input.attack(true)

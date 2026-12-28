@@ -12,9 +12,11 @@ export const IGNORED: ReadonlySet<string> = new Set([
  * A container that the server closes is gone a tick later, with the screen animations off, and so is the screen of a villager that is killed.
  * The loading screen starts with a frame, before or after what the client answers to the packets that come with it.
  * The camera of a frame is between the last two ticks, and what it points at is said in the frame after.
+ * The hand is heard on a block in the first frame after 200 ms: on every fourth or fifth tick.
  * A craft, and how the anvil wears, is said in the frame of the click, and its request after the input of the tick.
  */
-const BY_FRAME: Readonly<Record<string, bigint>> = { client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
+const HIT = 'level_sound_event Hit'
+const BY_FRAME: Readonly<Record<string, bigint>> = { [HIT]: 5n, client_camera_aim_assist: 2n, crafting_event: 1n, anvil_damage: 1n, 'interact mouse_over_entity': 2n, virtual_container_close: 1n, 'container_close none': 1n, serverbound_loading_screen: 0n }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const json = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) => typeof v === 'bigint' ? `${v}n` : Object.is(v, -0) ? '-0' : v) ?? 'undefined'
@@ -31,6 +33,7 @@ export function labelOf ({ name, params }: Pick<Sent, 'name' | 'params'>): strin
   const { action, action_id: actionId, transaction } = params
   if (name === 'player_action') return `${name} ${String(action)}`
   if (name === 'container_close' && params['window_id'] === 'none') return `${name} none`
+  if (name === 'level_sound_event' && params['entity_type'] === '' && [1, 'Hit'].includes(params['sound_id'] as string)) return HIT
   if (name === 'interact' || name === 'animate') return `${name} ${String(actionId)}`
   if (name !== 'inventory_transaction' || !isRecord(transaction)) return name
   const { transaction_type: type, transaction_data: data } = transaction
@@ -174,12 +177,14 @@ export function packetDifferences (compared: readonly Tick[]): string[] {
     return at >= 0
   }
   const ourBrief = hasLike(brief('ours', own)), theirBrief = hasLike(brief('vanilla', theirs))
+  // one sound more or less on the same block
+  const heardBy = (side: 'vanilla' | 'ours') => (sent: Sent & { tick: bigint }): boolean => labelOf(sent) === HIT && all.some(({ tick, [side]: packets }) => Math.abs(Number(tick - sent.tick)) <= Number(BY_FRAME[HIT]) && packets.some(one => alike(one, sent)))
   // the like of a target that we say twice stands for both
   const twice = (sent: Sent & { tick: bigint }): boolean => {
     if (labelOf(sent) === TARGET) take(one => labelOf(one) === TARGET && targetOf(one) === targetOf(sent) && one.tick <= sent.tick && sent.tick - one.tick <= 2n)
     return true
   }
-  for (const sent of left.filter(sent => !(ourBrief(sent) && twice(sent)))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
-  for (const sent of ours.filter(sent => !theirBrief(sent))) found.add(`extra ${labelOf(sent)}`)
+  for (const sent of left.filter(sent => !(ourBrief(sent) && twice(sent)) && !heardBy('ours')(sent))) found.add(`${take(other => labelOf(other) === labelOf(sent)) ? 'differs' : 'missing'} ${labelOf(sent)}`)
+  for (const sent of ours.filter(sent => !theirBrief(sent) && !heardBy('vanilla')(sent))) found.add(`extra ${labelOf(sent)}`)
   return [...found]
 }
