@@ -358,6 +358,7 @@ export class Interaction {
     if (slot === held.slot && alike(item, held.item)) return
     const { item: before } = held
     this.held = { slot, item }
+    this.noticed.main = undefined
     // an item that only wears, or a stack that grows, does not change what the player points at, and it is not said twice
     if (this.pointed !== state.player.tick && !(item && before && item.name === before.name && item.metadata === before.metadata)) client.send('interact', this.over ? lookAtEntity(this.over.entityId, this.over.at) : lookAway())
     client.send('mob_equipment', selectSlot(state, slot))
