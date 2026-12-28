@@ -8,7 +8,7 @@ import { compound, compounds, int, root, short, string } from '../protocol/nbt.t
 import type { NBT, Tag } from '../protocol/packets.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
 import { blockKey } from '../state/world.ts'
-import { playing, recipe } from '../../test/support/fake.ts'
+import { joined, playing, recipe, stack } from '../../test/support/fake.ts'
 
 const DRAG = '1.26.60'
 const chest = (slot: number): Place => ({ container: 'container', slot })
@@ -161,6 +161,25 @@ test('the stonecutter: the client says its choice from 1.26.60, and starts again
   assert.deepEqual([at(CURSOR), at(STONECUTTER.input)], ['2 diamond', '4 planks'])
   pointer.takeResult(true)
   assert.deepEqual([at(own(0)), at(STONECUTTER.input)], ['8 diamond', undefined])
+})
+
+test('the stonecutter starts again too with what the server puts in it, once more when it opens with that', () => {
+  const { client, connection } = joined(DRAG), chosen = () => connection.sent.splice(0).filter(({ name }) => name === 'serverbound_stonecutter_set_recipe').length
+  const open = (id: number) => { connection.receive('container_open', { window_id: id, window_type: 'stonecutter', coordinates: { x: 0, y: 0, z: 0 }, runtime_entity_id: -1n }) }
+  const puts = (window: number | 'ui', slot: number, item: object) => { connection.receive('inventory_slot', { window_id: window, slot, item }) }
+  open(2)
+  client.step()
+  const empty = chosen()
+  puts('ui', 3, stack('stick', 1, 9))
+  client.step()
+  const put = chosen()
+  puts('ui', 3, stack('stick', 2, 9))
+  client.step()
+  const more = chosen()
+  open(3)
+  puts(3, 0, stack('stick', 1, 9))
+  client.step()
+  assert.deepEqual([empty, put, more, chosen()], [0, 2, 0, 3])
 })
 
 test('older clients do not say the choice, and cut one by one', () => {

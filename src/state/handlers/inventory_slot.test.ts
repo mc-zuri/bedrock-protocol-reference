@@ -15,6 +15,11 @@ test('the slots of a bundle come in one window: the container says which bundle'
   assert.deepEqual([put({ container_id: 'dynamic', dynamic_container_id: 7 }), put({ container_id: 'dynamic' }), put({ container_id: 'anvil_input' })], [['bundle 7 1'], ['bundle 0 1'], []])
 })
 
+test('the slot of the window of a stonecutter is its input', () => {
+  const { inventory } = after('inventory_slot', { window_id: 3, slot: 0, item: stack('stick', 2, 9) }, { window: { id: 3, type: 'stonecutter', data: {}, filled: false } })
+  assert.deepEqual(slotsOf(inventory), { 'ui 3': '2 stick #9' })
+})
+
 test('what the server writes into a slot that the window does not have is a mismatch', () => {
   const wrong = (type: 'anvil' | 'container', window_id = 3, slot = 1) => after('inventory_slot', { window_id, slot, item: EMPTY }, { window: { id: 3, type, data: {}, filled: false } }).inventory.mismatch
   assert.deepEqual([wrong('anvil'), wrong('container'), wrong('anvil', 4), wrong('anvil', 3, 0)], [true, false, false, false])

@@ -10,6 +10,7 @@ import { LOOM_PATTERNS } from '../actions/loom.ts'
 import { CARTOGRAPHY, cellsOf, GRINDSTONE, isFurnace, isStore, lentTo, SMITHING, STONECUTTER, stationSlots, TRADE } from '../actions/slots.ts'
 import { offersOf, paid } from '../actions/trading.ts'
 import type { Client } from './client.ts'
+import type { Window } from '../state/screen.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
 import { containerClose } from '../protocol/codecs/container_close.ts'
@@ -59,6 +60,8 @@ export class Pointer {
   /** The button goes up in the next tick. */
   private lifting = false
   private leaving = false
+  /** The item whose recipes the stonecutter shows, and in which window. */
+  private stones: { window: Window, input: string | undefined } | undefined
   /** What is asked for in the next tick. */
   private readonly later: Array<() => void> = []
   /** The recipe that the recipe book has put into the grid. */
@@ -441,13 +444,25 @@ export class Pointer {
     if (next && id !== undefined && locksMap(next.at)) this.client.send('map_create_locked_copy', lockedCopy(id, BigInt(Math.floor(Math.random() * 2 ** 32))))
   }
 
+  /**
+   * Internal: the list of the stonecutter is another one when another item is in it, also when the server has put it there or has
+   * not taken over what the client did. The client says the first recipe then, for the slot and for the list; and for a screen that opens with one.
+   */
+  tellStones (input: string | undefined, byServer = false): void {
+    const { client, client: { state: { screen: { window }, globals: { version } } }, stones } = this
+    if (!version.choosesStone || window?.type !== 'stonecutter') return
+    const opens = stones?.window !== window
+    this.stones = { window, input }
+    if (input !== (opens ? undefined : stones?.input)) for (let i = 0; i < (opens && byServer ? 3 : 2); i++) client.send('serverbound_stonecutter_set_recipe', chooseStone(window, 0))
+  }
+
   private send (...makes: Array<() => Draft>): void {
-    const { client, client: { state: { screen, inventory, globals: { version } } } } = this, before = inventory.at(STONECUTTER.input)?.name
+    const { client, client: { state: { screen, inventory, } } } = this, before = inventory.at(STONECUTTER.input)?.name
     // what is in the stonecutter decides on its list: the client says the first recipe for the slot, and for the list
     const changes = screen.window?.type === 'stonecutter' ? makes[0]?.().changes : undefined
     if (screen.window && changes?.has(INPUT) && changes.get(INPUT)?.name !== before) {
       screen.chosen = undefined
-      if (version.choosesStone) for (let i = 0; i < 2; i++) client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, 0))
+      this.tellStones(changes.get(INPUT)?.name)
     }
     if (screen.window?.type === 'cartography' && !locksMap(inventory.at)) this.lockMap(makes[0]?.())
     client.stacks.predict(...makes)
