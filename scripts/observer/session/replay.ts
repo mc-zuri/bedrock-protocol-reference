@@ -83,6 +83,7 @@ function read (file: string, version: string, unread: Record<string, number>, wi
   return found
 }
 
+const AT_ONCE: ReadonlySet<string> = new Set(['command_request', 'block_pick_request', 'entity_pick_request'])
 type Asks = Array<{ request_id: number }>
 const requestsOf = (entry: Read): Asks => 'packet' in entry && entry.packet.name === 'item_stack_request' ? (entry.packet.params as { requests: Asks }).requests : []
 const answersOf = (entry: Read): Asks => 'packet' in entry && entry.packet.name === 'item_stack_response' ? (entry.packet.params as { responses: Asks }).responses : []
@@ -494,8 +495,8 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
       // the user does it before the next input, when the client has read what the server said
       let deed = deedOf(client, name, params)
       if (hasAttackKey && transaction?.transaction_data?.action_type === 'attack') deed = () => {}
-      // a command waits for no tick: the server may answer it before the next one
-      if (name === 'command_request' && deed) {
+      // these wait for no tick: the server may answer before the next one
+      if (AT_ONCE.has(name) && deed) {
         connection.sent.length = 0
         deed()
         tick.ours.push(...connection.sent.map(packet => bytesOf(packet as PacketOut)))
