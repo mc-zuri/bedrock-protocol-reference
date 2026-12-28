@@ -589,6 +589,14 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
         else if (!changesIn(transaction!).length && usesAirNext(i)) deed = undefined
         if (pressing) pressing = 'clicked'
       }
+      if (dead && name === 'level_sound_event') {
+        // the body disappears some ticks after the death
+        if (params.sound_id === 'Disappeared') {
+          rest()
+          for (let ticks = 0; player.vanishes !== undefined && ticks <= 20; ticks++) rest()
+        }
+        continue
+      }
       if (dead && DEAD.has(name === 'player_action' ? params.action : name)) {
         rest(name === 'respawn' ? deed : undefined)
         if (name === 'player_action' && params.action === 'respawn') dead = false

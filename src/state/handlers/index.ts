@@ -33,6 +33,7 @@ import { itemRegistry } from './item_registry.ts'
 import { itemStackResponse } from './item_stack_response.ts'
 import { levelChunk } from './level_chunk.ts'
 import { levelEvent } from './level_event.ts'
+import { levelSoundEvent } from './level_sound_event.ts'
 import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
 import { modalFormRequest } from './modal_form_request.ts'
@@ -108,6 +109,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   item_stack_response: itemStackResponse,
   level_chunk: levelChunk,
   level_event: levelEvent,
+  level_sound_event: levelSoundEvent,
   mob_effect: mobEffect,
   entity_event: entityEvent,
   mob_equipment: mobEquipment,

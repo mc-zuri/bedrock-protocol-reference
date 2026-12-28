@@ -152,6 +152,8 @@ export interface PlayerState {
   travel?: Travel | undefined
   /** The player is dead, has asked for the respawn, or the server has put it at its place. No input is sent then. */
   dead?: 'dead' | 'asked' | 'placed' | undefined
+  /** The tick in which the body of who is dead disappears, if the server does not say so before. */
+  vanishes?: bigint | undefined
   /** The credits, from when they are shown until the server has a place for the player. */
   credits?: 'shown' | 'seen' | 'placed' | undefined
   digging?: Digging | undefined
