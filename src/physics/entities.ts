@@ -63,7 +63,7 @@ export interface EntityRules {
   steers: boolean
   /** Before 1.20.60: what the player steers is the client's own, and the server is only told where it is. */
   owns: boolean
-  /** Before 1.18.0 (not on 1.16.201) and from 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until all of it is played, and goes back there after the ride. */
+  /** Before 1.18.0 (not on 1.16.201) and from 1.20.0 what the server has said of such a vehicle is not forgotten: it is pulled there until all of it is played, and a boat goes back there after the ride. */
   remembers: boolean
   /** The same of a boat: not from 1.17.30 to 1.19.80. */
   remembersBoats: boolean
@@ -359,7 +359,7 @@ export class Entities {
     const { position, rotation: { pitch, yaw, headYaw }, onGround } = entity, { follower } = view
     const { quantise } = this.rules, rot = { x: quantise(pitch), y: quantise(yaw) }
     view.onGround = onGround
-    if (view.left && this.remembers(id)) view.position = view.said
+    if (view.left && this.rules.remembersBoats && BOATS.has(kindOf(entity))) view.position = view.said
     view.left = false
     view.said = position
     if (this.rules.history && follower.accepting) follower.addMove(position, rot, quantise(headYaw), onGround, this.now)
