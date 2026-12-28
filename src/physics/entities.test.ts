@@ -63,6 +63,36 @@ test('on 1.16.201 it goes a third of the way in each tick, from the one after th
   assert.deepEqual(xs, [4, 5, 6, 7, 7])
 })
 
+test('on 1.16.201 who gets off goes up and a bit to where it looks, and stands on a boat that the server moves', async () => {
+  const leaves = async (type: string, position: Vec3, seat: number) => {
+    const { client, connection, state, player, add, move, link, ticks } = await onFloor('1.16.201'), stone = state.globals.registry.blocksByName['stone']!.defaultState!
+    for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) setBlock(state.world, { x, y: 3, z }, stone)
+    add(type, position)
+    player.seat = { x: 0, y: seat, z: 0 }
+    link(1)
+    client.input.look(30.028, -90)
+    await ticks(3)
+    client.input.setKey(ControlKey.Sneak, true)
+    await ticks(1)
+    const { position: at } = connection.sent.flatMap(({ name, params }) => name === 'interact' && params.action_id === 'leave_vehicle' ? [params] : []).at(-1)!
+    link(0)
+    move({ ...position, y: position.y + 0.1 })
+    await ticks(1)
+    return [at!.x - position.x, at!.y - position.y, player.position.y - EYES - position.y] as const
+  }
+  // as the vanilla client did
+  const boat = await leaves('boat', { x: 2.7, y: 4.375, z: 0.7 }, 1.0200101), cart = await leaves('minecart', { x: 2.5, y: 4.5, z: 0.5 }, 1.0200101), horse = await leaves('pig', { x: 2.5, y: 4, z: 0.5 }, 2.3200102)
+  near(boat[0], 0.241297)
+  near(boat[1], 1.5817)
+  near(boat[2], 0.18)
+  near(cart[0], 0.236212)
+  near(cart[1], 1.582468)
+  near(horse[0], 0.208097)
+  near(horse[1], 2.58641)
+  const falls = await leaves('boat', { x: 2.7, y: 7, z: 0.7 }, 1.0200101)
+  assert.ok(falls[1] < 1.55, String(falls[1]))
+})
+
 test('before 1.26.60 it plays the moves late, and gets there too', async () => {
   const { player, connection, add, move, link, ticks } = await onFloor('1.21.42')
   add('pig', { x: 4, y: 1, z: 4 })
