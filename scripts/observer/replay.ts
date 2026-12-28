@@ -13,6 +13,9 @@ import { sessions, type Session } from './session/paths.ts'
 import { replay, type SessionResult } from './session/replay.ts'
 import { byMovement, byPacket, judge, type Group, type Known, type Status } from './session/report.ts'
 
+/** Scenarios that the observer no longer has, of which a recording is left whose chunks are nowhere. They are played when named in full. */
+const RETIRED = new Set(['physics_ground', 'physics_collision', 'physics_fluids', 'probe'])
+
 if (isMainThread) await main()
 else parentPort!.on('message', (session: Session) => { parentPort!.postMessage(played(session)) })
 
@@ -50,9 +53,13 @@ function show (title: string, groups: Group[], top: number): void {
 
 async function main (): Promise<void> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { movement: { type: 'boolean', default: false }, case: { type: 'string' }, top: { type: 'string', default: '20' } } })
+  const left = new Set<string>()
   const todo = sessions().filter(({ build, scenario }) => positionals.some(what => {
     const [version = '', start = ''] = what.split('/')
-    return (!version || `${build}.`.startsWith(`${version}.`)) && scenario.startsWith(start)
+    if ((version && !`${build}.`.startsWith(`${version}.`)) || !scenario.startsWith(start)) return false
+    if (!RETIRED.has(scenario) || start === scenario) return true
+    left.add(`${build}/${scenario}`)
+    return false
   }))
   if (!todo.length) throw new Error(positionals.length ? `No recordings of ${positionals.join(', ')}` : 'Say what to replay: 1.26.60, 1.26.60/java_, /protocol_forms')
   const known = JSON.parse(readFileSync(join(import.meta.dirname, 'known.json'), 'utf8')) as Known
@@ -84,6 +91,7 @@ async function main (): Promise<void> {
   for (const { file, error } of results) if (error) console.log(`Not played: ${file}: ${error}`)
   for (const [why, of = []] of Object.entries(Object.groupBy(results.filter(({ skipped }) => skipped), ({ skipped }) => skipped!))) console.log(`Not played, ${why}: ${of.length} recordings, such as ${of[0]!.file}`)
   for (const { id, status } of cases) if (status === 'fixed') console.log(`Passes now, take it out of known.json: ${id}`)
+  if (left.size) console.log(`Not played, retired: ${[...left].join(', ')}`)
   const broken = results.filter(({ error }) => error).length
   const near = cases.reduce((sum, one) => sum + one.near, 0)
   if (near) console.log(`${near} inputs of who rides, has just got off or digs are only near: their recordings do not say the time`)
