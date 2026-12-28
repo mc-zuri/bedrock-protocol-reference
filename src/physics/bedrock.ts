@@ -328,6 +328,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (next) {
       const at = next.predicted ? this.startsAt(next.pos) : undefined
       if (at) next.pos.set(at.x, at.y, at.z)
+      next.undrawn = !this.drawsFrames
       this.body.vehicle = next
       if (this.sitsStill) this.body.vel.set(0, 0, 0)
     }
