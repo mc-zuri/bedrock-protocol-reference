@@ -326,6 +326,17 @@ test('the player gets off: it says where it stands, and clears the aim assist', 
   assert.deepEqual([player.riding, player.left, player.rideChanged], [undefined, undefined, false])
 })
 
+test('until 1.21.80 only who gets on something clears the aim assist, not who gets off', async () => {
+  const { client, connection, add, link, ticks } = await onFloor('1.21.70')
+  add('pig', { x: 4, y: 1, z: 4 })
+  link(2)
+  await ticks(1)
+  assert.equal(connection.names().at(-1), 'client_camera_aim_assist')
+  client.input.setKey(ControlKey.Sneak, true)
+  await ticks(1)
+  assert.equal(connection.names().at(-1), 'player_auth_input')
+})
+
 test('who knows better says where a boat starts, and when packets and ticks come', async () => {
   const { physics, player, connection, add, move, link, ticks } = await onFloor('1.21.124'), asked: unknown[] = []
   physics.startsAt = shown => ({ ...shown, z: 5 })

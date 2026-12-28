@@ -61,8 +61,9 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     }
     const wear = digging?.stage === 'end' && globals.serverBreaks ? client.stacks.wear() : undefined
     client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }), ...(wear && { request: itemStackRequest(wear).requests[0]! }) }))
-    const aim = clearAimAssist(globals)
-    if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || player.rideChanged)) client.send('client_camera_aim_assist', aim)
+    // until 1.21.80 who gets off does not clear it
+    const aim = clearAimAssist(globals, client.state.input.aimAssist), ridesOn = player.rideChanged && (player.riding !== undefined || globals.version.protocol >= 800)
+    if (aim && ((physics?.input_data.includes('handled_teleport') ?? player.teleported) || ridesOn)) client.send('client_camera_aim_assist', aim)
   }
   const stage = digging && NEXT[digging.stage]
   player.digging = stage && { ...digging, stage }

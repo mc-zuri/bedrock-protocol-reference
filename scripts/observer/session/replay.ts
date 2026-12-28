@@ -317,6 +317,9 @@ function play (session: Session, waves: ReadonlySet<number>, trial = false, fram
   let ticked = 0
   const client = new Client(connection, version, { clock: new ManualClock(), time: () => ticked / 1e6, physics, loading: { world: () => loaded.world, screen: () => loaded.screen } })
   const { player, world } = client.state
+  // the first one is sent before a server could have said anything of it
+  const aims = all.find(entry => 'packet' in entry && entry.packet.name === 'client_camera_aim_assist')
+  if (aims && 'packet' in aims) client.state.input.aimAssist = (aims.packet.params as { allow_aim_assist: boolean }).allow_aim_assist
   for (const hash of new Set(all.flatMap(entry => 'packet' in entry && !entry.serverbound ? blobHashes(entry.packet) : []))) {
     const blob = readBlob(hash, version)
     if (blob) world.blobs.set(hash, blob)
