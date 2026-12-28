@@ -16,7 +16,7 @@ const turnOf = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 -
 /** Called after the player's step, before its input. */
 export function createVehicle (client: Client): () => void {
   const { state: { player, globals, globals: { version: { vehiclesFirst, paddlesFirst } } } } = client
-  let told: { entityId: bigint, velocity: Vec3, position?: Vec3, turn?: number[] } | undefined, rowed: Steered['paddles']
+  let told: { entityId: bigint, velocity: Vec3, position?: Vec3, turn?: number[] } | undefined, rode: Steered | undefined
 
   const paddle = (times: Steered['paddles']) => {
     if (!times) return
@@ -24,29 +24,35 @@ export function createVehicle (client: Client): () => void {
     client.send('animate', row(player.entityId, 'left', times.left))
   }
 
+  const moves = ({ entityId, pitch, yaw, onGround, paddles }: Steered, position: Vec3, gathers = false) => {
+    const last = told!, headYaw = paddles ? 0 : yaw, turn = [pitch, yaw, headYaw].map(inByte)
+    if (last.position && apart(position, last.position) <= MOVED && !turn.some((angle, i) => turnOf(angle, last.turn![i]!) > TURNED)) return
+    client.send('move_entity', moveVehicle(globals, entityId, { position, pitch, yaw, headYaw, onGround: onGround || gathers }))
+    Object.assign(last, { position, turn })
+  }
+
   return () => {
     const { steered } = player
     if (!steered) {
-      // where the vehicles go first it has rowed before its rider gets off
-      if (vehiclesFirst) paddle(rowed)
-      rowed = told = undefined
+      // where the vehicles go first it has rowed before its rider gets off, and tells where that was from
+      if (rode?.paddles && vehiclesFirst) {
+        moves(rode, rode.position)
+        paddle(rode.paddles)
+      }
+      rode = told = undefined
       return
     }
     const { entityId, paddles, leap } = steered, starts = told?.entityId !== entityId
     if (starts) told = { entityId, velocity: { x: 0, y: 0, z: 0 } }
     const last = told!
-    rowed = paddles
+    rode = steered
     if (leap !== undefined) client.send('rider_jump', riderJump(leap))
     if (starts && vehiclesFirst) return
     const gathers = !last.position && steered.stood, velocity = gathers ? GATHERED : steered.velocity
     if (steered.lands) client.send('entity_event', landed(globals, entityId))
     if (paddlesFirst) paddle(paddles)
     // until 1.20.30 a boat tells where it was, but how it has turned
-    const { pitch, yaw } = steered, position = paddles && !paddlesFirst ? steered.before : steered.position, headYaw = paddles ? 0 : yaw, turn = [pitch, yaw, headYaw].map(inByte)
-    if (!last.position || apart(position, last.position) > MOVED || turn.some((angle, i) => turnOf(angle, last.turn![i]!) > TURNED)) {
-      client.send('move_entity', moveVehicle(globals, entityId, { position, pitch, yaw, headYaw, onGround: steered.onGround || gathers === true }))
-      Object.assign(last, { position, turn })
-    }
+    moves(steered, paddles && !paddlesFirst ? steered.before : steered.position, gathers === true)
     if (apart(velocity, last.velocity) > FASTER) {
       client.send('set_entity_motion', vehicleMotion(globals))
       last.velocity = velocity

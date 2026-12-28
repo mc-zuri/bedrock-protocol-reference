@@ -35,8 +35,8 @@ test('a boat says it before it goes until 1.20.30, and then its paddles first', 
   assert.deepEqual(steering('1.20.30', [boat(1, 0.5, 4), undefined]), ['at 0.5, row_right 4, row_left 2', ''])
 })
 
-test('where the vehicles go first it is told a tick later, and still rows when its rider gets off', () => {
-  assert.deepEqual(steering('1.18.30', [boat(1, 0.5), boat(1.5, 1, 4), undefined, undefined]), ['', 'at 1, row_right 4, row_left 2', 'row_right 4, row_left 2', ''])
+test('where the vehicles go first it is told a tick later, and still goes and rows when its rider gets off', () => {
+  assert.deepEqual(steering('1.18.30', [boat(1, 0.5), boat(1.5, 1, 4), undefined, undefined]), ['', 'at 1, row_right 4, row_left 2', 'at 1.5, row_right 4, row_left 2', ''])
   assert.deepEqual(steering('1.18.30', [at(1), at(1.5), undefined]), ['', 'at 1.5', ''])
 })
 

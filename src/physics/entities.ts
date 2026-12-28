@@ -294,7 +294,8 @@ export class Entities {
       angularVelocity: f(angularVelocity),
       buoyancyData: typeof buoyancy === 'string' ? buoyancy : undefined,
       onGround: view.onGround,
-      age: this.rules.owns ? view.age : undefined,
+      // where the vehicles have their tick first it has not had this one
+      age: this.rules.owns ? view.age - Number(this.rules.vehiclesFirst) : undefined,
       serverAuthOnlyDismount: isSet(entity, 'does_server_auth_only_dismount', 'flags_extended'),
       predicted,
       ...(entity.metadata.has('boundingbox_width') && { width: numberOf(entity, 'boundingbox_width', 0) }),
