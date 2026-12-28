@@ -328,7 +328,7 @@ export class Client {
       player.lastReported = { position: player.position, pitch: player.rotation.pitch, yaw: player.rotation.yaw, onGround: player.onGround }
     }
     const screens = loadingScreens(this.state.globals)
-    const aim = clearAimAssist(this.state.globals)
+    const aim = clearAimAssist(this.state.globals, this.state.input.aimAssist)
     if (screens[0]) this.send('serverbound_loading_screen', screens[0])
     if (aim) this.send('client_camera_aim_assist', aim)
     if (screens[1]) this.send('serverbound_loading_screen', screens[1])

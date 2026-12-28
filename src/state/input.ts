@@ -45,6 +45,8 @@ export interface InputState {
   screen?: boolean | undefined
   /** How the player picks what to use. The client keeps it for as long as it runs. Before 1.19.50 it is one or the other, and no packet says which. */
   interactionModel?: 'touch' | 'crosshair' | 'classic' | undefined
+  /** The client lets a server help the player to aim: a setting that it keeps for the whole session. */
+  aimAssist?: boolean | undefined
 }
 
 /** Snapshot latched at the start of a simulation tick before physics runs. */

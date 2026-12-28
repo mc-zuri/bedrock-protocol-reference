@@ -61,7 +61,7 @@ export function travel (client: Client, loading: Loading): void {
     player.travel = undefined
   }
   // the dead see nothing
-  const aim = player.dead ? undefined : way.moved || acknowledges ? clearAimAssist(state.globals) : undefined
+  const aim = player.dead ? undefined : way.moved || acknowledges ? clearAimAssist(state.globals, state.input.aimAssist) : undefined
   way.moved = false
   if (aim) client.send('client_camera_aim_assist', aim)
 }
