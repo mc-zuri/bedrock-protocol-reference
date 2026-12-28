@@ -47,9 +47,8 @@ const AXES = ['x', 'y', 'z'] as const
 /** The server gives a stack an id of its own when it says it again. */
 const alike = (a: Item | undefined, b: Item | undefined): boolean => a === b || (a !== undefined && b !== undefined && isDeepStrictEqual({ ...a, stackId: 0, request: 0 }, { ...b, stackId: 0, request: 0 }))
 
-/** Whether two stacks are of the same item with the same enchantments: how much it has worn, or what is written in it, does not matter. */
-const isSameKind = (a: Item, b: Item): boolean =>
-  a.name === b.name && kindOfItem(a) === kindOfItem(b) && isDeepStrictEqual(a.nbt?.value['ench'], b.nbt?.value['ench'])
+/** Whether two stacks are of the same item: how much it has worn, its enchantments, or what is written in it do not matter. */
+const isSameKind = (a: Item, b: Item): boolean => a.name === b.name && kindOfItem(a) === kindOfItem(b)
 
 export class Interaction {
   private readonly client: Client

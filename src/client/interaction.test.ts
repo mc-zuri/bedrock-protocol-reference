@@ -230,7 +230,7 @@ test('an entity under the crosshair is said again when the server says something
   assert.deepEqual(over(), [9n])
 })
 
-test('what is pointed at is said again when another item comes into the hand, also one with other enchantments, but not when it only wears', async () => {
+test('what is pointed at is said again when another item comes into the hand, but not when it only wears or is enchanted', async () => {
   const { connection, clock, state } = aiming('1.26.70', 'iron_helmet'), held = state.inventory.at({ container: 'hotbar', slot: 0 })!
   const hold = async (value: object) => {
     connection.sent.length = 0
@@ -241,8 +241,11 @@ test('what is pointed at is said again when another item comes into the hand, al
   const worn = (value: number) => ({ Damage: { type: 'int', value } }), ench = { ench: { type: 'list', value: { type: 'compound', value: [{ id: { type: 'short', value: 0 }, lvl: { type: 'short', value: 1 } }] } } }
   await hold(worn(1))
   assert.deepEqual(await hold(worn(50)), ['mob_equipment'])
-  assert.deepEqual(await hold({ ...worn(50), ...ench }), ['interact', 'mob_equipment'])
-  assert.deepEqual(await hold(worn(50)), ['interact', 'mob_equipment'])
+  assert.deepEqual(await hold({ ...worn(50), ...ench }), ['mob_equipment'])
+  state.inventory.apply([['inventory 0', { ...held, name: 'iron_sword' }]])
+  connection.sent.length = 0
+  await clock.tick()
+  assert.deepEqual(connection.names().filter(name => name === 'interact' || name === 'mob_equipment'), ['interact', 'mob_equipment'])
 })
 
 test('the arm swings back when the server swings it, where a swing has a source', async () => {
