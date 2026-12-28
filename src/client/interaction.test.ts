@@ -230,7 +230,7 @@ test('an entity under the crosshair is said again when the server says something
   assert.deepEqual(over(), [9n])
 })
 
-test('what is pointed at is said again when another item comes into the hand, but not when it only wears or is enchanted', async () => {
+test('what is pointed at is said again when another item comes into the hand, but not when it only wears or is enchanted, unless the player has swapped it', async () => {
   const { connection, clock, state } = aiming('1.26.70', 'iron_helmet'), held = state.inventory.at({ container: 'hotbar', slot: 0 })!
   const hold = async (value: object) => {
     connection.sent.length = 0
@@ -242,6 +242,12 @@ test('what is pointed at is said again when another item comes into the hand, bu
   await hold(worn(1))
   assert.deepEqual(await hold(worn(50)), ['mob_equipment'])
   assert.deepEqual(await hold({ ...worn(50), ...ench }), ['mob_equipment'])
+  // a stack that the player has put there, as the server has answered
+  Object.assign(held, { stackId: 77, request: -3 })
+  assert.deepEqual(await hold(worn(9)), ['interact', 'mob_equipment'])
+  assert.deepEqual(await hold(worn(10)), ['mob_equipment'])
+  Object.assign(held, { stackId: 78, request: -5, count: 3 })
+  assert.deepEqual(await hold(worn(10)), ['mob_equipment'])
   state.inventory.apply([['inventory 0', { ...held, name: 'iron_sword' }]])
   connection.sent.length = 0
   await clock.tick()
