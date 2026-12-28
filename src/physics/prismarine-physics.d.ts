@@ -110,7 +110,7 @@ export interface EngineBody {
   depthStrider?: number
   soulSpeed?: number
   swiftSneak?: number
-  attributes?: Record<string, { current: number } | undefined>
+  attributes?: Record<string, { base: number, current: number } | undefined>
   speed?: number
   slowness?: number
   usingItem?: boolean
