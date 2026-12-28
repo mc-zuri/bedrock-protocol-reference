@@ -294,8 +294,8 @@ test('who holds the use key builds as soon as the cell is free, and on from ther
   const { last } = state.requests
   assert.deepEqual([await at(5.9), state.requests.last], [['0 99 6 1 failure'], last - 2], 'a try that fails uses an id up')
   assert.deepEqual(await at(5.6), ['0 99 6 1 success'])
-  assert.deepEqual([await at(5.4), await at(5.3)], [[], []], 'it rests')
-  assert.deepEqual(await at(5.2), ['0 100 6 2 failure'], 'not on the floor, but on the last block')
+  assert.deepEqual([await at(5.45), await at(5.3)], [[], []], 'it rests')
+  assert.deepEqual(await at(5.1), ['0 100 6 2 failure'], 'not on the floor, but on the last block')
   assert.deepEqual(await at(4.6), ['0 100 6 2 success'])
   assert.equal(state.inventory.at({ container: 'hotbar', slot: 0 })?.count, 62)
   connection.sent.length = 0
@@ -303,8 +303,8 @@ test('who holds the use key builds as soon as the cell is free, and on from ther
   assert.deepEqual([connection.names(), await at(3.5)], [['player_action'], []])
 })
 
-test('who stands builds every 4 ticks with the key held, and who sneaks every 6', async () => {
-  for (const [sneaking, ticks] of [[false, [5, 9, 13, 17]], [true, [7, 13, 19]]] as const) {
+test('who stands builds every 4 ticks in a line, whose second block comes after 6, and who sneaks every 6', async () => {
+  for (const [sneaking, ticks] of [[false, [7, 11, 15, 19]], [true, [7, 13, 19]]] as const) {
     const { client, state, at, idOf } = holding('1.26.70'), built: number[] = []
     Object.assign(state.input.camera, { pitch: 0, yaw: 0 })
     state.player.position = { x: 0.5, y: 101.62001, z: 0.5 }
@@ -345,12 +345,23 @@ test('what stops no body is built where the player is', async () => {
   assert.deepEqual([state.input.camera.pitch, await at(0.5)], [90, ['0 99 0 1 success']])
 })
 
-test('the held key does nothing on 1.16.201, and on what opens; without a block in the hand it fails, and not with food', async () => {
-  for (const held of [['1.16.201'], ['1.26.70', 'stone', 'crafting_table']] as const) {
-    const [version, item, floor] = held, { client, at } = holding(version, item, floor)
-    client.interaction.useItem({ held: true })
-    assert.deepEqual(await at(0.5), [], held.join(' '))
-  }
+test('a line is built on in its way while the crosshair goes through its next cell, and no more after that', async () => {
+  const { at, client, state } = holding('1.16.201')
+  Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
+  state.player.position = { x: 0.5, y: 101.62001, z: 5.6 }
+  client.interaction.clickBlock({ x: 0, y: 99, z: 6 }, BlockFace.Up, { held: true })
+  state.input.camera.pitch = 65
+  const built = async (z: number) => (await at(z)).length
+  for (const z of [5.48, 5.36, 5.24, 5.12, 5, 4.88]) assert.equal(await built(z), 0, 'the second one waits 300 ms')
+  assert.equal(await built(4.65), 1)
+  for (const z of [4.5, 4.35]) assert.equal(await built(z), 0)
+  for (const z of [3.2, 3.05, 2.9, 2.75, 2.6]) assert.equal(await built(z), 0, 'the player is too far on')
+})
+
+test('the held key does nothing on what opens; without a block in the hand it fails, and not with food', async () => {
+  const opens = holding('1.26.70', 'stone', 'crafting_table')
+  opens.client.interaction.useItem({ held: true })
+  assert.deepEqual(await opens.at(0.5), [])
   for (const [item, clicks] of [['stick', ['0 99 0 1 failure']], ['apple', []]] as const) {
     const { client, at } = holding('1.26.70', item)
     client.interaction.useItem({ held: true })

@@ -160,14 +160,17 @@ function afterRides (ticks: readonly Tick[]): Tick[] {
   return ticks.map(({ tick }, i) => ({ tick, vanilla: vanilla[i]!, ours: ours[i]! }))
 }
 
-/** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press. Without a block in the hand nothing can come of it. */
+/** The held use key tries to build in each frame: of a tick only the first try counts, and none after a block or the press, nor in the tick after a block. Without a block in the hand nothing can come of it. */
 function triesAgain (ticks: readonly Tick[], side: 'vanilla' | 'ours'): Set<Sent> {
+  let built = false
   return new Set(ticks.flatMap(({ [side]: packets }) => {
+    const before = built
     const clicks = packets.filter(sent => labelOf(sent) === 'inventory_transaction item_use click_block')
+    built = clicks.some(({ params }) => /"(inventory_)?actions":\[\{/.test(json(params)))
     return clicks.filter(({ params }, i) => {
       const text = json(params)
       const fails = text.includes('"trigger_type"') ? /"trigger_type":"simulation_tick".*"client_prediction":"failure"/ : /"(inventory_)?actions":\[\]/
-      return fails.test(text) && (i > 0 || /"held_item":\{[^{}]*"block_runtime_id":0\b/.test(text))
+      return fails.test(text) && (i > 0 || before || /"held_item":\{[^{}]*"block_runtime_id":0\b/.test(text))
     })
   }))
 }

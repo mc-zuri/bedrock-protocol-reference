@@ -24,6 +24,14 @@ export function middleOf (face: BlockFace): Vec3 {
   return { x: 0.5 + direction.x / 2, y: 0.5 + direction.y / 2, z: 0.5 + direction.z / 2 }
 }
 
+/** The face that a way goes to: that of its longest side. */
+export function faceAlong ({ x, y, z }: Vec3): BlockFace {
+  const [across, up, along] = [Math.abs(x), Math.abs(y), Math.abs(z)] as const
+  if (up > across && up > along) return y > 0 ? 1 : 0
+  return across > along ? (x > 0 ? 5 : 4) : (z > 0 ? 3 : 2)
+}
+
+export const subtract = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z })
 export const add = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z })
 
 /** Where to look from the eyes to see a point. */
