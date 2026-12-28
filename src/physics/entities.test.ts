@@ -403,6 +403,18 @@ test('a boat that was the client\'s own goes back until 1.17.40 and from 1.20.0,
   assert.deepEqual([await goesBack('1.20.50'), await goesBack('1.17.10'), await goesBack('1.19.80')], [[true, true], [true, true], [true, false]])
 })
 
+test('before 1.17.30 who gets on a boat that still goes somewhere is taken to the last place that the server has said', async () => {
+  const { physics, add, move, link, ticks } = await onFloor('1.17.10')
+  add('boat', { x: 4, y: 1.375, z: 4 })
+  await ticks(2)
+  for (let i = 1; i <= 4; i++) { move({ x: 4 + i / 4, y: 1.375, z: 4 }, { flags: 0 }); await ticks(1) }
+  const shown = [physics.shownAt(9n)!.x]
+  link(1)
+  for (let i = 0; i < 8; i++) { await ticks(1); shown.push(physics.shownAt(9n)!.x) }
+  assert.ok(shown[0]! < 5, String(shown))
+  near(shown.at(-1)!, 5)
+})
+
 test('before 1.19.10 a rider is where the last frame drew it, and before 1.19.70 on what the server moves', async () => {
   const seenAt = async (version: string, at?: number) => {
     const { physics, player, add, move, link, ticks } = await onFloor(version)
