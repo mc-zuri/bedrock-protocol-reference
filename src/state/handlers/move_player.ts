@@ -35,5 +35,8 @@ export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet)
     player.velocity = { x: 0, y: 0, z: 0 }
     player.teleported = true
     if (packet.on_ground !== undefined) player.wasOnGround = packet.on_ground
+    // it is what the client remembers of its last tick, too
+    const last = player.past.get(player.tick - 1n)
+    if (last) player.past.set(player.tick - 1n, { ...last, position: to, velocity: player.velocity })
   }
 }

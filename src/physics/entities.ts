@@ -315,8 +315,14 @@ export class Entities {
       predicted,
       ...(entity.metadata.has('boundingbox_width') && { width: numberOf(entity, 'boundingbox_width', 0) }),
       ...(entity.metadata.has('boundingbox_height') && { height: numberOf(entity, 'boundingbox_height', 0) }),
-      ...(horse && { movementSpeed: entity.attributes.get('minecraft:movement'), jumpStrength: entity.attributes.get('minecraft:horse.jump_strength'), canPowerJump: isSet(entity, 'can_power_jump') })
+      ...(horse && strengthOf(entity))
     }
+  }
+
+  /** An effect that begins or ends in the ride makes the horse faster or slower. */
+  strengthen (vehicle: EngineVehicle): void {
+    const entity = this.state.entities.get(vehicle.entityId)
+    if (entity && HORSES.has(vehicle.kind)) Object.assign(vehicle, strengthOf(entity))
   }
 
   /** The solid entities that a box touches: the engine does not ask while the player rides. */
@@ -373,6 +379,8 @@ export class Entities {
     if (view && this.rules.history && !steers(vehicle, id) && view.follower.accepting) view.follower.addMotion({ ...velocity }, onGround, this.now)
   }
 }
+
+const strengthOf = (entity: Entity) => ({ movementSpeed: entity.attributes.get('minecraft:movement'), jumpStrength: entity.attributes.get('minecraft:horse.jump_strength'), canPowerJump: isSet(entity, 'can_power_jump') })
 
 /** It goes there in three steps. */
 function goTo ({ follower }: View, { pos, rot }: { readonly pos: Vec3, readonly rot: Turn }): void {

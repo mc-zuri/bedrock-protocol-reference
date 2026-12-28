@@ -280,6 +280,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     entities.step(ridden, letGo, framed ? this.frames.shift() : 1, framed)
     if (!getsOff) this.ride(player, false)
     else if (this.hopsOff) getOff()
+    if (this.body.vehicle) entities.strengthen(this.body.vehicle)
     if (entities.rules.pulls && this.body.vehicle?.predicted) entities.pull(this.body.vehicle, player.tick, this.body.vehicle !== ridden)
     // for who jumps off the aim assist is cleared only when the server answers within a tick
     if (jumpsOff) player.rideChanged = false

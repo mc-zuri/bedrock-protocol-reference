@@ -63,7 +63,7 @@ export interface Entity {
   metadata: Map<string, unknown>
   /** From its position, where its metadata does not say how large it is. */
   box?: readonly number[]
-  /** Another player: the tick in which it has come. */
+  /** The tick in which it has come. */
   since?: bigint
 }
 

@@ -20,6 +20,9 @@ const BOAT = /(boat|raft)$/, TNT = /^(minecraft:)?tnt$/
 /** The crosshair meets an entity so far before its body, and a wind charge from further off. */
 const MARGIN = 0.1, WIND_CHARGE = /wind_charge_projectile$/
 
+/** For so many ticks tnt has just come: one or two, by the frames. */
+const NEW = 2n
+
 /** Where the player looks from. */
 const eyesOf = ({ input: { camera: { eyes } }, player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => eyes ?? { x, y: y - sunk, z }
 
@@ -95,11 +98,11 @@ export function goesThrough (state: ClientState, cell: Vec3, distance = REACH, p
   return near <= far
 }
 
-function boxOf ({ type, metadata, box }: Entity): Boxes {
+function boxOf ({ type, metadata, box, since }: Entity, tick: bigint): Boxes {
   if (box) return [box.map((side, i) => side + (i < 3 ? -MARGIN : MARGIN))]
   const [width, height] = ['boundingbox_width', 'boundingbox_height'].map(key => Number(metadata.get(key) ?? 0)) as [number, number]
-  // the position of these is above their floor
-  const floor = BOAT.test(type) ? -0.375 : TNT.test(type) ? -0.49 : 0
+  // the position of these is above their floor, but the client takes it for the floor of tnt that has just come
+  const isNew = since !== undefined && tick - since < NEW, floor = BOAT.test(type) ? -0.375 : TNT.test(type) && !isNew ? -0.49 : 0
   const margin = WIND_CHARGE.test(type) ? 1 : MARGIN, side = width / 2 + margin
   return !width || NO_TARGET.test(type) ? [] : [[-side, floor - margin, -side, side, floor + height + margin, side]]
 }
@@ -109,7 +112,7 @@ export function entityOnRay ({ entities, player }: ClientState, from: Vec3, to: 
   let first: { entityId: bigint, distance: number } | undefined
   for (const [entityId, entity] of entities) {
     if (entityId === player.entityId || entityId === player.riding?.entityId || entity.dying) continue
-    const at = where(entityId, entity), boxes = boxOf(entity)
+    const at = where(entityId, entity), boxes = boxOf(entity, player.tick)
     const inside = boxes.some(box => AXES.every((axis, i) => from[axis] > at[axis] + box[i]! && from[axis] < at[axis] + box[i + 3]!))
     const distance = inside ? 0 : enters(from, to, at, boxes)?.distance ?? Infinity
     if (distance <= REACH && distance < (first?.distance ?? Infinity)) first = { entityId, distance }

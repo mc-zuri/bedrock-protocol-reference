@@ -99,6 +99,12 @@ test('tnt is pointed at around its position, and a wind charge from a block away
     return entityOnRay(state, EYES, looks)?.entityId
   }
   assert.deepEqual([above('tnt', 0.98, 0.55), above('tnt', 0.98, 0.65), above('tnt', 0.98, -0.65)], [9n, undefined, undefined])
+  // it has just come: its position is taken for its floor
+  state.entities.get(9n)!.since = state.player.tick - 1n
+  state.entities.get(9n)!.position.y = EYES.y - 0.95
+  assert.equal(entityOnRay(state, EYES, looks)?.entityId, 9n)
+  state.player.tick++
+  assert.equal(entityOnRay(state, EYES, looks), undefined)
   assert.deepEqual([above('tnt_minecart', 0.98, -0.65), above('tnt_minecart', 0.98, 0.55)], [9n, undefined])
   assert.deepEqual([above('wind_charge_projectile', 0.3125, 0.95), above('wind_charge_projectile', 0.3125, 1.05)], [9n, undefined])
 })
