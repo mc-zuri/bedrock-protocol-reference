@@ -54,3 +54,28 @@ test('metadata and attributes of an entity, and the seat of the player', () => {
   receive('update_attributes', { runtime_entity_id: 9n, attributes: [{ name: 'minecraft:movement', current: 0.25 }] })
   assert.deepEqual([[...pig.metadata], [...pig.attributes], state.player.seat], [[['boundingbox_width', 0.9]], [['minecraft:movement', 0.25]], seat])
 })
+
+test('move_entity_delta: a zero is a value too', () => {
+  const { pig, receive } = withPig()
+  receive('move_entity_delta', { runtime_entity_id: 9n, x: 1, y: 2, z: 3, rot_x: 64, rot_y: 64, rot_z: 64 })
+  receive('move_entity_delta', { runtime_entity_id: 9n, x: 0, y: 0, z: 0, rot_x: 0, rot_y: 0, rot_z: 0 })
+  assert.deepEqual([pig.position, pig.rotation], [{ x: 0, y: 0, z: 0 }, { pitch: 0, yaw: 0, headYaw: 0 }])
+})
+
+test('move_player of another player: where it is and looks, or only that it looks up or down', () => {
+  const { state, pig: other, receive } = withPig()
+  receive('move_player', { runtime_id: 9, position: { x: 1, y: 2, z: 3 }, pitch: 10, yaw: 20, head_yaw: 30, mode: 'normal', on_ground: true })
+  const { position } = other
+  assert.deepEqual([position.x, position.z, other.rotation, other.onGround], [1, 3, { pitch: 10, yaw: 20, headYaw: 30 }, true])
+  receive('move_player', { runtime_id: 9, position: { x: 7, y: 7, z: 7 }, pitch: 11, yaw: 21, head_yaw: 31, mode: 'rotation', on_ground: false })
+  assert.deepEqual([other.position, other.rotation, other.onGround], [position, { pitch: 11, yaw: 20, headYaw: 31 }, false])
+  receive('move_player', { runtime_id: 8, position: { x: 7, y: 7, z: 7 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'normal', on_ground: true })
+  assert.equal(state.entities.size, 1)
+})
+
+test('set_entity_motion gives an entity its velocity', () => {
+  const { state, pig, receive } = withPig(), velocity = { x: 1, y: 2, z: 3 }
+  receive('set_entity_motion', { runtime_entity_id: 9n, velocity })
+  receive('set_entity_motion', { runtime_entity_id: 8n, velocity })
+  assert.deepEqual([pig.velocity, state.player.velocity, state.entities.size], [velocity, { x: 0, y: 0, z: 0 }, 1])
+})
