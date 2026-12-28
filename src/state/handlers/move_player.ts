@@ -14,8 +14,12 @@ const FAR = 16
 export const movePlayer: Handler<'move_player'> = ({ player, entities }, packet) => {
   if (packet.tick !== undefined && BigInt(packet.tick) > player.tick) player.tick = BigInt(packet.tick)
   if (BigInt(packet.runtime_id) !== player.entityId) {
-    const other = entities.get(BigInt(packet.runtime_id)), { x, y, z } = packet.position
-    if (other) other.position = { x, y: y - EYE_HEIGHT, z }
+    const other = entities.get(BigInt(packet.runtime_id)), { position: { x, y, z }, pitch, yaw, head_yaw: headYaw, on_ground: onGround } = packet
+    if (!other) return
+    const turns = packet.mode === MoveMode.Rotation
+    other.rotation = { pitch, yaw: turns ? other.rotation.yaw : yaw, headYaw }
+    other.onGround = onGround
+    if (!turns) other.position = { x, y: y - EYE_HEIGHT, z }
     return
   }
   const mode = packet.mode ?? MoveMode.Teleport
