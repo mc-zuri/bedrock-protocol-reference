@@ -85,13 +85,13 @@ test('it goes on when the server breaks the block first, and stops when nothing 
   assert.deepEqual(said(), ['0: start z2 2', '2: continue z3 2', '4: abort z3 0'])
 })
 
-test('to a server that leaves it to the client the cracks go on until the next block', async () => {
+test('to a server that leaves it to the client the cracks are on the next block before it is begun', async () => {
   const { clock, client, breaks, said } = looking({ version: '1.20.80', serverBreaks: false })
   client.input.attack(true)
   await clock.tick()
   breaks(NEAR, 3)
   await clock.tick(9)
-  assert.deepEqual(said().filter(line => !/^\d+: crack z2 2$/.test(line)), ['0: start z2 2, crack z2 2', '2: stop z2 2, crack z2 2', '7: abort z2 0, start z3 2, crack z3 2', '8: crack z3 2', '9: crack z3 2'])
+  assert.deepEqual(said().filter(line => !/^\d+: crack z2 2$/.test(line)), ['0: start z2 2, crack z2 2', '2: stop z2 2, crack z2 2', ...[3, 4, 5, 6].map(tick => `${tick}: crack z3 2`), '7: abort z2 0, start z3 2, crack z3 2', '8: crack z3 2', '9: crack z3 2'])
 })
 
 test('at once in creative, also when the key is up again before the tick; from 1.21.60 it lets go too', async () => {
@@ -124,4 +124,24 @@ test('a block that the server does not break is broken again', async () => {
   client.input.attack(true)
   await clock.tick(22)
   assert.deepEqual(said(), ['0: start z2 2, predict z2 2', '1: abort z2 0', '20: start z2 2, predict z2 2', '21: abort z2 0'])
+})
+
+test('1.16.201 breaks a block a tick later, and while the hand rests the cracks are on the next one', async () => {
+  const saidBy = async (version: string) => {
+    const { connection, clock, client, put, breaks } = looking({ version, serverBreaks: false })
+    client.input.attack(true)
+    await clock.tick()
+    breaks(NEAR, 3)
+    await clock.tick(3)
+    put(NEAR, 'air')
+    await clock.tick(1)
+    let input = 0
+    return connection.sent.flatMap(({ name, params }) => {
+      if (name === 'player_action') return [`${input} ${params.action} z${params.position.z}`]
+      if (name !== 'player_auth_input') return []
+      return [...(params.block_action ?? []).map(({ action, position }) => `${input} ${action} z${position?.z}`), ...(input++, [])]
+    }).filter(said => /stop|z3/.test(said))
+  }
+  assert.deepEqual(await saidBy('1.16.201'), ['3 stop_break z0', '4 continue_break z3'])
+  assert.deepEqual(await saidBy('1.17.40'), ['2 stop_break z2', '3 crack_break z3', '4 crack_break z3'])
 })

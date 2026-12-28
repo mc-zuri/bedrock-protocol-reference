@@ -13,6 +13,8 @@ const ANSWER = 20n
 const SWING = 4n
 /** The ticks from one sound of the hand on the block to the next: more than 200 ms. */
 const SOUND = 5n
+/** The first version that breaks a block with the tick that completes it: 1.16.201 does it a tick later. */
+const BREAKS_IN_TICK = 428
 
 /** 0 for grass and torches, which break at once. */
 export function breaksAtOnce ({ state: { player, world, globals } }: Client, runtimeId: number): boolean {
@@ -21,7 +23,7 @@ export function breaksAtOnce ({ state: { player, world, globals } }: Client, run
 
 /** What the attack key does: it hits the entity that the player looks at, or breaks blocks while it is held, one after another. */
 export function createMining (client: Client): () => void {
-  const { state, state: { player, world, input, globals: { version: { playerSounds } } } } = client
+  const { state, state: { player, world, input, globals: { version: { playerSounds, protocol } } } } = client
   /** The block that is broken, what it is, and since which tick. */
   let target: Hit | undefined, block: number | undefined, since = 0n
   /** When the arm began to swing: it goes on in the same time from block to block. */
@@ -29,6 +31,7 @@ export function createMining (client: Client): () => void {
   /** The last block that the client has broken, and when. */
   let gone: { key: string, tick: bigint, time: number } | undefined
   let heard = -SOUND
+  const early = protocol < BREAKS_IN_TICK ? 0n : 1n
 
   const speed = () => world.breaking.get(blockKey(target!.position)) ?? 0
   const say = (hit: Hit, stage: DigStage, more: { progress?: number, last?: Hit['position'] | undefined } = {}) => { player.digging = { position: hit.position, face: hit.face, stage, ...more } }
@@ -75,11 +78,12 @@ export function createMining (client: Client): () => void {
     } else if (done) {
       if (!rests) start(hit)
       else if (state.globals.serverBreaks) player.digging = undefined
-      else say(target, 'go on')
+      // the cracks are already on what comes next
+      else say(hit, 'go on')
     } else if (blockKey(hit.position) !== blockKey(target.position) || client.world.runtimeIdAt(target.position) !== block) start(hit)
     else {
       hits()
-      if (!speed() || tick - since < BigInt(Math.ceil(1 / speed())) - 1n) return
+      if (!speed() || tick - since < BigInt(Math.ceil(1 / speed())) - early) return
       say(target, 'end')
       gone = { key: blockKey(target.position), tick, time: client.time() }
     }
