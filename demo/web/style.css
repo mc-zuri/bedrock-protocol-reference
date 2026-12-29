@@ -1,0 +1,41 @@
+:root {
+  --back: #f3f4f6; --panel: #fff; --text: #1b1f24; --muted: #616a75; --line: #d9dde2; --accent: #3c8527;
+  color-scheme: light dark;
+  font: 14px/1.45 system-ui, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --back: #111418; --panel: #1a1e23; --text: #e4e7eb; --muted: #949ea9; --line: #2d3339; --accent: #4f9f35; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--text); }
+button, select, input { font: inherit; color: inherit; }
+button, select { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+button { cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+button[aria-pressed='true'], button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 2px; }
+
+#landing { max-width: 560px; margin: 0 auto; padding: 48px 20px; }
+#landing h1 { margin: 0; font-size: 28px; }
+#landing p { margin: 4px 0 20px; color: var(--muted); }
+form { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+fieldset { display: grid; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+legend { padding: 0 4px; color: var(--muted); }
+small { color: var(--muted); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row select { min-width: 220px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#message { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#game { display: flex; flex-direction: column; height: 100vh; }
+#game header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#position { font-variant-numeric: tabular-nums; min-width: 200px; }
+#logout { margin-left: auto; }
+#view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#view canvas { display: block; }
+#crosshair { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; mix-blend-mode: difference;
+  background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; pointer-events: none; }
+#problem:not(:empty), #keys { position: absolute; left: 8px; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #fff; pointer-events: none; }
+#problem { top: 8px; }
+#keys { bottom: 8px; }

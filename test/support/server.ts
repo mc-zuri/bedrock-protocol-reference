@@ -25,17 +25,21 @@ export function installed (known: readonly string[], port: number): Array<{ buil
 
 export interface Server { port: number, command: (line: string) => void, /** Waits for a line of the log. */ line: (pattern: RegExp, timeout?: number) => Promise<string>, stop: () => Promise<void> }
 
-export async function startServer (build: string, port: number, transport: 'raknet' | 'nethernet' = 'raknet'): Promise<Server> {
+export interface ServerOptions { /** The name of its world, which is new each time. */ world?: string, /** For server.properties, over those of the tests. */ properties?: Record<string, string | number | boolean> }
+
+export async function startServer (build: string, port: number, transport: 'raknet' | 'nethernet' = 'raknet', { world = WORLD, properties }: ServerOptions = {}): Promise<Server> {
   const dir = join(BEDROCK_SERVERS!, build)
   const file = join(dir, 'server.properties')
   const backup = join(BACKUPS, `${build}.server.properties`)
   mkdirSync(BACKUPS, { recursive: true })
+  const forget = () => { rmSync(join(dir, 'worlds', world), { recursive: true, force: true }) }
   const restore = () => {
     copyFileSync(backup, file)
     rmSync(backup)
-    rmSync(join(dir, 'worlds', WORLD), { recursive: true, force: true })
+    forget()
   }
   if (existsSync(backup)) restore() // the last run was interrupted
+  forget()
   copyFileSync(file, backup)
   const set: Record<string, string | number | boolean> = {
     'server-name': `TEST reference ${build}`,
@@ -47,14 +51,15 @@ export async function startServer (build: string, port: number, transport: 'rakn
     'allow-cheats': true,
     'enable-lan-visibility': false,
     transport,
-    'level-name': WORLD,
+    'level-name': world,
     'level-type': 'FLAT',
     'level-seed': 1,
     gamemode: 'survival',
     difficulty: 'peaceful',
     'view-distance': 5,
     'tick-distance': 4,
-    'default-player-permission-level': 'operator'
+    'default-player-permission-level': 'operator',
+    ...properties
   }
   const kept = readFileSync(file, 'utf8').split(/\r?\n/).filter(line => !Object.keys(set).some(key => line.startsWith(key + '=')))
   writeFileSync(file, [...kept, ...Object.entries(set).map(([key, value]) => `${key}=${value}`), ''].join('\n'))
@@ -64,7 +69,9 @@ export async function startServer (build: string, port: number, transport: 'rakn
   const readers = new Set<() => void>()
   child.stdout.on('data', data => { log += data; for (const read of [...readers]) read() })
   child.stdin.on('error', () => {})
-  const exited = new Promise<void>(resolve => child.once('exit', () => { restore(); resolve(); for (const read of [...readers]) read() }))
+  const kill = () => { child.kill() }
+  process.once('exit', kill)
+  const exited = new Promise<void>(resolve => child.once('exit', () => { process.off('exit', kill); restore(); resolve(); for (const read of [...readers]) read() }))
   const line = (pattern: RegExp, timeout = 60_000, from = log.length) => new Promise<string>((resolve, reject) => {
     const done = () => { clearTimeout(timer); readers.delete(read) }
     const read = () => {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bedrock demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="landing">
+    <h1>Bedrock demo</h1>
+    <p>Starts a server and plays on it, with the client of bedrock-protocol-reference.</p>
+    <form id="login">
+      <label class="row">Version <select id="version" name="version"></select></label>
+      <fieldset>
+        <legend>Chunks</legend>
+        <label><input type="checkbox" id="hashes"> Hashes for the ids of blocks <small>else their numbers; from 1.19.80</small></label>
+        <label><input type="checkbox" id="cache"> Blob cache <small>the server sends only what the client does not have</small></label>
+      </fieldset>
+      <fieldset>
+        <legend>Dedicated server</legend>
+        <label class="row">World <select name="world"><option value="flat">Flat</option><option value="normal">Normal</option></select></label>
+        <label class="row">Game mode <select name="gameMode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label>
+      </fieldset>
+      <div class="actions">
+        <button id="login-button" class="primary" disabled>Login</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <output id="message"></output>
+      </div>
+    </form>
+  </main>
+  <div id="game" hidden>
+    <header>
+      <strong id="playing"></strong>
+      <span role="group" aria-label="View">
+        <button type="button" data-mode="first">First person</button>
+        <button type="button" data-mode="third">Third person</button>
+      </span>
+      <span id="position"></span>
+      <span>Corrected <b id="corrections">0</b></span>
+      <span>Problems <b id="problems">0</b></span>
+      <button type="button" id="logout">Logout</button>
+    </header>
+    <div id="view">
+      <div id="crosshair"></div>
+      <div id="problem"></div>
+      <p id="keys">Click to look around, Esc frees the mouse. WASD, Space, Shift sneaks, Ctrl or R sprints, V changes the view.</p>
+    </div>
+  </div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

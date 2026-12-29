@@ -9,6 +9,7 @@ import type { Window } from '../state/screen.ts'
 import type { Entity } from '../state/state.ts'
 import type { ActionError } from '../errors.ts'
 import { shortName } from '../protocol/items.ts'
+import { feetOf } from '../state/player.ts'
 import type { Block } from '../state/world.ts'
 import type { OnlinePlayer } from './players.ts'
 import type { Wait } from './waiter.ts'
@@ -49,6 +50,12 @@ export interface ClientEvents {
   bossBarRemove: { id: bigint, bar: BossBar }
   /** The server has changed a block: undefined where the client has not got it. */
   blockChange: { position: Vec3, block: Block | undefined }
+  /** Blocks of a column have come: all of it before 1.18, and from then on some of its sections. In chunks, not blocks. */
+  columnLoad: { x: number, z: number }
+  /** It is too far away, or in the dimension that the player has left. */
+  columnRemove: { x: number, z: number }
+  /** The server has put the player elsewhere than the client had it: its feet. */
+  moveCorrection: Here
   soundPlay: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
   particleSpawn: { name: string, position: Vec3 }
   /** The connection has ended: nothing comes after it. */
@@ -86,7 +93,7 @@ const told = <A, B> (watch: Watch<A>, tell: (one: A) => B): Watch<B> => () => wa
 /** Tells when it becomes so, and where the player is then. */
 const becomes = ({ player }: Client, value: () => boolean, so: boolean): Watch<Here> => turned(value, now => now === so ? [{ position: player.position }] : [])
 
-const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn' | 'blockChange'>]: (client: Client) => Watch<ClientEvents[N]> } = {
+const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn' | 'blockChange' | 'moveCorrection'>]: (client: Client) => Watch<ClientEvents[N]> } = {
   spawn: client => becomes(client, () => client.spawned, true),
   healthChange: ({ player }) => turned(() => `${player.health} ${player.food} ${player.saturation}`, () => [{ health: player.health, food: player.food, saturation: player.saturation }]),
   experienceChange: ({ player }) => turned(() => `${player.level} ${player.experience}`, () => [{ level: player.level, experience: player.experience }]),
@@ -118,6 +125,15 @@ const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn
   },
   playerJoin: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'new'), ([, player]) => ({ player })),
   playerLeave: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'gone'), ([, player]) => ({ player })),
+  columnLoad: ({ state }) => {
+    let last = state.world.loads
+    return () => {
+      const { loads, loaded } = state.world, since = last
+      last = loads
+      return loads === since ? [] : [...loaded].filter(([, when]) => when > since).map(([key]) => placeOf(key))
+    }
+  },
+  columnRemove: ({ state }) => told(moved(() => state.world.loaded, 'gone'), ([key]) => placeOf(key)),
   screenOpen: ({ state }) => told(moved(() => windows(state.screen.window), 'new'), ([window]) => ({ window })),
   screenClose: ({ state }) => told(moved(() => windows(state.screen.window), 'gone'), ([window]) => ({ window })),
   weatherChange: ({ world }) => turned(() => `${world.isRaining} ${world.isThundering}`, () => [{ isRaining: world.isRaining, isThundering: world.isThundering }]),
@@ -130,6 +146,11 @@ const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn
     }
   },
   bossBarRemove: ({ state }) => told(moved(() => state.bosses, 'gone'), ([id, bar]) => ({ id, bar }))
+}
+
+const placeOf = (key: string): { x: number, z: number } => {
+  const [x, z] = key.split(' ').map(Number) as [number, number]
+  return { x, z }
 }
 
 const windows = (window: Window | undefined): Map<Window, true> => new Map(window && [[window, true]])
@@ -177,7 +198,9 @@ export class Events {
       later('soundPlay', () => ({ name: sound, position: { x: x / EIGHTH, y: y / EIGHTH, z: z / EIGHTH }, volume, pitch }))
     } else if (name === 'level_sound_event') later('soundPlay', () => ({ name: String(params.sound_id), position: params.position, entityType: shortName(params.entity_type) }))
     else if (name === 'spawn_particle_effect') later('particleSpawn', () => ({ name: params.particle_name, position: params.position }))
-    else if (name === 'update_block' || name === 'update_block_synced') changed(params.position ?? params.coordinates)
+    else if (name === 'correct_player_move_prediction') {
+      if (params.prediction_type !== 'vehicle' && params.prediction_type !== 1) later('moveCorrection', () => ({ position: feetOf(params) }))
+    } else if (name === 'update_block' || name === 'update_block_synced') changed(params.position ?? params.coordinates)
     else if (name === 'update_subchunk_blocks') for (const { position } of [...params.blocks, ...params.extra]) changed(position)
   }
 

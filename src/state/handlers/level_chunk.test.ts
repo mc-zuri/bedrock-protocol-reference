@@ -44,3 +44,11 @@ test('a corrupt column payload is recorded as a problem', () => {
   after('level_chunk', { ...column, sub_chunk_count: 1, payload: Buffer.from([0xff]) }, state)
   assert.equal(state.problems.length, 1)
 })
+
+test('it is known when blocks of a column have come', () => {
+  const state = after('level_chunk', { ...column, cache_enabled: true, blobs: { hashes: [7n] }, sub_chunk_count: -1, payload: BORDER }, emptyWorld())
+  assert.deepEqual([state.loads, state.loaded.size], [0, 0])
+  after('client_cache_miss_response', { blobs: [{ hash: 7n, payload: BIOMES }] }, state)
+  after('level_chunk', { ...column, x: 1, sub_chunk_count: -1 }, state)
+  assert.deepEqual([state.loads, [...state.loaded]], [2, [['0 0', 1], ['1 0', 2]]])
+})
