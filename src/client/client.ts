@@ -28,6 +28,7 @@ import { Player } from './player.ts'
 import { Players } from './players.ts'
 import { Internals } from './internals.ts'
 import { Packs } from './packs.ts'
+import { Recipes } from './recipes.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
@@ -97,6 +98,8 @@ export class Client {
   readonly player: Player
   readonly world: World
   readonly inventory: Inventory
+  /** What can be crafted, and what it takes. */
+  readonly recipes: Recipes
   readonly input: Input
   readonly stacks: StackRequests
   readonly pointer: Pointer
@@ -144,6 +147,7 @@ export class Client {
     this.sounds = createSounds(this)
     this.vehicle = createVehicle(this)
     this.inventory = new Inventory(this)
+    this.recipes = new Recipes(this)
     this.input = new Input(this)
     this.internals.interaction = new Interaction(this)
     this.player = new Player(this)

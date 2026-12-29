@@ -43,8 +43,9 @@ export class Gear {
   async takeOff (from: EquipmentSlot, wait: Wait): Promise<Stack | undefined> {
     const place = placeOf(this.client.state.player.selected, from)
     if (!this.at(place)) return undefined
-    this.client.state.inventory.requireEmpty()
-    return await this.within(from, wait, screen => screen.take(place, wait))
+    const to = this.client.state.inventory.requireEmpty()
+    await this.within(from, wait, screen => screen.move(place, to, undefined, wait))
+    return { place: to, item: this.at(to)! }
   }
 
   async throwAway (match: Match, wait: Wait, count = this.client.state.inventory.count(match)): Promise<void> {

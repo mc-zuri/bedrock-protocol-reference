@@ -2,9 +2,11 @@
 import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
 import { Digger } from './digging.ts'
+import { REACH } from './crosshair.ts'
 import { fish } from './fishing.ts'
 import { Gear, placeOf } from './gear.ts'
 import { add, directionOf } from './look.ts'
+import { nameOfCraft } from './recipes.ts'
 import type { Wait } from './waiter.ts'
 import { Walker } from './walking.ts'
 import { SwingSource } from '../protocol/codecs/animate.ts'
@@ -13,9 +15,12 @@ import { creditsSeen } from '../protocol/codecs/show_credits.ts'
 import { BlockFace, type HotbarSlot } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import type { CraftOptions } from '../screens/crafting.ts'
+import { MissingItemsError } from '../state/craft-plan.ts'
 import { own, type Match, type Stack } from '../state/inventory.ts'
 import { feetOf, type ActiveEffect } from '../state/player.ts'
 import type { Equipment, EquipmentSlot } from '../state/state.ts'
+import type { Recipe } from '../state/recipes.ts'
 import { isDrink, isFood } from '../state/using.ts'
 import { blockKey } from '../state/world.ts'
 
@@ -149,6 +154,24 @@ export class Player {
       // in creative nothing is used up
       return now?.name !== item.name || now.count < item.count || (player.gameMode === 'creative' && !player.using)
     }, `${item.name} to be used up`, { ticks: ticks ?? Number(using!.until! - using!.since) + client.limits.answer, signal })
+  }
+
+  /**
+   * Crafts at least so many of an item, or of what a recipe makes, and before it all that it takes: planks and sticks for a pickaxe. Gives how
+   * many it has made. When something is missing it does nothing, and the `MissingItemsError` says what; `client.recipes.plan` tells it
+   * without an error. It opens the player's own screen, or the crafting table at `table`, else the nearest within reach, and closes it.
+   */
+  craft (what: Match | Recipe, count = 1, { table, grid, ...limit }: CraftOptions & { table?: Vec3 | undefined } = {}): Promise<number> {
+    return this.client.internals.turns.take(async wait => {
+      const { client, client: { state: { screen } } } = this, { missing, needsTable } = client.recipes.plan(what, count), name = nameOfCraft(what)
+      if (missing.length) throw new MissingItemsError(`${count} ${name}`, missing)
+      const open = screen.window?.type
+      if (open === 'workbench' || (open === 'inventory' && !needsTable)) return await client.screen(open === 'inventory' ? open : 'crafting_table').craft(what, count, { grid, ...wait })
+      const at = needsTable ? table ?? client.world.findBlock('crafting_table', { distance: REACH })?.position : undefined
+      if (needsTable && !at) throw new ActionError('not_possible', `${name} needs a crafting table, and none is within reach`)
+      const opened = at ? await client.openBlock(at, 'crafting_table', wait) : await client.openInventory(wait)
+      try { return await opened.craft(what, count, { grid, ...wait }) } finally { await client.internals.screens.leave() }
+    }, limit)
   }
 
   // Sleep and death

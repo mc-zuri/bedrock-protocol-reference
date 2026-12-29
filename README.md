@@ -56,17 +56,22 @@ await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out 
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)
 await player.consume()                             // what is in the hand
+await player.craft('iron_pickaxe')                 // from logs and ingots too: makes the planks and sticks first
 await player.fish()                                // with a rod in the hand: gives what was caught
 await player.sleep({ x: 3, y: -60, z: 2 })         // in a bed, at night
 await client.chat.whisper('Somebody', 'hello')
 
 const inventory = await client.openInventory()
 await inventory.move(own(0), own(20), 3)           // a part of a stack
-await inventory.craft('crafting_table')            // from the recipe book
 
 const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
 await chest.deposit('dirt')                        // all that there is room for: gives how many
 await chest.withdraw('diamond', 3)                 // just 3, or an error
+
+const furnace = await client.openBlock({ x: 1, y: 64, z: 1 }, 'furnace')
+await furnace.smelt({ item: 'beef', fuel: 'coal', count: 20 })   // takes the 3 coal that this needs, and waits
+await furnace.putInput('beef')                     // or slot by slot: putFuel, takeInput, takeFuel, takeOutput
+furnace.output                                     // what is in it
 
 const anvil = await client.openBlock({ x: 1, y: 64, z: 2 }, 'anvil')
 const { place, item } = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
@@ -85,6 +90,16 @@ ladders or open doors, and it knows only the chunks that the server has sent: wh
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:
 `player.toss(/_log$/)`, `world.findBlocks(({ states }) => states.lit === 1)`.
+
+`player.craft` makes at least so many of an item. `client.recipes.plan` tells before, or without, what it will do:
+
+```ts
+const { steps, missing, needsTable } = client.recipes.plan('piston')
+steps.map(({ recipe, times }) => `${times} ${recipe.results[0].name}`)
+missing                                            // [{ name: 'cobblestone', count: 4, items: ['cobblestone'] }, ...]: empty when it can be done
+```
+
+`craft` does nothing when something is missing: it throws a `MissingItemsError`, which has the same `missing`.
 
 `client.events` tells what has happened. Its names say what it is about and what happens to it, as in
 `entityDie`; a verb alone is for the player itself, as in `die`. An event always gives an object:
@@ -107,7 +122,7 @@ A promise is resolved when the server has done it, and otherwise rejected with a
 
 | `code` | |
 | --- | --- |
-| `not_possible` | It can not be done as things are: an item is missing, a screen is closed |
+| `not_possible` | It can not be done as things are: a screen is closed, an item is missing. A `MissingItemsError` has what a craft needs |
 | `refused` | The server has said no. A `RequestError` has its status, a `CommandError` its messages |
 | `timeout` | It has not happened in time: a `TimeoutError` |
 | `cancelled` | By the signal, or by `stopDigging` |

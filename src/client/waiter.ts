@@ -1,12 +1,17 @@
 // Tick-driven promise waiters: each predicate is tried immediately and then on every tick until it matches, times out, or closes.
 import { ActionError, TimeoutError } from '../errors.ts'
 
+/** Marks what is asked for within a turn: see turns.ts. */
+export const TURN: unique symbol = Symbol('turn')
+
 /** How long to wait: the last argument of all that waits, or a part of it. */
 export interface Wait {
   /** The most ticks that all of it may take, with the wait for its turn; without it each step has its own limit. */
   ticks?: number | undefined
   /** Ends it early: `AbortSignal.timeout(5000)`, or that of an AbortController. */
   signal?: AbortSignal | undefined
+  /** The turn that it is a part of. */
+  readonly [TURN]?: object
 }
 
 /** The error of who waits for something when the signal ends that. */

@@ -4,7 +4,7 @@ import { ANVIL, BEACON, BREWING, CARTOGRAPHY, cellAt, ENCHANTING, FURNACE, furna
 import type { BeaconPrimaryEffect, EnchantOffer, PlayerSlot } from '../../../src/protocol/enums.ts'
 import { offersOf } from '../../../src/actions/trading.ts'
 import { allocate } from '../../../src/actions/craft.ts'
-import { recipesFor } from '../../../src/screens/crafting.ts'
+import { recipesFor } from '../../../src/state/craft-plan.ts'
 import { customName } from '../../../src/actions/result.ts'
 import { CURSOR, OFFHAND, own, type Place } from '../../../src/state/inventory.ts'
 import type { Recipe } from '../../../src/state/recipes.ts'
@@ -221,7 +221,7 @@ export class Steps {
     const { client, client: { pointer, state } } = this, name = expect?.recipe_id?.replace('minecraft:', '')
     // without the recipe's name it is one that the player has the ingredients for
     const canMake = (one: Recipe) => Number(allocate(state.inventory.own(), one, 1) !== undefined)
-    const recipe = state.globals.recipes.find(one => one.name === name) ?? [item, matched].flatMap(like => recipesFor(state, String(like))).sort((a, b) => canMake(b) - canMake(a))[0]
+    const recipe = state.globals.recipes.find(one => one.name === name) ?? [item, matched].flatMap(like => recipesFor(state.globals, String(like))).sort((a, b) => canMake(b) - canMake(a))[0]
     if (!recipe) { client.problems.push(new Error(`The server has no recipe ${name ?? String(item)}`)); return [] }
     // an older observer has not written whether its click has hit: the client's request says so
     return [{ ...(type === 'craft' && { by: 'item_stack_request' }), does: () => {

@@ -30,6 +30,9 @@ export class StackRequests {
   /** What is done before the server has answered, by request id, and what was in the slots before. */
   private readonly guesses = new Map<number, { draft: Draft, before: Array<[string, Item | undefined]> }>()
 
+  /** The request that `request` waits for. */
+  private readonly asked = new Map<number, Draft>()
+
   /** What is to go in the packet of the frame. */
   private frame: Draft[] | undefined
 
@@ -48,11 +51,11 @@ export class StackRequests {
       const { state } = this.client, { requests } = state
       const draft = make()
       this.send(draft)
+      this.asked.set(draft.id, draft)
       requests.last = draft.id
       const response = await this.client.until(() => requests.responses.get(draft.id), `the answer to ${typesOf(draft)}`, { ticks })
       requests.responses.delete(draft.id)
       if (response.status !== ItemStackResult.Success) throw new RequestError(response.status, draft)
-      accept(state, draft, response)
       return response
     }
     const result = this.turn.then(run)
@@ -125,9 +128,15 @@ export class StackRequests {
   /** Whether the server has yet to answer what `predict` has done to a slot. */
   isOpen (place: Place): boolean { return [...this.guesses.values()].some(({ draft }) => draft.changes.has(slotKey(place))) }
 
-  /** Takes the answers to what `predict` has done. */
+  /** Takes the answers. What the server says of the slots after one is newer. */
   private settle (): void {
-    const { inventory, requests: { responses } } = this.client.state
+    const { state, state: { inventory, requests: { responses } } } = this.client
+    for (const [id, draft] of this.asked) {
+      const response = responses.get(id)
+      if (!response) continue
+      this.asked.delete(id)
+      accept(state, draft, response)
+    }
     for (const [id, { before }] of this.guesses) {
       const response = responses.get(id)
       if (!response) continue

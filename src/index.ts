@@ -45,4 +45,6 @@ export { ControlKey, type CameraState, type HeldKeys, type InputState, type Latc
 export { CURSOR, OFFHAND, own, type Match, type Place, type Stack } from './state/inventory.ts'
 export type { Experiment, PackInfo } from './state/packs.ts'
 export { EYE_HEIGHT, type ActiveEffect, type MovementAuthority, type PlayerActorFlags } from './state/player.ts'
+export { MissingItemsError, type CraftPlan, type CraftStep, type MissingItem } from './state/craft-plan.ts'
 export type { Recipe } from './state/recipes.ts'
+export type { Recipes } from './client/recipes.ts'

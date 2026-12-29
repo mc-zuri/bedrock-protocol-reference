@@ -28,6 +28,10 @@ The slots of `ui` belong to the player and have a number of their own. The other
 From 1.19.40 `craft_recipe_auto` has the ingredients: the items that are really used, not the tag that the recipe has. The
 metadata of an item that was asked for by a tag is 32767 (any), and from 1.26.40 the item's own.
 
+Made several times at once, each ingredient has to be of one kind. For two times sticks out of 3 oak and 1 birch planks, one of the two
+ingredients would be oak once and birch once: 1.16.201 and 1.19.80 take that, 1.21.42 and 1.26.70 refuse it with
+`FailedToMatchExpectedAllowedAnywhereConsumedItem`. Two requests, one of oak and oak and one of oak and birch, do it everywhere.
+
 From 1.26.40 the name of an ingredient is sent instead of its id. 1.26.70 can put the metadata into the name of an ingredient of
 `crafting_data`: `minecraft:acacia_planks:0`.
 
@@ -51,6 +55,19 @@ sends the name that is shown also when it was not changed. The server works out 
 ## Loom
 
 The pattern is its code: `bo` is a border. The result has `Patterns`, and from 1.20.80 also `Type`.
+
+## Furnaces and the brewing stand
+
+`container_set_data` has how far they are, in ticks. A furnace says nothing before it burns.
+
+| Property | Furnace, blast furnace, smoker | Brewing stand |
+| --- | --- | --- |
+| 0 | since the item was begun: it takes 200, in a blast furnace and a smoker 100 | until the potions are done |
+| 1 | that the fire still burns | how often it can brew without new fuel: not ticks |
+| 2 | that the fuel burns in all: a stick 100, coal 1600; half of it in a blast furnace | what 1 was with the fuel new |
+
+The server takes the fuel out of its slot in the tick in which it is put there: the `inventory_slot` for that comes after the answer to the
+request, and counts.
 
 ## Smithing table
 

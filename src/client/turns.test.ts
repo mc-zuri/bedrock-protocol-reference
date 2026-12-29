@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ActionError } from '../errors.ts'
 import { Turns } from './turns.ts'
-import { WaitQueue } from './waiter.ts'
+import { WaitQueue, type Wait } from './waiter.ts'
 
 function player () {
   const waiters = new WaitQueue(), turns = new Turns(waiters), said: string[] = []
@@ -58,4 +58,24 @@ test('the ticks count from the call, for all of it', async () => {
   await tick()
   await late
   assert.deepEqual(said, ['a', 'a ends', 'b', 'b ends'])
+})
+
+test('what is asked for with the wait of a turn is a part of it, and after it no more', async () => {
+  const { waiters, turns, said, act, tick } = player()
+  let later: Wait = {}
+  const whole = turns.take(async wait => {
+    later = wait
+    const { signal, ...rest } = wait
+    await turns.take(act('a'), { ...rest, signal })
+    await turns.take(act('b'), wait)
+  })
+  const next = turns.take(act('c'))
+  await tick(12)
+  await Promise.all([whole, next])
+  assert.deepEqual(said, ['a', 'a ends', 'b', 'b ends', 'c', 'c ends'])
+  const other = turns.take(act('d')), last = turns.take(act('e'), later)
+  assert.equal(said.at(-1), 'd')
+  await tick(8)
+  assert.deepEqual([await other, await last, said.at(-1)], ['d', 'e', 'e ends'])
+  waiters.notify()
 })
