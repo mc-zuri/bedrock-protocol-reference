@@ -11,6 +11,8 @@ export interface Foresight {
   readonly body: Readonly<EngineBody>
   /** All that the engine keeps of the body from tick to tick, for a copy to change. */
   copyOfState: () => EngineBody['bedrock']
+  /** The same of what the player rides. */
+  copyOfVehicle: () => EngineBody['vehicle']
   /** Moves a copy by a tick. */
   simulate: (copy: EngineBody) => EngineBody
 }

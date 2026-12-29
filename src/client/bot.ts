@@ -9,11 +9,15 @@ import { WATER } from './on-foot.ts'
 import type { EngineBlock } from '../physics/prismarine-block.d.ts'
 import type { EngineBody } from '../physics/prismarine-physics.d.ts'
 import type { Foresight } from '../physics/types.ts'
+import { BOAT_FLOOR } from '../physics/entities.ts'
 import { createWorldAdapter } from '../physics/world-adapter.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { ControlKey } from '../state/input.ts'
+import { inHand } from '../state/using.ts'
 
 const RADIANS = Math.PI / 180
+
+interface Named { name: string }
 
 /** What a prediction does not take from the body as it is: it has its own, or gets a copy. */
 const OWN = new Set(['bedrockYaw', 'bedrockPitch'])
@@ -24,7 +28,7 @@ export class Bot extends EventEmitter<PathEvents> {
   readonly registry: Client['state']['globals']['registry']
   readonly entity: object
   /** What the player wears is in the body already. */
-  readonly inventory = { slots: Array<null>(46).fill(null) }
+  readonly inventory = { slots: Array<null>(46).fill(null), items: (): Named[] => this.client.inventory.items().map(({ item }) => item) }
   readonly game: { minY: number }
   readonly physics: { simulatePlayer: (copy: EngineBody) => EngineBody }
   private readonly client: Client
@@ -47,7 +51,8 @@ export class Bot extends EventEmitter<PathEvents> {
     this.entity = {
       // the body has them
       effects: {},
-      get position () { return body.pos.clone() },
+      // in a boat that is where it floats
+      get position () { return body.vehicle ? body.vehicle.pos.offset(0, -BOAT_FLOOR, 0) : body.pos.clone() },
       get velocity () { return body.vel.clone() },
       get onGround () { return body.onGround === true },
       get isInWater () { return body.isInWater === true },
@@ -70,10 +75,14 @@ export class Bot extends EventEmitter<PathEvents> {
   /** By runtime id: where the way does not go. */
   get entities (): Record<string, object> {
     return Object.fromEntries(this.client.entities.near().map(({ id, entity: { type, position, metadata } }) =>
-      [String(id), { name: type, position, width: Number(metadata.get('boundingbox_width') ?? 0), height: Number(metadata.get('boundingbox_height') ?? 0) }]))
+      [String(id), { id, name: type, position, width: Number(metadata.get('boundingbox_width') ?? 0), height: Number(metadata.get('boundingbox_height') ?? 0) }]))
   }
 
   get bedrockPhysicsState (): EngineBody['bedrock'] { return this.foresight.copyOfState() }
+  get bedrockVehicle (): EngineBody['vehicle'] { return this.foresight.copyOfVehicle() }
+  /** Not from the state, which has it before the body is in it. */
+  get vehicle (): object | undefined { return this.foresight.body.vehicle }
+  get heldItem (): Named | undefined { return inHand(this.client.state) }
   get controlState (): Record<ControlKey, boolean> { return { ...this.client.state.input.held } }
   setControlState (key: ControlKey, pressed: boolean): void { this.client.input.setKey(key, pressed) }
   clearControlStates (): void { this.client.input.clearKeys() }
@@ -101,7 +110,11 @@ export class Bot extends EventEmitter<PathEvents> {
   }
 
   /** The hands take it when they build. The plugin asks in each tick of a placement, and would begin another one: it gets no answer then. */
-  equip (): Promise<void> { return this.hands.work ? new Promise(() => {}) : Promise.resolve() }
+  equip ({ name }: Partial<Named>): Promise<void> {
+    if (this.hands.work) return new Promise(() => {})
+    return name === undefined ? Promise.resolve() : this.hands.take(name)
+  }
+
   placeBlock ({ position }: EngineBlock, side: Vec3): Promise<void> {
     const { x, y, z } = position as Vec3
     return this.hands.place({ x, y, z }, add({ x, y, z }, side))
@@ -112,6 +125,17 @@ export class Bot extends EventEmitter<PathEvents> {
     const { x, y, z } = position as Vec3
     return this.hands.open({ x, y, z }).catch(() => new Promise(() => {}))
   }
+
+  /** Puts the boat in the hand on the water. It is 1.4 wide, and from some version on the server takes none that is in a block: it goes away from the bank. */
+  placeEntity ({ position }: EngineBlock): Promise<void> {
+    const { x, y, z } = position as Vec3, sides = [-1, 0, 1]
+    const isSolid = (dx: number, dz: number) => [0, 1].some(up => this.blockAt({ x: x + dx, y: y + up, z: z + dz })?.boundingBox === 'block')
+    const [west, east, north, south] = [sides.some(i => isSolid(-1, i)), sides.some(i => isSolid(1, i)), sides.some(i => isSolid(i, -1)), sides.some(i => isSolid(i, 1))].map(Number) as [number, number, number, number]
+    return this.hands.launch({ x, y, z }, { x: x + 0.5 + (west - east) * 0.3, y: y + 1, z: z + 0.5 + (north - south) * 0.3 })
+  }
+
+  mount ({ id }: { id: bigint }): void { this.client.internals.interaction.clickEntity(id) }
+  dismount (): void { this.client.state.input.dismount = true }
 
   /** Null where the client has not got the world: the way does not go there. */
   blockAt (at: Cell): EngineBlock | null {

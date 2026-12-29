@@ -29,6 +29,9 @@ export class Movements {
   maxDropDown: number
   placeCost: number
   canOpenDoors: boolean
+  allowBoats: boolean
+  /** Hits the boat when it has got out. */
+  pickUpBoat: boolean
   /** The blocks that open, by their type. */
   openable: Set<number>
   scafoldingBlocks: number[]

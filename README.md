@@ -57,6 +57,7 @@ await player.goto(there, { jumpGaps: true, maxDrop: 5, avoidEntities: true, spri
 await player.goto(there, { dig: true })            // through walls and the ground, with the best tool
 await player.goto(there, { build: 'dirt' })        // over bridges and up pillars of it
 await player.goto(there, { openGates: true })      // the gates of fences: it leaves them open
+await player.goto(there, { boats: true })          // over water in a boat that it has, or that floats there: it leaves it on the other side
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)

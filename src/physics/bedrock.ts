@@ -209,7 +209,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     const { body } = this
     // node reads the TypeScript of prismarine-physics only when its engine has begun
     const { cloneValue } = require('prismarine-physics/lib/bedrock/network/rewind.ts') as { cloneValue: <T>(value: T) => T }
-    return { body, copyOfState: () => cloneValue(body.bedrock), simulate: copy => this.physics!.simulatePlayer(copy, this.world!) }
+    return { body, copyOfState: () => cloneValue(body.bedrock), copyOfVehicle: () => cloneValue(body.vehicle), simulate: copy => this.physics!.simulatePlayer(copy, this.world!) }
   }
 
   shownAt (entityId: bigint): Vec3 | undefined { return this.entities?.views.get(entityId)?.position }

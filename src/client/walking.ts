@@ -2,7 +2,7 @@
 import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
 import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
-import { Hands } from './hands.ts'
+import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
 import { ActionError } from '../errors.ts'
@@ -37,6 +37,8 @@ export interface GotoOptions extends Nearby {
   build?: Match | undefined
   /** It opens the gates of fences on its way, and leaves them open. Default: false. */
   openGates?: boolean
+  /** It crosses water in a boat where that is shorter: in one that floats at the bank, or in one that it has, and leaves it on the other side. Default: false. */
+  boats?: boolean
 }
 
 export class Walker {
@@ -60,9 +62,9 @@ export class Walker {
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false })
     this.hands.begin(wait, build)
     const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
@@ -127,7 +129,7 @@ export class Walker {
     const { state: { player, screen: { window } } } = this.client
     if (player.dead) return 'The player is dead'
     if (player.bed) return 'The player sleeps'
-    if (player.riding) return 'The player rides something'
+    if (player.riding && !(this.movements.allowBoats && player.riding.driver && BOAT.test(this.client.entities.get(player.riding.entityId)?.type ?? ''))) return 'The player rides something'
     if (player.abilities.flying) return 'The player flies'
     // it takes tools and blocks out of the inventory
     return window && !this.hands.work ? `Close the screen ${window.type} first` : undefined
@@ -143,7 +145,8 @@ export class Walker {
   private goalAt (to: Vec3, range: number): Goal {
     const goal = new pathfinding.goals.GoalNear(to.x, to.y, to.z, range), near = (cell: Cell) => goal.isEnd(cell)
     const isLow = (cell: Cell) => { const top = Math.max(0, ...this.bot.blockAt(cell)!.shapes!.map(shape => shape[4]!)); return top > 0 && top < 1 }
-    const isEnd = (cell: Cell) => { const below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
+    // in a boat nobody is there yet
+    const isEnd = (cell: Cell & { boat?: boolean }) => { if (cell.boat) return false; const below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
     return { heuristic: cell => goal.heuristic(cell), isEnd, hasChanged: () => false, isValid: () => true }
   }
 }

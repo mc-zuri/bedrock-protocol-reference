@@ -109,6 +109,22 @@ await play(async () => {
     await page.click('#build')
     await page.click('#open-gates')
     await walked('gate', () => clickMap(540, 372))
+    // and over a lake in a boat
+    const shore = await corner(), lake = [shore[0] + 6, shore[1] - 1, shore[2] - 8] as const
+    await page.click('#actions-button')
+    for (const line of [`fill ${lake[0]} ${lake[1]} ${lake[2]} ${lake[0] + 11} ${lake[1]} ${lake[2] + 20} water`, 'give Player oak_boat 1']) {
+      await page.type('#command', line)
+      await page.keyboard.press('Enter')
+    }
+    await page.click('#actions-button')
+    await ticks(30)
+    await page.click('#open-gates')
+    await page.click('#boats')
+    // who swims still has it
+    const hasBoat = () => page.$$eval('#hotbar .slot', all => all.some(slot => /Boat/.test(slot.getAttribute('title') ?? '')))
+    assert.ok(await hasBoat())
+    await walked('boat', () => clickMap(590, 372))
+    assert.ok(!await hasBoat(), 'the boat stays on the water')
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {
