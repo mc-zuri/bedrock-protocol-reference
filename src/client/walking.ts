@@ -35,6 +35,8 @@ export interface GotoOptions extends Nearby {
   dig?: boolean
   /** What it may build with, bridges and pillars, when there is no shorter way: `/^(dirt|cobblestone)$/`. What falls down, as sand, is not used. Default: nothing. */
   build?: Match | undefined
+  /** It opens the gates of fences on its way, and leaves them open. Default: false. */
+  openGates?: boolean
 }
 
 export class Walker {
@@ -58,9 +60,9 @@ export class Walker {
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates })
     this.hands.begin(wait, build)
     const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */

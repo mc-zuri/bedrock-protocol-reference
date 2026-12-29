@@ -5,7 +5,7 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 export interface Cell { x: number, y: number, z: number }
 
 /** A step of the way, with what is to be dug and placed before it. */
-export interface Move extends Cell { toBreak: Cell[], toPlace: object[] }
+export interface Move extends Cell { toBreak: Cell[], /** `useOne`: a gate to open. */ toPlace: Array<{ useOne?: boolean }>, remainingBlocks: number }
 
 export interface Goal {
   heuristic: (cell: Cell) => number
@@ -16,7 +16,7 @@ export interface Goal {
 }
 
 /** A block as the search sees it. `physical`: it can be stood on. `safe`: a body can be in it. */
-export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, replaceable: boolean, canFall: boolean }
+export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, replaceable: boolean, openable: boolean, canFall: boolean }
 
 export class Movements {
   constructor (bot: object)
@@ -28,6 +28,9 @@ export class Movements {
   entityCost: number
   maxDropDown: number
   placeCost: number
+  canOpenDoors: boolean
+  /** The blocks that open, by their type. */
+  openable: Set<number>
   scafoldingBlocks: number[]
   climbables: Set<number>
   /** A search begins. */

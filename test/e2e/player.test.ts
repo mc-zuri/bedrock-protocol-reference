@@ -118,6 +118,23 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('opens a gate, when it is to', async () => {
+        const out = { x: 0, y: y + 1, z: -6 }, isOpen = () => Boolean(Number(world.blockAt({ x: 0, y: y + 1, z: -5 })?.states['open_bit']))
+        command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 cobblestone_wall`, `fill -2 ${y + 1} -4 2 ${y + 2} 0 air`, `setblock 0 ${y + 2} -5 air`, `setblock 0 ${y + 1} -5 fence_gate`)
+        try {
+          await client.until(() => name(0, 1, -5) === 'fence_gate' && name(0, 1, -4) === 'air', 'the pen')
+          await client.wait(10)
+          await assert.rejects(player.goto(out), { code: 'not_possible' })
+          assert.equal(isOpen(), false)
+          await player.goto(out, { openGates: true })
+          assert.equal(isOpen(), true)
+          await player.goto({ x: 0, y: y + 1, z: -2 })
+        } finally {
+          command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(3, 1, 1) === 'air', 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)
