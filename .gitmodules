@@ -1,7 +1,7 @@
 [submodule "deps/minecraft-data"]
 	path = deps/minecraft-data
 	url = https://github.com/mc-zuri/minecraft-data.git
-	branch = bedrock-item-stack-requests
+	branch = bedrock-reference-data
 	shallow = true
 [submodule "deps/bedrock-protocol"]
 	path = deps/bedrock-protocol
