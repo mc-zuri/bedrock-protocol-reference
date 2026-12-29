@@ -34,6 +34,29 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
       command(`fill -6 ${y - 3} -6 6 ${y} 12 stone`, `fill -3 ${y - 2} 3 3 ${y} 10 water`, `fill -6 ${y + 1} -6 6 ${y + 5} 12 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
       await client.until(() => name(0, 0, 0) === 'stone' && name(0, 0, 5) === 'water', 'the pool', { ticks: 200 })
 
+      await t.test('goes around a wall, through the water, up and back, and the server has the player there', async () => {
+        /** Goes there, and gives where it is then: the server says the same. */
+        const go = async (x: number, up: number, z: number, range = 0) => {
+          await player.goto({ x, y: y + up, z }, { range })
+          const { position } = player, said = server.line(/Found |No targets matched/, 5000)
+          command(`testfor @a[x=${position.x.toFixed(2)},y=${position.y.toFixed(2)},z=${position.z.toFixed(2)},r=1]`)
+          assert.match(await said, /Found/)
+          return position
+        }
+        command(`fill -6 ${y + 1} 2 5 ${y + 2} 2 stone`, `setblock 0 ${y + 1} 11 stone`, `setblock 0 ${y + 1} 12 stone`, `setblock 0 ${y + 2} 12 stone`)
+        try {
+          await client.until(() => name(0, 2, 12) === 'stone' && name(5, 2, 2) === 'stone', 'the wall')
+          assert.equal((await go(0, 3, 12)).y.toFixed(2), (y + 3).toFixed(2))
+          const swims = await go(0, 0, 6, 1)
+          assert.ok(Math.hypot(swims.x - 0.5, swims.z - 6.5) < 2 && swims.y < y + 1, JSON.stringify(swims))
+          assert.equal((await go(0, 1, 0)).y.toFixed(2), (y + 1).toFixed(2))
+          await assert.rejects(player.goto({ x: 0, y: y + 5, z: 0 }), { code: 'not_possible' })
+        } finally {
+          command(`fill -6 ${y + 1} 2 5 ${y + 2} 2 air`, `fill 0 ${y + 1} 11 0 ${y + 2} 12 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(0, 2, 12) === 'air' && name(5, 2, 2) === 'air', 'the way without them')
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)

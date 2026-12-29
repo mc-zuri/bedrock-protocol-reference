@@ -6,6 +6,7 @@ import { fish } from './fishing.ts'
 import { Gear, placeOf } from './gear.ts'
 import { add, directionOf } from './look.ts'
 import type { Wait } from './waiter.ts'
+import { Walker } from './walking.ts'
 import { SwingSource } from '../protocol/codecs/animate.ts'
 import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { creditsSeen } from '../protocol/codecs/show_credits.ts'
@@ -23,10 +24,14 @@ const SLOTS: readonly EquipmentSlot[] = ['mainhand', 'offhand', 'head', 'chest',
 /** The face of a block that is clicked. */
 export interface OnFace extends Wait { face?: BlockFace }
 
+/** How near it is enough to get. */
+export interface Nearby extends Wait { range?: number }
+
 export class Player {
   private readonly client: Client
   private readonly digger: Digger
   private readonly gear: Gear
+  private walker: Walker | undefined
 
   constructor (client: Client) {
     this.client = client
@@ -81,6 +86,16 @@ export class Player {
   useItem (): void { this.client.internals.interaction.useItem() }
   /** Lets the item go that is in use: a bow shoots, and who eats stops. */
   releaseItem (): void { this.client.internals.interaction.releaseItem() }
+
+  // Ways
+
+  /**
+   * Walks, jumps and swims to a block, or to within `range` blocks of it, and waits until the player stands there. It goes around lava, fire and
+   * falls of more than 3 blocks, digs and builds nothing, opens no doors, and knows only what the server has sent of the world.
+   */
+  goto (to: Vec3, { range = 0, ...limit }: Nearby = {}): Promise<void> {
+    return this.client.internals.turns.take(wait => (this.walker ??= new Walker(this.client)).walk(to, range, wait), limit)
+  }
 
   // Blocks
 

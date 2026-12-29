@@ -10,6 +10,7 @@
     "noUncheckedSideEffectImports": true, "forceConsistentCasingInFileNames": true, "skipLibCheck": false,
     // prismarine-nbt's types expect protodef to have none
     "paths": {
+      "mineflayer-pathfinder": ["./src/physics/mineflayer-pathfinder.d.ts"],
       "prismarine-block": ["./src/physics/prismarine-block.d.ts"],
       "prismarine-chunk": ["./src/state/prismarine-chunk.d.ts"],
       "prismarine-physics": ["./src/physics/prismarine-physics.d.ts"],
