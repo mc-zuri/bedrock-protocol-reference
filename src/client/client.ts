@@ -21,6 +21,8 @@ import { wantedMaps } from '../state/maps.ts'
 import { Writing } from './writing.ts'
 import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
+import { Players } from './players.ts'
+import { Status } from './status.ts'
 import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
@@ -93,6 +95,8 @@ export class Client {
   readonly pointer: Pointer
   readonly commands: Commands
   readonly chat: Chat
+  readonly players: Players
+  readonly status: Status
   readonly forms: Forms
   readonly packs: Packs
   readonly writing: Writing
@@ -142,6 +146,8 @@ export class Client {
     this.pointer = new Pointer(this)
     this.commands = new Commands(this)
     this.chat = new Chat(this)
+    this.players = new Players(this)
+    this.status = new Status(this)
     this.forms = new Forms(this)
     this.packs = new Packs(this)
     this.writing = new Writing(this)
