@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { entityOf, joined } from '../../test/support/fake.ts'
 import type { Item } from '../protocol/items.ts'
+import { EYE_HEIGHT } from '../state/player.ts'
 import type { ClientEvents } from './events.ts'
 
 /** Writes down all events of some names. */
@@ -66,6 +67,23 @@ test('sounds, particles and blocks, which are only in packets', () => {
   connection.receive('update_block_synced', { coordinates: { ...position, x: 2 }, block_runtime_id: 1, data_layer_id: 0, entity_unique_id: 5n, transition_type: 'create' })
   connection.receive('update_subchunk_blocks', { blocks: [{ position: { ...position, x: 3 }, runtime_id: 1 }], extra: [{ position: { ...position, x: 4 }, runtime_id: 1 }] })
   assert.deepEqual(blocks, [1, 2, 3, 4].map(x => [x, undefined]))
+})
+
+test('columns come in parts, and go', () => {
+  const { state: { world }, after } = listening('columnLoad', 'columnRemove')
+  const load = (key: string) => () => { world.loaded.set(key, ++world.loads) }
+  assert.deepEqual(after(load('1 -2')), [['columnLoad', { x: 1, z: -2 }]])
+  assert.deepEqual(after(() => {}), [])
+  assert.deepEqual(after(load('1 -2')), [['columnLoad', { x: 1, z: -2 }]])
+  // another dimension has a column at the same place
+  assert.deepEqual(after(() => { world.loaded.clear(); load('1 -2')() }), [['columnLoad', { x: 1, z: -2 }]])
+  assert.deepEqual(after(() => { world.loaded.clear() }), [['columnRemove', { x: 1, z: -2 }]])
+})
+
+test('the server corrects where the player is, not what it rides', () => {
+  const { connection, after } = listening('moveCorrection'), correction = { position: { x: 1, y: 10 + EYE_HEIGHT, z: 2 }, delta: { x: 0, y: 0, z: 0 }, on_ground: true, tick: 1n }
+  const corrects = (prediction_type: string) => after(() => { connection.receive('correct_player_move_prediction', { ...correction, prediction_type }) })
+  assert.deepEqual([corrects('player'), corrects('vehicle')], [[['moveCorrection', { position: { x: 1, y: 10, z: 2 } }]], []])
 })
 
 test('a listener stops, fails or waits', async () => {

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // three's and socket.io's own types do not fit the strict check
+    "skipLibCheck": true
+  },
+  "include": ["../src/**/*.d.ts", "server", "web", "shared", "scripts", "test"]
+}

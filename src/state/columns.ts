@@ -41,6 +41,7 @@ export function readColumn (waiting: Extract<Waiting, { kind: 'column' }>, world
   const column = columnAt(world, packet.x, packet.z)
   const blobs = blobsOf(waiting, world)
   if (!blobs) return
+  world.loaded.set(columnKey(packet.x, packet.z), ++world.loads)
   if (blobs.length && column.minCY === 0) {
     // before 1.18 a blob is as the world saves it: the names of the blocks, not their runtime ids
     reading(column.networkDecode(hashes, { has: hash => world.blobs.has(hash), get: hash => ({ buffer: world.blobs.get(hash) }) }, packet.payload), world)
@@ -55,5 +56,7 @@ export function readColumn (waiting: Extract<Waiting, { kind: 'column' }>, world
 
 export function readSection (waiting: Extract<Waiting, { kind: 'section' }>, world: WorldState): void {
   const blobs = blobsOf(waiting, world)
-  if (blobs) reading(columnAt(world, waiting.x, waiting.z).networkDecodeSubChunkNoCache(waiting.y, Buffer.concat([...blobs, waiting.payload])), world)
+  if (!blobs) return
+  world.loaded.set(columnKey(waiting.x, waiting.z), ++world.loads)
+  reading(columnAt(world, waiting.x, waiting.z).networkDecodeSubChunkNoCache(waiting.y, Buffer.concat([...blobs, waiting.payload])), world)
 }

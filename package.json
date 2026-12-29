@@ -20,6 +20,8 @@
   ],
   "scripts": {
     "setup": "node scripts/setup.ts",
+    "demo": "node demo/server/index.ts",
+    "demo:setup": "node demo/scripts/setup.ts",
     "test": "node --test \"src/**/*.test.ts\" \"test/support/*.test.ts\" \"test/versions/*.test.ts\" \"scripts/**/*.test.ts\"",
     "coverage": "node scripts/coverage.ts",
     "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.ts\"",
@@ -44,7 +46,7 @@
     "minecraft-data": "*",
     "mineflayer-pathfinder": "github:mc-zuri/mineflayer-pathfinder#ac4e86b8a4f6e8734a609f658c04525236ec2d1e",
     "prismarine-block": "github:mc-zuri/prismarine-block#4b574c19625dd9827a534cd747440f7d83cce14c",
-    "prismarine-chunk": "github:mc-zuri/prismarine-chunk#938261a480240b7afac7b1736c016c83148c0830",
+    "prismarine-chunk": "github:mc-zuri/prismarine-chunk#30ef095acc7dd32905c0de73ca18df2875f09dd5",
     "prismarine-physics": "github:mc-zuri/prismarine-physics#350afe901c33146909d97bee5527e9d601b8d256",
     "prismarine-registry": "github:mc-zuri/prismarine-registry#9f6206a619d52977694fcf52eb42b8d58849a5fa",
     "vec3": "^0.2.0"

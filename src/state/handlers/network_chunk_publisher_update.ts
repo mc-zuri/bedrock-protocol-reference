@@ -9,6 +9,7 @@ export const networkChunkPublisherUpdate: Handler<'network_chunk_publisher_updat
     if (Math.max(Math.abs(column.x - x), Math.abs(column.z - z)) <= far) continue
     world.columns.delete(key)
     world.air.delete(key)
+    world.loaded.delete(key)
     evicted.add(key)
   }
   if (!evicted.size) return

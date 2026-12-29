@@ -25,6 +25,10 @@ export interface WorldState {
   columns: Map<string, Column>
   /** The sections of a column with only air, of which the server sends no data: by `columnKey`. */
   air: Map<string, Set<number>>
+  /** When blocks of a column have come last, by `columnKey`: `loads` then. */
+  loaded: Map<string, number>
+  /** How often blocks of any column have come. */
+  loads: number
   /** Sections beside the player that were not there when it saw its own, and are solid for its first move: by `columnKey`. */
   unread: Map<string, Set<number>>
   /** The NBT of signs, chests, beds and so on, by `blockKey`. */
@@ -53,6 +57,8 @@ export const createWorld = (registry: Registry, problems: Error[] = []): WorldSt
   dimension: Dimension.Overworld,
   columns: new Map(),
   air: new Map(),
+  loaded: new Map(),
+  loads: 0,
   unread: new Map(),
   blockEntities: new Map(),
   breaking: new Map(),
