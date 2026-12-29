@@ -182,3 +182,14 @@ test('the time goes on until the game rule stops it, and the weather, the diffic
   receive('set_spawn_position', { spawn_type: 'player', player_position: AT, world_position: { x: -2147483648, y: 0, z: 0 }, dimension: 0 })
   assert.deepEqual([world.difficulty, world.isRaining, world.isThundering, world.spawnPoint], ['hard', true, true, { position: AT, dimension: 0 }])
 })
+
+test('findBlocks and canSee: what is near, and what is behind another block', () => {
+  const { client, world } = playing(), { state } = client, id = (name: string) => state.globals.registry.blocksByName[name]!.defaultState!
+  const wall = { x: 8, y: 101, z: 11 }, behind = { x: 8, y: 101, z: 12 }, slab = { x: 8, y: 101, z: 5 }
+  state.player.position = { x: 8.5, y: 101.62, z: 8.5 }
+  assert.equal(world.canSee(wall), false)
+  columnAt(state.world, 0, 0)
+  for (const [at, name] of [[wall, 'stone'], [behind, 'stone'], [slab, 'dirt']] as const) setBlock(state.world, at, id(name))
+  assert.deepEqual([world.findBlocks('stone', { count: 1 }), world.findBlock('stone', { around: behind }), world.findBlock('bedrock')], [[wall], behind, undefined])
+  assert.deepEqual([wall, behind, slab, { x: 8, y: 101, z: 9 }].map(at => world.canSee(at)), [true, false, true, true])
+})
