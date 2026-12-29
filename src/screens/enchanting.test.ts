@@ -11,7 +11,7 @@ test('waits for the offers, and uses as many lapis lazuli as the offer costs', a
     await settled()
     const offer = { cost: 1, slot_flags: 0, equip_enchants: [], held_enchants: [{ id: 9, level: 1 }], self_enchants: [], name: 'x' }
     connection.receive('player_enchant_options', { options: [1, 2, 3].map(option_id => ({ ...offer, option_id })) })
-    assert.equal(client.inventory.at(await enchanted)?.nbt?.value['ench']?.type, 'list')
+    assert.equal(client.inventory.at((await enchanted).place)?.nbt?.value['ench']?.type, 'list')
     assert.equal(at(own(1)), `1 ${lapis}`)
   }
   const { client, connection } = playing('enchantment', [[own(0), { name: 'iron_sword', count: 1 }], [own(1), { name: 'lapis_lazuli', count: 1 }]])

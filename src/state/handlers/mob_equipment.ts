@@ -10,7 +10,7 @@ export const mobEquipment: Handler<'mob_equipment'> = ({ entities, globals, play
   }
   const entity = entities.get(id)
   if (!entity) return
-  const hand = window === 'offhand' ? 'offhand' : 'hand', item = globals.items.read(packet.item)
+  const hand = window === 'offhand' ? 'offhand' : 'mainhand', item = globals.items.read(packet.item)
   entity.equipment = { ...entity.equipment }
   if (item) entity.equipment[hand] = item
   else delete entity.equipment[hand]

@@ -1,3 +1,4 @@
+import { shortName } from '../../protocol/items.ts'
 import type { Handler } from './handler.ts'
 import { metadataIn } from './set_entity_data.ts'
 
@@ -7,7 +8,7 @@ export const addEntity: Handler<'add_entity'> = ({ entities, player }, packet) =
   if (id === undefined || uniqueId === undefined) return
   const { x = 0, y = 0, z = 0 } = packet.position ?? packet, { speed_x: sx = 0, speed_y: sy = 0, speed_z: sz = 0 } = packet
   entities.set(BigInt(id), {
-    type: packet.entity_type,
+    type: shortName(packet.entity_type),
     uniqueId,
     position: { x, y, z },
     start: { x, y, z },

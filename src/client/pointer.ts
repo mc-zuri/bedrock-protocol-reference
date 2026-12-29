@@ -75,8 +75,8 @@ export class Pointer {
 
   /** A slot of an open chest and the like. A barrel and a shulker box have names of their own, which only their blocks tell. */
   open (slot: number): Place {
-    const { client } = this, at = client.state.screen.window?.position, block = (at && client.world.blockAt(at)) ?? ''
-    return { container: block.startsWith('barrel') ? 'barrel' : block.includes('shulker_box') ? 'shulker' : 'container', slot }
+    const { client } = this, at = client.state.screen.window?.position, block = (at && client.world.blockAt(at)?.name) ?? ''
+    return { container: block === 'barrel' ? 'barrel' : block.includes('shulker_box') ? 'shulker' : 'container', slot }
   }
 
   /** Takes what is in a slot, puts down what is on the cursor, or swaps them; the right button takes half, or puts one down. */

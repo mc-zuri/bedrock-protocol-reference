@@ -18,8 +18,8 @@ function around () {
 
 test('the nearest first: not the player itself, and nothing that dies', () => {
   const { entities } = around(), ids = (...of: Parameters<typeof entities.near>) => entities.near(...of).map(({ id }) => id)
-  assert.deepEqual([ids(), ids('cow'), ids('minecraft:cow', 3), ids((_entity, id) => id === 3n)], [[5n, 3n, 2n], [5n, 2n], [5n], [3n]])
-  assert.deepEqual([entities.nearest()?.distance, entities.nearest('sheep'), entities.get(2n)?.type], [2, undefined, 'minecraft:cow'])
+  assert.deepEqual([ids(), ids('cow'), ids('minecraft:cow', 3), ids(/^p.g$/), ids(({ uniqueId }) => uniqueId === 30n)], [[5n, 3n, 2n], [5n, 2n], [5n], [3n], [3n]])
+  assert.deepEqual([entities.nearest()?.distance, entities.nearest('sheep'), entities.get(2n)?.type], [2, undefined, 'cow'])
 })
 
 test('a block hides an entity', () => {

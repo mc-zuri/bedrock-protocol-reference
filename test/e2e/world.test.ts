@@ -36,7 +36,7 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
 
       // from 1.18 the world goes down to -64: there the sections have negative numbers
       const y = schemaOf(version).protocol >= 475 ? -50 : 14
-      const name = (position: Vec3) => world.blockAt(position)?.replace(/\[.*/, '')
+      const name = (position: Vec3) => world.blockAt(position)?.name
       const command = (...lines: string[]) => { for (const line of lines) server.command(line) }
       const goTo = async (x: number) => {
         command(`tp ${PLAYER} ${x + 0.5} ${y + 1} 0.5`)
@@ -82,13 +82,13 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
         const floor = { x: 1, y, z: 2 }, at = { ...floor, y: y + 1 }
         for (const mode of ['survival', 'creative'] as const) {
           command(`gamemode ${mode} ${PLAYER}`, 'kill @e[type=item]', `clear ${PLAYER}`)
-          await client.until(() => client.state.player.gameMode === mode && client.inventory.own().length === 0, `${mode} and an empty inventory`)
+          await client.until(() => client.state.player.gameMode === mode && client.inventory.items().length === 0, `${mode} and an empty inventory`)
           command(`give ${PLAYER} dirt 2`)
           await client.until(() => client.inventory.at(own(0))?.name === 'dirt', 'the dirt')
-          client.interaction.select(0)
-          assert.deepEqual(await world.place(floor), at)
+          client.player.select(0)
+          assert.deepEqual(await client.player.place(floor), at)
           assert.equal(name(at), 'dirt')
-          await world.dig(at)
+          await client.player.dig(at)
           assert.equal(name(at), 'air')
           // the server has it too: its own command finds no dirt there
           const answer = server.line(/Successfully found the block|The block at .* is /, 5000)
@@ -100,7 +100,7 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
         await client.until(() => client.state.player.gameMode === 'survival', 'survival')
       })
       const places = ([0, 1] as const).flatMap(layer => Array.from({ length: 32 * 32 * 48 }, (_, i) => ({ x: (i & 31) - 16, y: y - 14 + (i >> 10), z: ((i >> 5) & 31) - 16, layer })))
-      const blocks = () => places.map(at => world.blockAt(at, at.layer))
+      const blocks = () => places.map(at => world.runtimeIdAt(at, at.layer))
       const comeBack = async (from: number) => {
         const known = blocks()
         await goTo(from)

@@ -15,7 +15,7 @@ const LATE = 10
 
 /** The hook that the player has cast. */
 export const hookOf = ({ entities, player }: ClientState): [bigint, Entity] | undefined =>
-  [...entities].find(([, { type, metadata }]) => type === 'minecraft:fishing_hook' && metadata.get('owner_eid') === player.uniqueId)
+  [...entities].find(([, { type, metadata }]) => type === 'fishing_hook' && metadata.get('owner_eid') === player.uniqueId)
 
 /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
 export async function fish (client: Client, wait: Wait): Promise<Item | undefined> {

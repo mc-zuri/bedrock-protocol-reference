@@ -8,10 +8,10 @@ const wearing = (id: bigint, parts: object) => ({ runtime_entity_id: id, helmet:
 
 test('all that an entity wears comes at once, and what it holds stays', () => {
   const state = stateOf(), diamond = { name: 'diamond', count: 1, metadata: 0, stackId: 0 }, stick = { ...diamond, name: 'stick' }
-  const zombie = entityOf('zombie', 90n), husk = entityOf('husk', 80n, { equipment: { hand: stick, offhand: stick, boots: stick } })
+  const zombie = entityOf('zombie', 90n), husk = entityOf('husk', 80n, { equipment: { mainhand: stick, offhand: stick, feet: stick } })
   state.entities.set(9n, zombie).set(8n, husk)
   mobArmorEquipment(state, wearing(9n, { helmet: stack('diamond', 1, 0) }))
   mobArmorEquipment(state, wearing(8n, { body: stack('diamond', 1, 0) }))
   mobArmorEquipment(state, wearing(7n, {}))
-  assert.deepEqual([zombie.equipment, husk.equipment], [{ helmet: diamond }, { hand: stick, offhand: stick, body: diamond }])
+  assert.deepEqual([zombie.equipment, husk.equipment], [{ head: diamond }, { mainhand: stick, offhand: stick, body: diamond }])
 })

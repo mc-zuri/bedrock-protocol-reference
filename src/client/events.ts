@@ -7,6 +7,8 @@ import type { BossBar } from '../state/bosses.ts'
 import type { Item } from '../protocol/items.ts'
 import type { Window } from '../state/screen.ts'
 import type { Entity } from '../state/state.ts'
+import { shortName } from '../protocol/items.ts'
+import type { Block } from '../state/world.ts'
 import type { OnlinePlayer } from './players.ts'
 import type { Wait } from './waiter.ts'
 
@@ -40,7 +42,7 @@ export interface ClientEvents {
   bossBar: { id: bigint, bar: BossBar }
   bossBarGone: { id: bigint }
   /** The server has changed a block; its name is undefined where the client has not got it. */
-  blockChange: { position: Vec3, block: string | undefined }
+  blockChange: { position: Vec3, block: Block | undefined }
   sound: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
   particle: { name: string, position: Vec3 }
   /** The connection has ended: nothing comes after it. */
@@ -77,13 +79,13 @@ const told = <A, B> (watch: Watch<A>, tell: (one: A) => B): Watch<B> => () => wa
 
 const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange'>]: (client: Client) => Watch<ClientEvents[N]> } = {
   spawn: client => turned(() => client.spawned, spawned => spawned ? [undefined] : []),
-  health: ({ status }) => turned(() => `${status.health} ${status.food} ${status.saturation}`, () => [{ health: status.health, food: status.food, saturation: status.saturation }]),
-  experience: ({ status }) => turned(() => `${status.level} ${status.experience}`, () => [{ level: status.level, experience: status.experience }]),
-  air: ({ status }) => turned(() => status.air ?? '', () => [status.air]),
-  death: ({ status }) => turned(() => status.isDead, dead => dead ? [undefined] : []),
-  respawn: ({ status }) => turned(() => status.isDead, dead => dead ? [] : [undefined]),
-  sleep: ({ status }) => turned(() => status.isSleeping, sleeping => sleeping ? [undefined] : []),
-  wake: ({ status }) => turned(() => status.isSleeping, sleeping => sleeping ? [] : [undefined]),
+  health: ({ player }) => turned(() => `${player.health} ${player.food} ${player.saturation}`, () => [{ health: player.health, food: player.food, saturation: player.saturation }]),
+  experience: ({ player }) => turned(() => `${player.level} ${player.experience}`, () => [{ level: player.level, experience: player.experience }]),
+  air: ({ player }) => turned(() => player.air ?? '', () => [player.air]),
+  death: ({ player }) => turned(() => player.isDead, dead => dead ? [undefined] : []),
+  respawn: ({ player }) => turned(() => player.isDead, dead => dead ? [] : [undefined]),
+  sleep: ({ player }) => turned(() => player.isSleeping, sleeping => sleeping ? [undefined] : []),
+  wake: ({ player }) => turned(() => player.isSleeping, sleeping => sleeping ? [] : [undefined]),
   chat: ({ chat }) => {
     let last = chat.messages.length
     return () => {
@@ -146,7 +148,7 @@ export class Events {
     }
   }
 
-  /** Waits for the next one that `test` takes: `await client.events.next('entitySpawn', ({ entity }) => entity.type === 'minecraft:cow')`. */
+  /** Waits for the next one that `test` takes: `await client.events.next('entitySpawn', ({ entity }) => entity.type === 'cow')`. */
   async next<N extends Name> (name: N, test: (event: ClientEvents[N]) => boolean = () => true, wait?: Wait): Promise<ClientEvents[N]> {
     const found: Array<{ event: ClientEvents[N] }> = [], stop = this.on(name, event => { if (test(event)) found.push({ event }) })
     try {
@@ -161,7 +163,7 @@ export class Events {
     if (name === 'play_sound') {
       const { name: sound, coordinates: { x, y, z }, volume, pitch } = params
       later('sound', () => ({ name: sound, position: { x: x / EIGHTH, y: y / EIGHTH, z: z / EIGHTH }, volume, pitch }))
-    } else if (name === 'level_sound_event') later('sound', () => ({ name: String(params.sound_id), position: params.position, entityType: params.entity_type }))
+    } else if (name === 'level_sound_event') later('sound', () => ({ name: String(params.sound_id), position: params.position, entityType: shortName(params.entity_type) }))
     else if (name === 'spawn_particle_effect') later('particle', () => ({ name: params.particle_name, position: params.position }))
     else if (name === 'update_block' || name === 'update_block_synced') changed(params.position ?? params.coordinates)
     else if (name === 'update_subchunk_blocks') for (const { position } of [...params.blocks, ...params.extra]) changed(position)

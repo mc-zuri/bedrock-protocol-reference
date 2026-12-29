@@ -1,26 +1,21 @@
 // Looks for blocks among the ones that the client has.
 import type { Vec3 } from '../protocol/packets.ts'
-import { blockName, columnKey, runtimeIdAt, type WorldState } from './world.ts'
+import { matcher, type MatchOf } from './match.ts'
+import { blockKind, columnKey, runtimeIdAt, type BlockKind, type WorldState } from './world.ts'
 
-/** A name such as "oak_log" (or "oak_log[pillar_axis=y]"), an expression for the name without its states, or a test of the name with them. */
-export type BlockMatch = string | RegExp | ((block: string) => boolean)
-
-export function matcher (match: BlockMatch): (block: string) => boolean {
-  if (typeof match === 'function') return match
-  const bare = (block: string) => block.replace(/\[.*/, '')
-  return typeof match === 'string' ? block => block === match || bare(block) === match : block => match.test(bare(block))
-}
+/** Which blocks: a test gets the name and the states. */
+export type BlockMatch = MatchOf<BlockKind>
 
 const SIDE = 16
 const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 /** The blocks that match, up to `distance` from the block that `around` is in, the nearest first. */
 export function findBlocks (world: WorldState, match: BlockMatch, around: Vec3, distance: number): Vec3[] {
-  const test = matcher(match), known = new Map<number, boolean>(), found: Array<{ at: Vec3, far: number }> = []
+  const test = matcher(match, ({ name }) => name), known = new Map<number, boolean>(), found: Array<{ at: Vec3, far: number }> = []
   const [x, y, z] = [Math.floor(around.x), Math.floor(around.y), Math.floor(around.z)]
   const matches = (id: number | undefined): boolean => {
     if (id === undefined) return false
-    const seen = known.get(id) ?? (world.registry.blockStatesByStateId[id] !== undefined && test(blockName(world, id)))
+    const seen = known.get(id) ?? (world.registry.blockStatesByStateId[id] !== undefined && test(blockKind(world, id)))
     known.set(id, seen)
     return seen
   }

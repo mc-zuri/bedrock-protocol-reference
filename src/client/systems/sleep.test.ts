@@ -23,14 +23,14 @@ test('the player lies still until the server wakes it, and then stands beside th
   const { clock, client, lies, wakes, actions, last } = tired(), heard: string[] = []
   client.events.on('sleep', () => heard.push('sleep'))
   client.events.on('wake', () => heard.push('wake'))
-  const sleeping = client.interaction.sleep(BED)
+  const sleeping = client.player.sleep(BED)
   lies()
   await sleeping
   await clock.tick(3)
-  assert.deepEqual([client.status.isSleeping, actions(), last().position, last().delta], [true, ['start_sleeping'], { x: 2.5, y: 101.90625, z: 0.5 }, { x: 0, y: 0, z: 0 }])
-  await assert.rejects(client.interaction.sleep(BED), /sleeps already/)
+  assert.deepEqual([client.player.isSleeping, actions(), last().position, last().delta], [true, ['start_sleeping'], { x: 2.5, y: 101.90625, z: 0.5 }, { x: 0, y: 0, z: 0 }])
+  await assert.rejects(client.player.sleep(BED), /sleeps already/)
   wakes()
-  assert.deepEqual([client.status.isSleeping, actions(), heard], [false, ['start_sleeping', 'stop_sleeping'], ['sleep', 'wake']])
+  assert.deepEqual([client.player.isSleeping, actions(), heard], [false, ['start_sleeping', 'stop_sleeping'], ['sleep', 'wake']])
   const { position: { x, y, z } } = last()
   assert.ok(Math.hypot(x - 2.5, z - 0.5) >= 1 && y > 102.5)
   await clock.tick(5)
@@ -40,14 +40,14 @@ test('the player lies still until the server wakes it, and then stands beside th
 test('getting up by oneself, and a bed that cannot be slept in', async () => {
   const { connection, client, lies, actions } = tired()
   assert.throws(() => { client.interaction.wake() }, /does not sleep/)
-  const refused = client.interaction.sleep(BED)
+  const refused = client.player.sleep(BED)
   connection.receive('text', { type: 'json', needs_translation: false, message: '{"rawtext":[{"translate":"tile.bed.respawnSet"}]}' })
   connection.receive('text', { type: 'json', needs_translation: false, message: '{"rawtext":[{"translate":"tile.bed.noSleep"}]}' })
   await assert.rejects(refused, /cannot sleep: tile\.bed\.noSleep/)
   lies()
   client.interaction.wake()
   client.step()
-  assert.deepEqual([client.status.isSleeping, actions()], [false, ['start_sleeping', 'stop_sleeping']])
+  assert.deepEqual([client.player.isSleeping, actions()], [false, ['start_sleeping', 'stop_sleeping']])
 })
 
 test('the use key that goes up in the bed is told when the server has woken the player', async () => {

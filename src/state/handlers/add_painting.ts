@@ -16,7 +16,7 @@ export const addPainting: Handler<'add_painting'> = ({ entities }, { entity_id_s
   // to the south and the north, or to the west and the east
   const [halfX, halfZ] = direction % 2 ? [THICK, width / 2] : [width / 2, THICK]
   entities.set(BigInt(id), {
-    type: 'minecraft:painting', uniqueId, position, start: position, rotation: { pitch: 0, yaw: 0, headYaw: 0 }, velocity: { x: 0, y: 0, z: 0 },
+    type: 'painting', uniqueId, position, start: position, rotation: { pitch: 0, yaw: 0, headYaw: 0 }, velocity: { x: 0, y: 0, z: 0 },
     onGround: false, attributes: new Map(), metadata: new Map(), box: [-halfX, -height / 2, -halfZ, halfX, height / 2, halfZ]
   })
 }

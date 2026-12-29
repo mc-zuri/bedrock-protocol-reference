@@ -55,12 +55,12 @@ test('sounds, particles and blocks, which are only in packets', () => {
   const { client, connection, after } = listening('sound', 'particle'), position = { x: 1, y: 2, z: 3 }
   const receives = (name: Parameters<typeof connection.receive>[0], params: object) => after(() => { connection.receive(name, params) })
   assert.deepEqual(receives('play_sound', { name: 'random.orb', coordinates: { x: 4, y: -480, z: 12 }, volume: 1, pitch: 1.5 }), [['sound', { name: 'random.orb', position: { x: 0.5, y: -60, z: 1.5 }, volume: 1, pitch: 1.5 }]])
-  assert.deepEqual(receives('level_sound_event', { sound_id: 'Hit', position, entity_type: 'minecraft:cow' }), [['sound', { name: 'Hit', position, entityType: 'minecraft:cow' }]])
+  assert.deepEqual(receives('level_sound_event', { sound_id: 'Hit', position, entity_type: 'minecraft:cow' }), [['sound', { name: 'Hit', position, entityType: 'cow' }]])
   assert.deepEqual(receives('spawn_particle_effect', { particle_name: 'heart', position }), [['particle', { name: 'heart', position }]])
   // nobody listens
   connection.receive('update_block', { position, block_runtime_id: 1, layer: 0 })
   const blocks: unknown[] = []
-  client.events.on('blockChange', ({ position: { x }, block }) => blocks.push([x, block]))
+  client.events.on('blockChange', ({ position: { x }, block }) => blocks.push([x, block?.name]))
   connection.receive('update_block', { position, block_runtime_id: 1, layer: 0 })
   connection.receive('update_block', { block_runtime_id: 1, layer: 0 })
   connection.receive('update_block_synced', { coordinates: { ...position, x: 2 }, block_runtime_id: 1, data_layer_id: 0, entity_unique_id: 5n, transition_type: 'create' })

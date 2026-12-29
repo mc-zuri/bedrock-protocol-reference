@@ -6,7 +6,7 @@ export const addItemEntity: Handler<'add_item_entity'> = ({ entities, globals, p
   const { x = 0, y = 0, z = 0 } = packet.position ?? packet, { speed_x: sx = 0, speed_y: sy = 0, speed_z: sz = 0 } = packet
   const item = globals.items.read(packet.item)
   entities.set(BigInt(packet.runtime_entity_id), {
-    type: 'minecraft:item',
+    type: 'item',
     uniqueId: packet.entity_id_self,
     position: { x, y, z },
     start: { x, y, z },

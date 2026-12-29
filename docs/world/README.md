@@ -8,22 +8,22 @@ The blocks around the player: columns, sections, the cache, every packet that ch
 ## Use
 
 ```ts
-client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"; undefined where nothing has come yet
+client.world.blockAt({ x: 1, y: -60, z: 2 })       // { name: 'oak_log', states: { pillar_axis: 'y' }, position }; undefined where nothing has come yet
 client.world.blockAt({ x: 1, y: -60, z: 2 }, 1)    // the water that it is in
 client.world.blockEntityAt({ x: 1, y: -60, z: 2 }) // the text of a sign, the color of a bed
 
-client.world.findBlocks(/_log$/, { distance: 32, count: 5 }) // where they are, the nearest first
+client.world.findBlocks(/_log$/, { distance: 32, count: 5 }) // the same for each, the nearest first
 client.world.canSee({ x: 1, y: -60, z: 2 })        // whether no other block hides it
 client.world.timeOfDay                             // 6000 at noon; isRaining, difficulty, spawnPoint
 client.entities.nearest('cow', 10)                 // { id, entity, distance }, from feet to feet
-client.status.position                             // of the feet
+client.player.position                             // of the feet
 
 client.events.on('health', ({ health }) => { })    // what a tick has changed; it gives the function that stops it
 await client.events.next('itemDrop')
 
-await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
-client.interaction.select(3)                       // takes the block of that hotbar slot into the hand
-await client.world.place({ x: 1, y: -61, z: 2 }, 1) // on top of that block; gives where the new one is
+await client.player.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
+client.player.select(3)                            // takes the block of that hotbar slot into the hand
+await client.player.place({ x: 1, y: -61, z: 2 }, { face: BlockFace.Up }) // on top of that block; gives where the new one is
 ```
 
 Faces are 0 to 5: down, up, north, south, west, east. The client does not walk: a block has to be in reach.

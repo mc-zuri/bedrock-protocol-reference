@@ -15,7 +15,7 @@ test('waits until all is done', async () => {
   await settled()
   assert.equal(ended, false)
   connection.receive('inventory_slot', { window_id: 5, slot: FURNACE.output.slot, item: stack('stick', 2, 60) })
-  assert.equal(at(await done), '2 stick')
+  assert.equal(at((await done).place), '2 stick')
 })
 
 test('without fuel, and not longer than the limit', async () => {

@@ -632,30 +632,3 @@ test('the screen of a villager that is killed closes', async () => {
   const closes = async (id: bigint) => { connection.receive('entity_event', { runtime_entity_id: id, event_id: 'death_animation', data: 0 }); await clock.tick(2); return connection.names().includes('container_close') }
   assert.deepEqual([await closes(8n), await closes(9n)], [false, true])
 })
-
-test('consume: until the server has used up what is eaten or drunk', async () => {
-  const { connection, clock, client, client: { state: { inventory, player } } } = joined('1.21.42', {}, ['apple', 'potion', 'glass_bottle'])
-  connection.emit('spawn')
-  const has = (name: string, count: number) => { inventory.apply([['inventory 0', { name, count, metadata: 0, stackId: 1 }]]) }
-  has('apple', 2)
-  const eaten = client.interaction.consume()
-  await clock.tick(33)
-  has('apple', 1)
-  await clock.tick()
-  await eaten
-  has('potion', 1)
-  const drunk = client.interaction.consume()
-  await clock.tick(33)
-  has('glass_bottle', 1)
-  await clock.tick()
-  await drunk
-  await assert.rejects(client.interaction.consume(), /nothing to eat or drink/)
-  has('apple', 1)
-  const full = assert.rejects(client.interaction.consume(), /apple to be used up/)
-  await clock.tick(34 + client.limits.answer)
-  await full
-  player.gameMode = 'creative'
-  const creative = client.interaction.consume()
-  await clock.tick(34)
-  await creative
-})

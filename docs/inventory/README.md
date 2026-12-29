@@ -10,18 +10,22 @@ Everything that goes through item stack requests: moving items, containers, craf
 ## Use
 
 `openInventory`, `openBlock` and `openEntity` give the screen that has opened. Every screen has `at`, `move`, `swap`, `drop`, `put`,
-`take`, `act` and `close`, and what is its own:
+`take`, `act` and `close`, and what is its own. `slot(4)` is a slot of a chest and the like, `slots` has those of a workstation by name.
+What gives an item gives `{ place, item }`: where it is, and what.
 
 ```ts
 const inventory = await client.openInventory()
 await inventory.craft('stick', { grid: true })     // through the grid
 
 const furnace = await client.openBlock({ x: 1, y: 64, z: 2 }, 'furnace')
-const slot = await furnace.smelt({ item: 'beef', fuel: 'coal' })
+const { place, item } = await furnace.smelt({ item: 'beef', fuel: 'coal' })
 await furnace.close()                              // gives back what is left in it
 
 const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
-await chest.put('stick', { container: 'container', slot: 13 }, 5)
+await chest.put('stick', chest.slot(13), 5)
+
+const anvil = await client.openBlock({ x: 3, y: 64, z: 2 }, 'anvil')
+await anvil.put('iron_sword', anvil.slots.input)
 ```
 
 | `openBlock` | |
@@ -42,7 +46,7 @@ await chest.put('stick', { container: 'container', slot: 13 }, 5)
 `openEntity(id, 'trading')` has `offers` and `buy({ offer, times })`. `openInventory` has `craft`, and `takeCreative(name, count)`.
 `client.stacks.act(name, args)` does a single action of `src/actions`.
 
-- `client.inventory.equip`, `unequip` and `toss` use the screen that is open and leave it open, or open the player's own and close it.
+- `client.player.equip`, `unequip` and `toss` use the screen that is open and leave it open, or open the player's own and close it.
   Armor and the off hand need the player's own screen or a crafting table: with another one open the server refuses them, so they throw.
 - All that takes more than one request goes one after the other, as does what opens or closes a screen. A screen that is closed throws
   when it is used.

@@ -24,8 +24,8 @@ import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
 import { Entities } from './entities.ts'
 import { Events } from './events.ts'
+import { Player } from './player.ts'
 import { Players } from './players.ts'
-import { Status } from './status.ts'
 import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
@@ -40,8 +40,6 @@ import { WaitQueue, type Wait } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { answerBar } from '../protocol/codecs/boss_event.ts'
-import { creditsSeen } from '../protocol/codecs/show_credits.ts'
-import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
 import { screenClosed } from '../protocol/codecs/data_driven_ui.ts'
@@ -91,9 +89,12 @@ export class Client {
   readonly clock: Clock
   readonly limits: ClientLimits
   readonly state: ClientState
+  /** What the player is and does. */
+  readonly player: Player
   readonly world: World
   readonly inventory: Inventory
   readonly input: Input
+  /** Internal: single clicks, as `player` and `pointer` need them. */
   readonly interaction: Interaction
   readonly stacks: StackRequests
   readonly screens: Screens
@@ -103,7 +104,6 @@ export class Client {
   readonly players: Players
   readonly entities: Entities
   readonly events: Events
-  readonly status: Status
   readonly forms: Forms
   readonly packs: Packs
   readonly writing: Writing
@@ -150,6 +150,7 @@ export class Client {
     this.inventory = new Inventory(this)
     this.input = new Input(this)
     this.interaction = new Interaction(this)
+    this.player = new Player(this)
     this.stacks = new StackRequests(this)
     this.screens = new Screens(this)
     this.pointer = new Pointer(this)
@@ -158,7 +159,6 @@ export class Client {
     this.players = new Players(this)
     this.entities = new Entities(this)
     this.events = new Events(this)
-    this.status = new Status(this)
     this.forms = new Forms(this)
     this.packs = new Packs(this)
     this.writing = new Writing(this)
@@ -286,21 +286,6 @@ export class Client {
       this.interaction.point()
       writePrediction(this)
     }
-  }
-
-  /** Asks for the respawn, as the button of the death screen does. */
-  respawn (): void {
-    if (this.state.player.dead !== 'dead') throw new ActionError('not_possible', 'The player is not dead')
-    this.state.player.dead = 'asked'
-    this.send('respawn', askRespawn(this.state))
-  }
-
-  /** Leaves the credits that come after the End. */
-  leaveCredits (): void {
-    const { state, state: { player } } = this
-    if (player.credits !== 'shown') throw new ActionError('not_possible', 'No credits are shown')
-    player.credits = 'seen'
-    this.send('show_credits', creditsSeen(state))
   }
 
   /** Waits for the next tick: what came before it is in the state then. */

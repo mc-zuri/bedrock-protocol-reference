@@ -17,7 +17,7 @@ test('waits until every potion has changed', async () => {
   brewed(1)
   await settled()
   brewed(2)
-  assert.deepEqual((await done).map(place => state.inventory.at(place)?.metadata), [4, 4])
+  assert.deepEqual((await done).map(({ item }) => item.metadata), [4, 4])
 })
 
 test('one bottle, and other fuel', async () => {

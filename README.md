@@ -44,32 +44,40 @@ import { Client, own } from 'bedrock-protocol-reference'
 
 const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '1.21.42', username: 'Tester' })
 
-client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"
-client.inventory.count('stick')
-await client.inventory.equip('iron_pickaxe')       // into the hand, or 'offhand', 'head', ...
-await client.inventory.toss('dirt', 10)
-await client.interaction.consume()                 // what is in the hand
+const { player, world, entities, inventory: items } = client
+
+world.blockAt({ x: 1, y: -60, z: 2 })              // { name: 'oak_log', states: { pillar_axis: 'y' }, position }
+entities.nearest('cow', 10)                        // { id, entity, distance }
+items.find('stick')                                // { place, item }, and items.count('stick')
+
+await player.equip('iron_pickaxe')                 // into the hand, or 'offhand', 'head', 'chest', 'legs', 'feet'
+await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
+await player.toss('dirt', 10)
+await player.consume()                             // what is in the hand
+await player.fish()                                // with a rod in the hand: gives what was caught
+await player.sleep({ x: 3, y: -60, z: 2 })         // in a bed, at night
 await client.chat.whisper('Somebody', 'hello')
-await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand
-await client.interaction.fish()                    // with a rod in the hand: gives what was caught
-await client.interaction.sleep({ x: 3, y: -60, z: 2 }) // in a bed, at night
 
 const inventory = await client.openInventory()
 await inventory.move(own(0), own(20), 3)           // a part of a stack
 await inventory.craft('crafting_table')            // from the recipe book
 
 const anvil = await client.openBlock({ x: 1, y: 64, z: 2 }, 'anvil')
-const slot = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
+const { place, item } = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
 await anvil.close()
 
 client.disconnect()
 ```
 
+`client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
+without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:
+`player.toss(/_log$/)`, `world.findBlocks(({ states }) => states.lit === 1)`.
+
 What waits takes `{ ticks, signal }` last, or with its other options. `ticks` is the most that all of it may take, and a signal ends it
 early. The player does one thing at a time: what is asked for while another one goes on waits for its turn.
 
 ```ts
-await client.world.dig(at, { signal: AbortSignal.timeout(30_000) })
+await player.dig(at, { signal: AbortSignal.timeout(30_000) })
 await furnace.smelt({ item: 'beef', fuel: 'coal', ticks: 400 })
 ```
 
