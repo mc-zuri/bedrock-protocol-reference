@@ -1,24 +1,18 @@
-import { allocate } from '../actions/craft.ts'
-import { cellAt, cellsOf, gridOf } from '../actions/slots.ts'
-import { shortName } from '../protocol/items.ts'
+import { cellsOf } from '../actions/slots.ts'
+import { isSameKind, type Item } from '../protocol/items.ts'
 import type { Wait } from '../client/waiter.ts'
+import { nameOfCraft } from '../client/recipes.ts'
 import { ActionError } from '../errors.ts'
 import { Screen } from './screen.ts'
-import { itemTest, type Match, type Place } from '../state/inventory.ts'
+import { MissingItemsError, type CraftStep } from '../state/craft-plan.ts'
+import { cellsFor, recipeInGrid } from '../state/grid.ts'
+import { itemTest, type Match, type Place, type Stack } from '../state/inventory.ts'
 import { labelOf } from '../state/match.ts'
-import { matches, type Recipe } from '../state/recipes.ts'
-import type { ClientState } from '../state/state.ts'
+import type { Recipe } from '../state/recipes.ts'
 
 export interface CraftOptions extends Wait {
-  /** How often the recipe is made. */
-  times?: number
   /** Puts the ingredients into the grid instead of using the recipe book. */
-  grid?: boolean
-}
-
-/** The recipes of a crafting table, or of the inventory, that make an item; the client's choice is the first. */
-export function recipesFor (state: ClientState, name: string, station = 'crafting_table'): Recipe[] {
-  return state.globals.recipes.filter(r => r.station === station && r.results[0]?.name === shortName(name)).sort((a, b) => a.priority - b.priority)
+  grid?: boolean | undefined
 }
 
 /** A crafting table, or the player's own screen: its grid is 2 by 2. */
@@ -26,35 +20,59 @@ export class CraftingScreen extends Screen {
   /** The cells of its grid, row by row. */
   readonly slots = { grid: cellsOf(this.window.type) }
 
-  /** Crafts an item by name, or a recipe: from the recipe book, or in the grid. */
-  craft (what: string | Recipe, { times = 1, grid = false, ...limit }: CraftOptions = {}): Promise<void> { return this.inTurn(limit, wait => this.make(what, times, grid, wait)) }
-
-  private async make (what: string | Recipe, times: number, grid: boolean, wait: Wait): Promise<void> {
-    const { state } = this.client
-    const recipes = typeof what === 'string' ? recipesFor(state, what) : [what]
-    const recipe = recipes.find(r => allocate(state.inventory.own(), r, times))
-    const label = typeof what === 'string' ? what : what.name
-    if (!recipe) throw new ActionError('not_possible', recipes.length ? `The ingredients for ${label} are missing` : `The server has no recipe for ${label}`)
-    if (grid) await this.fillGrid(recipe, times, wait)
-    const each = !grid || state.globals.version.repeats.has('craft_recipe') ? times : 1
-    for (let done = 0; done < times; done += each) await this.act(grid ? 'craftFromGrid' : 'craftFromBook', { recipe: recipe.id, times: each }, wait)
+  /**
+   * Crafts at least so many of an item, or of what a recipe makes, and before it all that it takes: planks and sticks for a pickaxe.
+   * Gives how many it has made. When something is missing it does nothing, and the `MissingItemsError` says what.
+   */
+  craft (what: Match | Recipe, count = 1, { grid = false, ...limit }: CraftOptions = {}): Promise<number> {
+    return this.inTurn(limit, async wait => {
+      const { steps, missing, needsTable, count: made } = this.client.recipes.plan(what, count), name = nameOfCraft(what)
+      if (missing.length) throw new MissingItemsError(`${count} ${name}`, missing)
+      if (needsTable && this.window.type !== 'workbench') throw new ActionError('not_possible', `${name} needs a crafting table`)
+      for (const step of steps) {
+        if (grid) await this.makeInGrid(step, wait)
+        else await this.act('craftFromBook', { recipe: step.recipe.id, times: step.times, uses: step.uses }, wait)
+      }
+      return made
+    })
   }
 
-  private async fillGrid (recipe: Recipe, times: number, wait: Wait): Promise<void> {
-    const { state } = this.client, { first, size } = gridOf(this.window.type)
-    const width = recipe.width ?? size
-    if (width > size || Math.ceil(recipe.ingredients.length / width) > size) throw new ActionError('not_possible', `${recipe.name} needs a crafting table`)
-    for (const [index, ingredient] of recipe.ingredients.entries()) {
-      const cell = cellAt(first + Math.floor(index / width) * size + index % width)
-      let need = ingredient.type === 'empty' ? 0 : ingredient.count * times
-      while (need > 0) {
-        const [stack] = state.inventory.own(item => matches(item, ingredient))
-        if (!stack) throw new ActionError('not_possible', `The ingredients for ${recipe.name} are missing`)
-        const count = Math.min(need, stack.item.count)
-        await this.move(stack.place, cell, count, wait)
-        need -= count
-      }
+  private async makeInGrid ({ recipe, times, uses }: CraftStep, wait: Wait): Promise<void> {
+    const cells = cellsFor(this.client.state, recipe)!, kinds = uses.filter(use => use !== undefined), { items } = this.client.state.globals
+    // as often as there is room for in the cells
+    const most = Math.min(...cells.map(({ ingredient }, i) => Math.floor(items.stackSize(kinds[i]!.name) / ingredient.count)))
+    for (let left = times; left > 0; left -= most) {
+      const some = Math.min(left, most)
+      for (const [i, { cell, ingredient }] of cells.entries()) await this.put(item => isSameKind(item, kinds[i]!), cell, ingredient.count * some, wait)
+      await this.takeOut(recipe, some, wait)
     }
+  }
+
+  private async takeOut ({ id }: Recipe, times: number, wait: Wait, to?: Place): Promise<void> {
+    const each = this.client.state.globals.version.repeats.has('craft_recipe') ? times : 1
+    for (let done = 0; done < times; done += each) await this.act('craftFromGrid', { recipe: id, times: each, to }, wait)
+  }
+
+  // By hand: a cell is a number from 0, row by row
+
+  get grid (): Array<Item | undefined> { return this.slots.grid.map(cell => this.at(cell)) }
+  /** The recipe that the grid has the ingredients of. */
+  get recipe (): Recipe | undefined { return recipeInGrid(this.client.state) }
+  putCell (match: Match, cell: number, count = 1, limit?: Wait): Promise<number> { return this.put(match, this.cell(cell), count, limit) }
+  takeCell (cell: number, count?: number, limit?: Wait): Promise<Stack> { return this.take(this.cell(cell), count, limit) }
+  /** Takes what the grid makes, so many times. */
+  takeResult ({ times = 1, ...limit }: Wait & { times?: number } = {}): Promise<Stack> {
+    return this.inTurn(limit, wait => {
+      const { recipe } = this
+      if (!recipe) throw new ActionError('not_possible', 'What is in the grid makes nothing')
+      return this.toEmpty(to => this.takeOut(recipe, times, wait, to))
+    })
+  }
+
+  private cell (cell: number): Place {
+    const place = this.slots.grid[cell]
+    if (!place) throw new ActionError('not_possible', `The grid has the cells 0 to ${this.slots.grid.length - 1}, not ${cell}`)
+    return place
   }
 
   /** Takes an item from the creative inventory. */

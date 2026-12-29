@@ -37,6 +37,9 @@ export interface Item {
 /** Which of the items of one name it is. */
 export const kindOfItem = ({ metadata = 0, variant = metadata }: Pick<ItemLike, 'metadata' | 'variant'>): number => variant
 
+/** Whether they have the same name, and are the same of the items with that name. */
+export const isSameKind = (a: Pick<ItemLike, 'name' | 'metadata' | 'variant'>, b: Pick<ItemLike, 'name' | 'metadata' | 'variant'>): boolean => a.name === b.name && kindOfItem(a) === kindOfItem(b)
+
 export type ItemLike = Pick<Item, 'name' | 'count'> & Partial<Item>
 
 export type Ingredient =

@@ -1,16 +1,20 @@
 // A request in the making.
 import { ActionError } from '../errors.ts'
 import { isDeepStrictEqual } from 'node:util'
-import { kindOfItem, type Item, type ItemLike } from '../protocol/items.ts'
+import { isSameKind, type Item, type ItemLike } from '../protocol/items.ts'
 import { numberIn } from '../protocol/nbt.ts'
 import type { Action, Cause, Request, Response, SlotRef } from '../protocol/requests.ts'
 import { ItemStackResult } from '../protocol/results.ts'
+import type { VersionInfo } from '../protocol/version-info.ts'
 import { CREATED, emptySlots, isOwn, ownStacks, slotKey, type Match, type Place, type Stack } from './inventory.ts'
 import type { ClientState } from './state.ts'
 
 /** Whether two stacks can be one. */
 export const sameItem = (a: Item, b: ItemLike): boolean =>
-  a.name === b.name && kindOfItem(a) === kindOfItem(b) && isDeepStrictEqual(a.nbt?.value ?? {}, b.nbt?.value ?? {})
+  isSameKind(a, b) && isDeepStrictEqual(a.nbt?.value ?? {}, b.nbt?.value ?? {})
+
+/** A result as it is in a slot: from 1.26.40 a recipe says the state of a block as its metadata: a dispenser is 3, and 0 in a slot. */
+export const inSlot = <T extends ItemLike>(result: T, { resultForm }: Pick<VersionInfo, 'resultForm'>): T => result.blockId && resultForm === 'descriptor' ? { ...result, metadata: 0 } : result
 
 /** One request: every action changes the draft's slots, so that the next ones name the stacks as the server will. */
 export class Draft {
@@ -126,8 +130,7 @@ export class Draft {
   output (to?: Place, { lastFirst = false, first, spare = [] }: { lastFirst?: boolean, first?: Place | undefined, spare?: Place[] } = {}): this {
     const results = [...this.results.entries()]
     for (const [index, told] of lastFirst ? results.reverse() : results) {
-      // from 1.26.40 a recipe says the state of a block as its metadata: a dispenser is 3, and 0 in a slot
-      const result = told.blockId && this.state.globals.version.resultForm === 'descriptor' ? { ...told, metadata: 0 } : told
+      const result = inSlot(told, this.state.globals.version)
       const size = this.state.globals.items.stackSize(result.name)
       let left = result.count, stack = 0 // what is left of all, and of the stack that is being put away
       while (left > 0) {

@@ -90,6 +90,9 @@ export function matches ({ name, metadata, variant = metadata }: Pick<Item, 'nam
   }
 }
 
+/** The grid of the inventory, 2 by 2, is too small for it. */
+export const needsTable = ({ ingredients, width = 0, height = 0 }: Recipe): boolean => width ? width > 2 || height > 2 : ingredients.length > 4
+
 /** What the stonecutter shows for an item: the recipes in the order in which the server lists them. */
 export const stoneRecipes = ({ globals: { recipes, itemTags } }: ClientState, item: Item | undefined): Recipe[] =>
   item ? recipes.filter(({ station, ingredients: [first] }) => station === 'stonecutter' && matches(item, first, itemTags)) : []

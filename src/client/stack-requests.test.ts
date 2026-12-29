@@ -6,7 +6,7 @@ import { RequestError } from './stack-requests.ts'
 import { ANVIL } from '../actions/slots.ts'
 import { Draft } from '../state/draft.ts'
 import { CURSOR, own, type Place } from '../state/inventory.ts'
-import { joined, playing, recipe } from '../../test/support/fake.ts'
+import { EMPTY, joined, playing, recipe } from '../../test/support/fake.ts'
 
 const sourceOf = (action: object | undefined): unknown => action && 'source' in action && typeof action.source === 'object' && action.source && 'stack_id' in action.source ? action.source.stack_id : undefined
 
@@ -137,4 +137,17 @@ test('a signal keeps a request from being sent, and not its answer from being ta
   connection.answer(-1, [['hotbar', 0, 3, 100], ['hotbar', 1, 2, 101]])
   await Promise.all([first, second])
   assert.deepEqual([sent().length, at(own(0)), at(own(1))], [1, '3 stick', '2 stick'])
+})
+
+test('what the server says of a slot after its answer counts, also in the same tick', async () => {
+  const { connection, client } = playing('furnace', [[own(0), { name: 'coal', count: 5 }]]), fuel: Place = { container: 'furnace_fuel', slot: 1 }
+  connection.accepts = false
+  const put = client.stacks.act('move', { from: own(0), to: fuel, count: 1 })
+  await settled()
+  const hears = (name: string, params: object) => { connection.emit('packet', { data: { name, params } }) }
+  hears('item_stack_response', { responses: [{ status: 'ok', request_id: -1, containers: [{ slot_type: { container_id: 'furnace_fuel' }, slots: [{ slot: 1, count: 1, item_stack_id: 9, custom_name: '', durability_correction: 0 }] }] }] })
+  hears('inventory_slot', { window_id: 5, slot: 1, item: EMPTY })
+  client.step()
+  await put
+  assert.deepEqual([client.inventory.at(fuel), client.inventory.at(own(0))?.count], [undefined, 4])
 })

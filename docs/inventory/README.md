@@ -16,10 +16,14 @@ What gives an item gives `{ place, item }`: where it is, and what.
 
 ```ts
 const inventory = await client.openInventory()
-await inventory.craft('stick', { grid: true })     // through the grid
+await inventory.craft('stick', 12)                 // at least 12: gives how many. Makes the planks first, if there are none
 
 const furnace = await client.openBlock({ x: 1, y: 64, z: 2 }, 'furnace')
 const { place, item } = await furnace.smelt({ item: 'beef', fuel: 'coal' })
+await furnace.putInput('beef', 10)                 // the same by hand
+await furnace.putFuel('coal', 2)
+await furnace.waitForOutput(10)
+await furnace.takeOutput()
 await furnace.close()                              // gives back what is left in it
 
 const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
@@ -28,27 +32,46 @@ await chest.deposit('stick')                       // all that there is room for
 await chest.withdraw(/_log$/, 10)                  // just 10, or an error
 
 const anvil = await client.openBlock({ x: 3, y: 64, z: 2 }, 'anvil')
-await anvil.put('iron_sword', anvil.slots.input)
+await anvil.putInput('iron_sword')
+anvil.cost('Sting')                                // 1 level
+await anvil.takeResult({ name: 'Sting' })
 ```
 
-| `openBlock` | |
-| --- | --- |
-| `anvil` | `combine({ item, material, count, name })` |
-| `beacon` | `pay({ payment, primary, secondary })` |
-| `brewing_stand` | `brew({ ingredient, bottle, bottles, fuel })` |
-| `cartography_table` | `draw({ item, additional, name })` |
-| `container` | Any screen with slots: a chest, a barrel, a hopper, a horse. `items(match)`, `deposit(match, count)` and `withdraw(match, count)` in those whose slots are all for the same |
-| `crafting_table` | `craft(what, { times, grid })` |
-| `enchanting_table` | `enchant({ item, offer })` |
-| `furnace` | `smelt({ item, fuel, count })`, also in a blast furnace and a smoker |
-| `grindstone` | `grind({ item, additional })` |
-| `loom` | `weave({ banner, dye, pattern, material })` |
-| `smithing_table` | `smith({ item, material, template })` |
-| `stonecutter` | `cut({ item, result, times })` |
+A workstation has one call that does it all, and the same for each of its slots:
 
-`openEntity(id, 'trading')` has `offers` and `buy({ offer, times })`. `openInventory` has `craft`, and `takeCreative(name, count)`.
+- `input`, `fuel` and so on are what is in the slot, or undefined.
+- `putInput(match, count)` puts items of the player in, from as many stacks as it takes, and gives how many: just `count`, or an error;
+  without `count` as many as go in. A slot for one item has no `count`.
+- `takeInput(count)` gives what it has taken: `count`, or all.
+- `takeResult` takes what the workstation makes of what is in it.
+
+| `openBlock` | In one call | Its slots | And |
+| --- | --- | --- | --- |
+| `anvil` | `combine({ item, material, count, name })` | `input`, `material` | `takeResult({ name })`, `cost(name)` |
+| `beacon` | `pay({ payment, primary, secondary })` | `payment` | `confirm({ primary, secondary })` |
+| `brewing_stand` | `brew({ ingredient, bottle, bottles, fuel })` | `ingredient`, `fuel`, `bottles`: `putBottle(match, 0)`, `takeBottle(0)` | `charges`, `timeLeft` |
+| `cartography_table` | `draw({ item, additional, name })` | `input`, `additional` | `takeResult({ name })` |
+| `crafting_table` | `craft(what, count, { grid })` | `grid`: `putCell(match, 0, count)`, `takeCell(0)` | `takeResult({ times })`, `recipe` |
+| `enchanting_table` | `enchant({ item, offer })` | `input`, `lapis` | `offers`, `choose(offer)`: the item stays in it |
+| `furnace` | `smelt({ item, fuel, count })` | `input`, `fuel`, `output` | `waitForOutput(count)`, `burnTime`, `progress`. Also a blast furnace and a smoker |
+| `grindstone` | `grind({ item, additional })` | `input`, `additional` | `takeResult()` |
+| `loom` | `weave({ banner, dye, pattern, material })` | `input`, `dye`, `material` | `takeResult({ pattern })` |
+| `smithing_table` | `smith({ item, material, template })` | `input`, `material`, `template` | `takeResult()` |
+| `stonecutter` | `cut({ item, result, times })` | `input` | `takeResult({ result, times })`, `recipes` |
+
+`container` is any screen with slots: a chest, a barrel, a hopper, a horse. It has `items(match)`, `deposit(match, count)` and
+`withdraw(match, count)` when its slots are all for the same.
+
+`openEntity(id, 'trading')` has `offers` and `buy({ offer, times })`, where `offer` is an index or what is sold; its slots are `first` and
+`second`, and it has `takeResult({ offer, times })`. `openInventory` has what a crafting table has, and `takeCreative(name, count)`.
 `client.stacks.act(name, args)` does a single action of `src/actions`.
 
+- `craft` counts items, not how often a recipe is made, and makes them besides those that the player has. It plans with the recipes that the
+  server has sent, and makes first what is not there: `client.recipes.plan(what, count)` gives its `steps` and what is `missing`, and does
+  nothing. It uses what the player has before it makes more, and takes the shortest way. It does not smelt or cut stone, and not every
+  way is tried where all can be made of all, such as dyed wool.
+- `client.player.craft(what, count, { table })` does it with any screen or none: it uses the crafting screen that is open, or closes what
+  is open and opens the player's own, or a crafting table when a step needs one: `table`, else the nearest within reach.
 - `client.player.equip`, `unequip` and `toss` use the screen that is open and leave it open, or open the player's own and close it.
   Armor and the off hand need the player's own screen or a crafting table: with another one open the server refuses them, so they throw.
 - All that takes more than one request goes one after the other, as does what opens or closes a screen. A screen that is closed throws

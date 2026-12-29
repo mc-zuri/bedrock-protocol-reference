@@ -141,14 +141,14 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     const planks = w.name('oak_planks', 'planks')
     await w.give(planks, 8)
     const screen = await w.client.openInventory()
-    await screen.craft('stick', { times: 3 })
+    assert.equal(await screen.craft('stick', 11), 12)
     await w.check({ [planks]: 2, stick: 12 })
   },
   async 'crafting: 2 by 2 grid' (w) {
     const planks = w.name('oak_planks', 'planks')
     await w.give(planks, 9)
     const screen = await w.client.openInventory()
-    await screen.craft('crafting_table', { grid: true, times: 2 })
+    await screen.craft('crafting_table', 2, { grid: true })
     await w.check({ [planks]: 1, crafting_table: 2 })
   },
   async 'crafting: table, with a shield' (w) {
@@ -157,8 +157,39 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.give('iron_ingot', 2)
     const screen = await w.open('crafting_table', 'crafting_table')
     await screen.craft('shield')
-    await screen.craft('shield', { grid: true })
+    await screen.craft('shield', 1, { grid: true })
     await w.check({ shield: 2 })
+  },
+  async 'crafting: all that comes before it, at the nearest table' (w) {
+    const { client, client: { player, recipes } } = w, log = w.name('oak_log', 'log')
+    await w.give(log, 3)
+    await w.give('iron_block')
+    assert.deepEqual(recipes.plan('iron_pickaxe').steps.map(({ recipe }) => recipe.results[0]?.name), ['iron_ingot', w.name('oak_planks', 'planks'), 'stick', 'iron_pickaxe'])
+    assert.equal(await player.craft('iron_pickaxe', 2), 2)
+    assert.equal(client.state.screen.window, undefined)
+    await assert.rejects(player.craft('piston'), { name: 'MissingItemsError', message: 'Missing for 1 piston: 4 cobblestone, 1 redstone' })
+    assert.equal(await player.craft('iron_axe', 1, { grid: true }), 1)
+    await w.check({ iron_pickaxe: 2, iron_axe: 1, stick: 2, [log]: 2 })
+  },
+  async 'crafting: two kinds of planks, and more than a stack' (w) {
+    const { client: { player, inventory } } = w, kinds = w.client.state.globals.items.has('oak_planks') ? [['oak_planks', 0], ['birch_planks', 0]] as const : [['planks', 0], ['planks', 2]] as const
+    for (const [i, [name, metadata]] of kinds.entries()) await w.give(name, i ? 1 : 3, metadata)
+    assert.equal(await player.craft('stick', 8), 8)
+    assert.equal(inventory.items(/planks/).length, 0)
+    await w.give(w.name('oak_log', 'log'), 40)
+    assert.equal(await player.craft('stick', 300), 300)
+    await w.check({ stick: 308, [w.name('oak_log', 'log')]: 2, [w.name('oak_planks', 'planks')]: 2 })
+  },
+  async 'crafting: by hand' (w) {
+    const planks = w.name('oak_planks', 'planks'), screen = await (await w.give(planks, 9), w.open('crafting_table', 'crafting_table'))
+    await screen.putCell(planks, 0, 2)
+    await screen.putCell(planks, 1, 2)
+    await screen.putCell(planks, 3, 3)
+    await screen.takeCell(1)
+    assert.equal(screen.recipe?.results[0]?.name, 'stick')
+    assert.equal((await screen.takeResult({ times: 2 })).item.count, 8)
+    assert.deepEqual(screen.grid.map(cell => cell?.count).filter(Boolean), [1])
+    await w.check({ [planks]: 5, stick: 8 })
   },
   async 'crafting: a recipe that leaves items behind' (w) {
     await w.give('honey_bottle', 4)
@@ -176,7 +207,7 @@ const tests: Record<string, (world: World) => Promise<void>> = {
       const anvil = await w.open('anvil', 'anvil')
       await anvil.combine({ item: ({ name }) => name.endsWith('shulker_box'), name: 'Mine' })
       const craftingtable = await w.open('crafting_table', 'crafting_table')
-      await craftingtable.craft(recipe, { grid })
+      await craftingtable.craft(recipe, 1, { grid })
       const [box, ...others] = client.inventory.items()
       assert.deepEqual([box?.item.name, box && customName(box.item), others.length], [recipe.results[0]?.name, 'Mine', 0])
       await craftingtable.act('move', { from: box!.place, to: own(20) }) // the server knows it by the same id
@@ -190,7 +221,7 @@ const tests: Record<string, (world: World) => Promise<void>> = {
       await w.give('egg')
       await w.give('wheat', 3)
       const screen = await w.open('crafting_table', 'crafting_table')
-      await screen.craft('cake', { grid })
+      await screen.craft('cake', 1, { grid })
       await w.check({ cake: 1, bucket: 3 })
     }
   },
@@ -199,7 +230,7 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.give('honey_bottle', 4)
     await w.give('stone', 35 * 64)
     const screen = await w.open('crafting_table', 'crafting_table')
-    await screen.craft('honey_block', { grid: true })
+    await screen.craft('honey_block', 1, { grid: true })
     // the block has the slot of the bottles, and the empty ones only have room in the grid
     assert.equal(client.inventory.count('honey_block'), 1)
     assert.deepEqual([w.at({ container: 'crafting_input', slot: 32 })].map(i => [i.name, i.count]), [['glass_bottle', 4]])
@@ -268,7 +299,43 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await smoker.smelt({ item: beef, fuel: 'coal' })
     await w.check({ glass: 1, iron_ingot: 1, cooked_beef: 1 })
   },
+  async 'furnace: as much fuel as it takes, and by hand' (w) {
+    await w.give('stick', 9)
+    await w.give('sand', 4)
+    const ore = w.name('iron_ore'), { x, y, z } = block('blast_furnace')
+    await w.give(ore, 4)
+    // a new one, that does not burn from before
+    for (const name of ['air', 'blast_furnace']) w.server.command(`setblock ${x} ${y} ${z} ${name}`)
+    await w.client.wait(10)
+    const furnace = await w.open('blast_furnace', 'furnace')
+    const { item } = await furnace.smelt({ item: ore, fuel: 'stick', count: 2 })
+    assert.deepEqual([item.name, item.count, furnace.fuel, furnace.output, w.client.inventory.count('stick')], ['iron_ingot', 2, undefined, undefined, 5])
+    await furnace.putInput(ore)
+    await furnace.putFuel('stick', 2)
+    await furnace.waitForOutput()
+    assert.equal((await furnace.takeOutput()).item.count, 1)
+    await assert.rejects(furnace.waitForOutput(), { code: 'not_possible', message: 'The furnace is out: 0 of 1 are done' })
+    assert.equal((await furnace.takeInput()).item.count, 1)
+    await w.check({ stick: 3, sand: 4, iron_ingot: 3, [ore]: 1 })
+  },
+  async 'furnace: another fuel burns already' (w) {
+    const ore = w.name('iron_ore'), { x, y, z } = block('blast_furnace')
+    await w.give(ore, 4)
+    await w.give('stick')
+    await w.give('coal', 3)
+    for (const name of ['air', 'blast_furnace']) w.server.command(`setblock ${x} ${y} ${z} ${name}`)
+    await w.client.wait(10)
+    const furnace = await w.open('blast_furnace', 'furnace')
+    await furnace.putInput(ore, 1)
+    await furnace.putFuel('stick')
+    await w.client.until(() => furnace.burnTime, 'the fire')
+    assert.equal((await furnace.smelt({ item: ore, fuel: 'coal', count: 2 })).item.count, 2)
+    await furnace.waitForOutput()
+    await furnace.takeOutput()
+    await w.check({ coal: 2, iron_ingot: 3, [ore]: 1 })
+  },
   async 'brewing stand' (w) {
+    const { client } = w
     await w.give('potion', 1)
     await w.give('potion', 1)
     await w.give('nether_wart', 1)
@@ -276,15 +343,26 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     const screen = await w.open('brewing_stand', 'brewing_stand')
     const potions = await screen.brew({ ingredient: 'nether_wart', bottle: 'potion', bottles: 2 })
     assert.deepEqual(potions.map(({ item }) => item.metadata), [4, 4]) // awkward
-    await w.check({ potion: 2 })
+    // what is left of the powder is enough for the next one
+    await w.give('nether_wart', 1)
+    const again = await w.open('brewing_stand', 'brewing_stand')
+    assert.deepEqual([again.fuel, again.bottles], [undefined, [undefined, undefined, undefined]])
+    await client.until(() => again.charges === 19, 'the charges')
+    await again.putBottle('potion', 1)
+    await again.putIngredient('nether_wart')
+    await again.takeBottle(1)
+    await again.takeIngredient()
+    await w.check({ potion: 2, nether_wart: 1 })
   },
   async 'anvil: rename, and repair' (w) {
     await w.give('iron_sword', 1, 200)
     await w.give('iron_ingot', 3)
     const screen = await w.open('anvil', 'anvil')
     await screen.combine({ item: 'iron_sword', name: 'Excalibur' })
-    const made = await screen.combine({ item: 'iron_sword', material: 'iron_ingot', count: 2 })
-    assert.ok(made.item)
+    await screen.putInput('iron_sword')
+    await screen.putMaterial('iron_ingot', 2)
+    assert.equal(screen.cost(), 2)
+    assert.ok((await screen.takeResult()).item)
     await w.check({ iron_sword: 1, iron_ingot: 1 })
   },
   async 'enchanting table, and grindstone' (w) {
@@ -292,7 +370,12 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.give('iron_sword')
     await w.give(lapis[0], 3, lapis[1])
     const enchantingtable = await w.open('enchanting_table', 'enchanting_table')
+    await enchantingtable.putInput('iron_sword')
+    await w.client.until(() => enchantingtable.offers.length === 3, 'the offers')
+    await enchantingtable.takeInput()
+    assert.equal(await enchantingtable.putLapis(2), 2)
     const made = await enchantingtable.enchant({ item: 'iron_sword' })
+    assert.equal((await enchantingtable.takeLapis()).item.count, 1)
     assert.ok(compoundsIn(made.item.nbt?.value['ench']).length > 0)
     const grindstone = await w.open('grindstone', 'grindstone')
     await grindstone.grind({ item: 'iron_sword' })
@@ -328,7 +411,10 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.give('cobblestone', 5)
     const screen = await w.open('stonecutter_block', 'stonecutter')
     await screen.cut({ item: 'cobblestone', result: 'cobblestone_wall', times: 3 })
-    await w.check({ cobblestone: 2, cobblestone_wall: 3 })
+    await screen.putInput('cobblestone')
+    assert.ok(screen.recipes.some(({ results: [result] }) => result?.name === 'cobblestone_wall'))
+    await screen.takeResult({ result: 'cobblestone_wall' })
+    await w.check({ cobblestone: 1, cobblestone_wall: 4 })
   },
   async 'cartography table' (w) {
     await w.give('paper', 2)
@@ -350,8 +436,10 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.give('emerald', 64)
     const screen = await client.openEntity(id, 'trading'), { offers } = screen
     const offer = offers.findIndex(({ buy }) => buy.length === 1 && buy[0]?.name === 'emerald')
-    const made = await screen.buy({ offer })
-    assert.equal(made.item.name, offers[offer]?.sell.name)
+    const made = await screen.buy({ offer }), { name } = offers[offer]!.sell
+    assert.equal(made.item.name, name)
+    await screen.putFirst('emerald')
+    assert.equal((await screen.takeResult({ offer: name })).item.name, name)
     server.command('kill @e[type=wandering_trader]')
   },
   async 'creative inventory' (w) {

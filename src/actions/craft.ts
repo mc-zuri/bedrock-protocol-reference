@@ -2,24 +2,26 @@ import { ActionError } from '../errors.ts'
 import type { Build, To } from './action.ts'
 import { worn } from './result.ts'
 import { cellsOf } from './slots.ts'
-import type { Ingredient, Item } from '../protocol/items.ts'
+import { isSameKind, type Ingredient, type Item } from '../protocol/items.ts'
 import { root } from '../protocol/nbt.ts'
+import type { CraftStep } from '../state/craft-plan.ts'
 import type { Draft } from '../state/draft.ts'
 import { OFFHAND, type Place, type Stack } from '../state/inventory.ts'
 import { matches, recipeOf, type Recipe } from '../state/recipes.ts'
 
 interface Use { ingredient: Ingredient, item: Item, place: Place, count: number }
 
-/** The stacks that a recipe takes: for each ingredient, in its order. Undefined when something is missing. */
-export function allocate (stacks: Stack[], recipe: Recipe, times: number): Use[][] | undefined {
+/** The stacks that a recipe takes: for each ingredient, in its order, of the kind in `kinds` if they are given. Undefined when something is missing. */
+export function allocate (stacks: Stack[], recipe: Recipe, times: number, kinds?: CraftStep['uses']): Use[][] | undefined {
   const left = stacks.map(({ place, item }) => ({ place, item, count: item.count }))
   const uses: Use[][] = []
-  for (const ingredient of recipe.ingredients) {
+  for (const [i, ingredient] of recipe.ingredients.entries()) {
+    const kind = kinds?.[i], fits = (item: Item) => kind ? isSameKind(item, kind) : matches(item, ingredient)
     const taken: Use[] = []
     let need = ingredient.type === 'empty' ? 0 : ingredient.count * times
     for (const stack of left) {
       if (need === 0) break
-      if (stack.count === 0 || !matches(stack.item, ingredient)) continue
+      if (stack.count === 0 || !fits(stack.item)) continue
       const count = Math.min(need, stack.count)
       stack.count -= count
       need -= count
@@ -31,10 +33,10 @@ export function allocate (stacks: Stack[], recipe: Recipe, times: number): Use[]
   return uses
 }
 
-/** As the recipe book does: the server takes the ingredients from the inventory. */
-export const craftFromBook: Build<To & { recipe: number, times?: number }> = (draft, { recipe: id, times = 1, to }) => {
+/** As the recipe book does: the server takes the ingredients from the inventory. From 1.21.42 at the latest it refuses two kinds of planks for one ingredient: `uses` has the kind of each. */
+export const craftFromBook: Build<To & { recipe: number, times?: number, uses?: CraftStep['uses'] | undefined }> = (draft, { recipe: id, times = 1, uses: kinds, to }) => {
   const recipe = recipeOf(draft.state, id)
-  const uses = allocate(draft.own(), recipe, times)
+  const uses = allocate(draft.own(), recipe, times, kinds)
   if (!uses) throw new ActionError('not_possible', `The ingredients for ${recipe.name} are missing`)
   // the items that are used, not the tag or alias of the recipe
   const metadataOf = ({ ingredient, item }: Use) => ingredient.type === 'item' ? ingredient.metadata : draft.state.globals.version.ingredientForm === 'name' ? item.metadata : undefined
