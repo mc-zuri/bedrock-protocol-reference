@@ -80,6 +80,80 @@ test('the settings are asked for', () => {
   assert.deepEqual(connection.names(), ['server_settings_request'])
 })
 
+/** What the client answers to one form. */
+function asked (form: object, version = '1.26.70') {
+  const { connection, client } = joined(version)
+  connection.receive('modal_form_request', { form_id: 1, data: JSON.stringify({ title: 'T', ...form }) })
+  return { client, form: client.forms.current!, said: () => connection.sent.flatMap(p => p.name === 'modal_form_response' ? [p.params.data] : []) }
+}
+
+test('a button is pressed by its text or its number, and one that is not there is an error', () => {
+  const elements = [{ type: 'header', text: 'H' }, { type: 'button', text: 'One' }, { type: 'divider', text: '' }, { type: 'button', text: { rawtext: [{ translate: 'item.apple.name' }] } }]
+  const { form, said } = asked({ type: 'form', content: 'C', elements })
+  assert.ok(form.kind === 'action')
+  assert.deepEqual([form.content, form.elements.map(({ type }) => type), form.buttons.map(({ text }) => text)], ['C', ['header', 'button', 'divider', 'button'], ['One', 'Apple']])
+  assert.throws(() => { form.select('Two') }, { code: 'not_possible', message: 'The form "T" has no "Two", but One, Apple' })
+  assert.throws(() => { form.select(2) }, /has no 2/)
+  form.select('Apple')
+  assert.deepEqual(said(), ['1\n'])
+})
+
+test('a question has a text and two buttons', () => {
+  const { form } = asked({ type: 'modal', content: 'Sure?', button1: 'Yes', button2: 'No' })
+  assert.ok(form.kind === 'message')
+  assert.deepEqual([form.title, form.content, form.button1, form.button2], ['T', 'Sure?', 'Yes', 'No'])
+})
+
+test('a form is filled in by the texts of its fields, and the rest stays as it is', () => {
+  const content = [
+    { type: 'label', text: 'L' }, { type: 'header', text: 'H' }, { type: 'divider', text: '' }, { type: 'input', text: 'Name', default: 'Steve' }, { type: 'input', text: 'More' },
+    { type: 'toggle', text: 'On' }, { type: 'toggle', text: 'Off', default: true }, { type: 'slider', text: 'Size', min: 1, max: 9 }, { type: 'slider', text: 'Part', min: 0, max: 1, default: 0.5 },
+    { type: 'dropdown', text: 'Color', options: ['red', 'blue'], default: 1 }, { type: 'step_slider', text: 'Level', steps: ['low', 'high'] }]
+  const { form, said } = asked({ type: 'custom_form', submit: 'Go', content })
+  assert.ok(form.kind === 'modal')
+  assert.deepEqual([form.submitText, form.fields.length], ['Go', content.length])
+  form.submit()
+  form.submit({ Name: 'Alex', Off: false, Size: 4, Color: 'red', Level: 1 })
+  assert.throws(() => { form.submit({ Wrong: 1 }) }, /has no "Wrong", but Name, More, On, Off, Size, Part, Color, Level/)
+  assert.throws(() => { form.submit({ Color: 'green' }) }, /has no "green", but red, blue/)
+  assert.deepEqual(said(), ['[null,null,null,"Steve","",false,true,1.0,0.5,1,0]\n', '[null,null,null,"Alex","",false,false,4.0,0.5,0,1]\n'])
+})
+
+test('the page of the server for the settings is answered as a form, and does not stop one', () => {
+  const { connection, client } = joined('1.26.70')
+  const settings = () => client.forms.settings
+  client.forms.openSettings()
+  assert.equal(settings(), undefined)
+  connection.receive('server_settings_response', { form_id: 7, data: JSON.stringify({ type: 'custom_form', title: 'Server', icon: { type: 'path', data: 'x' }, content: [{ type: 'toggle', text: 'Music' }] }) })
+  assert.deepEqual([settings()?.title, client.forms.current], ['Server', undefined])
+  settings()?.submit({ Music: true })
+  assert.deepEqual([settings(), connection.sent.flatMap(p => p.name === 'modal_form_response' ? [[p.params.form_id, p.params.data]] : [])], [undefined, [[7, '[true]\n']]])
+})
+
+test('an NPC speaks: its buttons are pressed by text or number, and the player or the server ends it', async () => {
+  const { connection, client } = joined('1.26.70')
+  const said = () => connection.sent.splice(0).flatMap(p => p.name === 'npc_request' ? [[p.params.request_type, p.params.action_type]] : [])
+  const speaks = (action: string) => { connection.receive('npc_dialogue', { entity_id: 7n, action_type: action, dialogue: 'Hello', npc_name: 'Bob', screen_name: 's', action_json: '[{"button_name":"A","mode":0},{"button_name":"B","mode":0}]' }) }
+  connection.receive('add_entity', { unique_id: 7n, runtime_id: 2n, entity_type: 'minecraft:npc', position: { x: 0.5, y: 101, z: 2 }, velocity: { x: 0, y: 0, z: 0 }, pitch: 0, yaw: 0, head_yaw: 0, attributes: [], metadata: [] })
+  const open = () => client.forms.npc?.name
+  assert.equal(open(), undefined)
+  const next = client.forms.nextNpc()
+  speaks('open')
+  client.step()
+  const npc = await next
+  assert.deepEqual([npc.name, npc.text, npc.buttons, open()], ['Bob', 'Hello', ['A', 'B'], 'Bob'])
+  said()
+  npc.select('B')
+  npc.select(0)
+  assert.throws(() => { npc.select('C') }, /The form "Bob" has no "C", but A, B/)
+  assert.deepEqual(said(), [['execute_action', 'execute_action'], ['execute_action', 'set_actions']])
+  npc.close()
+  assert.deepEqual([said(), open()], [[['execute_closing_commands', 'set_actions']], undefined])
+  speaks('open')
+  npc.close()
+  assert.equal(open(), 'Bob')
+})
+
 /** A client that a script shows a screen, with the values that the server has written for it. */
 function scripted (version: string, kind: string, updates: object[]) {
   const { connection, client } = joined(version)

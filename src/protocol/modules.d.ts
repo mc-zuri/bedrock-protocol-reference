@@ -33,6 +33,8 @@ declare module 'prismarine-registry' {
 
   /** What the server has: minecraft-data with the ids of start_game and item_registry. */
   export interface Registry {
+  /** The texts of the game in English, by their names. */
+  language: Readonly<Record<string, string>>
     version: Record<'>=' | '<', (version: string) => boolean> & { minecraftVersion: string }
     items: Record<number, { name: string }>
     itemsByName: Record<string, { id: number, displayName?: string, stackSize?: number, maxDurability?: number }>

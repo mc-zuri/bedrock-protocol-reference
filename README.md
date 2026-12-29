@@ -119,6 +119,24 @@ client.events.on('die', ({ position }) => { })
 const { entity } = await client.events.next('entitySpawn', ({ entity }) => entity.type === 'cow')
 ```
 
+`client.forms` has what the server asks the player. A button is chosen by its text or its number from 0, and a form is filled in by the
+texts of its fields: the others stay as they are.
+
+```ts
+const menu = await client.forms.nextActionForm()   // menu.title, menu.content, menu.buttons: [{ text, image }], and menu.elements
+menu.select('Shop')                                // or menu.cancel()
+
+const settings = await client.forms.nextModalForm()
+settings.submit({ Name: 'Steve', Music: false, Color: 'red' })   // or a value for each of settings.fields
+
+const npc = await client.forms.nextNpc()           // npc.name, npc.text, npc.buttons
+npc.select('Trade')
+npc.close()
+```
+
+`forms.current`, `forms.npc` and `forms.settings`, after `openSettings()`, are what is open now. Texts that the server only names, as
+`{ translate: 'gui.yes' }`, are in English.
+
 What waits takes `{ ticks, signal }` last, or with its other options. `ticks` is the most that all of it may take, and a signal ends it
 early. The player does one thing at a time: what is asked for while another one goes on waits for its turn.
 

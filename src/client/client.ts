@@ -46,6 +46,7 @@ import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
 import { clearAimAssist } from '../protocol/codecs/client_camera_aim_assist.ts'
 import { screenClosed } from '../protocol/codecs/data_driven_ui.ts'
 import { modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
+import { npcRequest } from '../protocol/codecs/npc_request.ts'
 import { movePlayer } from '../protocol/codecs/move_player.ts'
 import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts'
 import type { BlockFace } from '../protocol/enums.ts'
@@ -329,6 +330,7 @@ export class Client {
     if (this.state.screen.virtual?.asked) this.internals.screens.closeVirtual()
     for (const id of wantedMaps(this.state)) this.send('map_info_request', askForMap(id))
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
+    for (const answer of this.state.forms.spoken.splice(0)) this.send('npc_request', npcRequest(answer))
     for (const gone of this.state.forms.gone.splice(0)) this.send('serverbound_data_driven_screen_closed', screenClosed(gone, !gone.left))
     this.internals.interaction.release(this.state.player.tick)
   }

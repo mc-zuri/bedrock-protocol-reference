@@ -11,6 +11,7 @@ import os from 'node:os'
 import { join } from 'node:path'
 import { Client } from '../../src/client/client.ts'
 import { ManualClock } from '../../src/client/clock.ts'
+import type { FormHandle } from '../../src/client/forms.ts'
 import { FormCancelReason } from '../../src/protocol/codecs/modal_form_response.ts'
 import type { PacketsIn } from '../../src/protocol/packets.ts'
 import { VERSIONS, type BedrockVersion } from '../../src/protocol/versions.ts'
@@ -102,6 +103,9 @@ function validateLogin (recordingsDir: string): { passed: number, failed: number
   return { passed, failed, packets, failures }
 }
 
+/** What opens and closes forms, and the screens that keep one from opening. */
+const FORM_PACKETS = new Set(['modal_form_request', 'clientbound_close_form', 'container_open', 'container_close'])
+
 /** 2. UI Forms: replays real modal_form_request -> Client.forms -> modal_form_response byte-for-byte with zero extra packets. */
 function validateForms (recordingsDir: string): { passed: number, failed: number, packets: number, failures: string[] } {
   const dir = join(recordingsDir, 'protocol_forms')
@@ -120,25 +124,28 @@ function validateForms (recordingsDir: string): { passed: number, failed: number
     connection.sent.length = 0
 
     let err: string | undefined
-    const seen = new Map<number, ReturnType<typeof client.forms.current extends never ? never : () => typeof client.forms.current>>()
+    const seen = new Map<number, FormHandle>()
+    /** What the client has answered by itself: it has another form or a screen open, or the server has closed the form. */
+    const own = new Map<number, Buffer>()
 
     for (const p of all) {
       if (!p.serverbound) {
-        if (p.name === 'modal_form_request' || p.name === 'clientbound_close_form') {
+        if (FORM_PACKETS.has(p.name)) {
           connection.receive(p.name as keyof PacketsIn, p.params)
           client.step()
-          connection.sent.length = 0
-          if (p.name === 'modal_form_request') {
-            const id = Number(p.params['form_id'])
-            const form = client.forms.current
-            if (!form || form.id !== id) { err = `${file}: form ${id} failed to open`; break }
-            seen.set(id, form)
-          }
+          for (const { name, params } of connection.sent.splice(0)) if (name === 'modal_form_response') own.set(params.form_id, wire.write({ name, params }))
+          const form = client.forms.current
+          if (form) seen.set(form.id, form)
         }
         continue
       }
       if (p.name !== 'modal_form_response') continue
-      const id = Number(p.params['form_id'])
+      const id = Number(p.params['form_id']), alone = own.get(id)
+      if (alone) {
+        if (!alone.equals(p.raw)) { err = `${file}: form ${id}: vanilla=${json(p.params)}, ours=${json(wire.read(alone).params)}`; break }
+        packets++
+        continue
+      }
       const form = seen.get(id)
       if (!form) { err = `${file}: missing form ${id} for response`; break }
 
