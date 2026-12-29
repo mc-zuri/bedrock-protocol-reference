@@ -6,11 +6,11 @@ import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
 import { digSpeed } from '../state/dig.ts'
 import { findBlocks, type BlockMatch } from '../state/find.ts'
+import { feetOf, type Digging } from '../state/player.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
 import { blockOnRay, eyesOf, outlineOf, REACH } from './crosshair.ts'
 import { add, directionOf, middleOf, subtract } from './look.ts'
 import { breaksAtOnce, BREAKS_IN_TICK, speedAt, WHOLE } from './systems/mine.ts'
-import type { Digging } from '../state/player.ts'
 
 const DAY = 24000
 
@@ -30,8 +30,8 @@ export class World {
 
   runtimeIdAt (position: Vec3, layer: BlockLayer = BlockLayer.Normal): number | undefined { return runtimeIdAt(this.client.state.world, position, layer) }
 
-  /** Where blocks of a kind are, the nearest first: `findBlocks('chest')`, `findBlocks(/_log$/, { distance: 32, count: 5 })`. */
-  findBlocks (match: BlockMatch, { around = this.client.state.player.position, distance = 16, count = Infinity }: { around?: Vec3, distance?: number, count?: number } = {}): Vec3[] {
+  /** Where blocks of a kind are, the nearest first: `findBlocks('chest')`, `findBlocks(/_log$/, { distance: 32, count: 5 })`. From the feet of the player, or `around`. */
+  findBlocks (match: BlockMatch, { around = feetOf(this.client.state.player), distance = 16, count = Infinity }: { around?: Vec3, distance?: number, count?: number } = {}): Vec3[] {
     return findBlocks(this.client.state.world, match, around, distance).slice(0, count)
   }
 

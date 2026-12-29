@@ -15,7 +15,8 @@ client.world.blockEntityAt({ x: 1, y: -60, z: 2 }) // the text of a sign, the co
 client.world.findBlocks(/_log$/, { distance: 32, count: 5 }) // where they are, the nearest first
 client.world.canSee({ x: 1, y: -60, z: 2 })        // whether no other block hides it
 client.world.timeOfDay                             // 6000 at noon; isRaining, difficulty, spawnPoint
-client.entities.nearest('cow', 10)                 // { id, entity, distance }
+client.entities.nearest('cow', 10)                 // { id, entity, distance }, from feet to feet
+client.status.position                             // of the feet
 
 client.events.on('health', ({ health }) => { })    // what a tick has changed; it gives the function that stops it
 await client.events.next('itemDrop')

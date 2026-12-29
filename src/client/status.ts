@@ -1,6 +1,7 @@
 // How the player is: health, food, experience and air, by the names of the server's attributes.
 import type { Client } from './client.ts'
-import type { ActiveEffect } from '../state/player.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { feetOf, type ActiveEffect } from '../state/player.ts'
 
 export class Status {
   private readonly client: Client
@@ -13,6 +14,8 @@ export class Status {
     return typeof value === 'number' ? value : undefined
   }
 
+  /** Of the feet, as those of the entities. */
+  get position (): Vec3 { return feetOf(this.client.state.player) }
   /** Up to 20; undefined until the server has said it, as all of these. */
   get health (): number | undefined { return this.attribute('health') }
   get absorption (): number | undefined { return this.attribute('absorption') }

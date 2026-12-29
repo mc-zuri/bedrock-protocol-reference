@@ -60,3 +60,23 @@ test('toss: so many of an item, from more than one stack, or all of them', async
   await assert.rejects(inventory.toss('stick', 3), /has 2 stick, not 3/)
   await assert.rejects(inventory.toss(({ name }) => name === 'diamond'), /has 0 such items, not any/)
 })
+
+test('an open chest stays open: it serves for the hand, and not for armor', async () => {
+  const { connection, client, state, at } = playing('container', [[own(0), { name: 'stick', count: 5 }], [own(20), { name: 'iron_helmet', count: 1 }]])
+  const { window } = state.screen
+  await client.inventory.equip('iron_helmet')
+  await client.inventory.toss('stick', 2)
+  await assert.rejects(client.inventory.equip('iron_helmet', 'head'), /Close the screen container first: it has no slot for the head/)
+  assert.deepEqual([state.screen.window, state.player.selected, at(own(1)), at(own(0))], [window, 1, '1 iron_helmet', '3 stick'])
+  assert.ok(!connection.names().includes('container_close'))
+  window!.type = 'workbench'
+  await client.inventory.equip('iron_helmet', 'head')
+  assert.deepEqual([at(HEAD), state.screen.window], ['1 iron_helmet', window])
+})
+
+test('two at once go one after the other', async () => {
+  const { inventory, connection, at } = having([[own(20), 'planks', 4], [own(21), 'iron_helmet', 1], [own(0), 'stick', 5]])
+  await Promise.all([inventory.equip('planks'), inventory.equip('iron_helmet', 'head'), inventory.toss('stick')])
+  assert.deepEqual([at(own(1)), at(HEAD), at(own(0))], ['4 planks', '1 iron_helmet', undefined])
+  assert.equal(connection.names().filter(name => name === 'container_close').length, 3)
+})
