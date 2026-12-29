@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { test, type TestContext } from 'node:test'
-import { Client, type ClientOptions } from './client.ts'
+import { Client, type ClientOptions, type ConnectOptions } from './client.ts'
 import { ManualClock } from './clock.ts'
 import { TimeoutError } from '../errors.ts'
+import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
@@ -156,6 +157,20 @@ test('connect: the player is there when the server has spawned it, or the connec
   await clock.tick(2)
   await failed
   assert.deepEqual([connections[1]?.closed, connections[1]?.names()], [true, []])
+})
+
+test('connect: the player has the physics of the game, or another one, or none', async t => {
+  const connections = servers(t), options = { host: 'localhost', port: 19132, version: '1.21.42' }, engine: PhysicsEngine = { step: () => undefined }
+  const physicsOf = async (more: Pick<ConnectOptions, 'physics'>) => {
+    const clock = new ManualClock(), joining = Client.connect({ ...options, clock, ...more })
+    connections.at(-1)?.emit('spawn')
+    await clock.tick()
+    const client = await joining
+    client.disconnect()
+    return client.internals.physics
+  }
+  assert.ok(await physicsOf({}) instanceof BedrockPhysicsEngine)
+  assert.deepEqual([await physicsOf({ physics: engine }), await physicsOf({ physics: false })], [engine, undefined])
 })
 
 test('connect: its own options are not those of the connection', async t => {

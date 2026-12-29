@@ -51,6 +51,7 @@ entities.nearest('cow', 10)                        // { id, entity, distance }
 items.find('stick')                                // { place, item }, and items.count('stick')
 
 await player.equip('iron_pickaxe')                 // into the hand, or 'offhand', 'head', 'chest', 'legs', 'feet'
+await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)
 await player.consume()                             // what is in the hand
@@ -62,12 +63,19 @@ const inventory = await client.openInventory()
 await inventory.move(own(0), own(20), 3)           // a part of a stack
 await inventory.craft('crafting_table')            // from the recipe book
 
+const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
+await chest.deposit('dirt')                        // all that there is room for: gives how many
+await chest.withdraw('diamond', 3)                 // just 3, or an error
+
 const anvil = await client.openBlock({ x: 1, y: 64, z: 2 }, 'anvil')
 const { place, item } = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
 await anvil.close()
 
 client.disconnect()
 ```
+
+The player that `connect` gives falls, walks and is pushed as in the game, also when nothing is asked of it: `physics: false` leaves it
+where the server puts it. A `Client` made with `new` has only the physics that it is given.
 
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:

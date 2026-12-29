@@ -24,6 +24,8 @@ await furnace.close()                              // gives back what is left in
 
 const chest = await client.openBlock({ x: 2, y: 64, z: 2 }, 'container')
 await chest.put('stick', chest.slot(13), 5)
+await chest.deposit('stick')                       // all that there is room for: gives how many
+await chest.withdraw(/_log$/, 10)                  // just 10, or an error
 
 const anvil = await client.openBlock({ x: 3, y: 64, z: 2 }, 'anvil')
 await anvil.put('iron_sword', anvil.slots.input)
@@ -35,7 +37,7 @@ await anvil.put('iron_sword', anvil.slots.input)
 | `beacon` | `pay({ payment, primary, secondary })` |
 | `brewing_stand` | `brew({ ingredient, bottle, bottles, fuel })` |
 | `cartography_table` | `draw({ item, additional, name })` |
-| `container` | Any screen with slots: a chest, a barrel, a hopper, a horse |
+| `container` | Any screen with slots: a chest, a barrel, a hopper, a horse. `items(match)`, `deposit(match, count)` and `withdraw(match, count)` in those whose slots are all for the same |
 | `crafting_table` | `craft(what, { times, grid })` |
 | `enchanting_table` | `enchant({ item, offer })` |
 | `furnace` | `smelt({ item, fuel, count })`, also in a blast furnace and a smoker |

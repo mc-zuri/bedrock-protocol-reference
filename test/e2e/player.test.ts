@@ -72,10 +72,11 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
       })
       await t.test('digs as long as it takes', async () => {
         await has('iron_pickaxe', 1)
-        await player.equip('iron_pickaxe')
+        await has('iron_shovel', 1)
         command(`setblock 2 ${y + 1} 0 stone`)
         await client.until(() => name(2, 1, 0) === 'stone' && state.player.onGround, 'the stone')
         const at = { x: 2, y: y + 1, z: 0 }
+        assert.equal((await player.equipBestTool(at))?.name, 'iron_pickaxe')
         assert.deepEqual([player.canDig(at), player.digTime(at)], [true, 8])
         await player.dig(at)
         assert.equal(name(2, 1, 0), 'air')

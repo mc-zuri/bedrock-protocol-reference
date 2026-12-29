@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { int } from '../protocol/nbt.ts'
+import type { PlayerSlot } from '../protocol/enums.ts'
+import { compounds, int, root, short } from '../protocol/nbt.ts'
+import { own, slotKey } from '../state/inventory.ts'
 import { setBlock } from '../state/world.ts'
 import { AT, digging } from '../../test/support/digging.ts'
+import { itemStates } from '../../test/support/fake.ts'
+
+const EFFICIENCY = root({ ench: compounds([{ id: short(15), lvl: short(5) }]) })
 
 test('dig: for as long as it takes, and the server breaks the block', async () => {
   const { clock, client, said, update, dirt } = digging('1.21.42', { server_authoritative_block_breaking: true })
@@ -165,4 +170,33 @@ test('dig: a block that only the server knows, and one that breaks in a tick', a
   await fast
   assert.equal(player.digTime(AT), 0)
   assert.deepEqual(said().filter(line => !line.startsWith('abort')), ['start_break', 'continue_break+predict_break', 'start_break+continue_break+predict_break'])
+})
+
+test('the best tool for a block: one that gets out what it drops, before one that is faster', async () => {
+  const { client, client: { player, state } } = digging('1.21.42'), { inventory, globals: { registry, items } } = state
+  const put = (name: string) => { setBlock(state.world, AT, registry.blocksByName[name]?.defaultState ?? 0) }
+  const has = (...names: string[]) => {
+    items.register(itemStates(names))
+    inventory.slots.clear()
+    inventory.apply(names.map((name, slot) => [slotKey(own(slot as PlayerSlot)), { name, count: 1, metadata: 0, stackId: 5 + slot, ...(name === 'golden_pickaxe' && { nbt: EFFICIENCY }) }]))
+  }
+  has('stick', 'iron_shovel', 'stone_pickaxe', 'golden_pickaxe')
+  assert.deepEqual([(await player.equipBestTool(AT))?.name, player.selected], ['golden_pickaxe', 3])
+  put('iron_ore')
+  assert.deepEqual([(await player.equipBestTool(AT))?.name, player.selected], ['stone_pickaxe', 2])
+  put('dirt')
+  assert.equal((await player.equipBestTool(AT))?.name, 'iron_shovel')
+  // what is in the hand stays there when nothing is better
+  state.player.selected = 0
+  for (const name of ['wool', 'white_wool', 'bedrock', 'short_grass'].filter(name => registry.blocksByName[name])) {
+    put(name)
+    assert.deepEqual([(await player.equipBestTool(AT))?.name, player.selected], ['stick', 0], name)
+  }
+  registry.blockStatesByStateId[999_999] = { name: 'own:block', states: {} } // only the server knows it
+  setBlock(state.world, AT, 999_999)
+  assert.equal((await player.equipBestTool(AT))?.name, 'stick')
+  put('air')
+  await assert.rejects(player.equipBestTool(AT), { code: 'not_possible', message: /no block at/ })
+  await assert.rejects(player.equipBestTool({ x: 500, y: 100, z: 0 }), /no block at/)
+  assert.equal(client.closed, undefined)
 })

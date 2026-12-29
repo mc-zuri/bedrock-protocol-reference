@@ -38,6 +38,7 @@ import { sleep, wakeUp } from './systems/sleep.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
 import { WaitQueue, type Wait } from './waiter.ts'
 import { World } from './world.ts'
+import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { answerBar } from '../protocol/codecs/boss_event.ts'
 import { mismatch } from '../protocol/codecs/inventory_transaction.ts'
@@ -80,6 +81,9 @@ export interface ClientOptions {
   /** The time in ms, for what does not go by the ticks: 50 ms a tick when it is not given. */
   time?: (() => number) | undefined
 }
+
+/** For `Client.connect`, which has physics of its own. */
+export type ConnectOptions = Omit<ClientOptions, 'physics'> & { physics?: PhysicsEngine | false | undefined }
 
 /** Runs in each tick, when the packets of the server are in the state. */
 export type System = () => void
@@ -171,9 +175,9 @@ export class Client {
     this.stopTicking = clock.onTick(() => this.step())
   }
 
-  /** Joins a server and waits until the player can act, at most `limits.spawn` ticks. */
-  static async connect ({ clock, limits, physics, chunkCache, loading, time, signal, ...options }: ConnectionOptions & ClientOptions & Pick<Wait, 'signal'>): Promise<Client> {
-    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, loading, time }).join({ signal })
+  /** Joins a server and waits until the player can act, at most `limits.spawn` ticks. The player falls, walks and is pushed as in the game: not with `physics: false`. */
+  static async connect ({ clock, limits, physics = new BedrockPhysicsEngine(), chunkCache, loading, time, signal, ...options }: ConnectionOptions & ConnectOptions & Pick<Wait, 'signal'>): Promise<Client> {
+    return await new Client(connect(options), options.version, { clock, limits, physics: physics || undefined, chunkCache, loading, time }).join({ signal })
   }
 
   /** Waits until the player is in the world. */

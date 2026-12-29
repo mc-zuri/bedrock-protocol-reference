@@ -107,6 +107,14 @@ export class Player {
 
   /** Takes an item into the hand or the off hand, or wears it: `equip('iron_helmet', 'head')`. What was there goes where the item was. While a chest or a workstation is open it is only for the hand. The server may select the slot from before again, when it has just picked something up for the player. */
   equip (match: Match, to: EquipmentSlot = 'mainhand', limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => this.gear.wear(match, to, wait), limit) }
+  /** Takes the best tool for a block into the hand, and gives what is there then: the fastest of those that get out what the block drops. */
+  equipBestTool (position: Vec3, limit?: Wait): Promise<Item | undefined> {
+    return this.client.internals.turns.take(async wait => {
+      const best = this.digger.bestTool(position)
+      if (best) await this.gear.wear(item => item === best.item, 'mainhand', wait)
+      return this.equipment.mainhand
+    }, limit)
+  }
   /** Puts what is in a hand, or worn, into an empty slot of the player, and gives it with that slot; undefined when nothing was there. */
   unequip (from: EquipmentSlot = 'mainhand', limit?: Wait): Promise<Stack | undefined> { return this.client.internals.turns.take(wait => this.gear.takeOff(from, wait), limit) }
   /** Throws items away, from as many stacks as it takes: all of them without a count. */
