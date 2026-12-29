@@ -34,6 +34,7 @@ import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
 import { sleep, wakeUp } from './systems/sleep.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
+import { Turns } from './turns.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
@@ -117,6 +118,8 @@ export class Client {
   readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
+  /** Internal: what opens, closes or needs a screen waits here for its turn. */
+  readonly turns = new Turns()
   /** Internal: the time in ms. */
   readonly time: () => number
   private readonly mine: () => void
@@ -176,8 +179,8 @@ export class Client {
   }
 
   /** Joins a server and waits until the player can act. */
-  static async connect ({ clock, limits, physics, chunkCache, time, ...options }: ConnectionOptions & ClientOptions): Promise<Client> {
-    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, time }).join()
+  static async connect ({ clock, limits, physics, chunkCache, loading, time, ...options }: ConnectionOptions & ClientOptions): Promise<Client> {
+    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, loading, time }).join()
   }
 
   /** Waits until the player is in the world. */

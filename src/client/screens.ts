@@ -21,14 +21,17 @@ export class Screens {
   open<Kind extends ScreenKind> (kind: Kind): ScreenOf<Kind> { return screenOf(this.client, kind) }
 
   /** Opens the player's own screen. */
-  openInventory (): Promise<ScreenOf<'inventory'>> {
+  openInventory (): Promise<ScreenOf<'inventory'>> { return this.client.turns.take(() => this.showInventory()) }
+
+  /** Internal: opens it at once, for who has the turn. */
+  showInventory (): Promise<ScreenOf<'inventory'>> {
     return this.show('inventory', () => this.client.send('interact', openInventory(this.client.state)), 'the inventory')
   }
 
   /** Clicks a block that has a screen. */
   openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face: BlockFace = BlockFace.Up): Promise<ScreenOf<Kind>> {
     const { client } = this, { interaction, world, limits } = client
-    return this.show(kind, async () => {
+    return client.turns.take(() => this.show(kind, async () => {
       const block = world.runtimeIdAt(position)
       interaction.clickBlock(position, face)
       // The server answers a click that names the wrong block with the right one: then it is clicked again.
@@ -40,16 +43,19 @@ export class Screens {
       if (this.window) return
       await client.wait(limits.clickAgain)
       if (!this.window) interaction.clickBlock(position, face)
-    }, `the block at ${blockKey(position)}`)
+    }, `the block at ${blockKey(position)}`))
   }
 
   /** Clicks an entity: a villager, a chest minecart, or a tamed horse that the player rides. */
   openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind): Promise<ScreenOf<Kind>> {
-    return this.show(kind, () => this.client.interaction.clickEntity(entityId), `the entity ${entityId}`)
+    return this.client.turns.take(() => this.show(kind, () => this.client.interaction.clickEntity(entityId), `the entity ${entityId}`))
   }
 
-  /** Closes the screen. What the cursor and the slots of a workstation have goes back to the player, or on the ground if there is no room. */
-  async close (): Promise<void> {
+  /** Closes the screen, in its turn. What the cursor and the slots of a workstation have goes back to the player, or on the ground if there is no room. */
+  close (): Promise<void> { return this.client.turns.take(() => this.leave()) }
+
+  /** Internal: closes it at once, for who has the turn. */
+  async leave (): Promise<void> {
     const { client } = this, { window } = this
     if (!window) return
     for (const from of lentTo(window.type)) {
@@ -71,7 +77,7 @@ export class Screens {
   private get window (): Window | undefined { return this.client.state.screen.window }
 
   private async show<Kind extends ScreenKind> (kind: Kind, click: () => void | Promise<void>, what: string): Promise<ScreenOf<Kind>> {
-    await this.close()
+    await this.leave()
     await click()
     const window = await this.client.until(() => this.window, `${what} to open`)
     if (SCREEN_AREA[window.type] === 'open') await this.client.until(() => window.filled, `the contents of ${what}`)

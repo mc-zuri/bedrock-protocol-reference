@@ -10,6 +10,9 @@ export type { DigStage, Digging } from '../protocol/codecs/digging.ts'
 /** Standing eye height above feet (vanilla Bedrock float): positions on the wire are eye coordinates. */
 export const EYE_HEIGHT = 1.6200100183486938
 
+/** Where the player stands: the positions of other entities are those of their feet too. */
+export const feetOf = ({ position: { x, y, z } }: Pick<PlayerState, 'position'>): Vec3 => ({ x, y: y - EYE_HEIGHT, z })
+
 export type MovementAuthority = 'client' | 'server' | 'server_with_rewind'
 
 export interface ActiveEffect {

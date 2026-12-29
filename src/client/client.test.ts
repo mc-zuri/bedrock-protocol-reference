@@ -157,6 +157,18 @@ test('connect: the player is there when the server has spawned it, or the connec
   assert.deepEqual([connections[1]?.closed, connections[1]?.names()], [true, []])
 })
 
+test('connect: its own options are not those of the connection', async t => {
+  const made: object[] = [], connection = new FakeConnection(), clock = new ManualClock()
+  const bedrock = createRequire(import.meta.url)('bedrock-protocol') as { createClient: (options: object) => FakeConnection }
+  t.mock.method(bedrock, 'createClient', (options: object) => { made.push(options); return connection })
+  const own = { clock, limits: {}, physics: undefined, chunkCache: false, loading: {}, time: () => 0 }
+  const joining = Client.connect({ host: 'localhost', port: 19132, version: '1.21.42', ...own })
+  connection.emit('spawn')
+  await clock.tick()
+  ;(await joining).disconnect()
+  assert.deepEqual(Object.keys(own).filter(name => name in made[0]!), [])
+})
+
 test('a click names the block that the world has', async () => {
   const connection = new FakeConnection(), clock = new ManualClock(), client = new Client(connection, '1.21.42', { clock, limits: { answer: 1, click: 1, clickAgain: 1 } })
   const position = { x: 1, y: 2, z: 3 }
