@@ -33,6 +33,7 @@ export class Session {
   private game: Game | undefined
   /** The debug panel is open: also before the game begins. */
   private debugs = false
+  private eats = false
 
   private answered: ((yes: boolean) => void) | undefined
 
@@ -100,6 +101,10 @@ export class Session {
 
   run (task: Task): void { void this.game?.tasks.run(task) }
   cancelTask (): void { this.game?.tasks.cancel() }
+  eatWhenHungry (on: boolean): void {
+    this.eats = on
+    this.game?.tasks.eatWhenHungry(on)
+  }
   watchDebug (on: boolean): void {
     this.debugs = on
     if (this.game) this.game.panels.debugs = on
@@ -177,9 +182,11 @@ export class Session {
             tasks: new Tasks(client, result => { this.tell('task', result) })
           }
           this.game.panels.debugs = this.debugs
+          this.game.tasks.eatWhenHungry(this.eats)
           message = await ended
         } finally {
           this.game?.tasks.cancel()
+          this.game?.tasks.eatWhenHungry(false)
           this.game?.walks.close()
           this.game?.panels.stop()
           this.game?.feed.stop()

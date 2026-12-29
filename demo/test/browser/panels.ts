@@ -105,8 +105,29 @@ await play(MODE === 'creative' ? creative : async () => {
   await shot('debug')
   await page.click('#debug-button')
 
-  // dead, and back
+  // after a cow until it is dead, and then something to eat
   await page.click('#actions-button')
+  await command('gamerule domobspawning false')
+  await command('kill @e[type=cow]')
+  await ticks(30)
+  await command(`summon cow ${x + 6} ${y} ${z + 6}`)
+  await ticks(20)
+  const following = run('follow', { entity: 'cow' })
+  await ticks(100)
+  const [nowX, , nowZ] = await feet()
+  assert.ok(Math.hypot(nowX - x, nowZ - z) > 3, `it has followed: ${nowX} ${nowZ}`)
+  await shot('follow')
+  await command('kill @e[type=cow]')
+  assert.match(await following, /The cow is gone/)
+  await page.click('#eat')
+  for (const line of ['difficulty easy', `give ${PLAYER} bread 1`]) await command(line)
+  await has('#hotbar', /Bread$/)
+  await command(`effect ${PLAYER} hunger 60 255 true`)
+  await until('the bread to be eaten', '![...document.querySelectorAll(\'#hotbar [title]\')].some(({ title }) => /Bread$/.test(title))')
+  await command(`effect ${PLAYER} clear`)
+  await page.click('#eat')
+
+  // dead, and back
   await command(`kill ${PLAYER}`)
   await until('the player to die', '!document.getElementById(\'dead\').hidden')
   await shot('dead')

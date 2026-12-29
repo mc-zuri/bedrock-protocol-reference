@@ -148,6 +148,25 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('follows a cow until it is gone', async () => {
+        const nearest = () => client.entities.nearest('cow'), late: string[] = []
+        command(`summon cow -3.5 ${y + 1} 0.5`)
+        await client.until(() => nearest() !== undefined, 'the cow')
+        // the server moves it, and the player comes after it
+        const going = player.follow(nearest()!.id, { signal: AbortSignal.timeout(60_000) })
+        for (const [x, z] of [[4.5, -4.5], [4.5, 0.5], [-4.5, -4.5]] as const) {
+          command(`tp @e[type=cow] ${x} ${y + 1} ${z}`)
+          await client.wait(8)
+          await client.until(() => (nearest()?.distance ?? Infinity) < 3.6, 'the player beside the cow', { ticks: 160 }).catch(() => { late.push(`${x} ${z}: ${nearest()?.distance}`) })
+        }
+        command('kill @e[type=cow]')
+        await going
+        assert.deepEqual(late, [])
+        command('kill @e[type=item]', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+        await client.wait(20)
+        command(`clear ${PLAYER}`)
+        await client.until(() => !inventory.items().length, 'empty hands')
+      })
       await t.test('crosses water in a boat, when it may', async () => {
         const over = { x: 0, y: y + 1, z: -20 }, boats = () => client.entities.near('boat').length
         command(`fill -6 ${y - 3} -22 6 ${y} -7 stone`, `fill -5 ${y - 1} -17 5 ${y} -7 water`)
@@ -261,6 +280,23 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
         await player.equip('golden_apple')
         await player.consume()
         assert.equal(inventory.count('golden_apple'), 1)
+      })
+      await t.test('eats by itself when it is hungry', async () => {
+        await has('feather', 1)
+        await has('bread', 4)
+        await player.equip('feather')
+        const { selected } = player, stop = player.eatWhenHungry()
+        try {
+          command('difficulty easy', `effect ${PLAYER} hunger 60 255 true`)
+          await client.until(() => inventory.count('bread') < 4, 'the first bread to be eaten', { ticks: 1200 })
+          command(`effect ${PLAYER} clear`)
+          await client.until(() => (player.food ?? 0) >= 14 && !client.internals.turns.isBusy, 'enough food', { ticks: 400 })
+          assert.equal(player.selected, selected)
+        } finally {
+          stop()
+          command('difficulty peaceful', `effect ${PLAYER} clear`, `clear ${PLAYER} bread`, `clear ${PLAYER} feather`)
+          await client.until(() => !inventory.count('bread') && !inventory.count('feather'), 'the rest to be gone')
+        }
       })
       await t.test('digs as long as it takes', async () => {
         await has('iron_pickaxe', 1)

@@ -101,6 +101,7 @@ io.on('connection', socket => {
   socket.on('openSettings', () => { session.openSettings() })
   socket.on('run', task => { session.run(task) })
   socket.on('cancelTask', () => { session.cancelTask() })
+  socket.on('eatWhenHungry', on => { session.eatWhenHungry(on) })
   socket.on('watchDebug', on => { session.watchDebug(on) })
   socket.on('command', line => { session.command(line) })
   // nobody holds them any more

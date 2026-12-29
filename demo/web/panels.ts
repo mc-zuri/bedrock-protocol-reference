@@ -5,7 +5,7 @@ import { element } from './slots.ts'
 
 const form = $<HTMLFormElement>('actions'), what = $<HTMLSelectElement>('do')
 const FIELDS: Record<Task['do'], string[]> = {
-  plan: ['item', 'count'], craft: ['item', 'count'], smelt: ['item', 'fuel', 'count'], equip: ['item', 'to'], toss: ['item', 'count'], dig: ['at'], goto: ['at'], consume: []
+  plan: ['item', 'count'], craft: ['item', 'count'], smelt: ['item', 'fuel', 'count'], equip: ['item', 'to'], toss: ['item', 'count'], dig: ['at'], goto: ['at'], follow: ['entity'], consume: []
 }
 
 function choose (): void {
@@ -19,9 +19,12 @@ choose()
 form.addEventListener('submit', event => {
   event.preventDefault()
   const value = (id: string) => $<HTMLInputElement>(id).value.trim(), number = (id: string) => Math.trunc(Number(value(id))) || 0
-  socket.emit('run', { do: what.value, item: value('item'), fuel: value('fuel'), to: value('to'), count: number('count'), x: number('x'), y: number('y'), z: number('z') } as Task)
+  const all = { item: value('item'), entity: value('entity'), fuel: value('fuel'), to: value('to'), count: number('count'), at: { x: number('x'), y: number('y'), z: number('z') } }
+  const { at, ...fields } = Object.fromEntries(Object.entries(all).filter(([name]) => FIELDS[what.value as Task['do']].includes(name)))
+  socket.emit('run', { do: what.value, ...fields, ...at as object } as Task)
 })
 $('cancel-task').addEventListener('click', () => { socket.emit('cancelTask') })
+$<HTMLInputElement>('eat').addEventListener('change', () => { socket.emit('eatWhenHungry', $<HTMLInputElement>('eat').checked) })
 $('command-form').addEventListener('submit', event => {
   event.preventDefault()
   const input = $<HTMLInputElement>('command')

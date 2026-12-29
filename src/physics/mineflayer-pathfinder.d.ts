@@ -61,7 +61,8 @@ export interface Pathfinder {
   setMovements: (movements: Movements) => void
   /** Null: the bot takes the tool itself. */
   bestHarvestTool: (block: EngineBlock) => null
-  setGoal: (goal: Goal | null) => void
+  /** `dynamic`: it goes on when the goal is reached. */
+  setGoal: (goal: Goal | null, dynamic?: boolean) => void
 }
 
 export interface PathEvents {

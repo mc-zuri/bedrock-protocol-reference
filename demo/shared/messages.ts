@@ -113,6 +113,8 @@ export type Task =
   | { do: 'toss', item: string, count: number }
   | { do: 'dig' | 'goto', x: number, y: number, z: number }
   | { do: 'consume' }
+  /** The nearest one of that type. */
+  | { do: 'follow', entity: string }
 export interface TaskResult { task: string, state: 'running' | 'done' | 'failed', text?: string, /** Of the `ActionError`. */ code?: string }
 
 export interface PacketSeen { tick: number, out: boolean, name: string, count: number }
@@ -221,6 +223,8 @@ export interface ToServer {
   openSettings: () => void
   run: (task: Task) => void
   cancelTask: () => void
+  /** Whether the player eats by itself. */
+  eatWhenHungry: (on: boolean) => void
   /** Whether the panel is open. */
   watchDebug: (on: boolean) => void
   /** For the console of the server. */

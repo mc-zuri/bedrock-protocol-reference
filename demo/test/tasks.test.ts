@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ActionError } from '../../src/index.ts'
-import { FakeServer, joined, playing, recipe } from '../../test/support/fake.ts'
+import { entityOf, FakeServer, joined, playing, recipe } from '../../test/support/fake.ts'
 import type { TaskResult } from '../shared/messages.ts'
 import { Hands } from '../server/hands.ts'
 import { Packets } from '../server/packets.ts'
@@ -26,6 +26,23 @@ test('one at a time, until it is cancelled', async () => {
   tasks.cancel()
   await first
   assert.deepEqual(said, [{ task: 'goto', state: 'running' }, { task: 'goto', state: 'failed', text: 'Stopped', code: 'cancelled' }])
+})
+
+test('it follows the nearest of a type, and eats by itself until that is switched off', async () => {
+  const { client } = joined(), said: TaskResult[] = [], tasks = new Tasks(client, result => said.push(result)), followed: bigint[] = []
+  client.player.follow = id => { followed.push(id); return Promise.resolve() }
+  await tasks.run({ do: 'follow', entity: 'cow' })
+  assert.match(said.splice(0)[1]?.text ?? '', /No cow is near/)
+  client.state.entities.set(5n, entityOf('cow', 50n))
+  await tasks.run({ do: 'follow', entity: 'cow' })
+  assert.deepEqual([followed, said[1]?.state], [[5n], 'done'])
+  let eating = 0
+  client.player.eatWhenHungry = () => { eating++; return () => { eating-- } }
+  tasks.eatWhenHungry(true)
+  tasks.eatWhenHungry(true)
+  assert.equal(eating, 1)
+  tasks.eatWhenHungry(false)
+  assert.equal(eating, 0)
 })
 
 test('the last packets, those of each tick on one line', () => {

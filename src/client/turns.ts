@@ -18,6 +18,9 @@ export class Turns {
 
   constructor (waiters: Pick<WaitQueue, 'after'>) { this.waiters = waiters }
 
+  /** Something is done, or waits for its turn. */
+  get isBusy (): boolean { return this.last !== undefined }
+
   /**
    * Does it at once, or when what was asked for before has ended, however that went. `act` gives what it gets to all that it waits for:
    * what takes a turn with that is a part of this one.
