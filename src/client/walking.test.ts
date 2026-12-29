@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
+import { BlockLayer } from '../protocol/enums.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { columnAt, setBlock } from '../state/world.ts'
+import { joined } from '../../test/support/fake.ts'
+import type { Nearby } from './player.ts'
+
+const FLOOR = 100
+const at = (x: number, z: number, up = 1): Vec3 => ({ x, y: FLOOR + up, z })
+
+/** The player stands at 0 0 on a floor of stone, or on what `floor` gives. */
+function walking (version = '1.21.42', floor: (x: number, z: number) => string | undefined = () => 'stone', physics = new BedrockPhysicsEngine()) {
+  const game = joined(version, { physics }), { connection, clock, client } = game, { state, state: { world, globals: { registry } } } = client
+  const id = (name: string) => registry.blocksByName[name]!.defaultState!
+  const put = ({ x, y, z }: Vec3, name: string) => { setBlock(world, { x, y, z }, id(name)) }
+  for (let x = -1; x < 2; x++) for (let z = -1; z < 2; z++) columnAt(world, x, z)
+  for (let x = -16; x < 32; x++) for (let z = -16; z < 32; z++) { const name = floor(x, z); if (name) put(at(x, z, 0), name) }
+  physics.reset({ position: { x: 0.5, y: FLOOR + 1, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, onGround: true, collidedVertically: true, collidedHorizontally: false })
+  connection.emit('spawn')
+  /** Goes there, and gives the cell that the player is in then; `each` is called in every tick. */
+  const go = async (to: Vec3, options?: Nearby, each: (tick: number) => void = () => {}) => {
+    let ended = false
+    const going = client.player.goto(to, options).finally(() => { ended = true })
+    going.catch(() => {})
+    for (let tick = 0; tick < 1500 && !ended; tick++) { each(tick); await clock.tick() }
+    await going
+    const { x, y, z } = client.player.position
+    return [Math.floor(x), Math.round((y - FLOOR) * 100) / 100, Math.floor(z)]
+  }
+  const update = (position: Vec3, name: string) => { connection.receive('update_block', { position, block_runtime_id: id(name) }) }
+  return { ...game, state, put, go, update }
+}
+
+for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+  test(`${version}: around a wall, up and down, through water, and back`, async () => {
+    const { put, go, client } = walking(version, (x, z) => x > 4 && x < 9 && z >= 0 && z < 6 ? 'water' : 'stone')
+    for (let z = -16; z < 9; z++) for (const up of [1, 2]) put(at(3, z, up), 'stone')
+    for (let x = 5; x < 9; x++) for (let z = 0; z < 6; z++) { put(at(x, z, -1), 'water'); put(at(x, z, -2), 'stone') }
+    for (const [x, up] of [[10, 1], [11, 1], [11, 2]] as const) put(at(x, 3, up), 'stone')
+    assert.deepEqual(await go(at(6, 10)), [6, 1, 10])
+    assert.deepEqual(await go(at(11, 3, 3)), [11, 3, 3])
+    const [x, , z] = await go(at(7, 3, 0))
+    assert.deepEqual([x, z], [7, 3])
+    assert.deepEqual(await go(at(0, 0)), [0, 1, 0])
+    assert.deepEqual([Object.values(client.state.input.held).some(Boolean), client.problems], [false, []])
+  })
+}
+
+test('it is enough to come near, and nothing is to do for who is there', async () => {
+  const { go, client } = walking()
+  const [x = 0] = await go(at(10, 0), { range: 3 })
+  assert.ok(x >= 7 && x < 9, `${x}`)
+  const { tick } = client.state.player
+  await go(at(10, 0), { range: 3 })
+  assert.ok(client.state.player.tick - tick < 3n)
+})
+
+test('a slab and a carpet are stood on', async () => {
+  const { put, go, client, state } = walking()
+  put(at(4, 0), 'smooth_stone_slab')
+  put(at(8, 0), 'red_carpet')
+  assert.deepEqual(await go(at(4, 0)), [4, 1.5, 0])
+  assert.deepEqual(await go(at(8, 0)), [8, 1.06, 0])
+  // one with water in it
+  put(at(8, 4), 'smooth_stone_slab')
+  setBlock(state.world, at(8, 4), state.globals.registry.blocksByName['water']!.defaultState!, BlockLayer.Liquid)
+  assert.deepEqual((await go(at(8, 4))).filter((_, i) => i !== 1), [8, 4])
+  assert.deepEqual(client.problems, [])
+})
+
+test('along a way one block wide with corners, over lava', async () => {
+  const way = (x: number, z: number) => (z === 0 && x >= -1 && x <= 5) || (x === 5 && z >= 0 && z <= 5) || (z === 5 && x >= 5 && x <= 10)
+  const { go, client } = walking('1.21.42', (x, z) => way(x, z) ? 'stone' : 'lava')
+  let lowest = Infinity
+  assert.deepEqual(await go(at(10, 5), {}, () => { lowest = Math.min(lowest, client.player.position.y) }), [10, 1, 5])
+  assert.ok(lowest >= FLOOR + 1, `${lowest}`)
+})
+
+test('a search that takes many ticks finds the same, and the player waits for it', async () => {
+  for (const cells of [1, 2, 3, 5, 8, 13, 50]) {
+    const { put, go, client } = walking()
+    await go(at(0, 0))
+    client.player['walker']!.bot.pathfinder.tickNodes = cells
+    // a wall with one gap, and a slab in it
+    for (let z = -6; z < 7; z++) for (const up of [1, 2]) if (z !== 4) put(at(3, z, up), 'stone')
+    for (let x = -4; x < 9; x++) for (const z of [-7, 7]) for (const up of [1, 2]) put(at(x, z, up), 'stone')
+    for (let z = -6; z < 7; z++) for (const x of [-4, 8]) for (const up of [1, 2]) put(at(x, z, up), 'stone')
+    put(at(3, 4), 'smooth_stone_slab')
+    assert.deepEqual(await go(at(6, 0)), [6, 1, 0], `${cells} a tick`)
+    assert.deepEqual(await go(at(3, 4)), [3, 1.5, 4], `${cells} a tick`)
+    const { position: { x, z } } = client.player
+    await assert.rejects(go(at(-3, 0, 6)), /There is no way/)
+    assert.ok(Math.hypot(client.player.position.x - x, client.player.position.z - z) < 0.05, `${cells} a tick`)
+  }
+})
+
+test('nothing on the way hurts', async () => {
+  for (const name of ['fire', 'lava', 'cactus', 'magma', 'campfire', 'web', 'sweet_berry_bush', 'portal']) {
+    const { put, go, client } = walking(), cells = new Set<string>()
+    // a row of it with one gap, far off
+    for (let z = -16; z < 32; z++) if (z !== 8) put(at(3, z, name === 'magma' ? 0 : 1), name)
+    assert.deepEqual(await go(at(6, 0), {}, () => { const { x, z } = client.player.position; if (Math.floor(x) === 3) cells.add(String(Math.floor(z))) }), [6, 1, 0], name)
+    assert.deepEqual([...cells], ['8'], name)
+  }
+})
+
+test('down as far as it does no harm, and not over a fence', async () => {
+  const { put, go } = walking('1.21.42', (x, z) => Math.abs(x) < 3 && Math.abs(z) < 3 ? 'stone' : undefined)
+  for (let x = 3; x < 6; x++) for (let z = -2; z < 3; z++) { put(at(x, z, -3), 'stone'); put(at(-x, z, -4), 'stone') }
+  await assert.rejects(go(at(-4, 0, -3)), { code: 'not_possible', message: 'There is no way to -4 97 0' })
+  assert.deepEqual(await go(at(4, 0, -2)), [4, -2, 0])
+  const pen = walking()
+  for (let i = -2; i < 3; i++) for (const [x, z] of [[i, -2], [i, 2], [-2, i], [2, i]] as const) pen.put(at(x, z), 'oak_fence')
+  await assert.rejects(pen.go(at(5, 0)), /There is no way/)
+})
+
+test('it looks for another way when a block comes into this one', async () => {
+  const { go, update } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)
+  assert.deepEqual(await go(at(12, 0), {}, tick => {
+    if (tick === 10) for (const z of [-2, -1, 0, 1]) for (const up of [1, 2]) update(at(8, z, up), 'stone')
+  }), [12, 1, 0])
+  await assert.rejects(go(at(0, 0), {}, tick => { if (tick === 5) for (const up of [1, 2]) update(at(8, 2, up), 'stone') }), /There is no way to 0 101 0/)
+})
+
+test('it lets go of the keys when it is cancelled, or out of time', async () => {
+  const { go, state, clock, client } = walking(), stops = new AbortController()
+  await assert.rejects(go(at(20, 0), { signal: stops.signal }, tick => { if (tick === 10) { assert.equal(state.input.held.forward, true); stops.abort() } }), { code: 'cancelled' })
+  assert.equal(Object.values(state.input.held).some(Boolean), false)
+  await clock.tick(20)
+  const { x } = client.player.position
+  assert.ok(x > 1 && x < 10, `${x}`)
+  await assert.rejects(go(at(20, 0), { ticks: 10 }), { code: 'timeout' })
+  assert.deepEqual(await go(at(20, 0)), [20, 1, 0])
+})
+
+test('who does not get on is stuck', async () => {
+  class Held extends BedrockPhysicsEngine {
+    override step (...args: Parameters<BedrockPhysicsEngine['step']>) {
+      const { body } = this.foresee(), { x, y, z } = body.pos, fields = super.step(...args)
+      body.pos.set(x, y, z)
+      return fields
+    }
+  }
+  const { go } = walking('1.21.42', undefined, new Held())
+  await assert.rejects(go(at(5, 0)), { code: 'not_possible', message: 'The player gets stuck on the way to 5 101 0' })
+})
+
+test('a ladder is a way neither up nor over', async () => {
+  for (const version of ['1.16.201', '1.21.42']) {
+    const { put, go } = walking(version)
+    for (let up = 1; up < 5; up++) { put(at(4, 0, up), 'stone'); put(at(3, 0, up), 'ladder') }
+    await assert.rejects(go(at(4, 0, 5)), /There is no way/, version)
+  }
+})
+
+test('not without physics, and not for who can not walk', async () => {
+  const still = joined()
+  await assert.rejects(still.client.player.goto(at(5, 0)), { code: 'not_possible', message: /no physics/ })
+  const { go, state, state: { player, screen } } = walking()
+  await assert.rejects(go(at(500, 0)), { code: 'not_possible', message: 'The server has not sent the world at 500 101 0' })
+  screen.window = { id: 5, type: 'container', data: {}, filled: true }
+  await assert.rejects(go(at(5, 0)), /Close the screen container first/)
+  screen.window = undefined
+  for (const [known, message] of [[{ dead: {} }, /is dead/], [{ bed: at(0, 0) }, /sleeps/], [{ riding: {} }, /rides/], [{ abilities: { ...player.abilities, flying: true } }, /flies/]] as const) {
+    const before = { ...player }
+    // also when it happens on the way
+    await assert.rejects(go(at(5, 0), {}, tick => { if (tick === 1) Object.assign(player, known) }), message)
+    await assert.rejects(go(at(5, 0)), message)
+    Object.assign(player, { dead: before.dead, bed: before.bed, riding: before.riding, abilities: before.abilities })
+  }
+  assert.equal(state.input.held.forward, false)
+})
+
+test('what the plugin fails at rejects the promise', async () => {
+  const { go, client } = walking()
+  await go(at(1, 0))
+  const { bot } = client.player['walker']!
+  bot.pathfinder.thinkTimeout = -1
+  await assert.rejects(go(at(8, 0)), { code: 'not_possible', message: /too long to find/ })
+  bot.blockAt = () => { throw new Error('broken') }
+  await assert.rejects(go(at(8, 0)), /broken/)
+  bot.once('physicsTick', () => { throw new Error('in the tick') })
+  delete (bot as Partial<typeof bot>).blockAt
+  await assert.rejects(go(at(8, 0)), /in the tick/)
+  assert.equal(client.closed, undefined)
+})

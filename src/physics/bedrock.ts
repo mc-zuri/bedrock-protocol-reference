@@ -1,5 +1,6 @@
 // BedrockPhysicsEngine: wraps prismarine-physics' Bedrock engine and BedrockSession behind PhysicsEngine.
 import prismarinePhysics, { type Box, type BedrockPhysics, type BedrockSession, type EngineBody, type EngineControl, type EngineVehicle, type EngineWorld } from 'prismarine-physics'
+import { createRequire } from 'node:module'
 import { Vec3 as Vector3 } from 'vec3'
 import type { OwnMovement } from '../protocol/codecs/client_movement_prediction_sync.ts'
 import type { AuthInputPhysics } from '../protocol/codecs/player_auth_input.ts'
@@ -10,11 +11,12 @@ import type { PacketIn } from '../protocol/wire.ts'
 import type { LatchedInput } from '../state/input.ts'
 import type { PlayerState, Riding, Steered } from '../state/player.ts'
 import type { ClientState, Globals } from '../state/state.ts'
-import type { PhysicsEngine } from './types.ts'
+import type { Foresight, PhysicsEngine } from './types.ts'
 import { startsDry } from '../state/using.ts'
 import { BOAT_FLOOR, Entities, isBoat, plain } from './entities.ts'
 import { createWorldAdapter } from './world-adapter.ts'
 
+const require = createRequire(import.meta.url)
 const f = Math.fround
 const between = (min: number, max: number): number => f(f(f(max - min) * 0.5) + min)
 const middleOf = ({ minX, minY, minZ, maxX, maxY, maxZ }: Box): Vec3 => ({ x: between(minX, maxX), y: between(minY, maxY), z: between(minZ, maxZ) })
@@ -201,6 +203,13 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     if (name !== 'update_block' || params.layer || !this.physics || !this.world) return
     const at = params.position ?? params.coordinates, before = at && this.world.getBlock(at)
     if (before) this.physics.blockReplaced(this.body, at, before.name)
+  }
+
+  foresee (): Foresight {
+    const { body } = this
+    // node reads the TypeScript of prismarine-physics only when its engine has begun
+    const { cloneValue } = require('prismarine-physics/lib/bedrock/network/rewind.ts') as { cloneValue: <T>(value: T) => T }
+    return { body, copyOfState: () => cloneValue(body.bedrock), simulate: copy => this.physics!.simulatePlayer(copy, this.world!) }
   }
 
   shownAt (entityId: bigint): Vec3 | undefined { return this.entities?.views.get(entityId)?.position }

@@ -1,0 +1,105 @@
+// Goes somewhere with mineflayer-pathfinder: it plans the way and says which keys to press, and the physics does the moving.
+import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
+import { Bot, cellOf, OnFoot } from './bot.ts'
+import type { Client } from './client.ts'
+import type { Wait } from './waiter.ts'
+import { ActionError } from '../errors.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { blockKey } from '../state/world.ts'
+
+/** So often it may get stuck, and look for another way. */
+const TRIES = 3
+/** Slower than this, in blocks a tick, it stands. */
+const STILL = 0.01
+const TICK = 50
+/** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
+const CELLS = 500
+
+export class Walker {
+  readonly bot: Bot
+  private readonly client: Client
+  /** The ticks that searches have taken: nobody is stuck in them. */
+  private searched = 0
+
+  constructor (client: Client) {
+    const foresight = client.internals.physics?.foresee?.()
+    if (!foresight) throw new ActionError('not_possible', 'The client has no physics that walks')
+    this.client = client
+    this.bot = new Bot(client, foresight)
+    pathfinding.pathfinder(this.bot)
+    Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS })
+    this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
+    this.bot.pathfinder.setMovements(new OnFoot(this.bot))
+  }
+
+  async walk (to: Vec3, range: number, { ticks = Infinity, signal }: Wait): Promise<void> {
+    const { client, bot, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
+    /** What the plugin has failed at: in the tick nobody would catch it. */
+    let failure: { error: unknown } | undefined
+    let searching = false, there = false, stuck = 0, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
+    const reached = () => { there = true }
+    const planned = ({ status }: { status: string }) => {
+      searching = status === 'partial'
+      if (status === 'noPath') problem ??= `There is no way to ${name}`
+      if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
+    }
+    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
+    const arrived = () => {
+      if (failure) throw failure.error
+      problem ??= this.hindrance()
+      if (problem) throw new ActionError('not_possible', problem)
+      const { velocity: { x, z } } = player
+      if (!there || Math.hypot(x, z) >= STILL || !(player.onGround || player.inWater)) return false
+      if (this.isIn(goal)) return true
+      // it has slid on
+      there = false
+      again('stuck')
+      bot.pathfinder.setGoal(goal)
+      return false
+    }
+    const stops = [
+      client.input.onTick(() => {
+        if (there || problem || failure) return
+        try { bot.emit('physicsTick') } catch (error) { failure = { error } }
+        // the plugin already goes to the best that it has found so far
+        if (searching || problem) bot.clearControlStates()
+        if (searching) this.searched++
+      }),
+      client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
+    ]
+    bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again)
+    try {
+      if (!problem) bot.pathfinder.setGoal(goal)
+      await client.until(arrived, `the player to get to ${name}`, { ticks, signal })
+    } finally {
+      for (const stop of stops) stop()
+      bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again)
+      // lets go of the keys too
+      bot.pathfinder.setGoal(null)
+    }
+  }
+
+  /** Why the player can not walk now. */
+  private hindrance (): string | undefined {
+    const { state: { player, screen: { window } } } = this.client
+    if (player.dead) return 'The player is dead'
+    if (player.bed) return 'The player sleeps'
+    if (player.riding) return 'The player rides something'
+    if (player.abilities.flying) return 'The player flies'
+    return window && `Close the screen ${window.type} first`
+  }
+
+  /** Who has stopped swimming sinks. */
+  private isIn (goal: Goal): boolean {
+    const { client: { player: { position: { x, y, z } }, state: { player: { inWater } } } } = this
+    return (inWater ? [0, 1, 2] : [0]).some(up => goal.isEnd({ x: Math.floor(x), y: Math.floor(y + 0.01) + up, z: Math.floor(z) }))
+  }
+
+  /** Who stands on a slab is in its cell, but the search has it in the one above. */
+  private goalAt (to: Vec3, range: number): Goal {
+    const goal = new pathfinding.goals.GoalNear(to.x, to.y, to.z, range), near = (cell: Cell) => goal.isEnd(cell)
+    const isLow = (cell: Cell) => { const top = Math.max(0, ...this.bot.blockAt(cell)!.shapes!.map(shape => shape[4]!)); return top > 0 && top < 1 }
+    const isEnd = (move: Cell) => { const cell = cellOf(move), below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
+    return { heuristic: cell => goal.heuristic(cell), isEnd, hasChanged: () => false, isValid: () => true }
+  }
+}
