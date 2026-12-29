@@ -22,6 +22,7 @@ import { Writing } from './writing.ts'
 import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
 import { Entities } from './entities.ts'
+import { Events } from './events.ts'
 import { Players } from './players.ts'
 import { Status } from './status.ts'
 import { Packs } from './packs.ts'
@@ -98,6 +99,7 @@ export class Client {
   readonly chat: Chat
   readonly players: Players
   readonly entities: Entities
+  readonly events: Events
   readonly status: Status
   readonly forms: Forms
   readonly packs: Packs
@@ -150,6 +152,7 @@ export class Client {
     this.chat = new Chat(this)
     this.players = new Players(this)
     this.entities = new Entities(this)
+    this.events = new Events(this)
     this.status = new Status(this)
     this.forms = new Forms(this)
     this.packs = new Packs(this)
@@ -226,8 +229,9 @@ export class Client {
     for (const system of this.systems) {
       try { system() } catch (error) { this.problems.push(error as Error) }
     }
-    // 5. Flush problems and wake waiters
+    // 5. Flush problems, tell what has happened and wake waiters
     this.problems.push(...this.state.problems.splice(0))
+    this.events.notify()
     this.waiters.notify()
   }
 
@@ -311,6 +315,7 @@ export class Client {
     for (const packet of this.packets.splice(0)) {
       this.physics?.beforePacket?.(packet)
       applyPacket(this.state, packet)
+      this.events.hears(packet)
       // in its place among the slots that the server says
       if (packet.name === 'item_stack_response') this.stacks.settle()
       this.physics?.handlePacket?.(packet)
@@ -362,6 +367,8 @@ export class Client {
     this.input.dispose()
     this.takePackets()
     this.closed = new Error(reason)
+    this.events.notify()
+    this.events.tell('end', this.closed)
     this.waiters.close(this.closed)
   }
 }
