@@ -51,10 +51,14 @@ import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
 import { playerList } from './player_list.ts'
+import { removeObjective } from './remove_objective.ts'
 import { removeEntity } from './remove_entity.ts'
 import { resourcePackStack } from './resource_pack_stack.ts'
 import { resourcePacksInfo } from './resource_packs_info.ts'
 import { respawn } from './respawn.ts'
+import { setDisplayObjective } from './set_display_objective.ts'
+import { setHealth } from './set_health.ts'
+import { setScore } from './set_score.ts'
 import { setDifficulty } from './set_difficulty.ts'
 import { setEntityData } from './set_entity_data.ts'
 import { setEntityLink } from './set_entity_link.ts'
@@ -136,15 +140,19 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   player_hotbar: playerHotbar,
   player_list: playerList,
   remove_entity: removeEntity,
+  remove_objective: removeObjective,
   resource_pack_stack: resourcePackStack,
   resource_packs_info: resourcePacksInfo,
   respawn,
   set_difficulty: setDifficulty,
+  set_display_objective: setDisplayObjective,
   set_entity_data: setEntityData,
   set_entity_link: setEntityLink,
   set_entity_motion: setEntityMotion,
+  set_health: setHealth,
   set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,
+  set_score: setScore,
   set_spawn_position: setSpawnPosition,
   set_time: setTime,
   set_title: setTitle,

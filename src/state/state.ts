@@ -8,6 +8,8 @@
 //   world      the blocks around the player
 //   environment  the time, the weather, the difficulty and the spawn points
 //   requests   the item stack requests, and their answers
+import type { BossBar } from './bosses.ts'
+import { createScoreboard, type ScoreboardState } from './scoreboard.ts'
 import { createEnvironment, type EnvironmentState } from './environment.ts'
 import type { MapsState } from './maps.ts'
 import minecraftData from 'minecraft-data/data.js'
@@ -103,7 +105,10 @@ export interface ClientState {
   packs: PacksState
   maps: MapsState
   /** The players in the list, by unique id: their names, and their Xbox user ids. */
-  listed: Map<bigint, { name: string, xuid: string }>
+  listed: Map<bigint, { name: string, xuid: string, uuid?: string }>
+  /** By the unique id of the boss. */
+  bosses: Map<bigint, BossBar>
+  scoreboard: ScoreboardState
   /** What a handler has failed at. */
   problems: Error[]
 }
@@ -133,6 +138,8 @@ export function createState (globals: Globals): ClientState {
     packs: createPacks(),
     maps: { known: new Set(), wanted: [] },
     listed: new Map(),
+    bosses: new Map(),
+    scoreboard: createScoreboard(),
     problems
   }
 }
