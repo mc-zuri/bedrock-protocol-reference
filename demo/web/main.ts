@@ -4,13 +4,13 @@ import { orbit, turnOrbit, zoomOrbit, type Mode } from './camera.ts'
 import { look, turnBy, wrap } from './look.ts'
 import { scroll, select } from './hud.ts'
 import { listen } from './keys.ts'
+import { listenToLogin } from './login.ts'
 import { WorldMap } from './map.ts'
 import { $, socket } from './page.ts'
 import { toggle } from './panels.ts'
 import { View } from './scene.ts'
 import { isOpen, screenKey, whenOpened } from './screen.ts'
 
-const STAGES: Record<Status['stage'], string> = { out: '', server: 'Starting the server', joining: 'Joining', playing: 'Playing' }
 type Shown = Mode | 'map'
 const HINTS: Record<Shown, string> = {
   first: 'Click to look around, Esc frees the mouse. The buttons hit and use. WASD walks, E is the inventory, V changes the view.',
@@ -21,10 +21,7 @@ const HINTS: Record<Shown, string> = {
 /** A press that moves further than this, in pixels, is a drag. */
 const CLICK = 5
 
-const form = $<HTMLFormElement>('login'), version = $<HTMLSelectElement>('version'), hashes = $<HTMLInputElement>('hashes'), cache = $<HTMLInputElement>('cache')
-const loginButton = $<HTMLButtonElement>('login-button')
 let status: Status = { stage: 'out' }
-let known = new Map<string, boolean>()
 let mode: Shown = 'first', route: Route | undefined
 
 const map = new WorldMap(), mapCanvas = $<HTMLCanvasElement>('map'), miniCanvas = $<HTMLCanvasElement>('minimap')
@@ -45,30 +42,11 @@ function show (next: Shown): void {
   $('crosshair').hidden = mode !== 'first'
 }
 
-function choose (): void {
-  const can = known.get(version.value) === true
-  hashes.disabled = !can
-  if (!can) hashes.checked = false
-}
-
-socket.on('choices', ({ versions, problem = '' }) => {
-  const chosen = version.value || localStorage.getItem('version')
-  known = new Map(versions.map(one => [one.version, one.hashes]))
-  version.replaceChildren(...versions.map(one => new Option(`${one.version}  (server ${one.build})`, one.version, false, one.version === chosen)))
-  $('message').textContent = problem
-  loginButton.disabled = !versions.length
-  choose()
-})
-
 socket.on('status', now => {
   status = now
-  const { stage, message = '' } = now, playing = stage === 'playing'
+  const playing = now.stage === 'playing'
   $('landing').hidden = playing
   $('game').hidden = !playing
-  loginButton.disabled = stage !== 'out' || !known.size
-  $('cancel').hidden = stage === 'out'
-  if (stage !== 'out' || message) $('message').textContent = message || `${STAGES[stage]}…`
-  else if (known.size) $('message').textContent = ''
   $('playing').textContent = now.version ?? ''
   if (!playing) document.exitPointerLock()
 })
@@ -80,20 +58,7 @@ socket.on('health', ({ corrections, problems }) => {
   $('problems').title = problems.join('\n')
 })
 
-version.addEventListener('change', choose)
-form.addEventListener('submit', event => {
-  event.preventDefault()
-  const data = new FormData(form)
-  localStorage.setItem('version', version.value)
-  view.prepare(version.value)
-  socket.emit('login', {
-    version: version.value,
-    hashes: hashes.checked,
-    cache: cache.checked,
-    world: data.get('world') === 'normal' ? 'normal' : 'flat',
-    gameMode: data.get('gameMode') === 'creative' ? 'creative' : 'survival'
-  })
-})
+listenToLogin(version => { if (version) view.prepare(version) })
 for (const id of ['cancel', 'logout']) $(id).addEventListener('click', () => { socket.emit('logout') })
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) button.addEventListener('click', () => {
   show(button.dataset['mode'] as Shown)

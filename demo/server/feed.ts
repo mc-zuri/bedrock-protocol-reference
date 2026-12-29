@@ -17,6 +17,7 @@ type Column = { toJson: () => string }
 export class Feed {
   private readonly client: Client
   private readonly tell: Tell
+  private readonly others: () => string[]
   /** Columns that the page has yet to get. */
   private readonly due = new Map<string, { x: number, z: number }>()
   private readonly maps = new Map<string, { x: number, z: number }>()
@@ -29,9 +30,11 @@ export class Feed {
   private turn = 0
   private look: { yaw: number, pitch: number }
 
-  constructor (client: Client, tell: Tell) {
+  /** `others` are the problems of a server that runs here. */
+  constructor (client: Client, tell: Tell, others: () => string[] = () => []) {
     this.client = client
     this.tell = tell
+    this.others = others
     this.dimension = client.state.world.dimension
     this.look = { ...client.state.player.rotation }
     this.surroundings = new Surroundings(client, tell)
@@ -84,8 +87,9 @@ export class Feed {
   }
 
   private health (): void {
-    this.problems = this.client.problems.length
-    this.tell('health', { corrections: this.corrections, problems: this.client.problems.map(({ message }) => message) })
+    const problems = [...this.client.problems.map(({ message }) => message), ...this.others()]
+    this.problems = problems.length
+    this.tell('health', { corrections: this.corrections, problems })
   }
 
   private block (position: Vec3): void {
@@ -112,7 +116,7 @@ export class Feed {
     this.columns()
     this.surroundings.tick()
     this.moveEntities()
-    if (problems.length !== this.problems) this.health()
+    if (problems.length + this.others().length !== this.problems) this.health()
   }
 
   private pose (): Pose {

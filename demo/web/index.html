@@ -10,19 +10,38 @@
 <body>
   <main id="landing">
     <h1>Bedrock demo</h1>
-    <p>Starts a server and plays on it, with the client of bedrock-protocol-reference.</p>
+    <p>Plays on a server, with the client of bedrock-protocol-reference.</p>
     <form id="login">
-      <label class="row">Version <select id="version" name="version"></select></label>
-      <fieldset>
-        <legend>Chunks</legend>
-        <label><input type="checkbox" id="hashes"> Hashes for the ids of blocks <small>else their numbers; from 1.19.80</small></label>
-        <label><input type="checkbox" id="cache"> Blob cache <small>the server sends only what the client does not have</small></label>
-      </fieldset>
-      <fieldset>
+      <label class="row">Server <select id="server"><option value="dedicated">Dedicated, started here</option><option value="internal">Internal, only to look and walk</option><option value="remote">Remote, by its address</option></select></label>
+      <fieldset data-for="dedicated">
         <legend>Dedicated server</legend>
         <label class="row">World <select name="world"><option value="flat">Flat</option><option value="normal">Normal</option></select></label>
         <label class="row">Game mode <select name="gameMode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label>
       </fieldset>
+      <fieldset data-for="internal" hidden>
+        <legend>Internal server</legend>
+        <label class="row">World <select id="saved-world"></select></label>
+      </fieldset>
+      <fieldset data-for="remote" hidden>
+        <legend>Remote server</legend>
+        <label class="row">Address <span class="address"><input id="host" value="127.0.0.1" aria-label="IP or name"><input id="port" type="number" min="1" max="65535" placeholder="19132" aria-label="Port"></span></label>
+        <button type="button" id="search">Search the local network</button>
+        <ul id="found" aria-label="Servers of the local network"></ul>
+        <label><input type="checkbox" id="sign-in"> Sign in with Microsoft <small>for a server that wants it</small></label>
+      </fieldset>
+      <label class="row">Version <select id="version"></select></label>
+      <fieldset>
+        <legend>Chunks</legend>
+        <label data-for="dedicated internal"><input type="checkbox" id="hashes"> Hashes for the ids of blocks <small>else their numbers; from 1.19.80</small></label>
+        <label><input type="checkbox" id="cache"> Blob cache <small>the server sends only what the client does not have</small></label>
+        <label data-for="dedicated remote"><input type="checkbox" id="proxy"> Proxy <small>saves the chunks that come, for the internal server</small></label>
+        <label class="row" data-for="dedicated remote">Save as <input id="save" value="world" maxlength="40" disabled></label>
+      </fieldset>
+      <div id="question" role="alertdialog" aria-labelledby="question-text" hidden>
+        <p id="question-text"></p>
+        <button type="button" id="yes">Yes</button>
+        <button type="button" id="no">No</button>
+      </div>
       <div class="actions">
         <button id="login-button" class="primary" disabled>Login</button>
         <button type="button" id="cancel" hidden>Cancel</button>

@@ -25,6 +25,14 @@ legend { padding: 0 4px; color: var(--muted); }
 small { color: var(--muted); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .row select { min-width: 220px; }
+form input:not([type='checkbox']) { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--back); }
+.address { display: flex; gap: 6px; }
+.address #port { width: 84px; }
+#found { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
+#found:empty { display: none; }
+#found button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; overflow-wrap: anywhere; }
+#question { padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; overflow-wrap: anywhere; }
+#landing #question p { margin: 0 0 10px; color: inherit; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #message { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 
