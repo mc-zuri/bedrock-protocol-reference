@@ -1,4 +1,5 @@
 // The recipes the server knows (crafting_data).
+import { ActionError } from '../errors.ts'
 import { shortName, type Ingredient, type Item, type ItemCodec } from '../protocol/items.ts'
 import type { Element, Merged, PacketsIn } from '../protocol/packets.ts'
 import { hasItemTag } from './item-tags.ts'
@@ -63,7 +64,7 @@ export function readRecipes (packet: CraftingData, items: ItemCodec): Recipe[] {
 
 export function recipeOf (state: ClientState, id: number): Recipe {
   const recipe = state.globals.recipes.find(r => r.id === id)
-  if (!recipe) throw new Error(`The server has no recipe ${id}`)
+  if (!recipe) throw new ActionError('not_possible', `The server has no recipe ${id}`)
   return recipe
 }
 
@@ -76,7 +77,7 @@ export function findRecipe (state: ClientState, station: string, used: Item[], r
 /** The same; an error when there is none. */
 export function recipeFor (state: ClientState, station: string, used: Item[], result?: (item: Item) => boolean): Recipe {
   const recipe = findRecipe(state, station, used, result)
-  if (!recipe) throw new Error(`The server has no recipe of the ${station} for ${used.map(i => i.name).join(', ')}`)
+  if (!recipe) throw new ActionError('not_possible', `The server has no recipe of the ${station} for ${used.map(i => i.name).join(', ')}`)
   return recipe
 }
 

@@ -2,7 +2,9 @@
 // For low-level protocol/wire tools import 'bedrock-protocol-reference/protocol'; for pure state/handlers import 'bedrock-protocol-reference/state'.
 export { Client, type ClientLimits, type ClientOptions, type System } from './client/client.ts'
 export type { Chat } from './client/chat.ts'
-export { ManualClock, RealClock, TimeoutError, type Clock } from './client/clock.ts'
+export { ActionError, TimeoutError, type ActionErrorCode } from './errors.ts'
+export type { Wait } from './client/waiter.ts'
+export { ManualClock, RealClock, type Clock } from './client/clock.ts'
 export { CommandError, type CommandResult, type Commands } from './client/commands.ts'
 export type { Connection, ConnectionOptions } from './client/connection.ts'
 export { ActionForm, MessageForm, ModalForm, type FormHandle, type Forms, type ModalValue } from './client/forms.ts'

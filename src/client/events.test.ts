@@ -86,7 +86,7 @@ test('a listener stops, fails or waits', async () => {
   health(9)
   health(2)
   assert.deepEqual([(await next).health, (await low).health], [9, 2])
-  const never = events.next('death', undefined, 1)
+  const never = events.next('death', undefined, { ticks: 1 })
   client.step()
   client.step()
   await assert.rejects(never, /the event death/)
@@ -95,5 +95,5 @@ test('a listener stops, fails or waits', async () => {
 test('the end comes last', () => {
   const { client, after } = listening('health', 'end')
   const said = after(() => { client.state.player.attributes.set('minecraft:health', 1); client.disconnect() })
-  assert.deepEqual([said.map(([name]) => name), String(said[1]?.[1])], [['health', 'end'], 'Error: The client has left'])
+  assert.deepEqual([said.map(([name]) => name), String(said[1]?.[1])], [['health', 'end'], 'ActionError: The client has left'])
 })

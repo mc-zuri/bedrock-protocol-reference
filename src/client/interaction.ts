@@ -1,6 +1,8 @@
 // What the player does with the hand.
 import { isDeepStrictEqual } from 'node:util'
+import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
+import type { Wait } from './waiter.ts'
 import { fish, hookOf } from './fishing.ts'
 import { Glides } from './glides.ts'
 import { directionTo, goesThrough, intoCell, isBuiltOver, lookedAt, pointsAt, REACH, type Hit } from './crosshair.ts'
@@ -237,27 +239,29 @@ export class Interaction {
   }
 
   /** Lies down in a bed, and waits until the server has the player in it: it says why when it has not. */
-  async sleep (bed: Vec3): Promise<void> {
+  sleep (bed: Vec3, wait?: Wait): Promise<void> { return this.client.turns.take(turn => this.lieDown(bed, turn), wait) }
+
+  private async lieDown (bed: Vec3, wait: Wait): Promise<void> {
     const { client, client: { chat: { messages }, state: { player } } } = this, { sleeps } = player, from = messages.length
-    if (player.bed) throw new Error('The player sleeps already')
+    if (player.bed) throw new ActionError('not_possible', 'The player sleeps already')
     this.clickBlock(bed)
     await client.until(() => {
       const refusal = messages.slice(from).map(({ message }) => /tile\.bed\.(?!respawnSet)\w+/.exec(message)?.[0]).find(Boolean)
-      if (refusal) throw new Error(`The player cannot sleep: ${refusal}`)
+      if (refusal) throw new ActionError('refused', `The player cannot sleep: ${refusal}`)
       return player.sleeps > sleeps
-    }, 'the player to lie in the bed')
+    }, 'the player to lie in the bed', wait)
   }
 
   /** Gets up before the night is over. */
   wake (): void {
     const { state, state: { player } } = this.client
-    if (!player.bed) throw new Error('The player does not sleep')
+    if (!player.bed) throw new ActionError('not_possible', 'The player does not sleep')
     getUp(state)
     saysUp(state)
   }
 
   /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
-  fish (ticks?: number): Promise<Item | undefined> { return fish(this.client, ticks) }
+  fish (wait?: Wait): Promise<Item | undefined> { return this.client.turns.take(turn => fish(this.client, turn), wait) }
 
   /** Throws one of the item in the hand away, or all. */
   drop (all = false): void {
@@ -353,16 +357,18 @@ export class Interaction {
   }
 
   /** Eats or drinks what is in the hand, and waits until the server has used it up: it does not when the player is not hungry. */
-  async consume (): Promise<void> {
+  consume (wait?: Wait): Promise<void> { return this.client.turns.take(turn => this.useUp(turn), wait) }
+
+  private async useUp ({ ticks, signal }: Wait): Promise<void> {
     const { client, client: { state: { player, inventory } } } = this, place = own(player.selected), item = inventory.at(place)
-    if (!item || !(isFood(item) || isDrink(item))) throw new Error('There is nothing to eat or drink in the hand')
+    if (!item || !(isFood(item) || isDrink(item))) throw new ActionError('not_possible', 'There is nothing to eat or drink in the hand')
     this.useItem()
     const { using } = player
     await client.until(() => {
       const now = inventory.at(place)
       // in creative nothing is used up
       return now?.name !== item.name || now.count < item.count || (player.gameMode === 'creative' && !player.using)
-    }, `${item.name} to be used up`, Number(using!.until! - using!.since) + client.limits.answer)
+    }, `${item.name} to be used up`, { ticks: ticks ?? Number(using!.until! - using!.since) + client.limits.answer, signal })
   }
 
   /** Internal: who eats says so, from the seventh tick on. */

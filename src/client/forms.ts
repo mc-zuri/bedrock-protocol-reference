@@ -1,5 +1,7 @@
 // Server-driven UI forms (@minecraft/server-ui): ActionForm, MessageForm, ModalForm.
+import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
+import type { Wait } from './waiter.ts'
 import { FormCancelReason, modalFormResponse } from '../protocol/codecs/modal_form_response.ts'
 import { pressButton, screenClosed, type ScriptScreen } from '../protocol/codecs/data_driven_ui.ts'
 import type { ActionFormButton, ModalFormField, OpenForm } from '../state/forms.ts'
@@ -94,7 +96,7 @@ export class Forms {
   /** Presses a button of that screen: `button1` of a message box, `closeButton` of a custom form. Both close it. */
   press (button: string): void {
     const { client, script } = this, { forms, globals: { version } } = client.state
-    if (!script) throw new Error('No screen of a script is open')
+    if (!script) throw new ActionError('not_possible', 'No screen of a script is open')
     client.send('serverbound_data_store', pressButton(script, button, { of: name => forms.counts.get(name) ?? 0 }, version.protocol >= WHOLE_NAMES))
     if (script.kind !== 'message_box' && button !== 'closeButton') return
     client.send('serverbound_data_driven_screen_closed', screenClosed(script, false))
@@ -105,27 +107,27 @@ export class Forms {
   openSettings (): void { this.client.send('server_settings_request', {}) }
 
   /** Waits for the next form opened by the server. */
-  async nextForm (ticks = this.client.limits.answer): Promise<FormHandle> {
+  async nextForm (wait?: Wait): Promise<FormHandle> {
     const start = this.client.state.forms.history.length
-    const open = await this.client.until(() => this.client.state.forms.history[start], 'a modal form', ticks)
+    const open = await this.client.until(() => this.client.state.forms.history[start], 'a modal form', wait)
     return this.wrap(open)
   }
 
-  async nextActionForm (ticks = this.client.limits.answer): Promise<ActionForm> {
-    const form = await this.nextForm(ticks)
-    if (form.kind !== 'form') throw new Error(`Expected an action form, got ${form.kind}`)
+  async nextActionForm (wait?: Wait): Promise<ActionForm> {
+    const form = await this.nextForm(wait)
+    if (form.kind !== 'form') throw new ActionError('not_possible', `Expected an action form, got ${form.kind}`)
     return form
   }
 
-  async nextMessageForm (ticks = this.client.limits.answer): Promise<MessageForm> {
-    const form = await this.nextForm(ticks)
-    if (form.kind !== 'modal') throw new Error(`Expected a message form, got ${form.kind}`)
+  async nextMessageForm (wait?: Wait): Promise<MessageForm> {
+    const form = await this.nextForm(wait)
+    if (form.kind !== 'modal') throw new ActionError('not_possible', `Expected a message form, got ${form.kind}`)
     return form
   }
 
-  async nextModalForm (ticks = this.client.limits.answer): Promise<ModalForm> {
-    const form = await this.nextForm(ticks)
-    if (form.kind !== 'custom_form') throw new Error(`Expected a custom modal form, got ${form.kind}`)
+  async nextModalForm (wait?: Wait): Promise<ModalForm> {
+    const form = await this.nextForm(wait)
+    if (form.kind !== 'custom_form') throw new ActionError('not_possible', `Expected a custom modal form, got ${form.kind}`)
     return form
   }
 

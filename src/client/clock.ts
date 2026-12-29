@@ -9,9 +9,6 @@ export interface Clock {
   onFrame?: (listener: (dtMs: number) => void) => () => void
 }
 
-/** Something has not come in the ticks that it had. */
-export class TimeoutError extends Error {}
-
 class Listeners<Args extends unknown[]> {
   private readonly set = new Set<(...args: Args) => void>()
 

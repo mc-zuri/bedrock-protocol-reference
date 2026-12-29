@@ -22,9 +22,9 @@ test('waits until every potion has changed', async () => {
 
 test('one bottle, and other fuel', async () => {
   const { client, clock, at } = playing('brewing_stand', [[own(0), { name: 'potion', count: 1 }], [own(1), { name: 'nether_wart', count: 1 }], [own(2), { name: 'stick', count: 1 }]])
-  const failed = assert.rejects(client.screens.open('brewing_stand').brew({ ingredient: 'nether_wart', bottle: 'potion', fuel: 'stick', limit: 1 }), /the brewing stand/)
+  const failed = assert.rejects(client.screens.open('brewing_stand').brew({ ingredient: 'nether_wart', bottle: 'potion', fuel: 'stick', ticks: 9 }), /the brewing stand/)
   await settled()
-  await clock.tick()
+  await clock.tick(9)
   await failed
   assert.equal(at({ container: 'brewing_fuel', slot: 4 }), '1 stick')
 })

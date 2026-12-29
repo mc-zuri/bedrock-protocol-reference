@@ -1,3 +1,4 @@
+import { ActionError } from '../errors.ts'
 import type { Build, To } from './action.ts'
 import { TRADE } from './slots.ts'
 import { shortName, type ItemLike } from '../protocol/items.ts'
@@ -38,7 +39,7 @@ export const payIn: Build<{ name: string, place: Place }> = (draft, { name, plac
 /** Buys with what is in the slots. `offer` is an index of `offersOf`. */
 export const buy: Build<To & { offer: number, times?: number }> = (draft, { offer: index, times = 1, to }) => {
   const offers = offersOf(draft.state), offer = offers[index]
-  if (!offer) throw new Error(`The villager has ${offers.length} offers, not ${index + 1}`)
+  if (!offer) throw new ActionError('not_possible', `The villager has ${offers.length} offers, not ${index + 1}`)
   draft.craft({ type: 'craft_recipe', recipe: offer.recipe, times }, [offer.sell], times)
   for (const { place, count } of offer.buy) draft.consume(place, count * times)
   draft.output(to)

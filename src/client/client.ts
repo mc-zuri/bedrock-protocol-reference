@@ -5,6 +5,7 @@
 //   3. steps the optional physics engine,
 //   4. runs outbound systems (player input / digging, chunk requests, custom systems),
 //   5. flushes problems and wakes waiters.
+import { ActionError } from '../errors.ts'
 import { syncPrediction, writePrediction } from './systems/prediction-sync.ts'
 import { createSounds } from './systems/sounds.ts'
 import { createVehicle } from './systems/vehicle.ts'
@@ -35,7 +36,7 @@ import { death } from './systems/death.ts'
 import { sleep, wakeUp } from './systems/sleep.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
 import { Turns } from './turns.ts'
-import { WaitQueue } from './waiter.ts'
+import { WaitQueue, type Wait } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { answerBar } from '../protocol/codecs/boss_event.ts'
@@ -109,7 +110,7 @@ export class Client {
   /** The server has let the player into the world. */
   spawned = false
   /** Why the connection has ended. */
-  closed?: Error
+  closed?: ActionError
   /** Packets that could not be read, as minecraft-data describes them wrongly, and what a handler has failed at. */
   readonly problems: Error[] = []
 
@@ -118,8 +119,8 @@ export class Client {
   readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
-  /** Internal: what opens, closes or needs a screen waits here for its turn. */
-  readonly turns = new Turns()
+  /** Internal: what the player does waits here for its turn. */
+  readonly turns: Turns
   /** Internal: the time in ms. */
   readonly time: () => number
   private readonly mine: () => void
@@ -175,18 +176,19 @@ export class Client {
       else this.end(error.message)
     })
     connection.on('close', () => this.end('The connection is closed'))
+    this.turns = new Turns(this.waiters)
     this.stopTicking = clock.onTick(() => this.step())
   }
 
-  /** Joins a server and waits until the player can act. */
-  static async connect ({ clock, limits, physics, chunkCache, loading, time, ...options }: ConnectionOptions & ClientOptions): Promise<Client> {
-    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, loading, time }).join()
+  /** Joins a server and waits until the player can act, at most `limits.spawn` ticks. */
+  static async connect ({ clock, limits, physics, chunkCache, loading, time, signal, ...options }: ConnectionOptions & ClientOptions & Pick<Wait, 'signal'>): Promise<Client> {
+    return await new Client(connect(options), options.version, { clock, limits, physics, chunkCache, loading, time }).join({ signal })
   }
 
   /** Waits until the player is in the world. */
-  async join (): Promise<this> {
+  async join ({ ticks = this.limits.spawn, signal }: Wait = {}): Promise<this> {
     try {
-      await this.until(() => this.spawned, 'the spawn', this.limits.spawn)
+      await this.until(() => this.spawned, 'the spawn', { ticks, signal })
       return this
     } catch (error) {
       this.disconnect()
@@ -216,10 +218,10 @@ export class Client {
 
   // Screens: each one has what can be done in it
 
-  openInventory (): Promise<ScreenOf<'inventory'>> { return this.screens.openInventory() }
+  openInventory (wait?: Wait): Promise<ScreenOf<'inventory'>> { return this.screens.openInventory(wait) }
   /** Clicks a block and gives its screen: `openBlock(at, 'anvil')`. A `container` is any screen. */
-  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, face?: BlockFace): Promise<ScreenOf<Kind>> { return this.screens.openBlock(position, kind, face) }
-  openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind): Promise<ScreenOf<Kind>> { return this.screens.openEntity(entityId, kind) }
+  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, options?: Wait & { face?: BlockFace }): Promise<ScreenOf<Kind>> { return this.screens.openBlock(position, kind, options) }
+  openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind, wait?: Wait): Promise<ScreenOf<Kind>> { return this.screens.openEntity(entityId, kind, wait) }
 
   // Time
 
@@ -288,7 +290,7 @@ export class Client {
 
   /** Asks for the respawn, as the button of the death screen does. */
   respawn (): void {
-    if (this.state.player.dead !== 'dead') throw new Error('The player is not dead')
+    if (this.state.player.dead !== 'dead') throw new ActionError('not_possible', 'The player is not dead')
     this.state.player.dead = 'asked'
     this.send('respawn', askRespawn(this.state))
   }
@@ -296,7 +298,7 @@ export class Client {
   /** Leaves the credits that come after the End. */
   leaveCredits (): void {
     const { state, state: { player } } = this
-    if (player.credits !== 'shown') throw new Error('No credits are shown')
+    if (player.credits !== 'shown') throw new ActionError('not_possible', 'No credits are shown')
     player.credits = 'seen'
     this.send('show_credits', creditsSeen(state))
   }
@@ -304,11 +306,11 @@ export class Client {
   /** Waits for the next tick: what came before it is in the state then. */
   tick (): Promise<void> { return this.wait(1) }
 
-  wait (ticks: number): Promise<void> { return this.waiters.wait(ticks) }
+  wait (ticks: number, { signal }: Pick<Wait, 'signal'> = {}): Promise<void> { return this.waiters.wait(ticks, signal) }
 
-  /** Waits until `test` gives a value: it is tried now, and in each of the next `ticks` ticks. */
-  until<T> (test: () => T | undefined | false | null, what: string, ticks = this.limits.answer): Promise<T> {
-    return this.waiters.until(test, what, ticks)
+  /** Waits until `test` gives a value: it is tried now, and in each of the next `ticks` ticks, `limits.answer` when it is not given. */
+  until<T> (test: () => T | undefined | false | null, what: string, { ticks = this.limits.answer, signal }: Wait = {}): Promise<T> {
+    return this.waiters.until(test, what, ticks, signal)
   }
 
   /** The screen of a villager that is killed closes by itself. */
@@ -373,7 +375,7 @@ export class Client {
     this.stopTicking()
     this.input.dispose()
     this.takePackets()
-    this.closed = new Error(reason)
+    this.closed = new ActionError('disconnected', reason)
     this.events.notify()
     this.events.tell('end', this.closed)
     this.waiters.close(this.closed)

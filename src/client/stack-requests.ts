@@ -1,6 +1,8 @@
 // Item stack requests: they go one after the other, as the next one needs the stack ids of the answer before it.
 import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
+import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
+import { stoppedBy, type Wait } from './waiter.ts'
 import { craftingEvent } from '../protocol/codecs/crafting_event.ts'
 import { itemStackRequest } from '../protocol/codecs/item_stack_request.ts'
 import type { Response } from '../protocol/requests.ts'
@@ -11,11 +13,11 @@ import { slotKey, type Place } from '../state/inventory.ts'
 import { wearOf, worn } from '../state/use-item.ts'
 import { inHand } from '../state/using.ts'
 
-export class RequestError extends Error {
+export class RequestError extends ActionError {
   readonly status: number
 
   constructor (status: number, draft: Draft) {
-    super(`The server refused ${typesOf(draft)}: ${resultName(status)}`)
+    super('refused', `The server refused ${typesOf(draft)}: ${resultName(status)}`)
     this.status = status
   }
 }
@@ -35,15 +37,16 @@ export class StackRequests {
 
   /**
    * Sends one request and waits for the answer. `make` sees the state after the request before it. The inventory changes when
-   * the server has accepted.
+   * the server has accepted. The signal keeps it from being sent; the answer to one that is sent is always waited for, as the slots go by it.
    */
-  request (make: () => Draft): Promise<Response> {
+  request (make: () => Draft, { ticks, signal }: Wait = {}): Promise<Response> {
     const run = async (): Promise<Response> => {
+      if (signal?.aborted) throw stoppedBy(signal, 'the request before it')
       const { state } = this.client, { requests } = state
       const draft = make()
       this.send(draft)
       requests.last = draft.id
-      const response = await this.client.until(() => requests.responses.get(draft.id), `the answer to ${typesOf(draft)}`)
+      const response = await this.client.until(() => requests.responses.get(draft.id), `the answer to ${typesOf(draft)}`, { ticks })
       requests.responses.delete(draft.id)
       if (response.status !== ItemStackResult.Success) throw new RequestError(response.status, draft)
       accept(state, draft, response)
@@ -141,5 +144,5 @@ export class StackRequests {
   }
 
   /** Does one of the actions of src/actions. */
-  act<Name extends ActionName> (name: Name, args: ActionArgs<Name>): Promise<Response> { return this.request(() => draftOf(name, args, this.client.state)) }
+  act<Name extends ActionName> (name: Name, args: ActionArgs<Name>, wait?: Wait): Promise<Response> { return this.request(() => draftOf(name, args, this.client.state), wait) }
 }

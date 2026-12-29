@@ -1,4 +1,5 @@
 // A request in the making.
+import { ActionError } from '../errors.ts'
 import { isDeepStrictEqual } from 'node:util'
 import { kindOfItem, type Item, type ItemLike } from '../protocol/items.ts'
 import { numberIn } from '../protocol/nbt.ts'
@@ -37,7 +38,7 @@ export class Draft {
   /** What is in a slot that must not be empty. */
   readonly need = (place: Place): Item => {
     const item = this.at(place)
-    if (!item) throw new Error(`${place.container} ${place.slot} is empty`)
+    if (!item) throw new ActionError('not_possible', `${place.container} ${place.slot} is empty`)
     return item
   }
 
@@ -55,7 +56,7 @@ export class Draft {
 
   private remove (place: Place, count: number): Item {
     const item = this.at(place)
-    if (!item || item.count < count) throw new Error(`${place.container} ${place.slot} has ${item ? `${item.count} ${item.name}` : 'nothing'}, not ${count}`)
+    if (!item || item.count < count) throw new ActionError('not_possible', `${place.container} ${place.slot} has ${item ? `${item.count} ${item.name}` : 'nothing'}, not ${count}`)
     this.change(place, { ...item, count: item.count - count })
     return item
   }
@@ -135,7 +136,7 @@ export class Draft {
           if (results.length > 1) this.actions.push({ type: 'create', result: index })
         }
         const place = (index === 0 && to) || this.roomFor(result, first) || spare.find(cell => !this.at(cell))
-        if (!place) throw new Error('The inventory is full')
+        if (!place) throw new ActionError('not_possible', 'The inventory is full')
         const there = this.at(place), count = place === to ? stack : Math.min(stack, size - (there?.count ?? 0))
         // Into a hotbar slot that is asked for: what the number keys do. All others of the player's slots have one name in a craft.
         const key = place === to && place.container === 'hotbar'

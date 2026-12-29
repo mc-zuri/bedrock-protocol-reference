@@ -1,5 +1,7 @@
 // The blocks around the player, and what the player does to them.
+import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
+import type { Wait } from './waiter.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
@@ -13,6 +15,9 @@ import { add, directionOf, middleOf, subtract } from './look.ts'
 import { breaksAtOnce, BREAKS_IN_TICK, speedAt, WHOLE } from './systems/mine.ts'
 
 const DAY = 24000
+
+/** Of a block that is still being broken. */
+const GOES_ON: ReadonlySet<Digging['stage']> = new Set<Digging['stage']>(['start', 'next', 'go on'])
 
 const isDug = (block: string): boolean => !/^((.*_)?air|(flowing_)?(water|lava))(\[|$)/.test(block)
 
@@ -85,17 +90,22 @@ export class World {
   stopDigging (): void { this.stopped = true }
 
   /** Breaks a block with what is in the hand, and waits until it is gone. */
-  async dig (position: Vec3, face: BlockFace = BlockFace.Up): Promise<void> {
-    const { client } = this, { player, world: { breaking }, globals: { version: { protocol } } } = client.state, key = blockKey(position), block = this.blockAt(position)
-    if (!block || !isDug(block)) throw new Error(`There is no block at ${key}`)
-    if (player.digging) throw new Error(`The player digs already, at ${blockKey(player.digging.position)}`)
+  dig (position: Vec3, { face = BlockFace.Up, ...limit }: Wait & { face?: BlockFace } = {}): Promise<void> { return this.client.turns.take(wait => this.breaks(position, face, wait), limit) }
+
+  private async breaks (position: Vec3, face: BlockFace, wait: Wait): Promise<void> {
+    const { client } = this, { player, world: { breaking }, globals: { version: { protocol } } } = client.state, key = blockKey(position)
+    if (player.digging && GOES_ON.has(player.digging.stage)) throw new ActionError('not_possible', `The player digs already, at ${blockKey(player.digging.position)}`)
+    // the input has yet to say that the last block is let go
+    if (player.digging) await client.until(() => !player.digging, 'the last block to be let go', wait)
+    const block = this.blockAt(position)
+    if (!block || !isDug(block)) throw new ActionError('not_possible', `There is no block at ${key}`)
     client.interaction.lookAt(add(position, middleOf(face)))
     breaking.delete(key)
     this.stopped = false
     const is = (stage: Digging['stage'], progress?: number) => { player.digging = { position, face, stage, progress } }
     const isGoing = () => player.digging?.stage === 'go on'
     const gone = () => {
-      if (this.stopped) throw new Error(`The digging of ${block} has been stopped`)
+      if (this.stopped) throw new ActionError('cancelled', `The digging of ${block} has been stopped`)
       return this.blockAt(position) !== block
     }
     const early = protocol < BREAKS_IN_TICK ? 0 : 1, speed = () => speedAt(client, position), id = this.runtimeIdAt(position)!
@@ -107,7 +117,7 @@ export class World {
       else if (early && speed() >= WHOLE) is('start and end')
       else {
         const known = digSpeed(client.state, id)
-        if (known === 0) throw new Error(`Nothing breaks ${block}`)
+        if (known === 0) throw new ActionError('not_possible', `Nothing breaks ${block}`)
         is('start')
         const isDone = () => {
           if (gone()) return true
@@ -116,11 +126,11 @@ export class World {
           last = speed()
           return broken + last * (1 + early) >= WHOLE
         }
-        if (known === undefined) await client.until(() => gone() || breaking.has(key), `the server to say how hard ${block} is`)
-        await client.until(isDone, block, Infinity)
+        if (known === undefined) await client.until(() => gone() || breaking.has(key), `the server to say how hard ${block} is`, wait)
+        await client.until(isDone, block, { ...wait, ticks: wait.ticks ?? Infinity })
         if (!gone()) is('end')
       }
-      await client.until(gone, `${block} to break`)
+      await client.until(gone, `${block} to break`, wait)
     } finally {
       // the tick that lets go does not count
       if (isGoing()) is('let go', Math.min(1, broken))
@@ -128,10 +138,12 @@ export class World {
   }
 
   /** Places the block in the hand against a face of another one, and gives where it is. */
-  async place (against: Vec3, face: BlockFace = BlockFace.Up): Promise<Vec3> {
+  place (against: Vec3, face: BlockFace = BlockFace.Up, wait?: Wait): Promise<Vec3> { return this.client.turns.take(turn => this.builds(against, face, turn), wait) }
+
+  private async builds (against: Vec3, face: BlockFace, wait: Wait): Promise<Vec3> {
     // grass and water give way to the block
     const places = [add(against, directionOf(face)), against], before = places.map(place => this.runtimeIdAt(place))
     this.client.interaction.clickBlock(against, face, { source: SwingSource.Build })
-    return await this.client.until(() => places.find((place, i) => this.runtimeIdAt(place) !== before[i]), `a block at ${blockKey(places[0]!)}`)
+    return await this.client.until(() => places.find((place, i) => this.runtimeIdAt(place) !== before[i]), `a block at ${blockKey(places[0]!)}`, wait)
   }
 }

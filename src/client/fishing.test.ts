@@ -69,10 +69,12 @@ test('until 1.20.0 the cast is heard before the player, and not the hook that co
 
 test('a fish that gets away, a hook that is gone, and what cannot be', async () => {
   const { clock, client, hook, bite, gone } = fisher(), own = client.state.player.uniqueId, settle = () => clock.tick(3)
+  hook(8n, own)
+  await assert.rejects(client.interaction.fish(), /fishes already/)
+  gone(8n)
   const away = client.interaction.fish()
   hook(9n, own)
   await settle()
-  await assert.rejects(client.interaction.fish(), /fishes already/)
   bite(9n)
   await settle()
   gone(9n)

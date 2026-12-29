@@ -1,5 +1,6 @@
 // Chat messages, titles, action bar, and toast notifications.
 import type { Client } from './client.ts'
+import type { Wait } from './waiter.ts'
 import { chatMessage } from '../protocol/codecs/text.ts'
 import type { ChatMessage, TitleState, ToastMessage } from '../state/chat.ts'
 
@@ -19,16 +20,16 @@ export class Chat {
   }
 
   /** Says something to one player only, with the command for it; an error when the server has no such player. */
-  async whisper (name: string, message: string): Promise<void> { await this.client.commands.must(`tell ${JSON.stringify(name)} ${message}`) }
+  async whisper (name: string, message: string, wait?: Wait): Promise<void> { await this.client.commands.must(`tell ${JSON.stringify(name)} ${message}`, wait) }
 
   /** Waits for a new chat message matching `match` (checked from the current message count onward). */
-  async waitFor (match: string | RegExp | ((message: ChatMessage) => boolean), ticks = this.client.limits.answer): Promise<ChatMessage> {
+  async waitFor (match: string | RegExp | ((message: ChatMessage) => boolean), wait?: Wait): Promise<ChatMessage> {
     const start = this.messages.length
     const test = typeof match === 'string'
       ? (m: ChatMessage) => m.message.includes(match)
       : match instanceof RegExp
         ? (m: ChatMessage) => match.test(m.message)
         : match
-    return await this.client.until(() => this.messages.slice(start).find(test), `chat message matching ${String(match)}`, ticks)
+    return await this.client.until(() => this.messages.slice(start).find(test), `chat message matching ${String(match)}`, wait)
   }
 }

@@ -8,6 +8,7 @@ import type { Item } from '../protocol/items.ts'
 import type { Window } from '../state/screen.ts'
 import type { Entity } from '../state/state.ts'
 import type { OnlinePlayer } from './players.ts'
+import type { Wait } from './waiter.ts'
 
 export interface ClientEvents {
   /** The player is in the world. */
@@ -146,10 +147,10 @@ export class Events {
   }
 
   /** Waits for the next one that `test` takes: `await client.events.next('entitySpawn', ({ entity }) => entity.type === 'minecraft:cow')`. */
-  async next<N extends Name> (name: N, test: (event: ClientEvents[N]) => boolean = () => true, ticks = this.client.limits.answer): Promise<ClientEvents[N]> {
+  async next<N extends Name> (name: N, test: (event: ClientEvents[N]) => boolean = () => true, wait?: Wait): Promise<ClientEvents[N]> {
     const found: Array<{ event: ClientEvents[N] }> = [], stop = this.on(name, event => { if (test(event)) found.push({ event }) })
     try {
-      return (await this.client.until(() => found[0], `the event ${name}`, ticks)).event
+      return (await this.client.until(() => found[0], `the event ${name}`, wait)).event
     } finally { stop() }
   }
 
