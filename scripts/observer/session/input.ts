@@ -11,14 +11,20 @@ const RAW = [
 
 interface Look { pitch: number, yaw: number, head_yaw: number, interact_rotation?: { x: number, z: number }, camera_orientation?: Vec3 }
 
-export function press ({ state: { input } }: Client, params: Readonly<Record<string, unknown>>): void {
-  const flags = flagsOf(params['input_data']), look = params as unknown as Look
+export function press (client: Client, params: Readonly<Record<string, unknown>>): void {
+  const { input } = client.state, flags = flagsOf(params['input_data'])
   for (const [key, flag] of Object.entries(KEYS)) setKey(input, key as ControlKey, flags.has(flag) || (key === 'sneak' && flags.has('sneak_current_raw')))
   // hit and let go since the last input
   if (flags.has('jump_pressed_raw') && flags.has('jump_released_raw') && !input.held.jump) for (const down of [true, false]) setKey(input, 'jump', down)
   input.raw = Object.fromEntries(RAW.map(([flag, name]) => [name, flags.has(flag)]))
   // only a screen leaves the player sneaking without a key for it
   input.screen = flags.has('sneaking') && !flags.has('sneak_down') && !flags.has('descend')
+  look(client, params)
+}
+
+/** After the packets of the tick once more: one of them may turn the player, and the recording has what came of it. */
+export function look ({ state: { input } }: Client, params: Readonly<Record<string, unknown>>): void {
+  const look = params as unknown as Look
   // 1.20.60 has the turn of the vehicle there
   setLook(input, params['predicted_vehicle'] !== undefined && params['vehicle_rotation'] === undefined ? { pitch: input.camera.pitch, yaw: look.head_yaw } : look)
   // the camera is where the last frame had it, and nothing in a recording says when the frames were
