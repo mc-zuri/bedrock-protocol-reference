@@ -148,6 +148,7 @@ export class Client {
     this.addSystem(() => askForChunks(this))
     connection.on('packet', ({ data }) => {
       this.packets.push(data)
+      if (data.name === 'add_entity') this.interaction.comes(data.params)
       if (data.name === 'play_status' && data.params.status === 'player_spawn') this.handshake()
     })
     connection.on('spawn', () => this.enter())
@@ -229,7 +230,10 @@ export class Client {
   }
 
   private act (): void {
-    if (this.spawned) syncPrediction(this)
+    if (this.spawned) {
+      syncPrediction(this)
+      this.interaction.pointAtNew()
+    }
     // 2. Run pre-physics steering hooks and latch hardware input
     this.pointer.lift()
     if (this.spawned) {

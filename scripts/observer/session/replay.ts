@@ -549,7 +549,10 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
         const answers = readResponses(params as Parameters<typeof readResponses>[0]), emptied = [...client.state.inventory.emptied].filter(([, by]) => answers.some(({ id }) => id === by))
         unreadYet.push({ until: entry.unread, answers, emptied })
       }
+      const now = ticked
+      ticked = entry.time
       connection.receive(name as keyof PacketsIn, params)
+      ticked = now
       if (name === 'entity_event' && params.event_id === 'death_animation' && BigInt(params.runtime_entity_id) === player.entityId) dead = true
       if (name === 'change_dimension') Object.assign(loaded, { world: false, screen: false })
       if (name === 'play_status' && params.status === 'player_spawn') { connection.emit('spawn'); spawned = true }

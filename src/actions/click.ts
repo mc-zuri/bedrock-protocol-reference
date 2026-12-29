@@ -2,6 +2,7 @@
 import type { Build } from './action.ts'
 import type { Item } from '../protocol/items.ts'
 import { sameItem, type Draft } from '../state/draft.ts'
+import { hasItemTag } from '../state/item-tags.ts'
 import { CURSOR, slotKey, type Place } from '../state/inventory.ts'
 
 export type Button = 'left' | 'right'
@@ -13,8 +14,16 @@ const WORN = [/_helmet$|_head$|_skull$|^skull$|^carved_pumpkin$/, /_chestplate$|
 const IN_OFFHAND = /^(shield|.*arrow|totem_of_undying|filled_map|empty_map|firework_rocket|nautilus_shell)$/
 
 /** Whether the screen lets an item into a slot. */
-export const accepts = ({ container, slot }: Place, { name }: Item): boolean =>
-  container === 'armor' ? WORN[slot]?.test(name) ?? true : container !== 'offhand' || IN_OFFHAND.test(name)
+export function accepts ({ container, slot }: Place, { name }: Item): boolean {
+  switch (container) {
+    case 'armor': return WORN[slot]?.test(name) ?? true
+    case 'offhand': return IN_OFFHAND.test(name)
+    case 'smithing_table_template': return name.endsWith('_smithing_template')
+    case 'smithing_table_input': return name.startsWith('diamond_') || hasItemTag(name, 'trimmable_armors')
+    case 'smithing_table_material': return hasItemTag(name, 'trim_materials')
+    default: return true
+  }
+}
 
 /** How many more of an item a slot can hold. */
 export function room (draft: Draft, at: Place, item: Item): number {
