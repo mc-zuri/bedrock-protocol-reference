@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { stack } from '../../../test/support/fake.ts'
 import { POSITION, after } from '../../../test/support/receive.ts'
 
 const LOOK = { pitch: 1, yaw: 2, head_yaw: 3, metadata: [{ key: 'boundingbox_width', type: 'float', value: 0.6 }] }
@@ -15,4 +16,9 @@ test('one without an id is left out, and one without a position is at 0', () => 
   assert.deepEqual([after('add_player', { ...LOOK, runtime_id: 9n }).entities.size, after('add_player', { ...LOOK, unique_id: 9n }).entities.size], [0, 0])
   const { position, velocity } = after('add_player', { ...LOOK, runtime_id: 9n, unique_id: 90n }).entities.get(9n) ?? {}
   assert.deepEqual([position, velocity], [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }])
+})
+
+test('it comes with what it holds', () => {
+  const equipment = after('add_player', { ...LOOK, runtime_id: 9n, unique_id: 90n, held_item: stack('stick', 2, 0) }).entities.get(9n)?.equipment
+  assert.deepEqual(equipment, { hand: { name: 'stick', count: 2, metadata: 0, stackId: 0 } })
 })

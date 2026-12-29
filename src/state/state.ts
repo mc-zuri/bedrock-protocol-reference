@@ -6,7 +6,9 @@
 //   screen     the open screen, and what it offers
 //   entities   the ones around the player
 //   world      the blocks around the player
+//   environment  the time, the weather, the difficulty and the spawn points
 //   requests   the item stack requests, and their answers
+import { createEnvironment, type EnvironmentState } from './environment.ts'
 import type { MapsState } from './maps.ts'
 import minecraftData from 'minecraft-data/data.js'
 import prismarineRegistry from 'prismarine-registry'
@@ -45,6 +47,9 @@ export interface Globals extends Context {
 }
 
 export interface CreativeEntry { id: number, item: Item }
+/** What an entity wears and holds, where the server has said it. */
+export type Equipment = Partial<Record<'hand' | 'offhand' | 'helmet' | 'chestplate' | 'leggings' | 'boots' | 'body', Item>>
+
 export interface Entity {
   type: string
   uniqueId: bigint
@@ -67,6 +72,11 @@ export interface Entity {
   box?: readonly number[]
   /** The tick in which it has come. */
   since?: bigint
+  /** What lies there, of a dropped item. */
+  item?: Item
+  /** The runtime id of who has picked it up: it goes with the next packets. */
+  takenBy?: bigint
+  equipment?: Equipment
 }
 
 export interface RequestsState {
@@ -85,6 +95,7 @@ export interface ClientState {
   /** By runtime id. */
   entities: Map<bigint, Entity>
   world: WorldState
+  environment: EnvironmentState
   requests: RequestsState
   commands: CommandsState
   chat: ChatState
@@ -114,6 +125,7 @@ export function createState (globals: Globals): ClientState {
     screen: { enchantOptions: [], offers: [] },
     entities: new Map(),
     world: createWorld(globals.registry, problems),
+    environment: createEnvironment(),
     requests: { last: 1, responses: new Map() },
     commands: createCommands(),
     chat: createChat(),

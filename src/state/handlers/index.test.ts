@@ -7,7 +7,7 @@ import { stateOf } from '../../../test/support/fake.ts'
 
 test('a packet without a handler changes nothing', () => {
   const state = stateOf(), seen = () => inspect({ ...state, globals: undefined, world: undefined }, { depth: 5 }), before = seen()
-  applyPacket(state, { name: 'set_time', params: packet('set_time', { time: 5 }) })
+  applyPacket(state, { name: 'camera_shake', params: packet('camera_shake', { intensity: 5 }) })
   assert.equal(seen(), before)
 })
 

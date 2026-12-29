@@ -27,3 +27,8 @@ test('the dimension, and the runtime ids of blocks as numbers or hashes', () => 
   assert.deepEqual([nether, end, start({ dimension: 'other' })[0]], [1, 2, 0])
   assert.notEqual(number, hash)
 })
+
+test('the weather and the difficulty', () => {
+  const { environment } = after('start_game', { ...PLAYER, difficulty: 3, rain_level: 1, lightning_level: 0.5 })
+  assert.deepEqual([environment.difficulty, environment.rain, environment.thunder], ['hard', 1, 0.5])
+})
