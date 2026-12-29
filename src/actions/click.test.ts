@@ -39,6 +39,13 @@ test('an output only gives, and armor and the offhand take what belongs there', 
   assert.deepEqual([click(5, undefined, 'left', { container: 'armor', slot: 0 }), click(5, undefined, 'left', { container: 'offhand', slot: 1 }), click(5, undefined, 'left', { container: 'armor', slot: 4 }), click(5, sticks(5))], [['', 5, undefined], ['', 5, undefined], ['place', 4, 1], ['place', undefined, 10]])
 })
 
+test('a smithing table takes into each slot what belongs there', () => {
+  const taken = (container: 'smithing_table_template' | 'smithing_table_input' | 'smithing_table_material', slot: number) =>
+    ['coast_armor_trim_smithing_template', 'chainmail_boots', 'diamond_sword', 'amethyst_shard', 'netherite_ingot'].filter(name => make('clickSlot', { at: { container, slot } }, [[CURSOR, { name, count: 1 }]]).types.length)
+  assert.deepEqual([taken('smithing_table_template', 53), taken('smithing_table_input', 51), taken('smithing_table_material', 52)],
+    [['coast_armor_trim_smithing_template'], ['chainmail_boots', 'diamond_sword'], ['amethyst_shard', 'netherite_ingot']])
+})
+
 test('sendTo takes the slot with the same item before an empty one', () => {
   const from: Place = own(0), chest = (slot: number): Place => ({ container: 'container', slot }), to = [chest(0), chest(1), chest(2)]
   const { draft } = make('sendTo', { from, to }, [[from, sticks(10)], [chest(0), sticks(64)], [chest(2), sticks(60)]])

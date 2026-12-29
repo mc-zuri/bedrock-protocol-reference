@@ -16,7 +16,7 @@ import { playerSound, wearSound } from '../protocol/codecs/level_sound_event.ts'
 import { startSpin, interactBlock, startItemUseOn, stopItemUseOn } from '../protocol/codecs/player_action.ts'
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
-import type { Vec3 } from '../protocol/packets.ts'
+import type { PacketsIn, Vec3 } from '../protocol/packets.ts'
 import { isNewBook } from '../state/book.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
@@ -25,6 +25,8 @@ import { EYE_HEIGHT } from '../state/player.ts'
 import { feet } from './systems/sounds.ts'
 import { blockKey, changeBlock } from '../state/world.ts'
 
+/** After so many ms two frames have shown what has come: in the recordings a villager is not pointed at after 62, and one is after 68. */
+const SHOWN = 65
 /** The ms from one block to the next with the use key held: also who stands still or walks waits as who sneaks until two blocks are in a line. */
 const REST = { sneaking: 300, standing: 200, moving: 180 }
 /** The protocol of 1.20.0: before it the held key says for each block that it starts to use the item, and from there for the first one only. */
@@ -316,8 +318,22 @@ export class Interaction {
     return pointsAt(client.state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
   }
 
+  /** The entities that have come since the last tick, and when. */
+  private readonly came = new Map<bigint, number>()
   /** Where the player looked when it last pointed. */
   private looked: { pitch: number, yaw: number } | undefined
+
+  /** Internal: when an entity has come, which is before the tick that it is handled in. */
+  comes ({ runtime_id: id, runtime_entity_id: old = id }: PacketsIn['add_entity']): void {
+    if (old !== undefined) this.came.set(BigInt(old), this.client.time())
+  }
+
+  /** Internal: before the input the player points at an entity that has just come if a frame has shown it: the others wait until after the input. */
+  pointAtNew (): void {
+    const { client, came } = this, found = came.size ? this.pointsAt() : undefined, since = found && came.get(found.entityId)
+    came.clear()
+    if (since !== undefined && client.time() - since >= SHOWN) this.point()
+  }
 
   /** Internal: says which entity the player points at, when that has changed. */
   point (): void {

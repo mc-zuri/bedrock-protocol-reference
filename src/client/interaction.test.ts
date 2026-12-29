@@ -208,6 +208,24 @@ test('the player points at an entity where the physics engine shows it, not wher
   assert.deepEqual(connection.sent.flatMap(p => p.name === 'interact' ? [p.params.target_entity_id] : []), [9n])
 })
 
+test('an entity that has just come is pointed at before the input when a frame has shown it, and after it otherwise', async () => {
+  const said = async (age: number, runtime: object) => {
+    let now = 0
+    const { connection, clock, client, state } = aiming('1.26.70', 'stick'), position = { x: 0.5, y: 100, z: 2.5 }
+    Object.assign(client, { time: () => now })
+    state.input.camera.pitch = 0
+    await clock.tick(2)
+    connection.sent.length = 0
+    const metadata = [{ key: 'boundingbox_width', type: 'float', value: 1 }, { key: 'boundingbox_height', type: 'float', value: 2 }]
+    connection.emit('packet', { data: { name: 'add_entity', params: { unique_id: 9n, ...runtime, entity_type: 'minecraft:pig', position, velocity: position, pitch: 0, yaw: 0, head_yaw: 0, body_yaw: 0, attributes: [], metadata, properties: { ints: [], floats: [] }, links: [] } } })
+    now += age
+    await clock.tick()
+    return connection.names().filter(name => name === 'interact' || name === 'player_auth_input')
+  }
+  assert.deepEqual([await said(68, { runtime_id: 9n }), await said(62, { runtime_id: 9n }), await said(68, { runtime_entity_id: 9n })],
+    [['interact', 'player_auth_input'], ['player_auth_input', 'interact'], ['interact', 'player_auth_input']])
+})
+
 test('an entity under the crosshair is said again when the server says something of it, and clicked where it is pointed at', async () => {
   const { connection, clock, client, state } = aiming('1.26.70', 'stick'), position = { x: 0.5, y: 100, z: 2.5 }
   state.input.camera.pitch = 0
