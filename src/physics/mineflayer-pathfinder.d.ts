@@ -30,6 +30,7 @@ export class Movements {
   placeCost: number
   canOpenDoors: boolean
   allowBoats: boolean
+  allowFlying: boolean
   /** Hits the boat when it has got out. */
   pickUpBoat: boolean
   /** The blocks that open, by their type. */

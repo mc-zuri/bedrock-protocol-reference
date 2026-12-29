@@ -39,6 +39,8 @@ export interface GotoOptions extends Nearby {
   openGates?: boolean
   /** It crosses water in a boat where that is shorter: in one that floats at the bank, or in one that it has, and leaves it on the other side. Default: false. */
   boats?: boolean
+  /** It flies where that is shorter, when the player may, as in creative: also to a place in the air, where it stays. Default: false. */
+  fly?: boolean
 }
 
 export class Walker {
@@ -62,9 +64,9 @@ export class Walker {
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, fly = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly })
     this.hands.begin(wait, build)
     const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
@@ -84,7 +86,7 @@ export class Walker {
       problem ??= this.hindrance()
       if (problem) throw new ActionError('not_possible', problem)
       const { velocity: { x, z } } = player
-      if (!there || Math.hypot(x, z) >= STILL || !(player.onGround || player.inWater)) return false
+      if (!there || Math.hypot(x, z) >= STILL || !(player.onGround || player.inWater || player.abilities.flying)) return false
       if (this.isIn(goal)) return true
       // it has slid on
       there = false
@@ -130,15 +132,15 @@ export class Walker {
     if (player.dead) return 'The player is dead'
     if (player.bed) return 'The player sleeps'
     if (player.riding && !(this.movements.allowBoats && player.riding.driver && BOAT.test(this.client.entities.get(player.riding.entityId)?.type ?? ''))) return 'The player rides something'
-    if (player.abilities.flying) return 'The player flies'
+    if (player.abilities.flying && !this.movements.allowFlying) return 'The player flies'
     // it takes tools and blocks out of the inventory
     return window && !this.hands.work ? `Close the screen ${window.type} first` : undefined
   }
 
-  /** Who has stopped swimming sinks. */
+  /** Who has stopped swimming sinks, and a flight may end half a block lower. */
   private isIn (goal: Goal): boolean {
-    const { client: { player: { position: { x, y, z } }, state: { player: { inWater } } } } = this
-    return (inWater ? [0, 1, 2] : [0]).some(up => goal.isEnd({ x: Math.floor(x), y: Math.floor(y + 0.01) + up, z: Math.floor(z) }))
+    const { client: { player: { position: { x, y, z } }, state: { player: { inWater, abilities: { flying } } } } } = this
+    return (inWater ? [0.01, 1.01, 2.01] : flying ? [0, 0.5] : [0.01]).some(up => goal.isEnd({ x: Math.floor(x), y: Math.floor(y + up), z: Math.floor(z) }))
   }
 
   /** Who stands on a slab is in its cell, but the search has it in the one above. */

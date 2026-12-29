@@ -4,6 +4,7 @@ import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import { BlockLayer, type BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { own, slotKey } from '../state/inventory.ts'
+import { abilitiesIn } from '../state/player.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { entityOf, itemStates, joined } from '../../test/support/fake.ts'
 import { add, directionOf } from './look.ts'
@@ -368,6 +369,23 @@ test('a boat goes on the water away from the bank, and the player gives up when 
     assert.deepEqual(new Set(points), new Set([to[side] > 0 ? 0.8 : 0.2]))
   }
 })
+
+for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+  test(`${version}: it flies over a wall, into the air and down again, when it may`, async () => {
+    const { go, put, state: { player }, client } = walking(version), over = at(8, 0)
+    for (let z = -16; z < 32; z++) for (let up = 1; up < 7; up++) put(at(4, z, up), 'stone')
+    await assert.rejects(go(over, { fly: true }), /There is no way/)
+    player.gameMode = 'creative'
+    Object.assign(player.abilities, abilitiesIn('creative'))
+    await assert.rejects(go(over), /There is no way/)
+    assert.deepEqual([await go(over, { fly: true }), player.abilities.flying], [[8, 1, 0], false])
+    const [x, y = 0, z] = await go(at(12, 3, 9), { fly: true })
+    assert.deepEqual([x, z, player.abilities.flying], [12, 3, true])
+    assert.ok(y >= 8.5 && y < 10, `${y}`)
+    await assert.rejects(go(over), /flies/)
+    assert.deepEqual([await go(at(0, 0), { fly: true }), player.abilities.flying, client.problems], [[0, 1, 0], false, []])
+  })
+}
 
 test('it looks for another way when a block comes into this one', async () => {
   const { go, update } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)

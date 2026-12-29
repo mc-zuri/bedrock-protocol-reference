@@ -125,6 +125,15 @@ await play(async () => {
     assert.ok(await hasBoat())
     await walked('boat', () => clickMap(590, 372))
     assert.ok(!await hasBoat(), 'the boat stays on the water')
+    // and over a wall in creative
+    const start = await corner()
+    await page.click('#boats')
+    await around(start, 0, 5, 'stone', 'gamemode creative Player')
+    for (let left = 50; await high(start) < 16; left--) { assert.ok(left, 'the high wall is there'); await ticks(2) }
+    await ticks(10)
+    await page.click('#fly')
+    await walked('fly', () => clickMap(540, 372))
+    assert.equal(await high(start), 16, 'the wall is whole')
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {

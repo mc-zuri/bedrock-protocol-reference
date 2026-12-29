@@ -155,6 +155,33 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('flies over a wall and into the air, when it is to', async () => {
+        const there = async () => {
+          const { position } = player, said = server.line(/Found |No targets matched/, 5000)
+          command(`testfor @a[x=${position.x.toFixed(2)},y=${position.y.toFixed(2)},z=${position.z.toFixed(2)},r=1]`)
+          assert.match(await said, /Found/)
+        }
+        command(`fill -6 ${y + 1} -3 6 ${y + 5} -3 stone`, `gamemode creative ${PLAYER}`)
+        try {
+          await client.until(() => name(6, 5, -3) === 'stone' && state.player.abilities.mayFly, 'the wall and the wings')
+          await client.wait(10)
+          await assert.rejects(player.goto({ x: 0, y: y + 1, z: -5 }), { code: 'not_possible' })
+          await player.goto({ x: 0, y: y + 1, z: -5 }, { fly: true })
+          assert.equal(state.player.abilities.flying, false)
+          await there()
+          await player.goto({ x: 4, y: y + 9, z: 2 }, { fly: true })
+          assert.equal(state.player.abilities.flying, true)
+          await client.wait(20)
+          assert.ok(Math.abs(player.position.y - y - 9) < 1, `${player.position.y - y}`)
+          await there()
+          await player.goto({ x: 0, y: y + 1, z: 0 }, { fly: true })
+          await there()
+        } finally {
+          command(`fill -6 ${y + 1} -3 6 ${y + 5} -3 air`, `gamemode survival ${PLAYER}`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(6, 5, -3) === 'air' && !state.player.abilities.mayFly && state.player.onGround, 'the ground', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)
