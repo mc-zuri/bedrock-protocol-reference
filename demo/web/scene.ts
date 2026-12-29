@@ -4,7 +4,8 @@ import { Vec3 } from 'vec3'
 import { Viewer } from 'prismarine-viewer/viewer'
 import { loadEntityAssets } from 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js'
 import { getVersion } from 'prismarine-viewer/viewer/lib/version'
-import { Blocks, distanceOf, NEAR, placeOf, wayOf, type Mode } from './camera.ts'
+import type { Route, Vec } from '../shared/messages.ts'
+import { Blocks, distanceOf, NEAR, orbit, placeOf, wayOf, type Mode } from './camera.ts'
 import { look } from './look.ts'
 import { Models } from './models.ts'
 import { socket } from './page.ts'
@@ -22,8 +23,13 @@ export class View {
   private readonly models: Models
   private readonly blocks = new Blocks()
   private version: string | undefined
+  private route: Route | undefined
+  /** What of it is in the picture: its line is not made again in each frame. */
+  private drawn: { route: Route | undefined, steps: number } = { route: undefined, steps: 0 }
+  private readonly container: HTMLElement
 
   constructor (container: HTMLElement, say: (problem: string) => void) {
+    this.container = container
     // the models of the viewer take it from there
     Object.assign(globalThis, { THREE })
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -62,7 +68,35 @@ export class View {
     renderer.setAnimationLoop(() => { this.draw() })
   }
 
+  show (route: Route | undefined): void { this.route = route }
+
+  /** The block under the cursor, and the way out of the side that is seen. */
+  pick (x: number, y: number): { block: Vec, face: Vec } | undefined {
+    const { left, top, width, height } = this.container.getBoundingClientRect(), ray = new THREE.Raycaster()
+    ray.setFromCamera({ x: (x - left) / width * 2 - 1, y: 1 - (y - top) / height * 2 }, this.viewer.camera)
+    const [hit] = ray.intersectObjects(Object.values(this.viewer.world.sectionMeshs))
+    if (!hit?.face) return undefined
+    const { point, face: { normal } } = hit, face = { x: Math.round(normal.x), y: Math.round(normal.y), z: Math.round(normal.z) }
+    const inside = (at: number, out: number) => Math.floor(at - out * 0.01)
+    return { block: { x: inside(point.x, face.x), y: inside(point.y, face.y), z: inside(point.z, face.z) }, face }
+  }
+
+  private drawRoute (): void {
+    const { viewer, route } = this, over = ({ x, y, z }: Vec) => ({ x, y: y + 0.15, z }), steps = route?.path.length ?? 0
+    if (this.drawn.route === route && this.drawn.steps === steps) return
+    this.drawn = { route, steps }
+    if (!route?.path.length) {
+      for (const id of ['route', 'steps']) viewer.updatePrimitive({ id })
+      return
+    }
+    const color = route.complete ? 0x69f7ff : 0xffc14d
+    // from the next step on: a line from the feet would stay behind the player
+    viewer.updatePrimitive(steps > 1 ? { id: 'route', type: 'line', points: route.path.map(over), color } : { id: 'route' })
+    viewer.updatePrimitive({ id: 'steps', type: 'points', points: route.path.map(over), color, size: 6 })
+  }
+
   private clear (): void {
+    this.route = this.drawn.route = undefined
     this.viewer.resetAll()
     this.timeline.clear()
     this.blocks.clear()
@@ -73,11 +107,12 @@ export class View {
     const { viewer, viewer: { camera } } = this, now = performance.now(), pose = this.timeline.at(now)
     viewer.update()
     if (pose) {
-      const { position: { x, y, z }, eyes: height } = pose, eyes = { x, y: y + height, z }, way = wayOf(look)
+      const { position: { x, y, z }, eyes: height } = pose, eyes = { x, y: y + height, z }, way = wayOf(this.mode === 'walk' ? orbit : look)
       const distance = distanceOf(this.mode, eyes, way, this.blocks), at = placeOf(eyes, way, distance), to = placeOf(eyes, way, -1)
       camera.position.set(at.x, at.y, at.z)
       camera.lookAt(to.x, to.y, to.z)
       this.models.place(now, pose, look, distance > IN_HEAD)
+      this.drawRoute()
     }
     this.renderer.render(viewer.scene, camera)
   }

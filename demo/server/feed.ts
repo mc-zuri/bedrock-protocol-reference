@@ -3,6 +3,7 @@ import { eyesOf } from '../../src/client/crosshair.ts'
 import { BlockLayer, type Dimension, type Client, type Entity, type Vec3 } from '../../src/index.ts'
 import { columnKey, runtimeIdAt } from '../../src/state/index.ts'
 import type { EntityView, Pose, ToPage } from '../shared/messages.ts'
+import { mapOf } from './map.ts'
 import { Surroundings } from './surroundings.ts'
 
 /** Columns in a tick: more of them would make the tick late. */
@@ -18,6 +19,7 @@ export class Feed {
   private readonly tell: Tell
   /** Columns that the page has yet to get. */
   private readonly due = new Map<string, { x: number, z: number }>()
+  private readonly maps = new Map<string, { x: number, z: number }>()
   private readonly entities = new Map<string, string>()
   private readonly stops: Array<() => void>
   private readonly surroundings: Surroundings
@@ -36,11 +38,12 @@ export class Feed {
     const { events } = client
     this.stops = [
       events.on('columnLoad', at => {
-        this.due.set(columnKey(at.x, at.z), at)
+        this.renew(at)
         this.surroundings.changed(({ x, z }) => x === at.x && z === at.z)
       }),
       events.on('columnRemove', at => {
         this.due.delete(columnKey(at.x, at.z))
+        this.maps.delete(columnKey(at.x, at.z))
         tell('columnGone', at)
       }),
       events.on('blockChange', ({ position }) => { this.block(position) }),
@@ -61,7 +64,7 @@ export class Feed {
   all (): void {
     const { world } = this.client.state, stone = world.registry.blocksByName['stone']?.defaultState ?? 0
     this.tell('world', { version: this.client.version, hashes: stone < 0 || stone > STATES, dimension: this.dimension })
-    for (const { x, z } of world.columns.values()) this.due.set(columnKey(x, z), { x, z })
+    for (const { x, z } of world.columns.values()) this.renew({ x, z })
     this.entities.clear()
     this.surroundings.forget()
     this.tell('turned', { ...this.look, turn: this.turn })
@@ -75,6 +78,11 @@ export class Feed {
     this.look = { ...this.client.state.player.rotation }
   }
 
+  private renew (at: { x: number, z: number }): void {
+    this.due.set(columnKey(at.x, at.z), at)
+    this.maps.set(columnKey(at.x, at.z), at)
+  }
+
   private health (): void {
     this.problems = this.client.problems.length
     this.tell('health', { corrections: this.corrections, problems: this.client.problems.map(({ message }) => message) })
@@ -82,7 +90,8 @@ export class Feed {
 
   private block (position: Vec3): void {
     this.surroundings.changed(({ x, y, z }) => x === position.x >> 4 && y === position.y >> 4 && z === position.z >> 4)
-    const { world } = this.client.state
+    const { world } = this.client.state, x = position.x >> 4, z = position.z >> 4
+    this.maps.set(columnKey(x, z), { x, z })
     this.tell('block', { ...position }, [BlockLayer.Normal, BlockLayer.Liquid].map(layer => runtimeIdAt(world, position, layer)))
   }
 
@@ -91,6 +100,7 @@ export class Feed {
     if (state.world.dimension !== this.dimension) {
       this.dimension = state.world.dimension
       this.due.clear()
+      this.maps.clear()
       this.all()
     }
     const { yaw, pitch } = state.player.rotation
@@ -121,12 +131,19 @@ export class Feed {
 
   /** The nearest ones first. */
   private columns (): void {
-    if (!this.due.size) return
     const { state: { world }, player: { position } } = this.client
     const far = ({ x, z }: { x: number, z: number }) => Math.hypot(x * 16 + 8 - position.x, z * 16 + 8 - position.z)
-    for (const at of [...this.due.values()].sort((a, b) => far(a) - far(b)).slice(0, COLUMNS)) {
-      const key = columnKey(at.x, at.z), column = world.columns.get(key)
-      this.due.delete(key)
+    const nearest = (due: Map<string, { x: number, z: number }>) => {
+      const some = [...due.values()].sort((a, b) => far(a) - far(b)).slice(0, COLUMNS)
+      for (const { x, z } of some) due.delete(columnKey(x, z))
+      return some
+    }
+    for (const { x, z } of nearest(this.maps)) {
+      const map = mapOf(world, x, z)
+      if (map) this.tell('map', map)
+    }
+    for (const at of nearest(this.due)) {
+      const column = world.columns.get(columnKey(at.x, at.z))
       if (column) this.tell('column', { ...at, blocks: (column as unknown as Column).toJson() })
     }
   }

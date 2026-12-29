@@ -4,8 +4,8 @@ import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import { BlockLayer } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { columnAt, setBlock } from '../state/world.ts'
-import { joined } from '../../test/support/fake.ts'
-import type { Nearby } from './player.ts'
+import { entityOf, joined } from '../../test/support/fake.ts'
+import type { GotoOptions } from './walking.ts'
 
 const FLOOR = 100
 const at = (x: number, z: number, up = 1): Vec3 => ({ x, y: FLOOR + up, z })
@@ -20,7 +20,7 @@ function walking (version = '1.21.42', floor: (x: number, z: number) => string |
   physics.reset({ position: { x: 0.5, y: FLOOR + 1, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, onGround: true, collidedVertically: true, collidedHorizontally: false })
   connection.emit('spawn')
   /** Goes there, and gives the cell that the player is in then; `each` is called in every tick. */
-  const go = async (to: Vec3, options?: Nearby, each: (tick: number) => void = () => {}) => {
+  const go = async (to: Vec3, options?: GotoOptions, each: (tick: number) => void = () => {}) => {
     let ended = false
     const going = client.player.goto(to, options).finally(() => { ended = true })
     going.catch(() => {})
@@ -114,6 +114,40 @@ test('down as far as it does no harm, and not over a fence', async () => {
   const pen = walking()
   for (let i = -2; i < 3; i++) for (const [x, z] of [[i, -2], [i, 2], [-2, i], [2, i]] as const) pen.put(at(x, z), 'oak_fence')
   await assert.rejects(pen.go(at(5, 0)), /There is no way/)
+})
+
+test('over gaps, when it may', async () => {
+  for (const version of ['1.16.201', '1.21.42', '1.26.70']) {
+    for (const gap of [1, 2, 3]) {
+      const { go } = walking(version, x => x < 4 || x >= 4 + gap ? 'stone' : undefined), to = at(12, 0)
+      await assert.rejects(go(to), /There is no way/)
+      if (gap > 1) await assert.rejects(go(to, { jumpGaps: true, sprint: false }), /There is no way/)
+      assert.deepEqual(await go(to, { jumpGaps: true }), [12, 1, 0], `${version}: ${gap}`)
+    }
+  }
+})
+
+test('as deep as it may, and without sprinting', async () => {
+  const { put, go, state } = walking('1.21.42', (x, z) => Math.abs(x) < 3 && Math.abs(z) < 3 ? 'stone' : undefined)
+  for (let x = 3; x < 6; x++) for (let z = -2; z < 3; z++) { put(at(x, z, -2), 'stone'); put(at(-x, z, -6), 'stone') }
+  await assert.rejects(go(at(4, 0, -1), { maxDrop: 1 }), /There is no way/)
+  let sprints = false
+  assert.deepEqual(await go(at(-4, 0, -5), { maxDrop: 6, sprint: false }, () => { sprints ||= state.input.held.sprint }), [-4, -5, 0])
+  assert.equal(sprints, false)
+})
+
+test('around entities, when it is to, and it tells the way', async () => {
+  const cow = entityOf('cow', 20n, { position: { x: 5.5, y: FLOOR + 1, z: 0.5 }, metadata: new Map([['boundingbox_width', 0.9], ['boundingbox_height', 1.3]]) })
+  for (const avoidEntities of [false, true]) {
+    const { go, client } = walking(), ways: Array<{ path: Vec3[], isComplete: boolean }> = []
+    client.state.entities.set(5n, cow)
+    // the size of this one is not known
+    client.state.entities.set(6n, entityOf('cow', 21n, { position: { x: 5.5, y: FLOOR + 1, z: 8.5 } }))
+    client.events.on('pathChange', way => ways.push(way))
+    await go(at(10, 0), { avoidEntities })
+    assert.equal(ways[0]!.path.some(({ x, z }) => Math.floor(x) === 5 && Math.floor(z) === 0), !avoidEntities)
+    assert.deepEqual([ways[0]!.isComplete, ways[0]!.path.at(-1), ways.at(-1)], [true, { x: 10.5, y: FLOOR + 1, z: 0.5 }, { path: [], isComplete: false }])
+  }
 })
 
 test('it looks for another way when a block comes into this one', async () => {

@@ -34,6 +34,13 @@ small { color: var(--muted); }
 #logout { margin-left: auto; }
 #view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #view canvas { display: block; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; background: #20242a; cursor: crosshair; }
+#corner { position: absolute; top: 8px; right: 8px; width: 180px; display: grid; gap: 8px; }
+#minimap { width: 180px; height: 180px; border-radius: 8px; background: #20242a; pointer-events: none; }
+#walking legend { float: left; padding: 0; }
+#walking { gap: 4px; background: var(--panel); }
+#walking input[type='number'] { width: 52px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--back); }
+#walk { overflow-wrap: anywhere; color: var(--muted); }
 #crosshair { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; mix-blend-mode: difference;
   background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; pointer-events: none; }
 #problem:not(:empty), #keys { position: absolute; left: 8px; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #fff; pointer-events: none; }

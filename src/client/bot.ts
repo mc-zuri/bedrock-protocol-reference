@@ -48,7 +48,6 @@ export class Bot extends EventEmitter<PathEvents> {
   pathfinder!: Pathfinder
   readonly registry: Client['state']['globals']['registry']
   readonly entity: object
-  readonly entities = {}
   /** What the player wears is in the body already. */
   readonly inventory = { items: () => [], slots: Array<null>(46).fill(null) }
   readonly game: { minY: number }
@@ -87,6 +86,12 @@ export class Bot extends EventEmitter<PathEvents> {
         return foresight.simulate(copy)
       }
     }
+  }
+
+  /** By runtime id: where the way does not go. */
+  get entities (): Record<string, object> {
+    return Object.fromEntries(this.client.entities.near().map(({ id, entity: { type, position, metadata } }) =>
+      [String(id), { name: type, position, width: Number(metadata.get('boundingbox_width') ?? 0), height: Number(metadata.get('boundingbox_height') ?? 0) }]))
   }
 
   get bedrockPhysicsState (): EngineBody['bedrock'] { return this.foresight.copyOfState() }

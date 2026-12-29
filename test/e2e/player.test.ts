@@ -57,6 +57,30 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('jumps over a gap, drops deep and goes around a cow, when it is to', async () => {
+        const at = (x: number, up: number, z: number) => ({ x, y: y + up, z })
+        // two ways up there with a gap of two blocks between them, and a cow in the middle of the floor
+        command(`fill -5 ${y + 5} -5 -3 ${y + 5} -5 stone`, `fill 0 ${y + 5} -5 4 ${y + 5} -5 stone`, `tp ${PLAYER} -4.5 ${y + 6} -4.5`)
+        try {
+          await client.until(() => name(4, 5, -5) === 'stone' && Math.abs(player.position.y - y - 6) < 0.1 && state.player.onGround, 'the way up there', { ticks: 200 })
+          await client.wait(10)
+          await assert.rejects(player.goto(at(4, 6, -5)), { code: 'not_possible' })
+          await player.goto(at(4, 6, -5), { jumpGaps: true })
+          assert.equal(player.position.y.toFixed(2), (y + 6).toFixed(2))
+          await assert.rejects(player.goto(at(4, 1, 0)), { code: 'not_possible' })
+          await player.goto(at(4, 1, 0), { maxDrop: 5 })
+          command(`effect ${PLAYER} instant_health 1 10 true`, `summon cow 0.5 ${y + 1} 0.5`)
+          await client.until(() => client.entities.near('cow').length > 0, 'the cow')
+          let closest = Infinity
+          const stop = client.input.onTick(() => { closest = Math.min(closest, client.entities.nearest('cow')?.distance ?? Infinity) })
+          await player.goto(at(-4, 1, 0), { avoidEntities: true, sprint: false }).finally(stop)
+          assert.ok(closest > 0.5, `${closest}`)
+        } finally {
+          command('kill @e[type=cow]', `fill -5 ${y + 5} -5 4 ${y + 5} -5 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(4, 5, -5) === 'air', 'the way without them')
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)

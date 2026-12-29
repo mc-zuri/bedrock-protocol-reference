@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { launch, type Page } from 'puppeteer-core'
+import type { WorldMap } from '../../web/map.ts'
 import type { View } from '../../web/scene.ts'
 
 const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', BROWSER, PORT = '3100' } = process.env
@@ -73,6 +74,55 @@ try {
   assert.ok(Math.abs(turned) > 30, `turned ${turned}`)
   assert.ok(behind > 0.2 && behind < 4.2, `the camera is ${behind} behind`)
   assert.deepEqual([after.corrections, after.problems, errors], ['0', '', []])
+
+  // walking to a click: in the 3D view, and on the map
+  type Demo = { demo: { view: View, map: WorldMap, look: { yaw: number } } }
+  const walked = async (what: string, click: () => Promise<{ x: number, z: number }>) => {
+    const to = await click()
+    // the way is there while the player goes
+    await page.waitForFunction(() => document.getElementById('walk')!.textContent!.startsWith('Going'), { timeout: 5000 })
+    await ticks(6)
+    await shot(what)
+    await page.waitForFunction(() => !document.getElementById('walk')!.textContent!.startsWith('Going'), { timeout: 30_000 })
+    const said = await page.$eval('#walk', output => output.textContent), { x, z } = (await look(page)).pose!.position
+    console.log(name, what, to, said, { x, z })
+    assert.match(said, /^Got to/)
+    assert.ok(Math.hypot(x - to.x - 0.5, z - to.z - 0.5) < 1.5, `${what}: at ${x} ${z}, not ${to.x} ${to.z}`)
+  }
+  const maps = await page.evaluate(() => {
+    const { map, view } = (globalThis as unknown as Demo).demo, { x, z } = view.timeline.at(performance.now())!.position
+    return map.top(Math.floor(x), Math.floor(z))
+  })
+  assert.ok(maps, 'the map knows the block under the player')
+  if (WORLD === 'flat') {
+    await page.click('[data-mode=walk]')
+    await ticks(10)
+    await walked('walk', async () => {
+      const spot = await page.evaluate(() => {
+        const { view } = (globalThis as unknown as Demo).demo
+        return view.pick(500, 250)
+      })
+      assert.ok(spot, 'a block is under the cursor')
+      await page.mouse.click(500, 250)
+      return { x: spot.block.x + (spot.face.y ? 0 : spot.face.x), z: spot.block.z + (spot.face.y ? 0 : spot.face.z) }
+    })
+    await page.click('[data-mode=map]')
+    await ticks(5)
+    await walked('map', async () => {
+      const place = await page.evaluate(() => {
+        const { map, view } = (globalThis as unknown as Demo).demo, canvas = document.querySelector<HTMLCanvasElement>('#map')!, { left, top } = canvas.getBoundingClientRect()
+        return map.placeAt(canvas, view.timeline.at(performance.now())!, 450 - left, 400 - top)
+      })
+      await page.mouse.click(450, 400)
+      return place
+    })
+    const end = await look(page)
+    assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
+  } else {
+    await page.click('[data-mode=map]')
+    await ticks(10)
+    await shot('map')
+  }
   await page.click('#logout')
   await page.waitForFunction(() => !document.getElementById('landing')!.hidden && document.getElementById('message')!.textContent === '', { timeout: 20_000 })
   failed = false

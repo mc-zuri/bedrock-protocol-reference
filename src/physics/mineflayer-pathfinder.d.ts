@@ -20,6 +20,10 @@ export class Movements {
   canDig: boolean
   allow1by1towers: boolean
   allowParkour: boolean
+  allowSprinting: boolean
+  allowEntityDetection: boolean
+  entityCost: number
+  maxDropDown: number
   scafoldingBlocks: number[]
   climbables: Set<number>
   getBlock (at: Cell, dx: number, dy: number, dz: number): PathBlock
@@ -41,7 +45,7 @@ export interface Pathfinder {
 
 export interface PathEvents {
   goal_reached: []
-  path_update: [{ status: 'success' | 'partial' | 'timeout' | 'noPath' }]
+  path_update: [{ status: 'success' | 'partial' | 'timeout' | 'noPath', path: Cell[] }]
   path_reset: [reason: string]
   physicsTick: []
   blockUpdate: [before: { type: number, position: Cell }, now: { type: number }]

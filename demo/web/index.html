@@ -36,6 +36,8 @@
       <span role="group" aria-label="View">
         <button type="button" data-mode="first">First person</button>
         <button type="button" data-mode="third">Third person</button>
+        <button type="button" data-mode="walk">Walk</button>
+        <button type="button" data-mode="map">Map</button>
       </span>
       <span id="position"></span>
       <span>Corrected <b id="corrections">0</b></span>
@@ -43,9 +45,21 @@
       <button type="button" id="logout">Logout</button>
     </header>
     <div id="view">
+      <canvas id="map" hidden></canvas>
+      <div id="corner">
+        <canvas id="minimap" aria-label="Map around the player"></canvas>
+        <fieldset id="walking">
+          <legend>Walk to a click</legend>
+          <label><input type="checkbox" id="sprint" checked> Sprint</label>
+          <label><input type="checkbox" id="jump-gaps"> Jump over gaps</label>
+          <label><input type="checkbox" id="avoid-entities"> Go around entities</label>
+          <label class="row">Highest drop <input type="number" id="max-drop" min="1" max="16" value="3"></label>
+          <output id="walk"></output>
+        </fieldset>
+      </div>
       <div id="crosshair"></div>
       <div id="problem"></div>
-      <p id="keys">Click to look around, Esc frees the mouse. WASD, Space, Shift sneaks, Ctrl or R sprints, V changes the view.</p>
+      <p id="keys"></p>
     </div>
   </div>
   <script type="module" src="/main.js"></script>
