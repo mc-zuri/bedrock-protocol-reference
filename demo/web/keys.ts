@@ -21,14 +21,19 @@ interface Listening {
   isPlaying: () => boolean
   /** A click on the view takes the mouse. */
   locks: () => boolean
+  /** A screen has the keys. */
+  busy: () => boolean
   /** The other keys. */
-  press: (code: string) => void
+  press: (code: string, event: KeyboardEvent) => void
+  /** The mouse in the world, while the view has it. */
+  button: (button: number, pressed: boolean) => void
+  scroll: (by: number) => void
   /** The arrows, in degrees. */
   turns: (yaw: number, pitch: number) => void
 }
 
 /** `view` takes the mouse. It gives whether a key moves the player. */
-export function listen (view: HTMLElement, { isPlaying, locks, press, turns }: Listening): () => boolean {
+export function listen (view: HTMLElement, { isPlaying, locks, busy, press, button: click, scroll, turns }: Listening): () => boolean {
   const held = new Set<string>()
   const release = () => {
     if (held.size) socket.emit('releaseKeys')
@@ -38,11 +43,15 @@ export function listen (view: HTMLElement, { isPlaying, locks, press, turns }: L
   addEventListener('keydown', event => {
     if (!isPlaying() || typing(event) || event.metaKey || event.altKey) return
     const { code, repeat } = event, key = KEYS[code]
+    if (busy()) {
+      if (!repeat) press(code, event)
+      return
+    }
     if (key ?? ARROWS[code]) event.preventDefault()
     if (repeat || held.has(code)) return
     held.add(code)
     if (key) socket.emit('key', key, true)
-    else if (!ARROWS[code]) press(code)
+    else if (!ARROWS[code]) press(code, event)
   })
   addEventListener('keyup', ({ code }) => {
     const key = KEYS[code]
@@ -51,12 +60,16 @@ export function listen (view: HTMLElement, { isPlaying, locks, press, turns }: L
   })
   addEventListener('blur', release)
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) release() })
-  view.addEventListener('pointerdown', ({ button, pointerType }) => {
-    if (button === 0 && pointerType === 'mouse' && isPlaying() && locks() && !document.pointerLockElement) void lock(view)
+  view.addEventListener('pointerdown', ({ button, pointerType, target }) => {
+    if (button === 0 && pointerType === 'mouse' && target instanceof HTMLCanvasElement && isPlaying() && !busy() && locks() && !document.pointerLockElement) void lock(view)
   })
   document.addEventListener('mousemove', ({ movementX: x, movementY: y }) => {
     if (document.pointerLockElement === view && Math.max(Math.abs(x), Math.abs(y)) < JUMP) turnBy(x * MOUSE_SPEED, y * MOUSE_SPEED)
   })
+  for (const type of ['mousedown', 'mouseup'] as const) {
+    document.addEventListener(type, ({ button }) => { if (document.pointerLockElement === view) click(button, type === 'mousedown') })
+  }
+  document.addEventListener('wheel', ({ deltaY }) => { if (document.pointerLockElement === view && deltaY) scroll(Math.sign(deltaY)) })
   let last = performance.now()
   const turn = (now: number) => {
     const degrees = ARROW_SPEED * Math.min(100, now - last) / 1000

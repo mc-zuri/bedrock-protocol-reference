@@ -19,9 +19,22 @@ gets a new world for each login, and its `server.properties` back when it stops.
 | Arrows | Look around |
 | W A S D, Space, Shift | Walk, jump, sneak |
 | Ctrl or R | Sprint |
+| Mouse buttons | Hit and dig, use |
+| 1 to 9, wheel | Select a slot of the hotbar |
+| Q, Ctrl + Q | Drop one, or all, of what is in the hand |
+| E | The inventory; it also closes any screen |
 | V | First or third person |
 | M | The map, and back |
 | X | Stops walking to a click |
+| P, F3 | The panels for actions and debugging |
+
+A click on a chest or a workstation opens its screen. There the mouse does what it does in the game: a click takes or puts down a stack, the
+right button half of it or one, Shift sends it to the other side, a second click gathers, 1 to 9 swap with the hotbar and Q drops. The
+creative inventory is beside that of a player in creative.
+
+**Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig and go to. It shows the
+result, or the code and the message of the error. Below it is a line for the console of the server. **Debug** has the speed, what the client
+could not read, and the last packets.
 
 In **Walk** and **Map** a click on a block goes there with `player.goto`, and its way is drawn: yellow while the search has only got near.
 Any key that moves the player stops it. The box beside it has the options of `goto`: sprint, jump over gaps, the highest drop and going
@@ -34,6 +47,8 @@ errors are in the tooltip).
 
 - `server/session.ts` is one player on one server. `server/feed.ts` tells the page what the client has and what has changed after each tick:
   columns, blocks, entities and the player. `server/map.ts` finds the highest blocks, `server/walks.ts` goes to a click. `server/surroundings.ts` tells it which blocks stop the camera.
+- `server/panels.ts` tells the page what is over the view: `hud.ts`, the open screen in `desk.ts`, the last packets in `packets.ts`.
+  `server/hands.ts` does what the mouse does in the world, and `server/tasks.ts` what the actions panel asks for.
 - `web/scene.ts` gives this to prismarine-viewer, whose assets are not in this repository. `web/timeline.ts` draws the player between two ticks.
 - `shared/messages.ts` has all messages between them.
 
@@ -45,8 +60,9 @@ Only this computer can open it. It uses `src/`, and `src/` never uses it.
 cd demo
 npm run check                                    # types, lint and tests
 VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal npm run test:browser
+VERSION=1.26.70 npm run test:panels
 ```
 
-The second one plays in a Chrome without a window, on a real server, and writes pictures to `out/demo`.
+The last two play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
 
 The camera, the colours of the map and the drawing between ticks follow those of bedrock-demo.

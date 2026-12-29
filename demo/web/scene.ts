@@ -37,6 +37,11 @@ export class View {
     container.prepend(renderer.domElement)
     const viewer = this.viewer = new Viewer(renderer)
     viewer.camera.near = NEAR
+    // the viewer does not tell what its workers fail at
+    for (const worker of viewer.world.workers) {
+      worker.addEventListener('message', ({ data }: MessageEvent<{ type: string, message?: string }>) => { if (data.type === 'error') say(`The viewer: ${data.message ?? ''}`) })
+      worker.addEventListener('error', ({ message }) => { say(`The viewer: ${message}`) })
+    }
     this.models = new Models(viewer)
     new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = container
@@ -66,6 +71,12 @@ export class View {
     socket.on('pose', pose => { this.timeline.push(pose) })
     socket.on('entities', (changed, gone) => { this.models.change(changed, gone) })
     renderer.setAnimationLoop(() => { this.draw() })
+  }
+
+  /** Gets the models of the blocks into the cache of the browser: they are large, and the server has yet to start. */
+  prepare (version: string): void {
+    const assets = getVersion(`bedrock_${version}`)
+    if (assets) void fetch(`blocksStates/${assets}.json`).then(response => response.arrayBuffer()).catch(() => {})
   }
 
   show (route: Route | undefined): void { this.route = route }

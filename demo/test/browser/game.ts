@@ -1,0 +1,74 @@
+// A game in a browser without a window, for the checks beside this file.
+//   BEDROCK_SERVERS=<folder> BEDROCK_VIEWER=<checkout> VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal MODE=creative node test/browser/play.ts
+// It takes Chrome, or the browser of the BROWSER variable.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { launch, type Page } from 'puppeteer-core'
+import type { View } from '../../web/scene.ts'
+
+const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', MODE = 'survival', BROWSER, PORT = '3100' } = process.env
+export { MODE, WORLD }
+const OUT = join(import.meta.dirname, '../../../out/demo')
+export const name = `${VERSION}${HASHES ? '-hashes' : ''}${CACHE ? '-cache' : ''}-${WORLD}${MODE === 'survival' ? '' : `-${MODE}`}`
+mkdirSync(OUT, { recursive: true })
+
+/** What the page has now. */
+export const look = (page: Page) => page.evaluate(() => {
+  const { view } = (globalThis as unknown as { demo: { view: View } }).demo, pose = view.timeline.at(performance.now())
+  const text = (id: string) => document.getElementById(id)?.textContent ?? ''
+  return { drawn: Object.keys(view.viewer.world.sectionMeshs).length, waiting: view.viewer.world.sectionsOutstanding.size, pose, camera: { x: view.viewer.camera.position.x, y: view.viewer.camera.position.y, z: view.viewer.camera.position.z }, message: text('message'), corrections: text('corrections'), problems: document.getElementById('problems')?.title ?? '', problem: text('problem') }
+})
+
+const server = spawn(process.execPath, [join(import.meta.dirname, '../../server/index.ts')], { env: { ...process.env, PORT }, stdio: ['ignore', 'pipe', 'inherit'] })
+await new Promise(resolve => { server.stdout.once('data', resolve) })
+const browser = await launch({ ...(BROWSER ? { executablePath: BROWSER } : { channel: 'chrome' }), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1000,700'], defaultViewport: { width: 1000, height: 700 } })
+export const page = await browser.newPage(), errors: string[] = []
+page.on('pageerror', error => { errors.push(String(error)) })
+page.on('console', message => { if (message.type() === 'error') errors.push(`${message.text()} ${message.location().url ?? ''}`) })
+export const shot = (what: string) => page.screenshot({ path: join(OUT, `${name}-${what}.png`) })
+const wait = (ms: number) => new Promise(resolve => { setTimeout(resolve, ms) })
+/** Waits by the ticks of the player: a busy computer has fewer in a second. */
+export const ticks = async (count: number) => {
+  const from = (await look(page)).pose!.tick
+  await page.waitForFunction(end => ((globalThis as unknown as { demo: { view: View } }).demo.view.timeline.at(performance.now())?.tick ?? 0) >= end, { timeout: 40_000 }, from + count)
+}
+/** Logs in, waits for the world, plays and logs out. */
+export async function play (does: () => Promise<void>): Promise<void> {
+  let failed = true
+  try {
+    await page.goto(`http://localhost:${PORT}`)
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#login-button')!.disabled)
+    await page.select('#version', VERSION)
+    await page.select('[name=world]', WORLD)
+    await page.select('[name=gameMode]', MODE)
+    if (HASHES) await page.click('#hashes')
+    if (CACHE) await page.click('#cache')
+    await shot('login')
+    await page.click('#login-button')
+    await page.waitForFunction(() => !document.getElementById('game')!.hidden || /[^…]$/.test(document.getElementById('message')!.textContent ?? ''), { timeout: 60_000 })
+    assert.equal((await look(page)).message, 'Playing…')
+    await page.waitForFunction(() => {
+      const { view } = (globalThis as unknown as { demo: { view: View } }).demo, { world } = view.viewer, at = view.timeline.at(performance.now())?.position
+      // far off it takes as long as the world is wild
+      const near = (key: string) => { const [x = 0, , z = 0] = key.split(',').map(Number); return Math.hypot(x - at!.x, z - at!.z) < 64 }
+      return at && Object.keys(world.sectionMeshs).filter(near).length >= 30 && ![...world.sectionsOutstanding].some(near)
+    }, { timeout: 40_000 })
+    await ticks(20)
+    await does()
+    await page.click('#logout')
+    await page.waitForFunction(() => !document.getElementById('landing')!.hidden && document.getElementById('message')!.textContent === '', { timeout: 20_000 })
+    failed = false
+  } catch (error) {
+    console.error(name, error, await look(page).catch(() => undefined), errors)
+    await shot('failed').catch(() => {})
+    // its server has to stop too
+    await page.evaluate(() => { document.getElementById('logout')!.click() }).catch(() => {})
+    await wait(8000)
+  } finally {
+    await browser.close()
+    server.kill()
+  }
+  process.exitCode = failed ? 1 : 0
+}
