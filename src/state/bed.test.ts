@@ -54,7 +54,7 @@ test('a cell has to be free, and one that hurts is the last choice', () => {
   assert.deepEqual(besideBed(state, head), { x: 1, y: 101, z: 1 })
 })
 
-test('until 1.17.0 it is the first free cell around the bed', () => {
+test('until 1.17.10 it is the first free cell around the bed', () => {
   const { state, put, head } = bedroom('1.16.201')
   assert.deepEqual(besideBed(state, head), { x: 0, y: 101, z: -1 })
   for (let x = 0; x <= 2; x++) for (const z of [-1, 1]) put(x, 101, z, 'stone')

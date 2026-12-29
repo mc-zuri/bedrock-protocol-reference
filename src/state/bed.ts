@@ -47,7 +47,7 @@ export function besideBed ({ world, player: { metadata }, globals }: ClientState
   return cells.find(cell => !isDangerous(world, cell)) ?? cells[0]
 }
 
-const ROUND_THE_HEAD = '1.17.10'
+const ROUND_THE_HEAD = '1.17.30'
 
 /** Before that it was the first free cell of the nine around the head, and then around the foot. */
 function besideOldBed (world: WorldState, head: Vec3, dx: number, dz: number): Vec3 | undefined {
