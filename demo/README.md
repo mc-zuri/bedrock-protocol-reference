@@ -43,7 +43,7 @@ A click on a chest or a workstation opens its screen. There the mouse does what 
 right button half of it or one, Shift sends it to the other side, a second click gathers, 1 to 9 swap with the hotbar and Q drops. The
 creative inventory is beside that of a player in creative.
 
-**Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig and go to. It shows the
+**Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig, go to and follow the nearest entity of a type. **Eat when hungry** does that while nothing else is done. It shows the
 result, or the code and the message of the error. Below it is a line for the console of the server. **Debug** has the speed, what the client
 could not read, and the last packets.
 

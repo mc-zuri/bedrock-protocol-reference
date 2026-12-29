@@ -16,6 +16,7 @@ export class Tasks {
   private readonly client: Client
   private readonly tell: (result: TaskResult) => void
   private running: AbortController | undefined
+  private stopEating: (() => void) | undefined
 
   constructor (client: Client, tell: (result: TaskResult) => void) {
     this.client = client
@@ -24,8 +25,13 @@ export class Tasks {
 
   cancel (): void { this.running?.abort() }
 
+  eatWhenHungry (on: boolean): void {
+    this.stopEating?.()
+    this.stopEating = on ? this.client.player.eatWhenHungry() : undefined
+  }
+
   async run (asked: Task): Promise<void> {
-    const task = 'item' in asked ? `${asked.do} ${asked.item}` : asked.do
+    const task = 'item' in asked ? `${asked.do} ${asked.item}` : asked.do === 'follow' ? `follow ${asked.entity}` : asked.do
     if (this.running) return
     const { signal } = this.running = new AbortController()
     this.tell({ task, state: 'running' })
@@ -54,6 +60,12 @@ export class Tasks {
       case 'toss': await player.toss(task.item, task.count || undefined, { signal }); return 'Thrown away'
       case 'dig': await player.dig({ x: task.x, y: task.y, z: task.z }, { signal }); return 'The block is gone'
       case 'goto': await player.goto({ x: task.x, y: task.y, z: task.z }, { signal }); return 'The player is there'
+      case 'follow': {
+        const found = client.entities.nearest(task.entity)
+        if (!found) throw new ActionError('not_possible', `No ${task.entity} is near`)
+        await player.follow(found.id, { openDoors: true, signal })
+        return `The ${task.entity} is gone`
+      }
       case 'consume': await player.consume({ signal }); return 'Used up'
     }
   }

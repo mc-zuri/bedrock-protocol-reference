@@ -60,10 +60,12 @@ await player.goto(there, { openDoors: true })      // and trapdoors, and the gat
 await player.goto(there, { boats: true })          // over water in a boat that it has, or that floats there: it leaves it on the other side
 await player.goto(there, { fly: true })            // in creative, also to a place in the air
 await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
+await player.follow(cow.id, { range: 3 })           // until it is gone, or `signal` ends it
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)
 await player.consume()                             // what is in the hand
+const stop = player.eatWhenHungry()                // by itself, while it does nothing else
 await player.craft('iron_pickaxe')                 // from logs and ingots too: makes the planks and sticks first
 await player.fish()                                // with a rod in the hand: gives what was caught
 await player.sleep({ x: 3, y: -60, z: 2 })         // in a bed, at night

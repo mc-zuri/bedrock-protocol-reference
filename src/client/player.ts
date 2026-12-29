@@ -3,6 +3,7 @@ import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
 import { Digger } from './digging.ts'
 import { REACH } from './crosshair.ts'
+import { eatWhenHungry, type EatOptions } from './eating.ts'
 import { fish } from './fishing.ts'
 import { Gear, placeOf } from './gear.ts'
 import { BOOK, putBook, takeBook } from './lectern.ts'
@@ -104,6 +105,14 @@ export class Player {
     return this.client.internals.turns.take(wait => (this.walker ??= new Walker(this.client)).walk(to, { ...how, ...wait }), { ticks, signal })
   }
 
+  /**
+   * Goes after an entity, and stays within `range` blocks of it: 2 when it is not given. Where there is no way now it tries again. The promise is
+   * resolved when the entity is no longer there, as when it has died; a signal ends it before.
+   */
+  follow (entityId: bigint, { ticks, signal, ...how }: GotoOptions = {}): Promise<void> {
+    return this.client.internals.turns.take(wait => (this.walker ??= new Walker(this.client)).follow(entityId, { ...how, ...wait }), { ticks, signal })
+  }
+
   // Blocks
 
   /** The ticks that a block takes with what is in the hand, as the player is now: 0 is at once, and Infinity never. */
@@ -143,6 +152,8 @@ export class Player {
   toss (match: Match, count?: number, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => this.gear.throwAway(match, wait, count), limit) }
   /** Eats or drinks what is in the hand, and waits until the server has used it up: it does not when the player is not hungry. */
   consume (limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => this.useUp(wait), limit) }
+  /** From now on it eats what it has when it gets hungry, while it does nothing else: not in the middle of `goto`. Gives a function that ends it. */
+  eatWhenHungry (options: EatOptions = {}): () => void { return eatWhenHungry(this.client, this.gear, wait => this.useUp(wait), options) }
   /** Puts a book that the player has on a lectern, and waits until it lies there. */
   putBook (lectern: Vec3, match: Match = BOOK, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => putBook(this.client, this.gear, lectern, match, wait), limit) }
   /** Hits a lectern, and waits until its book falls to the ground. */

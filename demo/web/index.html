@@ -94,15 +94,17 @@
         <form id="actions">
           <label class="row">Do <select id="do">
             <option value="craft">craft</option><option value="plan">plan a craft</option><option value="smelt">smelt</option><option value="equip">equip</option>
-            <option value="toss">toss</option><option value="consume">consume</option><option value="dig">dig</option><option value="goto">go to</option>
+            <option value="toss">toss</option><option value="consume">consume</option><option value="dig">dig</option><option value="goto">go to</option><option value="follow">follow</option>
           </select></label>
           <label class="row" data-field="item">Item <input id="item" list="crafts" autocomplete="off"></label>
           <label class="row" data-field="fuel">Fuel <input id="fuel" list="has" autocomplete="off"></label>
           <label class="row" data-field="to">To <select id="to"><option>mainhand</option><option>offhand</option><option>head</option><option>chest</option><option>legs</option><option>feet</option></select></label>
           <label class="row" data-field="count">Count <input id="count" type="number" min="1" value="1"></label>
+          <label class="row" data-field="entity">Entity <input id="entity" placeholder="cow" autocomplete="off"></label>
           <div class="row" data-field="at">At <span class="at"><input id="x" type="number" aria-label="x"><input id="y" type="number" aria-label="y"><input id="z" type="number" aria-label="z"></span></div>
           <div class="actions"><button id="run" class="primary">Run</button><button type="button" id="cancel-task" hidden>Cancel</button></div>
           <output id="task"></output>
+          <label title="While the player does nothing else"><input type="checkbox" id="eat"> Eat when hungry</label>
         </form>
         <form id="command-form">
           <label for="command">Command for the server</label>
