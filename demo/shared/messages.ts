@@ -27,13 +27,15 @@ export type Target =
   | { kind: 'dedicated', world: 'flat' | 'normal', gameMode: 'survival' | 'creative' }
   /** Without a server of Minecraft: a grid of all blocks, or a saved world. */
   | { kind: 'internal', world?: string }
-  | { kind: 'remote', host: string, port: number, /** Of a world that NetherNet has found. */ networkId?: string, /** With a Microsoft account. */ signIn: boolean }
+  | { kind: 'remote', host: string, port: number, /** Of a world that NetherNet has found. */ networkId?: string, /** With a Microsoft account. */ signIn: boolean, /** The address of a SOCKS5 proxy. */ proxy?: string }
+  /** With a Microsoft account. Without an invite the page chooses from those of the account. */
+  | { kind: 'realm', invite?: string }
 
 /** A server of the local network. */
 export type Found = { name: string, version?: string } & ({ transport: 'raknet', host: string, port: number } | { transport: 'nethernet', networkId: string })
 
 /** How far the login is. `out`: nobody plays, and `message` says why when something has failed. */
-export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', message?: string, version?: string, /** Belongs to the message. */ link?: string, /** Waits for an `answer`. */ question?: string }
+export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', message?: string, version?: string, /** Belongs to the message. */ link?: string, /** Waits for an `answer`: yes or no, or the number of one of `choices`. */ question?: string, choices?: string[] }
 
 /** The highest blocks of a column, from the north west: x first. */
 export interface MapColumn { x: number, z: number, names: string[], /** In `names`, or -1. */ tops: number[], heights: number[] }
@@ -199,7 +201,7 @@ export interface ToServer {
   logout: () => void
   /** Looks for servers in the local network. */
   search: () => void
-  answer: (yes: boolean) => void
+  answer: (answer: boolean | number) => void
   key: (key: Key, pressed: boolean) => void
   releaseKeys: () => void
   /** Walks to a block that was clicked; `face` is the way out of its side. */

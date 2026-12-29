@@ -3,10 +3,10 @@ import { createSocket } from 'node:dgram'
 import { test } from 'node:test'
 import type { Found, Target } from '../shared/messages.ts'
 import { findServers, readPong } from '../server/lan.ts'
-import { lookUp, versionOf, type Ask, type Ping } from '../server/remote.ts'
+import { lookUp, realmOf, versionOf, type Ask, type Ping } from '../server/remote.ts'
 
 const REMOTE: Extract<Target, { kind: 'remote' }> = { kind: 'remote', host: 'server.test', port: 19132, signIn: false }
-const ask = (more: Partial<Ask> = {}): Ask => ({ say: () => {}, confirm: () => Promise.resolve(false), signal: new AbortController().signal, ...more })
+const ask = (more: Partial<Ask> = {}): Ask => ({ say: () => {}, confirm: () => Promise.resolve(false), choose: () => Promise.resolve(0), signal: new AbortController().signal, ...more })
 const answers = (answer: Awaited<ReturnType<Ping>>): Ping => () => Promise.resolve(answer)
 const silent: Ping = () => Promise.reject(new Error('Ping timed out'))
 
@@ -50,6 +50,20 @@ test('a sign-in shows its code', async () => {
   assert.equal(connection.offline, false);
   (connection['onMsaCode'] as (code: object) => void)({ verification_uri: 'https://sign.in', user_code: 'ABC' })
   assert.deepEqual(said, ['Sign in with the code ABC at', 'https://sign.in'])
+})
+
+test('a server behind a proxy is not asked past it', async () => {
+  const proxy = 'socks5://127.0.0.1:1080', asked: Ping = () => { throw new Error('It was asked') }
+  await assert.rejects(lookUp({ ...REMOTE, proxy }, '', ask(), asked), /Choose the version/)
+  assert.deepEqual((await lookUp({ ...REMOTE, proxy }, '1.21.42', ask(), asked)).connection, { host: 'server.test', port: 19132, version: '1.21.42', transport: 'raknet', proxy })
+})
+
+test('a Realm: by its invite, or chosen by its name', async () => {
+  const shown: string[][] = [], choosing = ask({ choose: (_question, choices) => { shown.push(choices); return Promise.resolve(1) } }), usual = { motd: '', owner: null, state: 'OPEN', expired: false }
+  assert.deepEqual([realmOf({ kind: 'realm', invite: 'abc' }, '1.26.70', choosing).connection.realm, realmOf({ kind: 'realm' }, '1.26.70', choosing).connection.offline], [{ invite: 'abc' }, false])
+  const { realm } = realmOf({ kind: 'realm' }, '1.26.70', choosing).connection, realms = [{ ...usual, id: 1, name: 'one' }, { ...usual, id: 2, name: 'two', state: 'CLOSED' }, { ...usual, id: 3, name: 'three', expired: true }]
+  assert.equal((await (realm as { pick: (all: typeof realms) => Promise<unknown> }).pick(realms)), realms[1])
+  assert.deepEqual(shown, [['one', 'two (closed)', 'three (expired)']])
 })
 
 function pong (text: string): Buffer {

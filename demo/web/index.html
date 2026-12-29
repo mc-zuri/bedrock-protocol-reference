@@ -12,7 +12,7 @@
     <h1>Bedrock demo</h1>
     <p>Plays on a server, with the client of bedrock-protocol-reference.</p>
     <form id="login">
-      <label class="row">Server <select id="server"><option value="dedicated">Dedicated, started here</option><option value="internal">Internal, only to look and walk</option><option value="remote">Remote, by its address</option></select></label>
+      <label class="row">Server <select id="server"><option value="dedicated">Dedicated, started here</option><option value="internal">Internal, only to look and walk</option><option value="remote">Remote, by its address</option><option value="realm">Realm</option></select></label>
       <fieldset data-for="dedicated">
         <legend>Dedicated server</legend>
         <label class="row">World <select name="world"><option value="flat">Flat</option><option value="normal">Normal</option></select></label>
@@ -28,6 +28,12 @@
         <button type="button" id="search">Search the local network</button>
         <ul id="found" aria-label="Servers of the local network"></ul>
         <label><input type="checkbox" id="sign-in"> Sign in with Microsoft <small>for a server that wants it</small></label>
+        <label class="row" title="For a server with RakNet. Its version has to be chosen: the server is not asked past the proxy">SOCKS5 proxy <input id="socks" placeholder="socks5://127.0.0.1:1080" autocomplete="off" spellcheck="false"></label>
+      </fieldset>
+      <fieldset data-for="realm" hidden>
+        <legend>Realm</legend>
+        <label class="row" title="Joining accepts the invite. Without one you choose from those of your account">Invite <input id="invite" placeholder="https://realms.gg/…" autocomplete="off" spellcheck="false"></label>
+        <small>Needs a sign-in with Microsoft</small>
       </fieldset>
       <label class="row">Version <select id="version"></select></label>
       <fieldset>
@@ -39,6 +45,7 @@
       </fieldset>
       <div id="question" role="alertdialog" aria-labelledby="question-text" hidden>
         <p id="question-text"></p>
+        <div id="question-choices"></div>
         <button type="button" id="yes">Yes</button>
         <button type="button" id="no">No</button>
       </div>

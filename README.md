@@ -107,6 +107,16 @@ if (donkey.hasChest) await donkey.deposit('dirt')
 client.disconnect()
 ```
 
+`connect` plays offline. `offline: false` signs in with a Microsoft account, and `onMsaCode` gets the code for that; the tokens stay in
+`profilesFolder`, by `username`. A Realm takes the place of the address: by an invite, by its id, or one of those that the account may join.
+A server with RakNet can be behind a SOCKS5 proxy that relays datagrams; the sign-in goes past it.
+
+```ts
+await Client.connect({ realm: { invite: 'https://realms.gg/…' }, version, username: 'main', onMsaCode: ({ verification_uri, user_code }) => { console.log(verification_uri, user_code) } })
+await Client.connect({ realm: { pick: realms => realms.find(({ name }) => name === 'Home') }, version, username: 'main' })
+await Client.connect({ host, port, version, proxy: 'socks5://name:password@127.0.0.1:1080' })
+```
+
 The player that `connect` gives falls, walks and is pushed as in the game, also when nothing is asked of it: `physics: false` leaves it
 where the server puts it. A `Client` made with `new` has only the physics that it is given.
 
@@ -194,6 +204,7 @@ systems, which send what the client says by itself, and wakes whoever waits.
 | `src/actions/` | One file for each thing to do with items: makes the request from the state, without changing it |
 | `src/protocol/` | Packets as bytes and types, the schemas, what differs between the versions, and in `codecs/` one file for each packet to send |
 | `src/client/` | `Client`: the queue, the tick and the waits. `systems/` has what it sends in each tick |
+| `src/build/` | Buildings: files, how each block is placed, and `player.build` |
 | `src/screens/` | One class for each screen, with what can be done in it |
 
 `client.state`, `stacks`, `pointer` and `send` are the layer below, for what the rest can not do. `client.internals` is what the parts of

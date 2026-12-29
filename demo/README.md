@@ -17,9 +17,13 @@ Before the login the page has the server, the version, whether the ids of blocks
 | Dedicated | One of `BEDROCK_SERVERS`. It gets a new world for each login, and its `server.properties` back when it stops |
 | Internal | Needs no server, and is only to look and walk: a grid with every state of every block, or a world that the proxy has saved |
 | Remote | By its address, or found in the local network, over RakNet or NetherNet. Its version is asked for; a dedicated server with NetherNet does not tell it, and then it has to be chosen |
+| Realm | By an invite, or one of those that the account may join |
 
 A remote server is joined without an account, or with a Microsoft account when **Sign in** is on: the page shows the code for it, and the
-tokens stay in `demo/.profiles`. A NetherNet server at an address has a key of its own, about which the page asks once.
+tokens stay in `demo/.profiles`. A NetherNet server at an address has a key of its own, about which the page asks once. **SOCKS5 proxy** goes to a server with RakNet
+through such a proxy, also with a login: `socks5://name:password@host:port`. The sign-in itself goes past it.
+
+A **Realm** is joined by the code or link of an invite, or chosen from those of the account. It always takes a sign-in.
 
 **Proxy** puts a relay in front of a dedicated or remote server. It saves each column that comes, with its later changes, to
 `demo/worlds/<name>`, and where the player was last. A world is of one version; a login with the same name goes on with it.
@@ -81,7 +85,7 @@ VERSION=1.26.70 npm run test:build
 VERSION=1.26.70 npm run test:screens
 VERSION=1.26.70 npm run test:workstations
 VERSION=1.26.70 npm run test:forms
-SERVER=proxy VERSION=1.26.70 npm run test:servers   # or internal, or remote
+SERVER=proxy VERSION=1.26.70 npm run test:servers   # or internal, remote or socks
 ```
 
 The last seven play in a Chrome without a window, on a real server, and write pictures to `out/demo`.

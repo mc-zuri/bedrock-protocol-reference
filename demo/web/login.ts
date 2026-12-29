@@ -6,7 +6,7 @@ type Kind = Target['kind']
 const STAGES: Record<Status['stage'], string> = { out: '', server: 'Starting…', joining: 'Joining…', playing: 'Playing…' }
 const field = <Of extends HTMLElement = HTMLInputElement>(id: string) => $<Of>(id)
 const form = field<HTMLFormElement>('login'), server = field<HTMLSelectElement>('server'), version = field<HTMLSelectElement>('version'), world = field<HTMLSelectElement>('saved-world')
-const hashes = field('hashes'), cache = field('cache'), proxy = field('proxy'), save = field('save'), host = field('host'), port = field('port'), signIn = field('sign-in')
+const hashes = field('hashes'), cache = field('cache'), proxy = field('proxy'), save = field('save'), host = field('host'), port = field('port'), signIn = field('sign-in'), socks = field('socks'), invite = field('invite')
 const button = field<HTMLButtonElement>('login-button'), search = field<HTMLButtonElement>('search'), list = $('found')
 
 let choices: Choices = { versions: [], worlds: [] }
@@ -34,6 +34,9 @@ function arrange (): void {
   // the server decides
   hashes.disabled = remote || !versions.find(one => one.version === version.value)?.hashes
   if (hashes.disabled) hashes.checked = false
+  // the relay that saves goes to the server by itself
+  proxy.disabled = remote && socks.value.trim() !== ''
+  if (proxy.disabled) proxy.checked = false
   save.disabled = !proxy.checked
   const nothing = now === 'dedicated' && !versions.length
   button.disabled = status.stage !== 'out' || nothing
@@ -48,7 +51,8 @@ function say (message: string, link?: string): void {
 
 function targetOf (data: FormData): Target {
   if (kind() === 'internal') return { kind: 'internal', ...(world.value && { world: world.value }) }
-  if (kind() === 'remote') return { kind: 'remote', host: host.value.trim(), port: port.valueAsNumber || 19132, signIn: signIn.checked, ...(networkId && { networkId }) }
+  if (kind() === 'remote') return { kind: 'remote', host: host.value.trim(), port: port.valueAsNumber || 19132, signIn: signIn.checked, ...(networkId && { networkId }), ...(socks.value.trim() && { proxy: socks.value.trim() }) }
+  if (kind() === 'realm') return { kind: 'realm', ...(invite.value.trim() && { invite: invite.value.trim() }) }
   return { kind: 'dedicated', world: data.get('world') === 'normal' ? 'normal' : 'flat', gameMode: data.get('gameMode') === 'creative' ? 'creative' : 'survival' }
 }
 
@@ -74,10 +78,16 @@ export function listenToLogin (begins: (version: string) => void): void {
   })
   socket.on('status', now => {
     status = now
-    const { stage, message, link, question } = now
+    const { stage, message, link, question, choices: offered } = now
     $('cancel').hidden = stage === 'out'
     $('question').hidden = !question
     $('question-text').textContent = question ?? ''
+    for (const id of ['yes', 'no']) $(id).hidden = !!offered
+    $('question-choices').replaceChildren(...(offered ?? []).map((name, i) => {
+      const choose = Object.assign(document.createElement('button'), { type: 'button', textContent: name })
+      choose.addEventListener('click', () => { socket.emit('answer', i) })
+      return choose
+    }))
     say(message ?? STAGES[stage], link)
     arrange()
   })
@@ -96,12 +106,12 @@ export function listenToLogin (begins: (version: string) => void): void {
     socket.emit('search')
   })
   for (const yes of [true, false]) $(yes ? 'yes' : 'no').addEventListener('click', () => { socket.emit('answer', yes) })
-  for (const one of [server, version, world, proxy]) one.addEventListener('change', arrange)
+  for (const one of [server, version, world, proxy, socks]) one.addEventListener('change', arrange)
   // another address is another server
   for (const one of [host, port]) one.addEventListener('input', () => { networkId = undefined })
   form.addEventListener('submit', event => {
     event.preventDefault()
-    const target = targetOf(new FormData(form)), login: Login = { version: version.value, hashes: hashes.checked, cache: cache.checked, target, ...(target.kind !== 'internal' && proxy.checked && { save: save.value.trim() }) }
+    const target = targetOf(new FormData(form)), login: Login = { version: version.value, hashes: hashes.checked, cache: cache.checked, target, ...((target.kind === 'dedicated' || target.kind === 'remote') && proxy.checked && { save: save.value.trim() }) }
     if (version.value) localStorage.setItem('version', version.value)
     say('')
     button.disabled = true

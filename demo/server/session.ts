@@ -1,5 +1,5 @@
 // One player on one server: from the login to the logout.
-import { connect } from '../../src/client/connection.ts'
+import { connectThrough } from '../../src/client/connection.ts'
 import { BedrockPhysicsEngine, Client, type HotbarSlot } from '../../src/index.ts'
 import type { FormAnswer, Key, Login, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
 import { startDedicated } from './dedicated.ts'
@@ -9,7 +9,7 @@ import { Hands } from './hands.ts'
 import { readIcons, readPictures } from './items.ts'
 import { Packets } from './packets.ts'
 import { Panels } from './panels.ts'
-import { lookUp } from './remote.ts'
+import { lookUp, realmOf } from './remote.ts'
 import type { Running } from './running.ts'
 import { Tasks } from './tasks.ts'
 import { Walks } from './walks.ts'
@@ -35,12 +35,12 @@ export class Session {
   private debugs = false
   private eats = false
 
-  private answered: ((yes: boolean) => void) | undefined
+  private answered: ((answer: boolean | number) => void) | undefined
 
   constructor (tell: Tell) { this.tell = tell }
 
   get isOut (): boolean { return this.status.stage === 'out' }
-  answer (yes: boolean): void { this.answered?.(yes) }
+  answer (answer: boolean | number): void { this.answered?.(answer) }
 
   /** For a page that has come. */
   greet (): void {
@@ -125,11 +125,11 @@ export class Session {
   }
 
   /** Asks the page, and waits for its answer. */
-  private async confirm (question: string, signal: AbortSignal): Promise<boolean> {
+  private async question (question: string, signal: AbortSignal, choices?: string[]): Promise<boolean | number> {
     const before = this.status
-    this.say({ ...before, question })
+    this.say({ ...before, question, ...(choices && { choices }) })
     try {
-      return await new Promise<boolean>((resolve, reject) => {
+      return await new Promise<boolean | number>((resolve, reject) => {
         this.answered = resolve
         signal.addEventListener('abort', () => { reject(new Error('The login was cancelled')) }, { once: true })
       })
@@ -145,7 +145,8 @@ export class Session {
       const world = target.world === undefined ? undefined : SavedWorld.open(target.world)
       return startInternal({ version: world?.info.version ?? version, hashes, source: (registry, Column) => world ? saved(world, registry, Column) : grid(registry, Column) })
     }
-    const ask = { say: (message: string, link?: string) => { this.say({ ...this.status, message, ...(link && { link }) }) }, confirm: (question: string) => this.confirm(question, signal), signal }
+    const ask = { say: (message: string, link?: string) => { this.say({ ...this.status, message, ...(link && { link }) }) }, confirm: async (question: string) => await this.question(question, signal) === true, choose: async (question: string, choices: string[]) => Number(await this.question(question, signal, choices)), signal }
+    if (target.kind === 'realm') return realmOf(target, version, ask)
     const server = await (target.kind === 'dedicated' ? startDedicated(version, hashes, target) : lookUp(target, version, ask))
     if (save === undefined) return server
     try {
@@ -157,7 +158,7 @@ export class Session {
   }
 
   private async play (login: Login, signal: AbortSignal): Promise<void> {
-    const { cache, target } = login, signIn = target.kind === 'remote' && target.signIn
+    const { cache, target } = login, signIn = target.kind === 'realm' || (target.kind === 'remote' && target.signIn)
     let message: string | undefined
     try {
       this.say({ stage: 'server', message: target.kind === 'remote' ? 'Looking for the server…' : 'Starting the server…' })
@@ -165,7 +166,7 @@ export class Session {
       try {
         signal.throwIfAborted()
         this.say({ stage: 'joining', version })
-        const icons = readIcons(version), connection = connect({ ...server.connection, username: PLAYER }), packets = new Packets(connection)
+        const icons = readIcons(version), connection = await connectThrough({ ...server.connection, username: PLAYER }, signal), packets = new Packets(connection)
         const client = await new Client(connection, version, { physics: new BedrockPhysicsEngine(), chunkCache: cache }).join({ signal, ...(signIn && { ticks: SIGN_IN }) })
         try {
           const ended = new Promise<string | undefined>(resolve => {

@@ -12,7 +12,7 @@ import { createVehicle } from './systems/vehicle.ts'
 import { Chat } from './chat.ts'
 import { RealClock, type Clock } from './clock.ts'
 import { Commands } from './commands.ts'
-import { connect, type Connection, type ConnectionOptions } from './connection.ts'
+import { connect, connectThrough, type Connection, type ConnectionOptions } from './connection.ts'
 import { Forms } from './forms.ts'
 import { Input } from './input.ts'
 import { Interaction } from './interaction.ts'
@@ -57,6 +57,9 @@ import { applyPacket } from '../state/handlers/index.ts'
 import { endUse } from '../state/using.ts'
 import { latchInput } from '../state/input.ts'
 import { createGlobals, createState, type ClientState } from '../state/state.ts'
+
+/** 15 minutes, in ticks. */
+const SIGN_IN = 15 * 60 * 20
 
 /** How long the client waits, in ticks. */
 export interface ClientLimits {
@@ -180,9 +183,10 @@ export class Client {
     this.stopTicking = clock.onTick(() => this.step())
   }
 
-  /** Joins a server and waits until the player can act, at most `limits.spawn` ticks. The player falls, walks and is pushed as in the game: not with `physics: false`. */
+  /** Joins a server and waits until the player can act, at most `limits.spawn` ticks: 30 seconds, or 15 minutes with an account, as somebody may have to sign in. The player falls, walks and is pushed as in the game: not with `physics: false`. */
   static async connect ({ clock, limits, physics = new BedrockPhysicsEngine(), chunkCache, loading, time, signal, ...options }: ConnectionOptions & ConnectOptions & Pick<Wait, 'signal'>): Promise<Client> {
-    return await new Client(connect(options), options.version, { clock, limits, physics: physics || undefined, chunkCache, loading, time }).join({ signal })
+    const signsIn = options.realm !== undefined || options.offline === false, connection = options.proxy === undefined ? connect(options) : await connectThrough(options, signal)
+    return await new Client(connection, options.version, { clock, limits: signsIn ? { spawn: SIGN_IN, ...limits } : limits, physics: physics || undefined, chunkCache, loading, time }).join({ signal })
   }
 
   /** Waits until the player is in the world. */

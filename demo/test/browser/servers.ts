@@ -1,18 +1,22 @@
 // The other servers: SERVER=internal has the grid of all blocks. SERVER=proxy is before a dedicated server, and SERVER=remote
-// before one that this script starts, found by its address; their world is then opened with the internal server.
+// before one that this script starts, found by its address; their world is then opened with the internal server. SERVER=socks goes to
+// such a server through a SOCKS5 proxy.
 import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { VERSIONS } from '../../../src/index.ts'
+import { startProxy } from '../../../test/support/socks.ts'
 import { installed, startServer } from '../../../test/support/server.ts'
 import { WORLDS } from '../../server/worlds/saved.ts'
 import { CACHE, enter, errors, HASHES, leave, look, name, page, play, shot, ticks, VERSION, WORLD } from './game.ts'
 
 const { SERVER = 'internal' } = process.env
 const world = `test ${VERSION}${HASHES ? ' hashes' : ''}${CACHE ? ' cache' : ''}`
-const own = SERVER === 'remote' ? installed(VERSIONS, 26000).findLast(({ version }) => version === VERSION)! : undefined
+const own = SERVER === 'remote' || SERVER === 'socks' ? installed(VERSIONS, 26000).findLast(({ version }) => version === VERSION)! : undefined
 const nethernet = VERSION.localeCompare('1.26.60', 'en', { numeric: true }) >= 0
 const running = own && await startServer(own.build, own.port, nethernet ? 'nethernet' : 'raknet', { world: 'protocol-reference-remote', properties: { 'client-side-chunk-generation-enabled': false } })
+
+const socksProxy = SERVER === 'socks' ? await startProxy() : undefined
 
 const type = async (id: string, text: string) => {
   await page.click(id, { count: 3 })
@@ -43,6 +47,14 @@ async function remote (): Promise<void> {
     await page.select('#version', VERSION)
   }
   await save()
+}
+async function socks (): Promise<void> {
+  await page.select('#server', 'remote')
+  await type('#port', String(own!.port))
+  await type('#socks', `socks5://127.0.0.1:${socksProxy!.port}`)
+  await page.click('#login-button')
+  await page.waitForFunction(() => /Choose the version/.test(document.getElementById('message')!.textContent ?? ''))
+  await page.select('#version', VERSION)
 }
 async function saved (): Promise<void> {
   await page.select('#server', 'internal')
@@ -75,7 +87,8 @@ try {
     console.log(name, SERVER, walked, under)
     assert.ok(walked.far > 5, 'the player walks')
     await healthy()
-    if (SERVER === 'internal') return
+    if (socksProxy) assert.ok(socksProxy.passed.out > 50 && socksProxy.passed.in > 50, 'it went through the proxy')
+    if (SERVER === 'internal' || SERVER === 'socks') return
     await leave()
     await enter(saved)
     const again = (await look(page)).pose!, on = await top()
@@ -84,8 +97,9 @@ try {
     assert.deepEqual(on, under)
     console.log(name, 'saved', await walk())
     await healthy()
-  }, { internal, proxy, remote }[SERVER]!)
+  }, { internal, proxy, remote, socks }[SERVER]!)
 } finally {
+  socksProxy?.stop()
   await running?.stop()
   rmSync(join(WORLDS, world), { recursive: true, force: true })
 }

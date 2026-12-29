@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import minecraftData from 'minecraft-data'
-import { VERSIONS } from '../../src/index.ts'
+import { VERSIONS, type Realm } from '../../src/index.ts'
 import type { Target } from '../shared/messages.ts'
 import type { Running } from './running.ts'
 
@@ -12,7 +12,7 @@ export const PROFILES = join(import.meta.dirname, '../.profiles')
 type Answer = { transport: 'raknet' | 'nethernet', signalling?: string, protocol?: number | string, version?: number | string, networkId?: bigint }
 export type Ping = (options: object) => Promise<Answer>
 /** The page asks who plays. */
-export interface Ask { say: (message: string, link?: string) => void, confirm: (question: string) => Promise<boolean>, signal: AbortSignal }
+export interface Ask { say: (message: string, link?: string) => void, confirm: (question: string) => Promise<boolean>, /** The number of one of them. */ choose: (question: string, choices: string[]) => Promise<number>, signal: AbortSignal }
 
 const protocols = new Map(VERSIONS.map(version => [minecraftData(`bedrock_${version}`)?.version.version, version]))
 /** The newest version that speaks it. */
@@ -21,7 +21,30 @@ export const versionOf = (protocol: unknown): string | undefined => protocols.ge
 /** The keys that the player has said yes to, until the demo stops. */
 const trusted = new Set<string>()
 
-export async function lookUp ({ host, port, networkId, signIn }: Extract<Target, { kind: 'remote' }>, chosen: string, { say, confirm, signal }: Ask, ping: Ping = (createRequire(import.meta.url)('bedrock-protocol') as { ping: Ping }).ping): Promise<Running> {
+/** What a sign-in needs. */
+const account = ({ say }: Ask) => ({
+  offline: false,
+  profilesFolder: PROFILES,
+  onMsaCode: ({ verification_uri: link, user_code: code }: { verification_uri: string, user_code: string }) => { say(`Sign in with the code ${code} at`, link) }
+})
+/** Its console is elsewhere, and it goes on when the player leaves. */
+const notOurs = {
+  command: () => { throw new Error('Only a server that the demo has started has its console here') },
+  stop: () => Promise.resolve()
+}
+
+export function realmOf ({ invite }: Extract<Target, { kind: 'realm' }>, version: string, ask: Ask): Running {
+  const pick = async (realms: Realm[]) => realms[await ask.choose('Which Realm?', realms.map(({ name, state, expired }) => `${name}${expired ? ' (expired)' : state === 'OPEN' ? '' : ' (closed)'}`))]
+  return { connection: { version, realm: invite ? { invite } : { pick }, ...account(ask) }, ...notOurs }
+}
+
+export async function lookUp ({ host, port, networkId, signIn, proxy }: Extract<Target, { kind: 'remote' }>, chosen: string, ask: Ask, ping: Ping = (createRequire(import.meta.url)('bedrock-protocol') as { ping: Ping }).ping): Promise<Running> {
+  const { confirm, signal } = ask
+  if (proxy) {
+    // a question would go past the proxy
+    if (!chosen) throw new Error('Choose the version: a server behind a proxy is not asked for it')
+    return { connection: { host, port, version: chosen, transport: 'raknet', proxy, ...(signIn && account(ask)) }, ...notOurs }
+  }
   let answer: Answer | undefined
   try {
     // by an address only in the ways that ask this port: the discovery of NetherNet would take any world of that computer
@@ -46,13 +69,8 @@ export async function lookUp ({ host, port, networkId, signIn }: Extract<Target,
     connection: {
       host, port, version,
       ...(nethernet ? { transport: 'nethernet', nethernet } : { transport: 'raknet' }),
-      ...(signIn && {
-        offline: false,
-        profilesFolder: PROFILES,
-        onMsaCode: ({ verification_uri: link, user_code: code }: { verification_uri: string, user_code: string }) => { say(`Sign in with the code ${code} at`, link) }
-      })
+      ...(signIn && account(ask))
     },
-    command: () => { throw new Error('Only a server that the demo has started has its console here') },
-    stop: () => Promise.resolve()
+    ...notOurs
   }
 }
