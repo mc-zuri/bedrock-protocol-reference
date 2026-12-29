@@ -49,7 +49,7 @@ could not read, and the last packets.
 
 In **Walk** and **Map** a click on a block goes there with `player.goto`, and its way is drawn: yellow while the search has only got near.
 Any key that moves the player stops it. The box beside it has the options of `goto`: sprint, jump over gaps, the highest drop, going
-around entities, digging, building with dirt, stone or planks, opening gates, crossing water in a boat, flying in creative, and gliding with an elytra. In Walk the right button turns the camera and the wheel zooms; the map is dragged, and C goes back to the player.
+around entities, digging, building with dirt, stone or planks, opening doors, crossing water in a boat, flying in creative, and gliding with an elytra. In Walk the right button turns the camera and the wheel zooms; the map is dragged, and C goes back to the player.
 
 The top of the page has where the player is, how often the server has corrected that, and how many packets could not be read (their
 errors are in the tooltip).

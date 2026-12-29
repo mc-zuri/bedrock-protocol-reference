@@ -36,8 +36,8 @@ export interface GotoOptions extends Nearby {
   dig?: boolean
   /** What it may build with, bridges and pillars, when there is no shorter way: `/^(dirt|cobblestone)$/`. What falls down, as sand, is not used. Default: nothing. */
   build?: Match | undefined
-  /** It opens the gates of fences on its way, and leaves them open. Default: false. */
-  openGates?: boolean
+  /** It opens doors, trapdoors and the gates of fences on its way, or shuts what is in the way when it is open, and leaves them so. Those of iron stay as they are. Default: false. */
+  openDoors?: boolean
   /** It crosses water in a boat where that is shorter: in one that floats at the bank, or in one that it has, and leaves it on the other side. Default: false. */
   boats?: boolean
   /** It flies where that is shorter, when the player may, as in creative: also to a place in the air, where it stays. Default: false. */
@@ -63,13 +63,13 @@ export class Walker {
     pathfinding.pathfinder(this.bot)
     Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS, bestHarvestTool: () => null })
     this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
-    this.movements = new OnFoot(this.bot, this.hands)
+    this.movements = new OnFoot(this.bot, this.hands, client.state.world)
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openDoors = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, opens: openDoors, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
     this.hands.begin(wait, build)
     this.bot.glides = this.movements.allowGliding
     const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
@@ -89,6 +89,8 @@ export class Walker {
       if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
     }
     const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
+    // the plugin plans again only when the block is on its way: not for a trapdoor under the feet
+    const turned = () => { bot.pathfinder.setGoal(goal) }
     const arrived = () => {
       if (failure) throw failure.error
       problem ??= this.hindrance()
@@ -125,13 +127,13 @@ export class Walker {
       }),
       client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
     ]
-    bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again)
+    bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again).on('doorTurned', turned)
     try {
       if (!problem) bot.pathfinder.setGoal(goal)
       await client.until(arrived, `the player to get to ${name}`, { ...wait, ticks })
     } finally {
       for (const stop of stops) stop()
-      bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again)
+      bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again).off('doorTurned', turned)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
       await hands.end()

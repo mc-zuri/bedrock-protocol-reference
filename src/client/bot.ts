@@ -141,10 +141,10 @@ export class Bot extends EventEmitter<PathEvents> {
     return this.hands.place({ x, y, z }, add({ x, y, z }, side))
   }
 
-  /** Opens a gate. Without an answer the plugin waits, and `goto` looks for another way: it would ask again in each tick. */
+  /** Clicks on a door. Without an answer the plugin waits, and `goto` looks for another way: it would ask again in each tick. */
   activateBlock ({ position }: EngineBlock): Promise<void> {
     const { x, y, z } = position as Vec3
-    return this.hands.open({ x, y, z }).catch(() => new Promise(() => {}))
+    return this.hands.open({ x, y, z }).then(() => { this.emit('doorTurned') }, () => new Promise(() => {}))
   }
 
   /** Puts the boat in the hand on the water. It is 1.4 wide, and from some version on the server takes none that is in a block: it goes away from the bank. */

@@ -5,7 +5,7 @@ import { joined } from '../../test/support/fake.ts'
 import type { Tell } from '../server/feed.ts'
 import { Walks } from '../server/walks.ts'
 
-const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, dig: false, build: false, openGates: false, boats: false, fly: false, glide: false, maxDrop: 3 }
+const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, dig: false, build: false, openDoors: false, boats: false, fly: false, glide: false, maxDrop: 3 }
 /** With the blocks to build with, when it may. */
 const ASKED = { ...OPTIONS, build: undefined }
 const UP = { x: 0, y: 1, z: 0 }

@@ -7,39 +7,8 @@ import { own, slotKey } from '../state/inventory.ts'
 import { abilitiesIn } from '../state/player.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { entityOf, itemStates, joined } from '../../test/support/fake.ts'
+import { at, FLOOR, walking } from '../../test/support/walking.ts'
 import { add, directionOf } from './look.ts'
-import type { GotoOptions } from './walking.ts'
-
-const FLOOR = 100
-const at = (x: number, z: number, up = 1): Vec3 => ({ x, y: FLOOR + up, z })
-
-/** The player stands at 0 0 on a floor of stone, or on what `floor` gives. */
-function walking (version = '1.21.42', floor: (x: number, z: number) => string | undefined = () => 'stone', physics = new BedrockPhysicsEngine()) {
-  const game = joined(version, { physics }), { connection, clock, client } = game, { state, state: { world, globals: { registry } } } = client
-  const id = (name: string) => registry.blocksByName[name]!.defaultState!
-  const put = ({ x, y, z }: Vec3, name: string) => { setBlock(world, { x, y, z }, id(name)) }
-  for (let x = -1; x < 2; x++) for (let z = -1; z < 2; z++) columnAt(world, x, z)
-  for (let x = -16; x < 32; x++) for (let z = -16; z < 32; z++) { const name = floor(x, z); if (name) put(at(x, z, 0), name) }
-  physics.reset({ position: { x: 0.5, y: FLOOR + 1, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, onGround: true, collidedVertically: true, collidedHorizontally: false })
-  connection.emit('spawn')
-  /** Goes there, and gives the cell that the player is in then; `each` is called in every tick. */
-  const go = async (to: Vec3, options?: GotoOptions, each: (tick: number) => void = () => {}) => {
-    let ended = false
-    const going = client.player.goto(to, options).finally(() => { ended = true })
-    going.catch(() => {})
-    for (let tick = 0; tick < 1500 && !ended; tick++) {
-      each(tick)
-      // what comes from a server is done before the next tick
-      await new Promise(setImmediate)
-      await clock.tick()
-    }
-    await going
-    const { x, y, z } = client.player.position
-    return [Math.floor(x), Math.round((y - FLOOR) * 100) / 100, Math.floor(z)]
-  }
-  const update = (position: Vec3, name: string) => { connection.receive('update_block', { position, block_runtime_id: id(name) }) }
-  return { ...game, state, put, go, update }
-}
 
 for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
   test(`${version}: around a wall, up and down, through water, and back`, async () => {
@@ -288,33 +257,6 @@ test('it builds with what it is to, while there is some, and not with what falls
   assert.equal(Object.values(game.state.input.held).some(Boolean), false)
 })
 
-test('through a gate, when it may open it', async () => {
-  for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
-    const game = walking(version), { go, put, state, connection, client } = game, { blocksByName, blockStatesByStateId } = state.globals.registry
-    put(at(3, 0), 'fence_gate')
-    const { minStateId, maxStateId } = blocksByName['fence_gate']! as unknown as { minStateId: number, maxStateId: number }
-    const open = Array.from({ length: maxStateId - minStateId + 1 }, (_, i) => minStateId + i).find(id => Number((blockStatesByStateId[id]!.states as Record<string, { value: unknown }>)['open_bit']!.value))!
-    for (let up = 1; up < 4; up++) for (let i = -3; i < 4; i++) for (const [x, z] of [[i, -3], [i, 3], [-3, i], [3, i]] as const) if (x !== 3 || z) put(at(x, z, up), 'cobblestone_wall')
-    await assert.rejects(go(at(8, 0)), /There is no way/)
-    let clicks = 0, opens = true
-    const each = () => {
-      for (const { name, params } of connection.sent.splice(0)) {
-        if (name !== 'inventory_transaction' || !JSON.stringify(params, (_, value: unknown) => typeof value === 'bigint' ? String(value) : value).includes('"click_block"')) continue
-        clicks++
-        if (opens) connection.receive('update_block', { position: at(3, 0), block_runtime_id: open })
-      }
-    }
-    opens = false
-    await assert.rejects(go(at(8, 0), { openGates: true }, each), /gets stuck/)
-    opens = true
-    clicks = 0
-    assert.deepEqual(await go(at(8, 0), { openGates: true }, each), [8, 1, 0], version)
-    assert.deepEqual([clicks, client.problems], [1, []], version)
-    // it is open now
-    assert.deepEqual(await go(at(0, 0)), [0, 1, 0], version)
-  }
-})
-
 for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
   test(`${version}: over a lake in a boat, and back in the same one`, async () => {
     const game = walking(version, x => x > 3 && x < 18 ? 'water' : 'stone'), { go, put, state, connection, client } = game
@@ -410,7 +352,9 @@ function gliding (version: string, height: number, floor: (x: number) => string 
 
 for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
   test(`${version}: it glides down from a tower, and lands softly`, async () => {
-    const { go, each, seen, client, state } = gliding(version, 30)
+    const { go, put, each, seen, client, state } = gliding(version, 30)
+    // a door beside the player is not in the way
+    put(at(0, 1, 31), 'wooden_door')
     await assert.rejects(go(at(28, 3)), /There is no way/)
     assert.deepEqual(await go(at(28, 3), { glide: true }, each), [28, 1, 3])
     assert.ok(seen.glides > 50 && seen.fastest > -0.5, JSON.stringify(seen))
