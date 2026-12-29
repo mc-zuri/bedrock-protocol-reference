@@ -21,6 +21,7 @@ import { wantedMaps } from '../state/maps.ts'
 import { Writing } from './writing.ts'
 import { Inventory } from './inventory.ts'
 import { Pointer } from './pointer.ts'
+import { Entities } from './entities.ts'
 import { Players } from './players.ts'
 import { Status } from './status.ts'
 import { Packs } from './packs.ts'
@@ -96,6 +97,7 @@ export class Client {
   readonly commands: Commands
   readonly chat: Chat
   readonly players: Players
+  readonly entities: Entities
   readonly status: Status
   readonly forms: Forms
   readonly packs: Packs
@@ -147,6 +149,7 @@ export class Client {
     this.commands = new Commands(this)
     this.chat = new Chat(this)
     this.players = new Players(this)
+    this.entities = new Entities(this)
     this.status = new Status(this)
     this.forms = new Forms(this)
     this.packs = new Packs(this)

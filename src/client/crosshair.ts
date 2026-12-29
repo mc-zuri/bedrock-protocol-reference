@@ -24,7 +24,7 @@ const MARGIN = 0.1, WIND_CHARGE = /wind_charge_projectile$/
 const NEW = 2n
 
 /** Where the player looks from. */
-const eyesOf = ({ input: { camera: { eyes } }, player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => eyes ?? { x, y: y - sunk, z }
+export const eyesOf = ({ input: { camera: { eyes } }, player: { position: { x, y, z }, sunk } }: ClientState): Vec3 => eyes ?? { x, y: y - sunk, z }
 
 export interface Hit { position: Vec3, face: BlockFace, distance: number }
 
@@ -71,13 +71,13 @@ export function isSolid (world: WorldState, runtimeId: number): boolean {
   return known === undefined || [known].flat().some(id => world.registry.blockCollisionShapes?.shapes[id]?.length)
 }
 
-/** The first block on a ray, but for the one with the key `skip`. */
-export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: string): Hit | undefined {
+/** The first block on a ray, but for the one with the key `skip`; it ends after `reach`. */
+export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: string, reach = REACH): Hit | undefined {
   const at = { x: Math.floor(from.x), y: Math.floor(from.y), z: Math.floor(from.z) }
   const border = (axis: 'x' | 'y' | 'z') => to[axis] ? (at[axis] + (to[axis] > 0 ? 1 : 0) - from[axis]) / to[axis] : Infinity
-  for (let distance = 0; distance <= REACH;) {
+  for (let distance = 0; distance <= reach;) {
     const id = blockKey(at) === skip ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, outlineOf(world, id))
-    if (hit) return hit.distance <= REACH ? { position: { ...at }, ...hit } : undefined
+    if (hit) return hit.distance <= reach ? { position: { ...at }, ...hit } : undefined
     const axis = AXES.reduce((a, b) => border(b) < border(a) ? b : a), step = directionOf(ENTERS[axis][to[axis] > 0 ? 1 : 0])
     distance = border(axis)
     for (const one of AXES) at[one] += step[one]

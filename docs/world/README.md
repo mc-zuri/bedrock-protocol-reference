@@ -12,6 +12,11 @@ client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"; 
 client.world.blockAt({ x: 1, y: -60, z: 2 }, 1)    // the water that it is in
 client.world.blockEntityAt({ x: 1, y: -60, z: 2 }) // the text of a sign, the color of a bed
 
+client.world.findBlocks(/_log$/, { distance: 32, count: 5 }) // where they are, the nearest first
+client.world.canSee({ x: 1, y: -60, z: 2 })        // whether no other block hides it
+client.world.timeOfDay                             // 6000 at noon; isRaining, difficulty, spawnPoint
+client.entities.nearest('cow', 10)                 // { id, entity, distance }
+
 await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
 client.interaction.select(3)                       // takes the block of that hotbar slot into the hand
 await client.world.place({ x: 1, y: -61, z: 2 }, 1) // on top of that block; gives where the new one is

@@ -9,6 +9,8 @@ export interface Column {
   /** The lowest section, and the one after the highest. */
   minCY: number
   maxCY: number
+  /** By the height of a block in it; undefined where nothing has come. */
+  getSection: (at: { y: number }) => { palette: Array<Array<{ stateId: number }>> } | undefined
   getBlockStateId: (at: Place) => number | undefined
   setBlockStateId: (at: Place, id: number) => void
   networkDecodeNoCache: (payload: Buffer, sections: number) => void

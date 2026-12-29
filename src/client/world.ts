@@ -4,8 +4,10 @@ import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
+import { findBlocks, type BlockMatch } from '../state/find.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
-import { add, directionOf, middleOf } from './look.ts'
+import { blockOnRay, eyesOf, outlineOf } from './crosshair.ts'
+import { add, directionOf, middleOf, subtract } from './look.ts'
 import { breaksAtOnce } from './systems/mine.ts'
 import type { Digging } from '../state/player.ts'
 
@@ -23,6 +25,26 @@ export class World {
   }
 
   runtimeIdAt (position: Vec3, layer: BlockLayer = BlockLayer.Normal): number | undefined { return runtimeIdAt(this.client.state.world, position, layer) }
+
+  /** Where blocks of a kind are, the nearest first: `findBlocks('chest')`, `findBlocks(/_log$/, { distance: 32, count: 5 })`. */
+  findBlocks (match: BlockMatch, { around = this.client.state.player.position, distance = 16, count = Infinity }: { around?: Vec3, distance?: number, count?: number } = {}): Vec3[] {
+    return findBlocks(this.client.state.world, match, around, distance).slice(0, count)
+  }
+
+  findBlock (match: BlockMatch, options: { around?: Vec3, distance?: number } = {}): Vec3 | undefined { return this.findBlocks(match, { ...options, count: 1 })[0] }
+
+  /** Whether no other block hides all of a block: its middle and the middles of its faces are tried. */
+  canSee (position: Vec3): boolean {
+    const { state, state: { world } } = this.client, eyes = eyesOf(state), key = blockKey(position), id = this.runtimeIdAt(position)
+    if (id === undefined) return false
+    const middle = { x: 0.5, y: 0.5, z: 0.5 }, boxes = outlineOf(world, id).map(([x1, y1, z1, x2, y2, z2]) => ({ x: (x1! + x2!) / 2, y: (y1! + y2!) / 2, z: (z1! + z2!) / 2 }))
+    return [middle, ...boxes, ...([0, 1, 2, 3, 4, 5] as const).map(middleOf)].some(point => {
+      const way = subtract(add(position, point), eyes), far = Math.hypot(way.x, way.y, way.z)
+      const hit = blockOnRay(world, eyes, { x: way.x / far, y: way.y / far, z: way.z / far }, undefined, far + 1e-3)
+      // nothing is hit on the way to air, or from inside the block
+      return !hit || blockKey(hit.position) === key
+    })
+  }
 
   /** What a sign, a chest and so on has besides its states. */
   blockEntityAt (position: Vec3): NBT | undefined { return this.client.state.world.blockEntities.get(blockKey(position)) }
