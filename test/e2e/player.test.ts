@@ -118,19 +118,32 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
-      await t.test('opens a gate, when it is to', async () => {
-        const out = { x: 0, y: y + 1, z: -6 }, isOpen = () => Boolean(Number(world.blockAt({ x: 0, y: y + 1, z: -5 })?.states['open_bit']))
-        command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 cobblestone_wall`, `fill -2 ${y + 1} -4 2 ${y + 2} 0 air`, `setblock 0 ${y + 2} -5 air`, `setblock 0 ${y + 1} -5 fence_gate`)
-        try {
-          await client.until(() => name(0, 1, -5) === 'fence_gate' && name(0, 1, -4) === 'air', 'the pen')
+      await t.test('opens a gate, a door and a trapdoor, when it is to', async () => {
+        const out = { x: 0, y: y + 1, z: -6 }, back = { x: 0, y: y + 1, z: -2 }, isOpen = (up = 1) => Boolean(Number(world.blockAt({ x: 0, y: y + up, z: -5 })?.states['open_bit']))
+        const states = (known: string, old: string) => client.version.localeCompare('1.19.70', 'en', { numeric: true }) < 0 ? old : `[${known}]`
+        /** What is in the way is there, the player is back in the pen, and gets out when it may open it. */
+        const through = async (what: string, ...puts: string[]) => {
+          command(`fill 0 ${y + 1} -5 0 ${y + 2} -5 air`, ...puts)
+          await client.until(() => [1, 2].some(up => name(0, up, -5)?.endsWith(what)), `the ${what}`)
           await client.wait(10)
-          await assert.rejects(player.goto(out), { code: 'not_possible' })
-          assert.equal(isOpen(), false)
-          await player.goto(out, { openGates: true })
+          await assert.rejects(player.goto(out), { code: 'not_possible' }, what)
+          await player.goto(out, { openDoors: true })
+          await player.goto(back)
+          await client.wait(5)
+        }
+        command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 cobblestone_wall`, `fill -2 ${y + 1} -4 2 ${y + 2} 0 air`)
+        try {
+          await client.until(() => name(1, 1, -5) === 'cobblestone_wall' && name(0, 1, -4) === 'air', 'the pen')
+          await through('fence_gate', `setblock 0 ${y + 1} -5 fence_gate`)
           assert.equal(isOpen(), true)
-          await player.goto({ x: 0, y: y + 1, z: -2 })
+          const facing = client.version.localeCompare('1.21.50', 'en', { numeric: true }) < 0 ? '"direction"=1' : '"minecraft:cardinal_direction"="west"'
+          await through('wooden_door', `setblock 0 ${y + 1} -5 wooden_door ${states(facing, '1')}`)
+          assert.equal(isOpen(), true)
+          // a flap over the head leaves room, and one before it is in the way
+          await through('trapdoor', `setblock 0 ${y + 2} -5 trapdoor ${states('"direction"=2,"open_bit"=true,"upside_down_bit"=true', '14')}`)
+          assert.equal(isOpen(2), false)
         } finally {
-          command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 air`, 'kill @e[type=item]', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
           await client.until(() => name(3, 1, 1) === 'air', 'the way without it', { ticks: 200 })
           await client.wait(10)
         }

@@ -101,14 +101,14 @@ await play(async () => {
     await page.click('#build')
     await walked('build', () => clickMap(540, 420))
     assert.ok(await high([west, floor - 1, north]) > 0, 'a bridge is over the moat')
-    // and out of a pen, through its gate
+    // and out of a pen, through its door
     const pen = await corner()
-    await around(pen, 0, 0, 'cobblestone_wall', `setblock ${pen[0] + 4} ${pen[1]} ${pen[2] + 2} fence_gate`)
+    await around(pen, 0, 0, 'cobblestone_wall', `setblock ${pen[0] + 4} ${pen[1]} ${pen[2] + 2} wooden_door`)
     for (let left = 50; await high(pen) < 16; left--) { assert.ok(left, 'the pen is there'); await ticks(2) }
     await ticks(10)
     await page.click('#build')
-    await page.click('#open-gates')
-    await walked('gate', () => clickMap(540, 372))
+    await page.click('#open-doors')
+    await walked('door', () => clickMap(540, 372))
     // and over a lake in a boat
     const shore = await corner(), lake = [shore[0] + 6, shore[1] - 1, shore[2] - 8] as const
     await page.click('#actions-button')
@@ -118,7 +118,7 @@ await play(async () => {
     }
     await page.click('#actions-button')
     await ticks(30)
-    await page.click('#open-gates')
+    await page.click('#open-doors')
     await page.click('#boats')
     // who swims still has it
     const hasBoat = () => page.$$eval('#hotbar .slot', all => all.some(slot => /Boat/.test(slot.getAttribute('title') ?? '')))

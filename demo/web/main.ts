@@ -74,7 +74,7 @@ const options = () => ({
   avoidEntities: $<HTMLInputElement>('avoid-entities').checked,
   dig: $<HTMLInputElement>('dig').checked,
   build: $<HTMLInputElement>('build').checked,
-  openGates: $<HTMLInputElement>('open-gates').checked,
+  openDoors: $<HTMLInputElement>('open-doors').checked,
   boats: $<HTMLInputElement>('boats').checked,
   fly: $<HTMLInputElement>('fly').checked,
   glide: $<HTMLInputElement>('glide').checked,

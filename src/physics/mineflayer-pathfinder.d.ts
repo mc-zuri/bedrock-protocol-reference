@@ -5,7 +5,7 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 export interface Cell { x: number, y: number, z: number }
 
 /** A step of the way, with what is to be dug and placed before it. */
-export interface Move extends Cell { toBreak: Cell[], /** `useOne`: a gate to open. */ toPlace: Array<{ useOne?: boolean }>, remainingBlocks: number }
+export interface Move extends Cell { toBreak: Cell[], /** `useOne`: a door to click on. */ toPlace: Array<Cell & { useOne?: boolean }>, remainingBlocks: number, cost: number, fly?: boolean, glide?: object, boat?: boolean }
 
 export interface Goal {
   heuristic: (cell: Cell) => number
@@ -28,7 +28,6 @@ export class Movements {
   entityCost: number
   maxDropDown: number
   placeCost: number
-  canOpenDoors: boolean
   allowBoats: boolean
   allowFlying: boolean
   allowGliding: boolean
@@ -41,6 +40,8 @@ export class Movements {
   /** A search begins. */
   startSearch (goal: Goal): void
   safeToBreak (block: PathBlock): boolean
+  /** What it costs to be there; 100 or more when nobody can. Adds what is to be dug. */
+  safeOrBreak (block: PathBlock, toBreak: Cell[]): number
   getNeighbors (from: Cell): Move[]
   countScaffoldingItems (): number
   getScaffoldingItem (): object
@@ -69,6 +70,8 @@ export interface PathEvents {
   path_reset: [reason: string]
   physicsTick: []
   diggingCompleted: []
+  /** Of the bot, not of the plugin. */
+  doorTurned: []
   blockUpdate: [before: { type: number, position: Cell }, now: { type: number }]
 }
 

@@ -42,7 +42,7 @@ export interface MapColumn { x: number, z: number, names: string[], /** In `name
 export interface Route { path: Vec[], complete: boolean }
 export interface Walk { state: 'going' | 'there' | 'stopped' | 'failed', to: Vec, message?: string }
 /** Those of `goto`. */
-export interface WalkOptions { sprint: boolean, jumpGaps: boolean, avoidEntities: boolean, dig: boolean, build: boolean, openGates: boolean, boats: boolean, fly: boolean, glide: boolean, maxDrop: number }
+export interface WalkOptions { sprint: boolean, jumpGaps: boolean, avoidEntities: boolean, dig: boolean, build: boolean, openDoors: boolean, boats: boolean, fly: boolean, glide: boolean, maxDrop: number }
 
 /** One picture over the other, each in its colour. */
 export type Icon = Array<{ url: string, tint?: string }>

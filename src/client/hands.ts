@@ -1,6 +1,6 @@
 // What the player does with its hands on the way that `goto` goes: it digs and builds.
 import type { Client } from './client.ts'
-import { eyesOf } from './crosshair.ts'
+import { eyesOf, lookedAt } from './crosshair.ts'
 import { Digger } from './digging.ts'
 import { Gear } from './gear.ts'
 import { add, faceAlong, faceTowards, subtract } from './look.ts'
@@ -12,6 +12,7 @@ import type { BlockFace } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { digSpeed } from '../state/dig.ts'
+import { doorAt } from '../state/door.ts'
 import { itemTest, type Match } from '../state/inventory.ts'
 import { feetOf } from '../state/player.ts'
 import { takesClick } from '../state/use-item.ts'
@@ -79,15 +80,19 @@ export class Hands {
   /** The side of a block that the player sees. */
   private faceOf (at: Vec3): BlockFace { return faceAlong(subtract(eyesOf(this.client.state), add(at, { x: 0.5, y: 0.5, z: 0.5 }))) }
 
-  /** Clicks on a gate. */
+  /** Clicks on a door or a gate. */
   open (at: Vec3): Promise<void> {
     return this.busy(async wait => {
       const { client, client: { state, world } } = this, before = world.runtimeIdAt(at)
       this.changes(at)
       // who sneaks would build on it
       await client.until(() => takesClick(state, at), 'the player to stand up', wait)
-      client.internals.interaction.clickBlock(at, this.faceOf(at))
-      await client.until(() => world.runtimeIdAt(at) !== before, `the gate at ${blockKey(at)} to open`, wait)
+      // on the leaf: the player may stand in the same cell
+      const [x0, y0, z0, x1, y1, z1] = doorAt(state.world, at)!.leaf!, point = add(at, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 })
+      client.input.lookAt(point)
+      const { block } = lookedAt(state)
+      client.internals.interaction.clickBlock(at, block && blockKey(block.position) === blockKey(at) ? block.face : faceAlong(subtract(eyesOf(state), point)))
+      await client.until(() => world.runtimeIdAt(at) !== before, `the door at ${blockKey(at)} to move`, wait)
     })
   }
 

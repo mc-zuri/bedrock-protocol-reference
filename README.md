@@ -56,7 +56,7 @@ await player.goto({ x: 4, y: -59, z: 2 })          // walks, jumps and swims the
 await player.goto(there, { jumpGaps: true, maxDrop: 5, avoidEntities: true, sprint: false })
 await player.goto(there, { dig: true })            // through walls and the ground, with the best tool
 await player.goto(there, { build: 'dirt' })        // over bridges and up pillars of it
-await player.goto(there, { openGates: true })      // the gates of fences: it leaves them open
+await player.goto(there, { openDoors: true })      // and trapdoors, and the gates of fences: it leaves them open
 await player.goto(there, { boats: true })          // over water in a boat that it has, or that floats there: it leaves it on the other side
 await player.goto(there, { fly: true })            // in creative, also to a place in the air
 await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
@@ -106,7 +106,7 @@ where the server puts it. A `Client` made with `new` has only the physics that i
 `player.goto` needs that physics. It plans with [mineflayer-pathfinder](https://github.com/mc-zuri/mineflayer-pathfinder/tree/bedrock-viewer),
 goes around lava, fire and falls of more than 3 blocks, and looks for another way when a block changes. With `dig` it breaks
 blocks, but none beside water or lava, under sand, or that holds something. With `build` it places those
-blocks, and with `openGates` it opens those of fences. It does not climb ladders or open doors, and it knows only the chunks that the server has sent: where there is no way through them it says `not_possible`.
+blocks, and with `openDoors` it opens doors, trapdoors and gates, but none of iron. It does not climb ladders, and it knows only the chunks that the server has sent: where there is no way through them it says `not_possible`.
 
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:
