@@ -5,7 +5,7 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 export interface Cell { x: number, y: number, z: number }
 
 /** A step of the way, with what is to be dug and placed before it. */
-export interface Move extends Cell { toBreak: Cell[], /** `useOne`: a door to click on. */ toPlace: Array<Cell & { useOne?: boolean }>, remainingBlocks: number, cost: number, fly?: boolean, glide?: object, boat?: boolean }
+export interface Move extends Cell { hash: string, parkour: boolean, toBreak: Cell[], /** `useOne`: a door to click on. */ toPlace: Array<Cell & { useOne?: boolean }>, remainingBlocks: number, cost: number, fly?: boolean, glide?: object, boat?: boolean }
 
 export interface Goal {
   heuristic: (cell: Cell) => number
@@ -16,7 +16,7 @@ export interface Goal {
 }
 
 /** A block as the search sees it. `physical`: it can be stood on. `safe`: a body can be in it. */
-export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, replaceable: boolean, openable: boolean, canFall: boolean }
+export interface PathBlock extends Omit<EngineBlock, 'liquid'> { /** Where its top is. */ height: number, safe: boolean, physical: boolean, liquid: boolean, replaceable: boolean, openable: boolean, canFall: boolean }
 
 export class Movements {
   constructor (bot: object)
@@ -58,6 +58,10 @@ export interface Pathfinder {
   /** The most of it in one tick, in ms and in cells. */
   tickTimeout: number
   tickNodes: number
+  /** The plugin asks this for a way, and goes on with the search each tick when it is its own. */
+  getPathTo: (movements: Movements, goal: Goal) => Way
+  /** Without `startMove` from the player; each round takes as much as a tick may. */
+  getPathFromTo: (movements: Movements, from: object, goal: Goal, options?: { startMove?: Move }) => Iterator<Search, never>
   setMovements: (movements: Movements) => void
   /** Null: the bot takes the tool itself. */
   bestHarvestTool: (block: EngineBlock) => null
@@ -67,7 +71,7 @@ export interface Pathfinder {
 
 export interface PathEvents {
   goal_reached: []
-  path_update: [{ status: 'success' | 'partial' | 'timeout' | 'noPath', path: Cell[] }]
+  path_update: [Way]
   path_reset: [reason: string]
   physicsTick: []
   diggingCompleted: []
@@ -76,6 +80,11 @@ export interface PathEvents {
   noBucket: []
   blockUpdate: [before: { type: number, position: Cell }, now: { type: number }]
 }
+
+/** A way, or as much of it as is found. */
+export interface Way { status: 'success' | 'partial' | 'timeout' | 'noPath', path: Cell[] }
+/** What a search has after a tick. `h`: how far the step that is nearest to the goal is from there. */
+export interface Search { result: Way, astarContext: { bestNode: { data: Move, h: number } } }
 
 declare const module: {
   pathfinder: (bot: EventEmitter) => void
