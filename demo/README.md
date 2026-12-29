@@ -65,7 +65,8 @@ errors are in the tooltip).
 - `web/scene.ts` gives this to prismarine-viewer, whose assets are not in this repository. `web/timeline.ts` draws the player between two ticks.
 - `shared/messages.ts` has all messages between them.
 
-Only this computer can open it. It uses `src/`, and `src/` never uses it.
+Only this computer can open it, unless `HOST` names one of its addresses: `HOST=192.168.1.10 npm run demo` opens it to that network too.
+There is no password then: whoever reaches the page plays, starts servers on this computer and uses the account that is signed in. It uses `src/`, and `src/` never uses it.
 
 ## Tests
 
