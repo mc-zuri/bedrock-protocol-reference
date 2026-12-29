@@ -18,6 +18,8 @@ import { takesClick } from '../state/use-item.ts'
 import { inHand } from '../state/using.ts'
 import { blockKey, changeBlock } from '../state/world.ts'
 
+/** Of entities and items. */
+export const BOAT = /(^|_)boat$/
 /** These fall when nothing is under them. */
 export const FALLS = /^((red_|suspicious_)?sand|(suspicious_)?gravel|.*concrete_?powder|(.*_)?anvil|dragon_egg)$/
 /** A block that is there again, or gone again, after so many times stays so. */
@@ -86,6 +88,19 @@ export class Hands {
       await client.until(() => takesClick(state, at), 'the player to stand up', wait)
       client.internals.interaction.clickBlock(at, this.faceOf(at))
       await client.until(() => world.runtimeIdAt(at) !== before, `the gate at ${blockKey(at)} to open`, wait)
+    })
+  }
+
+  take (name: string): Promise<void> { return this.busy(wait => this.gear.wear(name, 'mainhand', wait)) }
+
+  /** Puts the boat in the hand on the water, at a point of it, and waits for it. */
+  launch (at: Vec3, point: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      const { client, client: { entities } } = this, before = entities.near(BOAT).length
+      this.changes(at)
+      client.input.lookAt(point)
+      client.internals.interaction.clickBlock(at)
+      await client.until(() => entities.near(BOAT).length > before, `the boat at ${blockKey(at)}`, wait)
     })
   }
 

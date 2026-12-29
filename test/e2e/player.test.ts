@@ -135,6 +135,26 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('crosses water in a boat, when it may', async () => {
+        const over = { x: 0, y: y + 1, z: -20 }, boats = () => client.entities.near('boat').length
+        command(`fill -6 ${y - 3} -22 6 ${y} -7 stone`, `fill -5 ${y - 1} -17 5 ${y} -7 water`)
+        await has('oak_boat', 1)
+        try {
+          await client.until(() => name(5, 0, -7) === 'water' && name(-5, 0, -17) === 'water' && name(0, 0, -20) === 'stone', 'the lake')
+          await client.wait(10)
+          let rides = 0
+          const stop = client.input.onTick(() => { if (state.player.riding) rides++ })
+          await player.goto(over, { boats: true }).finally(stop)
+          assert.deepEqual([rides > 20, state.player.riding, boats(), inventory.count('oak_boat')], [true, undefined, 1, 0])
+          // and back, in the one that is there
+          await player.goto({ x: 0, y: y + 1, z: 0 }, { boats: true })
+          assert.equal(boats(), 1)
+        } finally {
+          command('kill @e[type=boat]', `fill -6 ${y - 3} -22 6 ${y} -7 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(0, 0, -20) === 'air' && !state.player.riding && !boats(), 'the land', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)

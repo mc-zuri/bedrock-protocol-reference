@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import { BlockLayer, type BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import { own, slotKey } from '../state/inventory.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { entityOf, itemStates, joined } from '../../test/support/fake.ts'
 import { add, directionOf } from './look.ts'
@@ -310,6 +311,61 @@ test('through a gate, when it may open it', async () => {
     assert.deepEqual([clicks, client.problems], [1, []], version)
     // it is open now
     assert.deepEqual(await go(at(0, 0)), [0, 1, 0], version)
+  }
+})
+
+for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+  test(`${version}: over a lake in a boat, and back in the same one`, async () => {
+    const game = walking(version, x => x > 3 && x < 18 ? 'water' : 'stone'), { go, put, state, connection, client } = game
+    for (let x = 4; x < 18; x++) for (let z = -16; z < 32; z++) { put(at(x, z, -1), 'water'); put(at(x, z, -2), 'stone') }
+    state.globals.items.register(itemStates(['oak_boat']))
+    state.inventory.apply([[slotKey(own(3)), { name: 'oak_boat', count: 1, metadata: 0, stackId: 5 }]])
+    let boats = 0, rides = 0
+    const each = () => {
+      if (state.player.riding) rides++
+      for (const { name, params } of connection.sent.splice(0)) {
+        if (name !== 'inventory_transaction') continue
+        const { transaction: { transaction_type: type, transaction_data: data } } = params as { transaction: { transaction_type: string, transaction_data: { action_type: string, block_position: Vec3 } } }
+        if (type === 'item_use' && data.action_type === 'click_block') {
+          const { x, y, z } = data.block_position
+          boats++
+          state.inventory.apply([[slotKey(own(state.player.selected)), undefined]])
+          connection.receive('add_entity', { unique_id: 90n, runtime_id: 90n, entity_type: 'minecraft:boat', position: { x: x + 0.5, y: y + 1.2, z: z + 0.5 }, velocity: { x: 0, y: 0, z: 0 }, pitch: 0, yaw: 0, head_yaw: 0, body_yaw: 0, attributes: [], metadata: [], properties: { ints: [], floats: [] }, links: [] })
+        } else if (type === 'item_use_on_entity') connection.receive('set_entity_link', { link: { ridden_entity_id: 90n, rider_entity_id: state.player.uniqueId, type: 1, immediate: false, rider_initiated: true, angular_velocity: 0 } })
+      }
+    }
+    assert.deepEqual(await go(at(22, 0), { boats: true }, each), [22, 1, 0])
+    assert.ok(rides > 20, `${rides}`)
+    assert.deepEqual(await go(at(0, 0), { boats: true }, each), [0, 1, 0])
+    assert.deepEqual([boats, state.player.riding, client.problems], [1, undefined, []])
+    // only a swimmer gets to a place in the water
+    const [x, , z] = await go(at(8, 0, 0), { boats: true }, each)
+    assert.deepEqual([x, z, state.player.riding], [8, 0, undefined])
+    // who sits in a boat does not walk without one, nor when it does not steer
+    for (const [driver, options] of [[true, {}], [false, { boats: true }]] as const) {
+      state.player.riding = { entityId: 90n, driver, angularVelocity: 0 }
+      await assert.rejects(go(at(0, 0), options), /rides something/)
+    }
+    state.player.riding = { entityId: 91n, driver: true, angularVelocity: 0 }
+    await assert.rejects(go(at(0, 0), { boats: true }), /rides something/)
+  })
+}
+
+test('a boat goes on the water away from the bank, and the player gives up when the server takes none', async () => {
+  for (const [side, lake, to] of [['x', (x: number) => x > 3 && x < 18, at(22, 0)], ['x', (x: number) => x < -3 && x > -14, at(-16, 0)], ['z', (_: number, z: number) => z > 3 && z < 18, at(0, 22)], ['z', (_: number, z: number) => z < -3 && z > -14, at(0, -16)]] as const) {
+    const { go, put, state, connection } = walking('1.21.42', (x, z) => lake(x, z) ? 'water' : 'stone')
+    for (let x = -16; x < 32; x++) for (let z = -16; z < 32; z++) if (lake(x, z)) { put(at(x, z, -1), 'water'); put(at(x, z, -2), 'stone') }
+    state.globals.items.register(itemStates(['oak_boat']))
+    state.inventory.apply([[slotKey(own(3)), { name: 'oak_boat', count: 1, metadata: 0, stackId: 5 }]])
+    const points: number[] = []
+    const each = () => {
+      for (const { name, params } of connection.sent.splice(0)) {
+        const { transaction } = params as { transaction?: { transaction_type: string, transaction_data: { click_pos: Vec3 } } }
+        if (name === 'inventory_transaction' && transaction?.transaction_type === 'item_use') points.push(Math.round(transaction.transaction_data.click_pos[side] * 10) / 10)
+      }
+    }
+    await assert.rejects(go(to, { boats: true }, each), /gets stuck/)
+    assert.deepEqual(new Set(points), new Set([to[side] > 0 ? 0.8 : 0.2]))
   }
 })
 
