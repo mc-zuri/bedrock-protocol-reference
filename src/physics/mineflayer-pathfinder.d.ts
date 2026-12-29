@@ -71,8 +71,9 @@ export interface PathEvents {
   path_reset: [reason: string]
   physicsTick: []
   diggingCompleted: []
-  /** Of the bot, not of the plugin. */
+  /** These two are of the bot, not of the plugin. */
   doorTurned: []
+  noBucket: []
   blockUpdate: [before: { type: number, position: Cell }, now: { type: number }]
 }
 

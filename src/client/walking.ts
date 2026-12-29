@@ -1,11 +1,14 @@
 // Goes somewhere with mineflayer-pathfinder: it plans the way and says which keys to press, and the physics does the moving.
-import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
+import pathfinding, { type Cell } from 'mineflayer-pathfinder'
 import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
+import { Dangers } from './dangers.ts'
 import { ROCKET } from './glide.ts'
+import { awayFrom, goalAt, isIn } from './goals.ts'
 import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
+import { WaterDrop } from './water-drop.ts'
 import { ActionError } from '../errors.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { Match } from '../state/inventory.ts'
@@ -20,8 +23,10 @@ const STILL = 0.01
 /** So many ticks it may stand on the way, when it neither searches nor uses its hands. */
 const IDLE = 80
 const TICK = 50
-/** Who follows plans again when the other one has gone so far, in blocks. */
-const MOVED = 2
+/** So often it looks whether a mob has come near its way, in ticks. */
+const LOOKS = 10
+/** So many steps ahead. */
+const AHEAD = 24
 /** Who follows and finds no way tries again after so many ticks. */
 const LATER = 40
 /** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
@@ -38,6 +43,10 @@ export interface GotoOptions extends Nearby {
   maxDrop?: number
   /** It goes around mobs and other players, as they stand when it looks for the way. Default: false. */
   avoidEntities?: boolean
+  /** It keeps away from mobs that attack, from each kind as far as it takes, looks for another way when one comes near, and runs from a creeper that is about to blow up. Default: false. */
+  avoidMobs?: boolean
+  /** It drops from any height, up to 60 blocks, when it has a bucket of water: it pours that out under itself, and takes it back. Not in the Nether. Default: false. */
+  pourWater?: boolean
   /** It digs through what is in the way when that is shorter, each block with the best tool: not next to water and lava, nor under sand, nor chests and what else holds something. Default: false. */
   dig?: boolean
   /** What it may build with, bridges and pillars, when there is no shorter way: `/^(dirt|cobblestone)$/`. What falls down, as sand, is not used. Default: nothing. */
@@ -57,6 +66,8 @@ export class Walker {
   private readonly hands: Hands
   private readonly client: Client
   private readonly movements: OnFoot
+  private readonly dangers: Dangers
+  private readonly waterDrop: WaterDrop
   /** The ticks that searches have taken: nobody is stuck in them. */
   private searched = 0
 
@@ -71,6 +82,8 @@ export class Walker {
     this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
     this.movements = new OnFoot(this.bot, this.hands, client.state.world)
     this.bot.pathfinder.setMovements(this.movements)
+    this.dangers = new Dangers(client)
+    this.waterDrop = this.movements.waterDrop = new WaterDrop(client, this.bot, this.hands)
   }
 
   walk (to: Vec3, options: GotoOptions): Promise<void> { return this.go(to, options) }
@@ -86,22 +99,28 @@ export class Walker {
   }
 
   /** With `now` it goes after what is there, and does not end while that gives a cell. */
-  private async go (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openDoors = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions, now?: () => Vec3 | undefined): Promise<void> {
-    // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, opens: openDoors, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
+  private async go (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, avoidMobs = false, pourWater = false, dig = false, build, openDoors = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions, now?: () => Vec3 | undefined): Promise<void> {
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, dangers: avoidMobs ? this.dangers : undefined, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, opens: openDoors, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
+    this.waterDrop.begin(pourWater, maxDrop)
     this.hands.begin(wait, build)
     this.bot.glides = this.movements.allowGliding
-    const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range, now), set = () => { bot.pathfinder.setGoal(goal, !!now) }
+    const { client, bot, hands, dangers, waterDrop, client: { state: { player } } } = this, name = blockKey(to), goal = goalAt(client, bot, to, range, now)
+    let way: readonly Cell[] = []
+    const set = () => {
+      way = []
+      bot.pathfinder.setGoal(goal, !!now)
+    }
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
-    let searching = false, there = false, lost = false, stuck = 0, idle = 0, rest = 0, from = player.position, problem = this.hindrance() ?? (now || bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
-    const reached = () => { there = true }
+    let searching = false, there = false, lost = false, stuck = 0, idle = 0, rest = 0, flees = false, from = player.position, problem = this.hindrance() ?? (now || bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
+    const reached = () => { if (!flees) there = true }
     /** Who follows tries again later. */
-    const fails = (why: string) => { if (now) { rest = LATER; stuck = 0; bot.pathfinder.setGoal(null) } else problem ??= why }
+    const fails = (why: string) => { if (flees) return; if (now) { rest = LATER; stuck = 0; bot.pathfinder.setGoal(null) } else problem ??= why }
     const { tell } = client.internals.events
     const planned = ({ status, path }: { status: string, path: ReadonlyArray<Cell & { glide?: object }> }) => {
       tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete: status === 'success' })
       searching = status === 'partial'
+      way = path
       // the rockets first: nobody opens the inventory in the air
       if (path.some(({ glide }) => glide) && client.inventory.count(ROCKET)) hands.take(ROCKET).catch(() => {})
       // it comes down somewhere
@@ -110,6 +129,17 @@ export class Walker {
       if (status === 'timeout') fails(`It takes too long to find a way to ${name}`)
     }
     const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) fails(`The player gets stuck on the way to ${name}`) }
+    /** From a creeper that blows up soon, and then on; around the others. */
+    const keepAway = () => {
+      const blasts = dangers.blasts(flees)
+      if (blasts.length && !flees) {
+        flees = true
+        bot.pathfinder.setGoal(awayFrom(blasts))
+      } else if (!blasts.length && (flees || (player.onGround && !searching && dangers.hasChanged(way.slice(0, AHEAD))))) {
+        flees = false
+        set()
+      }
+    }
     const arrived = () => {
       if (failure) throw failure.error
       problem ??= this.hindrance()
@@ -117,7 +147,7 @@ export class Walker {
       if (now) return !now()
       const { velocity: { x, z } } = player
       if (!there || Math.hypot(x, z) >= STILL || !(player.onGround || player.inWater || player.abilities.flying)) return false
-      if (this.isIn(goal)) return true
+      if (isIn(client, goal)) return true
       // it has slid on
       there = false
       again('stuck')
@@ -131,7 +161,13 @@ export class Walker {
           if (!--rest) set()
           return
         }
+        if (avoidMobs && Number(player.tick) % LOOKS === 0) keepAway()
+        if (waterDrop.acts(way[0])) {
+          bot.clearControlStates()
+          return
+        }
         try { bot.emit('physicsTick') } catch (error) { failure = { error } }
+        waterDrop.falls()
         // the plugin already goes to the best that it has found so far
         if (searching || problem) bot.clearControlStates()
         if (searching) this.searched++
@@ -142,7 +178,7 @@ export class Walker {
         }
         const { x, y, z } = player.position, moves = Math.hypot(x - from.x, y - from.y, z - from.z) >= STILL
         from = player.position
-        idle = moves || searching || hands.work || (now && this.isIn(goal)) ? 0 : idle + 1
+        idle = moves || searching || hands.work || flees || (now && isIn(client, goal)) ? 0 : idle + 1
         if (idle < IDLE) return
         // the plugin waits for what does not come: for the ground, or the edge of a block that is gone
         idle = 0
@@ -152,13 +188,13 @@ export class Walker {
       client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
     ]
     // the plugin plans again only when the door is on its way: not when it was under the feet
-    bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again).on('doorTurned', set)
+    bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again).on('doorTurned', set).on('noBucket', set)
     try {
       if (!problem) set()
       await client.until(arrived, `the player to get to ${name}`, { ...wait, ticks })
     } finally {
       for (const stop of stops) stop()
-      bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again).off('doorTurned', set)
+      bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again).off('doorTurned', set).off('noBucket', set)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
       await hands.end()
@@ -175,29 +211,5 @@ export class Walker {
     if (player.abilities.flying && !this.movements.allowFlying) return 'The player flies'
     // it takes tools and blocks out of the inventory
     return window && !this.hands.work ? `Close the screen ${window.type} first` : undefined
-  }
-
-  /** Who has stopped swimming sinks, and a flight may end half a block lower. */
-  private isIn (goal: Goal): boolean {
-    const { client: { player: { position: { x, y, z } }, state: { player: { inWater, abilities: { flying } } } } } = this
-    return (inWater ? [0.01, 1.01, 2.01] : flying ? [0, 0.5] : [0.01]).some(up => goal.isEnd({ x: Math.floor(x), y: Math.floor(y + up), z: Math.floor(z) }))
-  }
-
-  /** Who stands on a slab is in its cell, but the search has it in the one above. */
-  private goalAt (to: Vec3, range: number, now?: () => Vec3 | undefined): Goal & Vec3 {
-    let goal = new pathfinding.goals.GoalNear(to.x, to.y, to.z, range), near = (cell: Cell) => goal.isEnd(cell)
-    const isLow = (cell: Cell) => { const top = Math.max(0, ...this.bot.blockAt(cell)!.shapes!.map(shape => shape[4]!)); return top > 0 && top < 1 }
-    // in a boat nobody is there yet
-    const isEnd = (cell: Cell & { boat?: boolean }) => { if (cell.boat) return false; const below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
-    // a glide aims there
-    const aim: Goal & Vec3 = { ...to, heuristic: cell => goal.heuristic(cell), isEnd, isValid: () => true, hasChanged: () => {
-      const at = now?.(), moved = at ? Math.hypot(at.x - aim.x, at.y - aim.y, at.z - aim.z) : 0
-      // a step aside counts only for who has got there
-      if (!at || !moved || (moved < MOVED && !this.isIn(aim))) return false
-      Object.assign(aim, at)
-      goal = new pathfinding.goals.GoalNear(at.x, at.y, at.z, range)
-      return true
-    } }
-    return aim
   }
 }

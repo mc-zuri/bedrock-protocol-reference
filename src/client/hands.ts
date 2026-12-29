@@ -15,7 +15,7 @@ import { digSpeed } from '../state/dig.ts'
 import { doorAt } from '../state/door.ts'
 import { itemTest, type Match } from '../state/inventory.ts'
 import { feetOf } from '../state/player.ts'
-import { takesClick } from '../state/use-item.ts'
+import { isLiquid, takesClick } from '../state/use-item.ts'
 import { inHand } from '../state/using.ts'
 import { blockKey, changeBlock } from '../state/world.ts'
 
@@ -106,6 +106,29 @@ export class Hands {
       client.input.lookAt(point)
       client.internals.interaction.clickBlock(at)
       await client.until(() => entities.near(BOAT).length > before, `the boat at ${blockKey(at)}`, wait)
+    })
+  }
+
+  /** Pours the bucket in the hand out into a cell, and waits until the server has said so. The player lands in the water before that. */
+  pour (cell: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      const { client, client: { state: { world, globals: { registry } } } } = this
+      let told = false
+      const stop = client.events.on('blockChange', ({ position }) => { told ||= blockKey(position) === blockKey(cell) })
+      client.internals.interaction.clickBlock({ x: cell.x, y: cell.y - 1, z: cell.z })
+      changeBlock(world, cell, registry.blocksByName['water']!.defaultState!)
+      try { await client.until(() => told, 'the water', { ...wait, ticks: client.limits.click }) } finally { stop() }
+    })
+  }
+
+  /** Takes that water back. */
+  scoop (cell: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      const { client, client: { state } } = this, isWet = () => isLiquid(state, cell)
+      if (!isWet()) return
+      client.input.lookAt(add(cell, { x: 0.5, y: 0.5, z: 0.5 }))
+      client.internals.interaction.clickBlock(cell)
+      await client.until(() => !isWet(), 'the water to be in the bucket', { ...wait, ticks: client.limits.click })
     })
   }
 
