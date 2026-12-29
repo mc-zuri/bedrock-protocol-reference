@@ -148,6 +148,48 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('drops from a tower into water that it pours, and takes that back', async () => {
+        await has('water_bucket', 1)
+        command(`fill -5 ${y + 1} -5 -5 ${y + 24} -5 stone`, `tp ${PLAYER} -4.5 ${y + 25} -4.5`)
+        try {
+          await client.until(() => name(-5, 24, -5) === 'stone' && Math.abs(player.position.y - y - 25) < 0.1 && state.player.onGround, 'the tower', { ticks: 200 })
+          await client.wait(10)
+          const before = player.health
+          await player.goto({ x: 0, y: y + 1, z: -5 }, { pourWater: true })
+          await client.wait(10)
+          assert.deepEqual([player.health, inventory.count('water_bucket'), world.findBlock('water', { distance: 6 })?.position], [before, 1, undefined])
+        } finally {
+          command(`fill -5 ${y + 1} -5 -5 ${y + 24} -5 air`, `clear ${PLAYER}`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => !inventory.items().length && name(-5, 1, -5) === 'air', 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
+      await t.test('keeps away from a creeper, and runs from one that blows up', async () => {
+        const nearest = () => client.entities.nearest('creeper')?.distance ?? Infinity
+        command('gamerule mobgriefing false', 'difficulty easy', `effect ${PLAYER} instant_health 1 10 true`, `fill -1 ${y + 1} -2 1 ${y + 2} 0 fence`, `fill 0 ${y + 1} -1 0 ${y + 2} -1 air`, `tp ${PLAYER} -4.5 ${y + 1} -0.5`)
+        try {
+          await client.until(() => player.position.x < -4 && Boolean(name(1, 1, 0)?.includes('fence')), 'the cage')
+          command(`summon creeper 0.5 ${y + 1} -0.5`)
+          await client.until(() => nearest() < 6, 'the creeper')
+          let closest = Infinity
+          const stop = client.input.onTick(() => { closest = Math.min(closest, nearest()) })
+          await player.goto({ x: 5, y: y + 1, z: -1 }, { avoidMobs: true })
+          stop()
+          assert.ok(closest > 3.2, `${closest} blocks`)
+          const before = player.health, at = Number(state.player.tick), age = client.version.localeCompare('1.19.80', 'en', { numeric: true }) < 0 ? '' : '0 0 '
+          command('kill @e[type=creeper]', `fill -1 ${y + 1} -2 1 ${y + 2} 0 air`)
+          await client.until(() => nearest() === Infinity && name(1, 1, 0) === 'air', 'nothing on the way')
+          const going = player.goto({ x: -5, y: y + 1, z: -1 }, { avoidMobs: true })
+          command(`summon creeper 0.5 ${y + 1} -0.5 ${age}minecraft:start_exploding_forced`)
+          await going
+          assert.deepEqual([player.health, nearest()], [before, Infinity])
+          assert.ok(Number(state.player.tick) - at > 40, 'it has waited')
+        } finally {
+          command('kill @e[type=creeper]', 'difficulty peaceful', `fill -1 ${y + 1} -2 1 ${y + 2} 0 air`, 'kill @e[type=item]', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(1, 1, 0) === 'air', 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('follows a cow until it is gone', async () => {
         const nearest = () => client.entities.nearest('cow'), late: string[] = []
         command(`summon cow -3.5 ${y + 1} 0.5`)

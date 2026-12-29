@@ -90,6 +90,8 @@ export class Bot extends EventEmitter<PathEvents> {
 
   get bedrockPhysicsState (): EngineBody['bedrock'] { return this.foresight.copyOfState() }
   get bedrockVehicle (): EngineBody['vehicle'] { return this.foresight.copyOfVehicle() }
+  /** How far it has fallen, in blocks. */
+  get fallen (): number { return this.foresight.body.bedrock!.fallDistance }
   /** Not from the state, where the server says it. */
   get isGliding (): boolean { return this.foresight.body.elytraFlying === true }
   /** The plugin looks there for an elytra. */

@@ -54,6 +54,8 @@ items.find('stick')                                // { place, item }, and items
 await player.equip('iron_pickaxe')                 // into the hand, or 'offhand', 'head', 'chest', 'legs', 'feet'
 await player.goto({ x: 4, y: -59, z: 2 })          // walks, jumps and swims there: { range: 3 } is near enough
 await player.goto(there, { jumpGaps: true, maxDrop: 5, avoidEntities: true, sprint: false })
+await player.goto(there, { avoidMobs: true })      // keeps away from what attacks, and runs from a creeper that is lit
+await player.goto(there, { pourWater: true })      // down from any height, with a bucket of water
 await player.goto(there, { dig: true })            // through walls and the ground, with the best tool
 await player.goto(there, { build: 'dirt' })        // over bridges and up pillars of it
 await player.goto(there, { openDoors: true })      // and trapdoors, and the gates of fences: it leaves them open

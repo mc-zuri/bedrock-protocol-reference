@@ -52,7 +52,13 @@ const nameAt = (world: ClientState['world'], position: Vec3): string => {
   return id === undefined ? '' : blockName(world, id).replace(/^minecraft:|\[.*/g, '')
 }
 
-export const isLiquid = ({ world }: ClientState, position: Vec3): boolean => /^(water|lava)$/.test(nameAt(world, position))
+/** What a bucket gets there: a source, also one that has just been poured out. */
+function liquidAt ({ world }: ClientState, position: Vec3): string | undefined {
+  const id = runtimeIdAt(world, position)
+  return id === undefined ? undefined : /^(?:minecraft:)?(?:flowing_)?(water|lava)\[liquid_depth=0\]$/.exec(blockName(world, id))?.[1]
+}
+
+export const isLiquid = (state: ClientState, position: Vec3): boolean => liquidAt(state, position) !== undefined
 
 /** What a click on a block does to the hand; `places` when the item goes into the world. */
 export function usedOnBlock (state: ClientState, position: Vec3): { changes: SlotChange[], places: boolean } {
@@ -65,7 +71,8 @@ export function usedOnBlock (state: ClientState, position: Vec3): { changes: Slo
   if (takesClick(state, position)) return { changes: [], places: false }
   const { nbt: _nbt, ...plain } = item
   if (item.name === 'water_bucket' || item.name === 'lava_bucket') return turns({ ...plain, name: 'bucket' }, true)
-  if (item.name === 'bucket' && /^(water|lava)$/.test(block) && item.count === 1) return turns({ ...plain, name: `${block}_bucket` }, true)
+  const liquid = item.name === 'bucket' && item.count === 1 ? liquidAt(state, position) : undefined
+  if (liquid) return turns({ ...plain, name: `${liquid}_bucket` }, true)
   return item.blockId || isHung(item) ? turns(one(item), true) : { changes: [], places: false }
 }
 

@@ -148,6 +148,22 @@ await play(async () => {
     await page.click('#glide')
     await walked('glide', () => clickMap(540, 450))
     assert.ok((await look(page)).pose!.position.y < tower[1] + 2, 'it is down')
+    // and from another one into water out of a bucket
+    const under = (await look(page)).pose!.position, post = [Math.floor(under.x), Math.round(under.y), Math.floor(under.z)] as const
+    await page.click('#glide')
+    await page.click('#actions-button')
+    for (const line of ['clear Player', 'give Player water_bucket 1', `fill ${post[0]} ${post[1]} ${post[2]} ${post[0]} ${post[1] + 14} ${post[2]} stone`, `tp Player ${post[0]}.5 ${post[1] + 15} ${post[2]}.5`]) {
+      await page.type('#command', line)
+      await page.keyboard.press('Enter')
+    }
+    await page.click('#actions-button')
+    for (let left = 50; (await look(page)).pose!.position.y < post[1] + 14.9; left--) { assert.ok(left, 'the player is on the post'); await ticks(2) }
+    await ticks(20)
+    await page.click('#avoid-mobs')
+    await page.click('#pour-water')
+    await walked('pour', () => clickMap(540, 372))
+    assert.ok((await look(page)).pose!.position.y < post[1] + 1, 'it is down')
+    await page.waitForFunction(() => [...document.querySelectorAll('#hotbar [title]')].some(slot => /Water Bucket/.test(slot.getAttribute('title')!)), { timeout: 5000 })
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {

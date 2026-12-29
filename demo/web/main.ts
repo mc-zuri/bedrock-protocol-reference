@@ -72,6 +72,8 @@ const options = () => ({
   sprint: $<HTMLInputElement>('sprint').checked,
   jumpGaps: $<HTMLInputElement>('jump-gaps').checked,
   avoidEntities: $<HTMLInputElement>('avoid-entities').checked,
+  avoidMobs: $<HTMLInputElement>('avoid-mobs').checked,
+  pourWater: $<HTMLInputElement>('pour-water').checked,
   dig: $<HTMLInputElement>('dig').checked,
   build: $<HTMLInputElement>('build').checked,
   openDoors: $<HTMLInputElement>('open-doors').checked,
