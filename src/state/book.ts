@@ -1,11 +1,12 @@
 // The pages of a book, which are in its NBT.
 import type { Item } from '../protocol/items.ts'
-import { compoundsIn, int, pagesOf, root, string, stringIn } from '../protocol/nbt.ts'
+import { compoundsIn, int, pagesOf, root, string, stringIn, type Tagged } from '../protocol/nbt.ts'
 
 /** A book that has never been open: it gets its pages with the first use. */
 export const isNewBook = (item: Item | undefined): boolean => item?.name === 'writable_book' && !item.nbt?.value['pages']
 
-export const pagesIn = (book: Item): string[] => compoundsIn(book.nbt?.value['pages']).map(({ text }) => stringIn(text) ?? '')
+export const pagesOfBook = (tags: Tagged | undefined): string[] => compoundsIn(tags?.['pages']).map(({ text }) => stringIn(text) ?? '')
+export const pagesIn = (book: Item): string[] => pagesOfBook(book.nbt?.value)
 
 export const withPages = (book: Item, pages: string[]): Item => ({ ...book, nbt: root({ ...book.nbt?.value, pages: pagesOf(pages) }) })
 

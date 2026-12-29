@@ -1,5 +1,6 @@
 // Items as the page shows them. The pictures are those of the viewer.
 import { readFileSync } from 'node:fs'
+import { customName } from '../../src/actions/result.ts'
 import type { Client, Item } from '../../src/index.ts'
 import type { Icon, ItemView, Slot } from '../shared/messages.ts'
 import type { PictureOf } from './forms.ts'
@@ -49,10 +50,10 @@ export const title = (name: string): string => name.split('_').map(word => word.
 export function itemView ({ state: { globals: { items } } }: Client, icons: IconOf, item: Item | undefined): Slot {
   if (!item) return null
   const { name, count, metadata, variant, nbt } = item, most = items.durability(name), tags = nbt?.value ?? {}, damage = Number((tags['Damage'] as { value?: number } | undefined)?.value ?? 0)
-  const label = items.displayName(name)
+  const known = items.displayName(name), label = customName(item) ?? (known === name ? title(name) : known)
   return {
     name,
-    label: label === name ? title(name) : label,
+    label,
     count,
     icon: icons(name, metadata || variant),
     ...(most && damage && { left: Math.max(0, 1 - damage / most) }),

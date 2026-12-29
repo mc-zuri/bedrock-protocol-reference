@@ -73,15 +73,17 @@ export interface ScreenView {
   type: string
   title: string
   /** Each slot has the number by which a click names it. */
-  groups: Array<{ label: string, columns: number, slots: Array<{ id: number, item: Slot }> }>
+  groups: Array<{ label: string, columns: number, slots: Array<{ id: number, item: Slot, /** A cell of a crafter that takes nothing: a click opens it. */ shut?: boolean }> }>
   cursor: Slot
   /** Undefined where the screen makes nothing. `item` is null when only the server knows it. */
-  result?: { ready: boolean, item: Slot }
+  result?: { ready: boolean, item: Slot, /** Why it cannot be taken. */ note?: string }
   choices: Choice[]
   /** Two choices are made, and then confirmed. */
   beacon?: boolean
   /** The items of the creative inventory can be taken. */
   creative?: boolean
+  /** What lies on the lectern; `page` is the left one of the two that are open, from 1. */
+  book?: { title: string, author: string, pages: string[], page: number }
   /** The name box of the anvil. */
   name?: string
   /** How far it is, from 0 to 1, by what it is of. */

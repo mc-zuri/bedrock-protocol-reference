@@ -22,6 +22,7 @@ import type { PacketsIn, Vec3 } from '../protocol/packets.ts'
 import { getUp, saysUp } from '../state/bed.ts'
 import { isNewBook } from '../state/book.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
+import { lecternAt } from '../state/lectern.ts'
 import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
 import { inHand, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
@@ -131,6 +132,7 @@ export class Interaction {
     }
     const action = interactBlock(state, { position, face })
     if (action && opens) client.send('player_action', action)
+    if (state.globals.version.opensLectern && takesClick(state, position) && lecternAt(state.world, position)) state.screen.window = { id: 'none', type: 'lectern', position, data: {}, filled: true }
   }
 
   /** Where on a block the crosshair is, from 0 to 1. */
@@ -397,7 +399,9 @@ export class Interaction {
   heard (entities: ReadonlySet<bigint>): void {
     const { over, looked, client: { state: { input: { camera: { pitch, yaw } } } } } = this
     if (!over || !entities.has(over.entityId)) return
-    if ((looked && Math.hypot(looked.pitch - pitch, looked.yaw - yaw) < TURNS) || this.pointsAt()?.entityId === over.entityId) this.client.send('interact', lookAtEntity(over.entityId, over.at))
+    if ((!looked || Math.hypot(looked.pitch - pitch, looked.yaw - yaw) >= TURNS) && this.pointsAt()?.entityId !== over.entityId) return
+    this.client.send('interact', lookAtEntity(over.entityId, over.at))
+    this.pointed = this.client.state.player.tick
   }
 
   /** Says what is in the off hand when that has changed. */

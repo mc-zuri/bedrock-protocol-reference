@@ -2245,7 +2245,7 @@ export namespace MCProtocol.Bedrock.Read.Types {
 	export type packet_lectern_update = {
 		page: number;
 		page_count: number;
-		position: vec3i;
+		position: BlockCoordinates;
 		/** Versions: 1.16.201 – 1.20.61 */
 		drop_book?: boolean | undefined;
 	};
@@ -9107,7 +9107,7 @@ export namespace MCProtocol.Bedrock.Write.Types {
 	export type packet_lectern_update = {
 		page: number;
 		page_count: number;
-		position: vec3i;
+		position: BlockCoordinates;
 		/** Versions: 1.16.201 – 1.20.61 */
 		drop_book?: boolean | undefined;
 	};

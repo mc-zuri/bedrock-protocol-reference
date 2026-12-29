@@ -38,13 +38,13 @@ export const AREA_OF: Readonly<Record<ContainerName, Area>> = {
 /** Whose slots a screen has. The server sends the contents of an "open" one when it opens, and nothing for "ui". */
 export const SCREEN_AREA: Readonly<Record<WindowType, 'ui' | 'open'>> = {
   inventory: 'ui', workbench: 'ui', anvil: 'ui', enchantment: 'ui', beacon: 'ui', loom: 'ui', grindstone: 'ui', stonecutter: 'ui', cartography: 'ui',
-  smithing_table: 'ui', trading: 'ui',
+  smithing_table: 'ui', trading: 'ui', lectern: 'ui',
 
   container: 'open', furnace: 'open', blast_furnace: 'open', smoker: 'open', brewing_stand: 'open', dispenser: 'open', dropper: 'open', hopper: 'open',
   minecart_chest: 'open', minecart_hopper: 'open', chest_boat: 'open', horse: 'open', crafter: 'open',
 
   // in no recording
-  none: 'open', cauldron: 'open', structure_editor: 'open', command_block: 'open', jukebox: 'open', armor: 'open', hand: 'open', lectern: 'open', hud: 'open',
+  none: 'open', cauldron: 'open', structure_editor: 'open', command_block: 'open', jukebox: 'open', armor: 'open', hand: 'open', hud: 'open',
   jigsaw_editor: 'open', decorated_pot: 'open', virtual_container: 'open', reserved_container: 'open',
   disc_press: 'ui', compound_creator: 'ui', element_constructor: 'ui', material_reducer: 'ui', lab_table: 'ui'
 }

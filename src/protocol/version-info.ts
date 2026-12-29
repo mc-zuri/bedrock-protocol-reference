@@ -24,6 +24,8 @@ export interface VersionInfo {
   cursorDrag: boolean
   /** From 1.26.60 the client says which recipe of the stonecutter it has chosen. */
   choosesStone: boolean
+  /** The client opens a lectern when it clicks it, and the server says nothing of it. */
+  opensLectern: boolean
   /** Before 1.20.50 the client says each craft in a crafting_event. */
   craftingEvent: boolean
   /** The client says what it predicts the player with: 200 ticks after a change, or from 1.26.60 in the tenth of the ticks that are this one modulo 20. */
@@ -120,6 +122,7 @@ export function versionInfo (version: string): VersionInfo {
     digsInInput: findField(types['packet_player_auth_input'], 'block_action') !== undefined,
     loadingScreen: types['packet_serverbound_loading_screen'] !== undefined,
     cursorDrag: types['packet_serverbound_cursor_item_drag'] !== undefined,
+    opensLectern: protocol < 649,
     choosesStone: types['packet_serverbound_stonecutter_set_recipe'] !== undefined,
     craftingEvent: types['packet_crafting_event'] !== undefined && protocol < 630,
     asksToFly: types['packet_request_ability'] !== undefined,

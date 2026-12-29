@@ -5,6 +5,7 @@ import { Digger } from './digging.ts'
 import { REACH } from './crosshair.ts'
 import { fish } from './fishing.ts'
 import { Gear, placeOf } from './gear.ts'
+import { BOOK, putBook, takeBook } from './lectern.ts'
 import { add, directionOf } from './look.ts'
 import { nameOfCraft } from './recipes.ts'
 import type { Wait } from './waiter.ts'
@@ -142,6 +143,10 @@ export class Player {
   toss (match: Match, count?: number, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => this.gear.throwAway(match, wait, count), limit) }
   /** Eats or drinks what is in the hand, and waits until the server has used it up: it does not when the player is not hungry. */
   consume (limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => this.useUp(wait), limit) }
+  /** Puts a book that the player has on a lectern, and waits until it lies there. */
+  putBook (lectern: Vec3, match: Match = BOOK, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => putBook(this.client, this.gear, lectern, match, wait), limit) }
+  /** Hits a lectern, and waits until its book falls to the ground. */
+  takeBook (lectern: Vec3, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => takeBook(this.client, this.digger, lectern, wait), limit) }
   /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
   fish (limit?: Wait): Promise<Item | undefined> { return this.client.internals.turns.take(wait => fish(this.client, wait), limit) }
 

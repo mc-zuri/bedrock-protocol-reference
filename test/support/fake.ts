@@ -31,11 +31,12 @@ export interface Known {
   offers?: Tagged[]
   recipes?: Recipe[]
   creative?: CreativeEntry[]
+  entities?: Map<bigint, Entity>
 }
 
-export function stateOf ({ player, inventory, window, enchantOptions = [], offers = [], recipes = [], creative = [] }: Known = {}, version = '1.21.42'): ClientState {
+export function stateOf ({ player, inventory, window, enchantOptions = [], offers = [], recipes = [], creative = [], entities = new Map() }: Known = {}, version = '1.21.42'): ClientState {
   const state = createState({ ...globalsOf(version), recipes, creative })
-  return { ...state, player: { ...state.player, ...player }, inventory: inventory ?? state.inventory, screen: { window, enchantOptions, offers } }
+  return { ...state, entities, player: { ...state.player, ...player }, inventory: inventory ?? state.inventory, screen: { window, enchantOptions, offers } }
 }
 
 /** An entity that stands still at 0, but for what the test says. */

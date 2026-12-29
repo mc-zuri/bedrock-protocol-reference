@@ -38,10 +38,12 @@ function groups ({ groups: all }: ScreenView): HTMLElement[] {
     group.setAttribute('role', 'group')
     group.setAttribute('aria-label', label)
     grid.style.gridTemplateColumns = `repeat(${columns}, auto)`
-    grid.append(...slots.map(({ id, item }) => {
+    grid.append(...slots.map(({ id, item, shut = false }) => {
       const button = slot('button', item)
       button.type = 'button'
       button.dataset['slot'] = String(id)
+      button.classList.toggle('shut', shut)
+      if (shut) button.setAttribute('aria-label', 'Shut')
       return button
     }))
     group.append(element('h3', '', label), grid)
@@ -58,18 +60,41 @@ function result ({ result: made }: ScreenView): HTMLElement[] {
   if (!made.item) button.append(element('span', 'name', 'Take'))
   button.addEventListener('click', ({ shiftKey }) => { socket.emit('takeResult', shiftKey) })
   group.append(element('h3', '', 'Result'), button)
+  if (made.note) button.title = made.item ? `${button.title}. ${made.note}` : made.note
   return [group]
+}
+
+/** Two pages of the book on a lectern, side by side as in the game. */
+function book ({ book: open }: ScreenView): HTMLElement[] {
+  if (!open) return []
+  const { title, author, pages, page } = open, both = element('div', 'book')
+  both.setAttribute('aria-label', author ? `${title} by ${author}` : title)
+  const turn = (label: string, by: number) => {
+    const button = element('button', 'turn', by < 0 ? '‹' : '›'), to = (page - 1) / 2 + by
+    button.type = 'button'
+    button.setAttribute('aria-label', label)
+    button.disabled = to < 0 || to * 2 >= pages.length
+    button.addEventListener('click', () => { socket.emit('choose', to) })
+    return button
+  }
+  both.append(...[page, page + 1].map(number => {
+    const one = element('div', 'page'), text = pages[number - 1]
+    if (text !== undefined) one.append(element('small', '', `Page ${number} of ${pages.length}`), element('p', '', text))
+    return one
+  }), turn('Last page', -1), turn('Next page', 1))
+  return [both]
 }
 
 function draw (view: ScreenView): void {
   $('screen-title').textContent = view.title
   const [player, station] = [view.groups.slice(-2), view.groups.slice(0, -2)]
-  $('station').replaceChildren(...groups({ ...view, groups: station }), ...result(view), ...view.progress.map(({ label, value }) => {
+  $('station').replaceChildren(...book(view), ...groups({ ...view, groups: station }), ...result(view), ...view.progress.map(({ label, value }) => {
     const all = element('label', 'progress', label), bar = element('progress')
     bar.value = value
     all.append(bar)
     return all
   }))
+  $('own').hidden = !!view.book
   $('own').replaceChildren(...groups({ ...view, groups: player }))
   $('choices').replaceChildren(...view.choices.map((one, i) => choice(one, () => { socket.emit('choose', i) })))
   $('choices').hidden = !view.choices.length

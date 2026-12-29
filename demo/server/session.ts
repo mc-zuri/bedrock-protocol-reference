@@ -82,7 +82,12 @@ export class Session {
 
   // The open screen
 
-  openInventory (): void { this.act('Inventory', async ({ client }) => { await client.openInventory() }) }
+  openInventory (): void { this.act('Inventory', async ({ client }) => {
+    const { riding } = client.state.player
+    // a horse opens as the inventory of who sits on it
+    if (riding && /horse|donkey|mule|llama|camel|chest_boat/.test(client.entities.get(riding.entityId)?.type ?? '')) await client.openEntity(riding.entityId, 'container')
+    else await client.openInventory()
+  }) }
   closeScreen (): void { this.act('Close', ({ client: { pointer, state } }) => { if (state.screen.window) pointer.leave() }) }
   desk (name: string, does: (desk: Panels['desk'], client: Client) => void): void { this.act(name, ({ client, panels }) => { if (client.state.screen.window) does(panels.desk, client) }) }
 

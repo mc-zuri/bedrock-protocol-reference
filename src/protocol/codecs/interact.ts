@@ -2,8 +2,9 @@ import type { PacketsOut, Vec3 } from '../packets.ts'
 
 const target = (id: bigint) => ({ target_entity_id: id, target_runtime_entity_id: Number(id) })
 
-export const openInventory = (state: { readonly player: { readonly entityId: bigint } }): PacketsOut['interact'] =>
-  ({ action_id: 'open_inventory', ...target(state.player.entityId), has_position: false })
+/** Of what the player rides. */
+export const openMount = (entityId: bigint): PacketsOut['interact'] => ({ action_id: 'open_inventory', ...target(entityId), has_position: false })
+export const openInventory = (state: { readonly player: { readonly entityId: bigint } }): PacketsOut['interact'] => openMount(state.player.entityId)
 
 /** The client points at an entity before it clicks it. */
 export const lookAtEntity = (entityId: bigint, position: Vec3 = { x: 0, y: 0, z: 0 }): PacketsOut['interact'] => ({ action_id: 'mouse_over_entity', ...target(entityId), has_position: true, position })

@@ -16,16 +16,17 @@ export const SMITHING = { input: at('smithing_table_input', 51), material: at('s
 export const STONECUTTER = { input: at('stonecutter_input', 3) }
 export const TRADE = { first: at('trade2_ingredient1', 4), second: at('trade2_ingredient2', 5) }
 
-/** The crafting grid of an open crafting table, or of the inventory. */
-export const gridOf = (window: WindowType | undefined): { first: number, size: number } => window === 'workbench' ? { first: 32, size: 3 } : { first: 28, size: 2 }
-export const cellAt = (slot: number): Place => at('crafting_input', slot)
-
 const LENT: Partial<Record<WindowType, Record<string, Place>>> = {
   anvil: ANVIL, beacon: BEACON, cartography: CARTOGRAPHY, enchantment: ENCHANTING, grindstone: { additional: GRINDSTONE.additional, input: GRINDSTONE.input }, loom: LOOM, smithing_table: SMITHING, stonecutter: STONECUTTER, trading: TRADE
 }
 
-/** The cells of the crafting grid of a screen. */
+/** The crafting grid of an open crafting table, or of the inventory. */
+export const gridOf = (window: WindowType | undefined): { first: number, size: number } => window === 'workbench' ? { first: 32, size: 3 } : { first: 28, size: 2 }
+export const cellAt = (slot: number): Place => at('crafting_input', slot)
+
+/** The cells of the crafting grid of a screen, row by row: those of a crafter are slots of the block. */
 export function cellsOf (window: WindowType | undefined): Place[] {
+  if (window === 'crafter') return Array.from({ length: 9 }, (_, slot) => at('container', slot))
   const { first, size } = gridOf(window)
   return Array.from({ length: size * size }, (_, i) => cellAt(first + i))
 }
