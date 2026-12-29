@@ -24,7 +24,7 @@ test('where the eyes look', () => {
 test('the first block, and the face that the ray enters', () => {
   const { state: { world } } = standing({ stone: { x: 0, y: 101, z: 3 }, dirt: { x: 0, y: 101, z: 5 }, oak_planks: { x: 3, y: 101, z: 0 }, glass: { x: 0, y: 99, z: 0 } })
   const seen = (pitch: number, yaw: number, skip?: string) => {
-    const hit = blockOnRay(world, EYES, directionTo({ pitch, yaw }), skip)
+    const hit = blockOnRay(world, EYES, directionTo({ pitch, yaw }), skip === undefined ? undefined : new Set([skip]))
     return hit && [hit.position.x, hit.position.y, hit.position.z, hit.face, Math.round(hit.distance * 100) / 100]
   }
   assert.deepEqual([seen(0, 0), seen(0, -90), seen(90, 0)], [[0, 101, 3, 2, 2.5], [3, 101, 0, 4, 2.5], [0, 99, 0, 1, 1.62]])
@@ -40,12 +40,16 @@ test('who swims looks from lower', () => {
 })
 
 test('a block that is too far', () => {
-  const { state: { world } } = standing({ stone: { x: 0, y: 101, z: 6 } }), ahead = directionTo({ pitch: 0, yaw: 0 })
-  assert.equal(blockOnRay(world, EYES, ahead)?.distance, 5.5)
-  // its cell is within reach, but not its box
+  const { state: { world } } = standing({ stone: { x: 0, y: 101, z: 6 } }, '1.26.60'), ahead = directionTo({ pitch: 0, yaw: 0 })
+  // the middle of the block counts
+  const from = (z: number) => blockOnRay(world, { ...EYES, y: 101.5, z }, ahead)?.position.z
+  assert.deepEqual([from(0.79), from(0.81)], [undefined, 6])
+  // but not in 1.20.80 and 1.21.0
+  assert.deepEqual(['1.20.71', '1.20.80', '1.21.0', '1.21.20'].map(version => blockOnRay(standing({ stone: { x: 0, y: 101, z: 6 } }, version).state.world, EYES, ahead)?.position.z), [undefined, 6, 6, undefined])
+  // the ray ends in its cell, but before its box
   const { state, id } = standing({}, '1.26.60')
   setBlock(state.world, { x: 0, y: 101, z: 6 }, id('oak_fence'))
-  assert.equal(blockOnRay(state.world, { ...EYES, z: 0.3 }, ahead), undefined)
+  assert.deepEqual([5.2, 5.6].map(reach => blockOnRay(state.world, { ...EYES, z: 0.9 }, ahead, undefined, reach, Infinity)?.position.z), [undefined, 6])
 })
 
 test('the outline of a block is not what stops a body', () => {

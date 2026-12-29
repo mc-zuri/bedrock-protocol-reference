@@ -166,6 +166,8 @@ export interface PlayerState {
   rocket: boolean
   /** The level of Riptide on the trident that the player has let go since the last input, 0 without one. */
   riptide: number
+  /** The arm has swung at nothing in this tick. */
+  missed: boolean
   /** The middle of the body, where most of its sounds are. */
   middle: Vec3
   /** The cell of the block on which it has last landed. */
@@ -214,6 +216,7 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   cameraTurns: [],
   rocket: false,
   riptide: 0,
+  missed: false,
   sunk: 0,
   inWater: false,
   tick: 0n,

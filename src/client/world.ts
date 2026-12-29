@@ -4,17 +4,21 @@ import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
+import { digSpeed } from '../state/dig.ts'
 import { findBlocks, type BlockMatch } from '../state/find.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
-import { blockOnRay, eyesOf, outlineOf } from './crosshair.ts'
+import { blockOnRay, eyesOf, outlineOf, REACH } from './crosshair.ts'
 import { add, directionOf, middleOf, subtract } from './look.ts'
-import { breaksAtOnce } from './systems/mine.ts'
+import { breaksAtOnce, BREAKS_IN_TICK, speedAt, WHOLE } from './systems/mine.ts'
 import type { Digging } from '../state/player.ts'
 
 const DAY = 24000
 
+const isDug = (block: string): boolean => !/^((.*_)?air|(flowing_)?(water|lava))(\[|$)/.test(block)
+
 export class World {
   private readonly client: Client
+  private stopped = false
 
   constructor (client: Client) { this.client = client }
 
@@ -40,7 +44,7 @@ export class World {
     const middle = { x: 0.5, y: 0.5, z: 0.5 }, boxes = outlineOf(world, id).map(([x1, y1, z1, x2, y2, z2]) => ({ x: (x1! + x2!) / 2, y: (y1! + y2!) / 2, z: (z1! + z2!) / 2 }))
     return [middle, ...boxes, ...([0, 1, 2, 3, 4, 5] as const).map(middleOf)].some(point => {
       const way = subtract(add(position, point), eyes), far = Math.hypot(way.x, way.y, way.z)
-      const hit = blockOnRay(world, eyes, { x: way.x / far, y: way.y / far, z: way.z / far }, undefined, far + 1e-3)
+      const hit = blockOnRay(world, eyes, { x: way.x / far, y: way.y / far, z: way.z / far }, undefined, far + 1e-3, Infinity)
       // nothing is hit on the way to air, or from inside the block
       return !hit || blockKey(hit.position) === key
     })
@@ -64,32 +68,62 @@ export class World {
   /** Where the player comes back: undefined with no point of its own. */
   get spawnPoint (): SpawnPoint | undefined { return this.client.state.environment.spawn }
 
+  /** The ticks that a block takes with what is in the hand, as the player is now: 0 is at once, and Infinity never. */
+  digTime (position: Vec3): number {
+    const id = this.runtimeIdAt(position)
+    if (id === undefined || !isDug(this.blockAt(position)!)) return Infinity
+    return breaksAtOnce(this.client, id) ? 0 : Math.ceil(WHOLE / speedAt(this.client, position))
+  }
+
+  /** Whether the player can break a block from where it is. */
+  canDig (position: Vec3): boolean {
+    const { x, y, z } = subtract(add(position, { x: 0.5, y: 0.5, z: 0.5 }), eyesOf(this.client.state))
+    return Math.hypot(x, y, z) <= REACH && this.digTime(position) < Infinity
+  }
+
+  /** Lets go of the block that `dig` breaks: that promise is rejected. */
+  stopDigging (): void { this.stopped = true }
+
   /** Breaks a block with what is in the hand, and waits until it is gone. */
   async dig (position: Vec3, face: BlockFace = BlockFace.Up): Promise<void> {
-    const { client } = this, { player, world: { breaking } } = client.state, key = blockKey(position), block = this.blockAt(position)
-    if (!block || block === 'air') throw new Error(`There is no block at ${key}`)
+    const { client } = this, { player, world: { breaking }, globals: { version: { protocol } } } = client.state, key = blockKey(position), block = this.blockAt(position)
+    if (!block || !isDug(block)) throw new Error(`There is no block at ${key}`)
     if (player.digging) throw new Error(`The player digs already, at ${blockKey(player.digging.position)}`)
     client.interaction.lookAt(add(position, middleOf(face)))
     breaking.delete(key)
-    const start = player.tick, is = (stage: Digging['stage'], progress?: number) => { player.digging = { position, face, stage, progress } }
-    const speed = () => breaking.get(key) ?? 0
+    this.stopped = false
+    const is = (stage: Digging['stage'], progress?: number) => { player.digging = { position, face, stage, progress } }
     const isGoing = () => player.digging?.stage === 'go on'
-    const gone = () => this.blockAt(position) !== block
+    const gone = () => {
+      if (this.stopped) throw new Error(`The digging of ${block} has been stopped`)
+      return this.blockAt(position) !== block
+    }
+    const early = protocol < BREAKS_IN_TICK ? 0 : 1, speed = () => speedAt(client, position), id = this.runtimeIdAt(position)!
+    // how much of it was broken before the last tick, and what that one has broken
+    let broken = 0, last = 0, ticks = 0
     client.send('animate', swingArm(player.entityId, SwingSource.Mine))
     try {
-      if (breaksAtOnce(client, this.runtimeIdAt(position)!)) is('at once')
+      if (breaksAtOnce(client, id)) is('at once')
+      else if (early && speed() >= WHOLE) is('start and end')
       else {
+        const known = digSpeed(client.state, id)
+        if (known === 0) throw new Error(`Nothing breaks ${block}`)
         is('start')
-        await client.until(() => gone() || breaking.has(key), `the server to say how hard ${block} is`)
-        // the client counts from its own start, with that tick
-        const last = start + BigInt(Math.ceil(1 / (speed() || 1))) - 1n
-        await client.until(() => gone() || player.tick >= last, block, Infinity)
+        const isDone = () => {
+          if (gone()) return true
+          if (!ticks++) return false
+          broken += last
+          last = speed()
+          return broken + last * (1 + early) >= WHOLE
+        }
+        if (known === undefined) await client.until(() => gone() || breaking.has(key), `the server to say how hard ${block} is`)
+        await client.until(isDone, block, Infinity)
         if (!gone()) is('end')
       }
       await client.until(gone, `${block} to break`)
     } finally {
       // the tick that lets go does not count
-      if (isGoing()) is('let go', Math.min(1, Number(player.tick - start - 1n) * speed()))
+      if (isGoing()) is('let go', Math.min(1, broken))
     }
   }
 

@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
 import { Glides } from './glides.ts'
-import { directionTo, goesThrough, intoCell, isBuiltOver, isSolid, lookedAt, pointsAt, REACH, type Hit } from './crosshair.ts'
+import { directionTo, goesThrough, intoCell, isBuiltOver, lookedAt, pointsAt, REACH, type Hit } from './crosshair.ts'
 import { add, directionOf, faceAlong, faceTowards, middleOf, subtract } from './look.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { replacePage } from '../protocol/codecs/book_edit.ts'
@@ -23,7 +23,7 @@ import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInA
 import { inHand, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
 import { feet } from './systems/sounds.ts'
-import { blockKey, changeBlock } from '../state/world.ts'
+import { blockKey, changeBlock, isSolid } from '../state/world.ts'
 
 /** After so many ms two frames have shown what has come: in the recordings a villager is not pointed at after 62, and one is after 68. */
 const SHOWN = 65

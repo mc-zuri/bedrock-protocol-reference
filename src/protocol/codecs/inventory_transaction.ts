@@ -48,8 +48,11 @@ export const changeBook = (globals: Context, told: Told): Out => transaction(glo
 /** Asks the server to say again what is in the slots. */
 export const mismatch = (globals: Context): Out => transaction(globals, 'inventory_mismatch', undefined)
 
-/** Breaks a block, on a server that leaves it to the client. */
-export const breakBlock = (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }): Out => useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0 })
+/** Breaks a block, on a server that leaves it to the client, with the tool as it was before. */
+export function breakBlock (state: HeldContext, { position, face }: { position: Vec3, face: BlockFace }, told?: Told): Out {
+  const tool = told?.changes[0]?.before
+  return useItem(state, { action_type: 'break_block', block_position: position, face, click_pos: ZERO, block_runtime_id: 0, ...(tool && { held_item: state.globals.items.writeHeld(tool, 'click') }) }, told)
+}
 
 export function clickEntity (state: HeldContext, entityId: bigint, action: 'interact' | 'attack' = 'interact', at: Vec3 = ZERO): Out {
   // the item has the form of the version, which the type cannot tell

@@ -36,7 +36,7 @@ export class Entities {
     if (!entity) return false
     const { position: { x, y, z }, metadata } = entity, eyes = eyesOf(state)
     const way = subtract({ x, y: y + Number(metadata.get('boundingbox_height') ?? 0) / 2, z }, eyes), far = length(way)
-    return !far || !blockOnRay(state.world, eyes, { x: way.x / far, y: way.y / far, z: way.z / far }, undefined, far)
+    return !far || !blockOnRay(state.world, eyes, { x: way.x / far, y: way.y / far, z: way.z / far }, undefined, far, Infinity)
   }
 }
 

@@ -68,9 +68,15 @@ export function usedOnBlock (state: ClientState, position: Vec3): { changes: Slo
 }
 
 /** How much a tool wears when it breaks a block. */
-export const wearOf = ({ name }: Item): number => /_(pickaxe|axe|shovel|hoe)$/.test(name) ? 1 : name.endsWith('_sword') ? 2 : 0
+export const wearOf = ({ name }: Item): number => /^shears$|_(pickaxe|axe|shovel|hoe)$/.test(name) ? 1 : name.endsWith('_sword') ? 2 : 0
 
 export const worn = (item: Item, by: number): Item => ({ ...item, nbt: root({ ...item.nbt?.value, Damage: int((numberIn(item.nbt?.value['Damage']) ?? 0) + by) }) })
+
+/** What the tool in the hand becomes by a block that it breaks. */
+export function breaksWith (state: ClientState): SlotChange[] {
+  const tool = inHand(state), by = tool ? wearOf(tool) : 0
+  return tool && by ? inHandTurns(state, tool, worn(tool, by)) : []
+}
 
 /** A drawn bow takes the first arrow, and wears. A trident that is ready is gone, but for one with riptide. */
 export function shot (state: ClientState): SlotChange[] {

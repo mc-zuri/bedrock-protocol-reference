@@ -121,6 +121,12 @@ export function blockState ({ registry }: WorldState, runtimeId: number): BlockS
   return state
 }
 
+/** Whether it stops a body. */
+export function isSolid (world: WorldState, runtimeId: number): boolean {
+  const known = world.registry.blockCollisionShapes?.blocks[blockState(world, runtimeId).name.replace('minecraft:', '')]
+  return known === undefined || [known].flat().some(id => world.registry.blockCollisionShapes?.shapes[id]?.length)
+}
+
 /** "oak_log[pillar_axis=x]" */
 export function blockName (world: WorldState, runtimeId: number): string {
   const { name, states } = blockState(world, runtimeId)
