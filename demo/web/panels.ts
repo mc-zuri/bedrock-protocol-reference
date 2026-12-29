@@ -5,7 +5,7 @@ import { element } from './slots.ts'
 
 const form = $<HTMLFormElement>('actions'), what = $<HTMLSelectElement>('do')
 const FIELDS: Record<Task['do'], string[]> = {
-  plan: ['item', 'count'], craft: ['item', 'count'], smelt: ['item', 'fuel', 'count'], equip: ['item', 'to'], toss: ['item', 'count'], dig: ['at'], goto: ['at'], follow: ['entity'], consume: [], copy: ['at', 'corner'], build: ['at', 'file', 'turns', 'mirror', 'chests']
+  plan: ['item', 'count'], craft: ['item', 'count'], smelt: ['item', 'fuel', 'count'], equip: ['item', 'to'], toss: ['item', 'count'], dig: ['at'], goto: ['at'], follow: ['entity'], consume: [], copy: ['at', 'corner'], build: ['at', 'file', 'turns', 'mirror', 'chests', 'helpers']
 }
 
 function choose (): void {
@@ -19,7 +19,7 @@ choose()
 form.addEventListener('submit', event => {
   event.preventDefault()
   const value = (id: string) => $<HTMLInputElement>(id).value.trim(), number = (id: string) => Math.trunc(Number(value(id))) || 0
-  const all = { item: value('item'), entity: value('entity'), fuel: value('fuel'), to: value('to'), count: number('count'), at: { x: number('x'), y: number('y'), z: number('z') }, corner: { toX: number('to-x'), toY: number('to-y'), toZ: number('to-z') }, turns: number('turns'), mirror: $<HTMLInputElement>('mirror').checked, chests: $<HTMLInputElement>('chests').checked }
+  const all = { item: value('item'), entity: value('entity'), fuel: value('fuel'), to: value('to'), count: number('count'), at: { x: number('x'), y: number('y'), z: number('z') }, corner: { toX: number('to-x'), toY: number('to-y'), toZ: number('to-z') }, turns: number('turns'), helpers: number('helpers'), mirror: $<HTMLInputElement>('mirror').checked, chests: $<HTMLInputElement>('chests').checked }
   const { at, corner, ...fields } = Object.fromEntries(Object.entries(all).filter(([name]) => FIELDS[what.value as Task['do']].includes(name)))
   socket.emit('run', { do: what.value, ...fields, ...at as object, ...corner as object } as Task)
 })

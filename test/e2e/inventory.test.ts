@@ -537,7 +537,7 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     const [id] = await client.until(() => [...client.state.entities].find(([, e]) => e.type === 'wandering_trader'), 'the trader')
     await w.give('emerald', 64)
     const screen = await client.openEntity(id, 'trading'), { offers } = screen
-    const offer = offers.findIndex(({ buy }) => buy.length === 1 && buy[0]?.name === 'emerald')
+    const offer = offers.findIndex(({ buy, left }) => left > 1 && buy.length === 1 && buy[0]?.name === 'emerald')
     const made = await screen.buy({ offer }), { name } = offers[offer]!.sell
     assert.equal(made.item.name, name)
     await screen.putFirst('emerald')

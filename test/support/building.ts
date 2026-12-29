@@ -1,6 +1,7 @@
 // A server for tests on which a player builds: it takes the clicks and breaks as the real one does.
 import { decided, otherHalf, turnsTo } from '../../src/build/rules.ts'
-import type { BuildOptions } from '../../src/build/builder.ts'
+import { Board } from '../../src/build/board.ts'
+import type { BuildOptions, BuildResult } from '../../src/build/builder.ts'
 import { isWall } from '../../src/build/clicks.ts'
 import { turned, type Side } from '../../src/build/directions.ts'
 import type { Structure } from '../../src/build/structure.ts'
@@ -74,7 +75,8 @@ export function building (items: Record<string, number>, version = '1.21.42', re
       set(on, { name: registry.blocksByName[`double_${name}`] ? `double_${name}` : name.replace('_slab', '_double_slab'), states: there.states })
       return
     }
-    if (!isBuiltOver(world, runtimeIdAt(world, front)!)) return
+    // the client has it there already: the others have to hear it too
+    if (!isBuiltOver(world, runtimeIdAt(world, front)!)) { set(front, kindAt(front)); return }
     const side = ([3, 4, 2, 5] as const)[((Math.round(yaw / 90) % 4) + 4) % 4] as Side
     const kind = blockKind(world, usual), look = { face, look: side, towards: (side ^ 1) as BlockFace, high: face > 1 && point.y > 0.5, yaw }
     const block = { name, states: { ...kind.states, ...Object.fromEntries(Object.entries(decided(kind, look)).map(([state, value]) => [state, value ?? kind.states[state]!])) } }
@@ -126,5 +128,33 @@ export function building (items: Record<string, number>, version = '1.21.42', re
     }
     return await going
   }
-  return { ...game, build, set, kindAt, placed, dug, chests, drop }
+  return { ...game, build, each, set, kindAt, placed, dug, chests, drop }
+}
+
+type Player = ReturnType<typeof building>
+/** Some players on the same server: what one of them does to a block, all of them hear, `late` ticks later. */
+export function crew (all: Array<Record<string, number>>, late = 1): { players: Player[], build: (structure: Structure, options: BuildOptions, always?: (tick: number) => void) => Promise<BuildResult[]> } {
+  const players = all.map(items => building(items)), waiting: Array<{ due: number, tell: () => void }> = []
+  let tick = 0
+  const receives = players.map(({ connection }) => connection.receive.bind(connection))
+  for (const [i, { connection }] of players.entries()) {
+    const others = receives.filter((_, other) => other !== i), receive = receives[i]!
+    connection.receive = (name, params) => {
+      receive(name, params)
+      if (name === 'update_block') waiting.push({ due: tick + late, tell: () => { for (const tell of others) tell(name, params) } })
+    }
+  }
+  const build = async (structure: Structure, options: BuildOptions, always: (tick: number) => void = () => {}) => {
+    const board = new Board(), end = { now: false }, going = Promise.all(players.map(({ client }) => client.player.build(structure, { ...options, board }))).finally(() => { end.now = true })
+    going.catch(() => {})
+    for (; tick < 30_000 && !end.now; tick++) {
+      for (const { tell } of waiting.splice(0, waiting.filter(({ due }) => due <= tick).length)) tell()
+      for (const { each } of players) each()
+      always(tick)
+      await new Promise(setImmediate)
+      for (const { clock } of players) await clock.tick()
+    }
+    return await going
+  }
+  return { players, build }
 }

@@ -1,7 +1,9 @@
 // What the actions panel asks for: calls of the client's API, one at a time.
-import { ActionError, Structure, type Client, type CraftPlan } from '../../src/index.ts'
+import { ActionError, Crew, Structure, type Client, type CraftPlan } from '../../src/index.ts'
 import type { Task, TaskResult, Vec } from '../shared/messages.ts'
 
+/** With more of them the page would wait long until all have joined. */
+const HELPERS = 3
 /** As far as a block can be clicked. */
 const REACH = 5
 /** Chests so far from the player are its own for a building. */
@@ -30,8 +32,12 @@ export class Tasks {
   /** The scaffold of a building that was stopped, by where it is. */
   private readonly left = new Map<string, Vec[]>()
 
-  constructor (client: Client, tell: (result: TaskResult) => void) {
+  private readonly helper: ((name: string, signal: AbortSignal) => Promise<Client>) | undefined
+
+  /** `helper` lets one more player join. */
+  constructor (client: Client, tell: (result: TaskResult) => void, helper?: (name: string, signal: AbortSignal) => Promise<Client>) {
     this.client = client
+    this.helper = helper
     this.tell = tell
   }
 
@@ -91,19 +97,26 @@ export class Tasks {
     }
   }
 
-  private async build ({ x, y, z, turns, mirror, chests }: Extract<Task, { do: 'build' }>, signal: AbortSignal): Promise<string> {
-    const { client: { player, world, events }, structure } = this, key = `${x} ${y} ${z} ${turns} ${mirror}`
+  private async build ({ x, y, z, turns, mirror, chests, helpers }: Extract<Task, { do: 'build' }>, signal: AbortSignal): Promise<string> {
+    const { client, client: { world, events }, structure, helper } = this, key = `${x} ${y} ${z} ${turns} ${mirror}`
     if (!structure) throw new ActionError('not_possible', 'Copy something first, or open a file')
+    const more = Math.min(HELPERS, Math.max(0, helpers))
+    if (more && !helper) throw new ActionError('not_possible', 'Others join only without an account, and not a server that is saved')
+    const others: Client[] = []
     const stop = events.on('buildProgress', ({ done, total, scaffold }) => {
       this.left.set(key, scaffold)
       this.tell({ task: 'build', state: 'running', text: `${done} of ${total}` })
     })
     try {
-      const { placed, skipped } = await player.build(structure, {
+      for (let i = 1; i <= more; i++) others.push(await helper!(`Helper${i}`, signal))
+      const { placed, skipped, left, lost } = await new Crew([client, ...others]).build(structure, {
         at: { x, y, z }, turns: (turns & 3) as 0, mirror, signal, left: this.left.get(key) ?? [],
         ...chests && { chests: world.findBlocks(CHEST, { distance: AROUND, count: 64 }).map(({ position }) => position) }
       })
-      return [`Placed ${placed} blocks`, ...skipped.map(({ block, position, why }) => `Not ${block} at ${position.x} ${position.y} ${position.z}: ${why}`)].join('\n')
-    } finally { stop() }
+      return [`Placed ${placed} blocks`, ...skipped.map(({ block, position, why }) => `Not ${block} at ${position.x} ${position.y} ${position.z}: ${why}`), ...left.length ? [`${left.length} blocks of the scaffold are left`] : [], ...lost.map(({ error }) => `One has left: ${(error as Error).message}`)].join('\n')
+    } finally {
+      stop()
+      for (const other of others) other.disconnect()
+    }
   }
 }

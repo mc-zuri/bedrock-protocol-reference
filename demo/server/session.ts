@@ -158,7 +158,7 @@ export class Session {
   }
 
   private async play (login: Login, signal: AbortSignal): Promise<void> {
-    const { cache, target } = login, signIn = target.kind === 'realm' || (target.kind === 'remote' && target.signIn)
+    const { cache, target, save } = login, signIn = target.kind === 'realm' || (target.kind === 'remote' && target.signIn)
     let message: string | undefined
     try {
       this.say({ stage: 'server', message: target.kind === 'remote' ? 'Looking for the server…' : 'Starting the server…' })
@@ -181,7 +181,8 @@ export class Session {
             walks: new Walks(client, this.tell),
             hands: new Hands(client),
             panels: new Panels(client, this.tell, icons, packets, readPictures(version)),
-            tasks: new Tasks(client, result => { this.tell('task', result) })
+            tasks: new Tasks(client, result => { this.tell('task', result) }, signIn || save !== undefined ? undefined : async (username, stop) =>
+              new Client(await connectThrough({ ...server.connection, username }, stop), version, { physics: new BedrockPhysicsEngine(), chunkCache: cache }).join({ signal: stop }))
           }
           this.game.panels.debugs = this.debugs
           this.game.tasks.eatWhenHungry(this.eats)

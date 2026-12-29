@@ -42,7 +42,7 @@ npm test
 
 ```ts
 import { readFileSync } from 'node:fs'
-import { Client, own, Structure } from 'bedrock-protocol-reference'
+import { Client, Crew, own, Structure } from 'bedrock-protocol-reference'
 
 const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '1.21.42', username: 'Tester' })
 
@@ -65,6 +65,8 @@ await player.goto(there, { fly: true })            // in creative, also to a pla
 await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
 await player.build(Structure.read(readFileSync('house.mcstructure')), { at: { x: 8, y: -60, z: 0 }, chests: [chest] })
 await player.build(world.copy(corner, other), { at: there, turns: 1 })
+using crew = await Crew.connect(['One', 'Two'].map(username => ({ host, port, version, username })))
+await crew.build(house, { at: there, chests: [chest] })   // together, each its part: `crew.clients` are the players
 await player.follow(cow.id, { range: 3 })           // until it is gone, or `signal` ends it
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
@@ -131,7 +133,10 @@ game places it: stairs, doors and beds with their sides, signs with their text, 
 water, builds from the lowest layer up, stands on a scaffold of `dirt` (`scaffold: 'cobblestone'`), and takes that away in the end. `structure.materials()`
 says what it takes. What the player lacks comes from the `chests`; without them it begins only when it has all. What was stopped goes on when it is asked for again,
 with the scaffold that the `buildProgress` event said last as `left`. The result has what it did not place, and why: plants, liquids, banners,
-heads, and what takes more than one item or some power.
+heads, and what takes more than one item or some power; and as `left` the scaffold that stays in a room without a way in.
+
+`Crew` has several players in one process. They build together: each begins with its own part and helps the others then, and when one
+of them drops out they do its part too. Players of your own do so with the same `board: new Board()` in `player.build`.
 
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:

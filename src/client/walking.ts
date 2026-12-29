@@ -11,6 +11,7 @@ import type { Nearby } from './player.ts'
 import { Planner } from './planner.ts'
 import { WaterDrop } from './water-drop.ts'
 import { ActionError } from '../errors.ts'
+import { Vec3 as Vector3 } from 'vec3'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { Match } from '../state/inventory.ts'
 import { blockKey } from '../state/world.ts'
@@ -223,7 +224,7 @@ export class Walker {
         bot.pathfinder.setGoal(null)
         rest = LANDS
       }),
-      client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
+      client.events.on('blockChange', ({ position: { x, y, z } }) => { bot.emit('blockUpdate', { type: -1, position: new Vector3(x, y, z) }, { type: 0 }) })
     ]
     // the plugin plans again only when the door is on its way: not when it was under the feet
     bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again).on('doorTurned', set).on('noBucket', set)

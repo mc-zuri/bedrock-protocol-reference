@@ -117,6 +117,7 @@
           <label class="row" data-field="turns" title="With the clock, seen from above">Turned <select id="turns"><option value="0">not</option><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select></label>
           <label data-field="mirror"><input type="checkbox" id="mirror"> As in a mirror</label>
           <label data-field="chests" title="Up to 16 blocks from the player"><input type="checkbox" id="chests"> Take from the chests around</label>
+          <label class="row" data-field="helpers" title="They have nothing: they take it from the chests">Helpers <input id="helpers" type="number" min="0" max="3" value="0"></label>
           <div class="actions"><button id="run" class="primary">Run</button><button type="button" id="cancel-task" hidden>Cancel</button></div>
           <output id="task"></output>
           <label title="While the player does nothing else"><input type="checkbox" id="eat"> Eat when hungry</label>

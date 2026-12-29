@@ -48,7 +48,7 @@ test('clears what is in the way, and says how far it is', async () => {
   game.update(at, 'dirt')
   game.update({ ...at, y: at.y + 1 }, 'dirt')
   game.client.events.on('buildProgress', ({ done, total }) => { told.push(done); assert.equal(total, 4) })
-  assert.deepEqual(await game.build(structure, { at }), { placed: 2, broken: 2, skipped: [] })
+  assert.deepEqual(await game.build(structure, { at }), { placed: 2, broken: 2, skipped: [], left: [] })
   assert.deepEqual([wrong(game, structure), [...new Set(told)]], [[], [1, 2, 3, 4]])
 })
 
@@ -164,7 +164,7 @@ suite('what may happen on the way', () => {
   test('leaves a scaffold that does not break', async () => {
     const game = building({ stone: 1 }, '1.21.42', new Set([`${at.x} 1 ${at.z}`]))
     game.put(at, 'dirt')
-    assert.deepEqual(await game.build(of({ '0 0 0': 'stone' }, { x: 1, y: 1, z: 1 }), { at: { ...at, x: at.x + 1 }, left: [at] }), { placed: 1, broken: 0, skipped: [] })
+    assert.deepEqual(await game.build(of({ '0 0 0': 'stone' }, { x: 1, y: 1, z: 1 }), { at: { ...at, x: at.x + 1 }, left: [at] }), { placed: 1, broken: 0, skipped: [], left: [at] })
   })
 
   test('takes the right tool, and goes elsewhere when something comes in between', async () => {

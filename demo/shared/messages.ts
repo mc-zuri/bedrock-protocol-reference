@@ -120,7 +120,7 @@ export type Task =
   /** Keeps what stands between two corners for `build`. */
   | { do: 'copy', x: number, y: number, z: number, toX: number, toY: number, toZ: number }
   /** Builds what was copied, or the file that was opened: its lowest corner is at x y z. */
-  | { do: 'build', x: number, y: number, z: number, turns: number, mirror: boolean, /** Takes what it lacks out of the chests around. */ chests: boolean }
+  | { do: 'build', x: number, y: number, z: number, turns: number, mirror: boolean, /** Takes what it lacks out of the chests around. */ chests: boolean, /** So many more players join for it. */ helpers: number }
 export interface TaskResult { task: string, state: 'running' | 'done' | 'failed', text?: string, /** Of the `ActionError`. */ code?: string }
 
 export interface PacketSeen { tick: number, out: boolean, name: string, count: number }

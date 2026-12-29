@@ -26,16 +26,18 @@ export class Survey {
   /** By the key of their cell. */
   readonly byKey: ReadonlyMap<string, Task>
   /** What the player has put there for its way, or to build on: it goes away in the end. */
-  readonly scaffold = new Map<string, Vec3>()
+  readonly scaffold: Map<string, Vec3>
   /** Why a cell stays as it is. */
   readonly skipped = new Map<Task, string>()
   private readonly world: WorldState
   private readonly states = new Map<Task, State>()
+  private line: { axis: 'x' | 'z', all: number[] } | undefined
   private readonly kinds = new Map<number, BlockKind>()
   private readonly known = new Map<BlockKind, Map<number, State>>()
 
-  constructor (world: WorldState, parts: ReadonlyArray<Part & { at: Vec3 }>) {
+  constructor (world: WorldState, parts: ReadonlyArray<Part & { at: Vec3 }>, scaffold = new Map<string, Vec3>()) {
     this.world = world
+    this.scaffold = scaffold
     this.tasks = parts.map(part => ({ ...part, key: blockKey(part.at) }))
     this.byKey = new Map(this.tasks.map(task => [task.key, task]))
     const { registry } = world, reasons = new Map<BlockKind, string | undefined>()
@@ -75,7 +77,6 @@ export class Survey {
   /** Looks at all cells again, and gives those that are not done, from the lowest up. */
   look (): Task[] {
     this.states.clear()
-    for (const [key, at] of this.scaffold) if (this.isFree(at)) this.scaffold.delete(key)
     for (const task of this.tasks) this.states.set(task, this.judge(task))
     return this.tasks.filter(task => this.states.get(task) !== 'done')
   }
@@ -106,6 +107,16 @@ export class Survey {
     if (isDouble(wanted) && !isDouble(there) && matches({ ...wanted, name: there.name, states: Object.fromEntries(variantsOf(wanted)) }, there) && itemName(there.name) === itemName(wanted.name)) return 'add'
     if (turnsTo(wanted, there)) return 'turn'
     return !isBuiltOver(this.world, id) ? 'dig' : otherHalf(wanted)?.isSecond ? 'half' : 'place'
+  }
+
+  /** For players who build together: how much of the building is before a cell along its longer side, from 0 to 1. */
+  shareAt (at: Vec3): number {
+    this.line ??= (() => {
+      const spans = (['x', 'z'] as const).map(axis => { const all = this.tasks.filter(({ block }) => !isAir(block)).map(task => task.at[axis]).sort((a, b) => a - b); return { axis, all, long: all.at(-1)! - all[0]! } })
+      return spans[0]!.long >= spans[1]!.long ? spans[0]! : spans[1]!
+    })()
+    const { axis, all } = this.line, before = all.findIndex(value => value >= at[axis])
+    return (before < 0 ? all.length - 1 : before) / all.length
   }
 
   /** Beds have it besides their states. */

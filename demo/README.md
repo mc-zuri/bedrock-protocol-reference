@@ -48,7 +48,8 @@ right button half of it or one, Shift sends it to the other side, a second click
 creative inventory is beside that of a player in creative.
 
 **Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig, go to and follow the nearest entity of a type.
-**Build** puts up what **copy blocks** has kept, or an `.mcstructure` file, turned or as in a mirror, and says how far it is; when it was stopped, the same again goes on. **Eat when hungry** does that while nothing else is done. It shows the
+**Build** puts up what **copy blocks** has kept, or an `.mcstructure` file, turned or as in a mirror, and says how far it is; when it was stopped, the same again goes on.
+**Helpers** are up to three more players that join for it, and take what they need from the chests around. **Eat when hungry** does that while nothing else is done. It shows the
 result, or the code and the message of the error. Below it is a line for the console of the server. **Debug** has the speed, what the client
 could not read, and the last packets.
 

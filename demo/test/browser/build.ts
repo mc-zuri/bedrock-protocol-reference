@@ -49,5 +49,17 @@ await play(async () => {
   await fill('build', { x, y, z: z + 4 })
   assert.match(await run(), /Placed 2 blocks$/)
   await shot('file')
+
+  // two more players come, and take their part out of a chest
+  for (const line of [`setblock ${x} ${y} ${z - 4} chest`, `replaceitem block ${x} ${y} ${z - 4} slot.container 0 stone 64`, `replaceitem block ${x} ${y} ${z - 4} slot.container 1 dirt 64`, 'clear @a', `give ${PLAYER} dirt 16`]) await command(line)
+  await ticks(20)
+  await fill('copy', { x: x + 3, y, z, 'to-x': x + 5, 'to-y': y + 2, 'to-z': z + 2 })
+  await run()
+  await fill('build', { x: x + 3, y, z: z - 9, turns: 0, helpers: 2 })
+  await page.click('#chests')
+  await page.click('#run')
+  await until('the helpers to build', '/([5-9]|1\\d) of 27/.test(document.getElementById(\'task\').textContent)')
+  await shot('helpers')
+  assert.match(await ended(), /Placed 25 blocks$/)
   assert.deepEqual([await text('#problems'), errors], ['0', []])
 })

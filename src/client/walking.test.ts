@@ -397,10 +397,11 @@ test('a glide that has lost its landing goes on, and the player walks on from wh
 })
 
 test('it looks for another way when a block comes into this one', async () => {
-  const { go, update } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)
+  const { go, update, client } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)
   assert.deepEqual(await go(at(12, 0), {}, tick => {
     if (tick === 10) for (const z of [-2, -1, 0, 1]) for (const up of [1, 2]) update(at(8, z, up), 'stone')
   }), [12, 1, 0])
+  assert.deepEqual(client.problems, [])
   await assert.rejects(go(at(0, 0), {}, tick => { if (tick === 5) for (const up of [1, 2]) update(at(8, 2, up), 'stone') }), /There is no way to 0 101 0/)
 })
 

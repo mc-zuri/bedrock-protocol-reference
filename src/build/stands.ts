@@ -37,14 +37,23 @@ export class Stands {
     return { cell, eyes: { x: cell.x + 0.5, y: cell.y + (floor ?? 0) + EYE_HEIGHT, z: cell.z + 0.5 }, hasFloor: floor !== null, isOpen: survey.isOpen(cell) || survey.isOpen({ ...cell, y: cell.y + 1 }) }
   }
 
+  /** The first of some columns that have a floor near the height of the cell. */
+  standIn (columns: readonly Vec3[]): Vec3 | undefined {
+    for (const { x, y, z } of columns) for (let up = FAR; up >= -FAR; up--) {
+      const stand = this.at({ x, y: y + up, z })
+      if (stand?.hasFloor) return stand.cell
+    }
+    return undefined
+  }
+
   /** The best of the places from which `sees` finds a click for a cell: where `counts` is the highest. Those that take no pillar come first. */
-  around (at: Vec3, from: Vec3, isBad: (key: string) => boolean, sees: (eyes: Vec3) => Aim | undefined, counts: (eyes: Vec3) => number): Vec3[] {
+  around (at: Vec3, from: Vec3, isBad: (key: string, cell: Vec3) => boolean, sees: (eyes: Vec3, cell: Vec3) => Aim | undefined, counts: (eyes: Vec3) => number): Vec3[] {
     const found: Stand[] = []
     for (let x = -FAR; x <= FAR; x++) for (let z = -FAR; z <= FAR; z++) for (let y = -FAR; y <= FAR; y++) {
       const cell = { x: at.x + x, y: at.y + y, z: at.z + z }
       // its body would be in the way
       if (!x && !z && (y === 0 || y === -1)) continue
-      if (isBad(blockKey(cell))) continue
+      if (isBad(blockKey(cell), cell)) continue
       const stand = this.at(cell)
       if (stand) found.push(stand)
     }
@@ -53,7 +62,7 @@ export class Stands {
     let best: Array<{ cell: Vec3, count: number }> = [], first: number | undefined
     for (const { stand, rank } of known) {
       if (best.length >= SOME || (first !== undefined && rank > first)) break
-      if (!sees(stand.eyes)) continue
+      if (!sees(stand.eyes, stand.cell)) continue
       first = rank
       best.push({ cell: stand.cell, count: counts(stand.eyes) })
     }

@@ -6,7 +6,7 @@ import { compoundIn, numberIn, root, stringIn, type Tagged } from '../protocol/n
 import type { Place } from '../state/inventory.ts'
 import type { ClientState } from '../state/state.ts'
 
-export interface Offer { /** What a request calls it. */ recipe: number, sell: ItemLike, buy: Array<{ name: string, count: number, place: Place }> }
+export interface Offer { /** What a request calls it. */ recipe: number, sell: ItemLike, buy: Array<{ name: string, count: number, place: Place }>, /** How often it can still be bought, until the villager works again. */ left: number }
 
 function itemIn (tags: Tagged | undefined): ItemLike | undefined {
   const name = stringIn(tags?.['Name'])
@@ -23,7 +23,7 @@ export const offersOf = (state: ClientState): Offer[] => state.screen.offers.fla
     const item = itemIn(compoundIn(raw[tag]))
     return item ? [{ name: item.name, place, count: numberIn(raw[tag.replace('buy', 'buyCount')]) || item.count }] : []
   }
-  return [{ recipe, sell, buy: [...price('buyA', TRADE.first), ...price('buyB', TRADE.second)] }]
+  return [{ recipe, sell, left: (numberIn(raw['maxUses']) ?? Infinity) - (numberIn(raw['uses']) ?? 0), buy: [...price('buyA', TRADE.first), ...price('buyB', TRADE.second)] }]
 })
 
 /** Whether the slots have the price of an offer. */

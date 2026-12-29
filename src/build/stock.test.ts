@@ -4,6 +4,7 @@ import { building } from '../../test/support/building.ts'
 import { builderOf } from '../../test/support/scene.ts'
 import type { Walker } from '../client/walking.ts'
 import { Site } from './placement.ts'
+import { Board } from './board.ts'
 import { Stock } from './stock.ts'
 import { Survey } from './survey.ts'
 import { blockKey } from '../state/world.ts'
@@ -75,7 +76,16 @@ test('the second slab is one item, and nothing is got where there is nothing', a
   game.update(at, 'oak_slab')
   assert.deepEqual([(await game.build(row('oak_double_slab'), { at, chests: [chest] })).placed, game.client.inventory.count('oak_slab')], [1, 0])
   const survey = new Survey(game.state.world, new Site(row('stone'), { at }).parts())
-  await new Stock(game.client, {} as Walker, survey, []).get(survey.tasks[0]!, {})
+  const board = new Board(), who = {}
+  board.join(who, game.client)
+  await new Stock(game.client, {} as Walker, survey, [], board, who).get(survey.tasks[0]!, {})
+  // another player has it open
+  const other = {}
+  board.join(other, building({}).client)
+  board.open(other, blockKey(chest))
+  const waiting = new Stock(game.client, {} as Walker, survey, [chest], board, who).get(survey.tasks[0]!, {})
+  await game.clock.tick(10)
+  await waiting
 })
 
 test('gives up on what it does not get from the ground', async () => {
