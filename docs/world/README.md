@@ -17,6 +17,9 @@ client.world.canSee({ x: 1, y: -60, z: 2 })        // whether no other block hid
 client.world.timeOfDay                             // 6000 at noon; isRaining, difficulty, spawnPoint
 client.entities.nearest('cow', 10)                 // { id, entity, distance }
 
+client.events.on('health', ({ health }) => { })    // what a tick has changed; it gives the function that stops it
+await client.events.next('itemDrop')
+
 await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
 client.interaction.select(3)                       // takes the block of that hotbar slot into the hand
 await client.world.place({ x: 1, y: -61, z: 2 }, 1) // on top of that block; gives where the new one is
