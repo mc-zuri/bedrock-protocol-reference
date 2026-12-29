@@ -96,7 +96,7 @@ export class Player {
 
   /**
    * Walks, jumps and swims to a block, or to within `range` blocks of it, and waits until the player stands there. It goes around lava, fire and
-   * falls of more than 3 blocks, digs and builds nothing, opens no doors, and knows only what the server has sent of the world. The event
+   * falls of more than 3 blocks, digs only when it may, builds nothing, opens no doors, and knows only what the server has sent of the world. The event
    * `pathChange` tells its way.
    */
   goto (to: Vec3, { ticks, signal, ...how }: GotoOptions = {}): Promise<void> {

@@ -48,8 +48,8 @@ result, or the code and the message of the error. Below it is a line for the con
 could not read, and the last packets.
 
 In **Walk** and **Map** a click on a block goes there with `player.goto`, and its way is drawn: yellow while the search has only got near.
-Any key that moves the player stops it. The box beside it has the options of `goto`: sprint, jump over gaps, the highest drop and going
-around entities. In Walk the right button turns the camera and the wheel zooms; the map is dragged, and C goes back to the player.
+Any key that moves the player stops it. The box beside it has the options of `goto`: sprint, jump over gaps, the highest drop, going
+around entities and digging. In Walk the right button turns the camera and the wheel zooms; the map is dragged, and C goes back to the player.
 
 The top of the page has where the player is, how often the server has corrected that, and how many packets could not be read (their
 errors are in the tooltip).
