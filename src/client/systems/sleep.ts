@@ -10,5 +10,5 @@ export function sleep (client: Client): void {
 export function wakeUp (client: Client): void {
   if (client.state.player.sleepSays[0] !== 'stop_sleeping') return
   sleep(client)
-  client.interaction.liftKey()
+  client.internals.interaction.liftKey()
 }

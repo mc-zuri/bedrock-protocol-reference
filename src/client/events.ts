@@ -7,46 +7,52 @@ import type { BossBar } from '../state/bosses.ts'
 import type { Item } from '../protocol/items.ts'
 import type { Window } from '../state/screen.ts'
 import type { Entity } from '../state/state.ts'
+import type { ActionError } from '../errors.ts'
 import { shortName } from '../protocol/items.ts'
 import type { Block } from '../state/world.ts'
 import type { OnlinePlayer } from './players.ts'
 import type { Wait } from './waiter.ts'
 
+/** The player, where the event has found it: its feet. */
+interface Here { position: Vec3 }
+
+/** Named after what it is about and what happens to it: `entityDie`. A verb alone is for the player itself: `die`. */
 export interface ClientEvents {
   /** The player is in the world. */
-  spawn: undefined
-  health: { health: number | undefined, food: number | undefined, saturation: number | undefined }
-  experience: { level: number | undefined, experience: number | undefined }
-  /** The ticks of air that are left. */
-  air: number | undefined
-  death: undefined
-  respawn: undefined
+  spawn: Here
+  die: Here
+  respawn: Here
   /** The player lies in a bed. */
-  sleep: undefined
+  sleep: Here
   /** It has got up. */
-  wake: undefined
+  wake: Here
+  healthChange: { health: number | undefined, food: number | undefined, saturation: number | undefined }
+  experienceChange: { level: number | undefined, experience: number | undefined }
+  /** The ticks of air that are left. */
+  airChange: { air: number | undefined }
   chat: ChatMessage
-  title: Readonly<TitleState>
+  titleChange: Readonly<TitleState>
   entitySpawn: { id: bigint, entity: Entity }
+  /** It has been killed: it is removed after its animation. */
+  entityDie: { id: bigint, entity: Entity }
   /** It is gone: killed, picked up, or too far away. */
-  entityGone: { id: bigint, entity: Entity }
-  /** It has been killed: it is gone after its animation. */
-  entityDead: { id: bigint, entity: Entity }
+  entityRemove: { id: bigint, entity: Entity }
+  /** `id` is that of the entity that lies there. */
   itemDrop: { id: bigint, item: Item, position: Vec3 }
   itemPickup: { id: bigint, item: Item | undefined, by: bigint }
-  playerJoined: OnlinePlayer
-  playerLeft: OnlinePlayer
-  windowOpen: Window
-  windowClose: Window
-  weather: { raining: boolean, thundering: boolean }
-  bossBar: { id: bigint, bar: BossBar }
-  bossBarGone: { id: bigint }
-  /** The server has changed a block; its name is undefined where the client has not got it. */
+  playerJoin: { player: OnlinePlayer }
+  playerLeave: { player: OnlinePlayer }
+  screenOpen: { window: Window }
+  screenClose: { window: Window }
+  weatherChange: { isRaining: boolean, isThundering: boolean }
+  bossBarChange: { id: bigint, bar: BossBar }
+  bossBarRemove: { id: bigint, bar: BossBar }
+  /** The server has changed a block: undefined where the client has not got it. */
   blockChange: { position: Vec3, block: Block | undefined }
-  sound: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
-  particle: { name: string, position: Vec3 }
+  soundPlay: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
+  particleSpawn: { name: string, position: Vec3 }
   /** The connection has ended: nothing comes after it. */
-  end: Error
+  disconnect: { error: ActionError }
 }
 
 type Name = keyof ClientEvents
@@ -77,15 +83,18 @@ function moved<K, V> (all: () => ReadonlyMap<K, V>, which: 'new' | 'gone'): Watc
 
 const told = <A, B> (watch: Watch<A>, tell: (one: A) => B): Watch<B> => () => watch().map(tell)
 
-const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange'>]: (client: Client) => Watch<ClientEvents[N]> } = {
-  spawn: client => turned(() => client.spawned, spawned => spawned ? [undefined] : []),
-  health: ({ player }) => turned(() => `${player.health} ${player.food} ${player.saturation}`, () => [{ health: player.health, food: player.food, saturation: player.saturation }]),
-  experience: ({ player }) => turned(() => `${player.level} ${player.experience}`, () => [{ level: player.level, experience: player.experience }]),
-  air: ({ player }) => turned(() => player.air ?? '', () => [player.air]),
-  death: ({ player }) => turned(() => player.isDead, dead => dead ? [undefined] : []),
-  respawn: ({ player }) => turned(() => player.isDead, dead => dead ? [] : [undefined]),
-  sleep: ({ player }) => turned(() => player.isSleeping, sleeping => sleeping ? [undefined] : []),
-  wake: ({ player }) => turned(() => player.isSleeping, sleeping => sleeping ? [] : [undefined]),
+/** Tells when it becomes so, and where the player is then. */
+const becomes = ({ player }: Client, value: () => boolean, so: boolean): Watch<Here> => turned(value, now => now === so ? [{ position: player.position }] : [])
+
+const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn' | 'blockChange'>]: (client: Client) => Watch<ClientEvents[N]> } = {
+  spawn: client => becomes(client, () => client.spawned, true),
+  healthChange: ({ player }) => turned(() => `${player.health} ${player.food} ${player.saturation}`, () => [{ health: player.health, food: player.food, saturation: player.saturation }]),
+  experienceChange: ({ player }) => turned(() => `${player.level} ${player.experience}`, () => [{ level: player.level, experience: player.experience }]),
+  airChange: ({ player }) => turned(() => player.air ?? '', () => [{ air: player.air }]),
+  die: client => becomes(client, () => client.player.isDead, true),
+  respawn: client => becomes(client, () => client.player.isDead, false),
+  sleep: client => becomes(client, () => client.player.isSleeping, true),
+  wake: client => becomes(client, () => client.player.isSleeping, false),
   chat: ({ chat }) => {
     let last = chat.messages.length
     return () => {
@@ -94,10 +103,10 @@ const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange
       return fresh
     }
   },
-  title: ({ chat }) => turned(() => JSON.stringify(chat.title), () => [{ ...chat.title }]),
+  titleChange: ({ chat }) => turned(() => JSON.stringify(chat.title), () => [{ ...chat.title }]),
   entitySpawn: ({ state }) => told(moved(() => state.entities, 'new'), ([id, entity]) => ({ id, entity })),
-  entityGone: ({ state }) => told(moved(() => state.entities, 'gone'), ([id, entity]) => ({ id, entity })),
-  entityDead: ({ state }) => told(moved(() => new Map([...state.entities].filter(([, { dying }]) => dying)), 'new'), ([id, entity]) => ({ id, entity })),
+  entityRemove: ({ state }) => told(moved(() => state.entities, 'gone'), ([id, entity]) => ({ id, entity })),
+  entityDie: ({ state }) => told(moved(() => new Map([...state.entities].filter(([, { dying }]) => dying)), 'new'), ([id, entity]) => ({ id, entity })),
   itemDrop: ({ state }) => {
     const fresh = moved(() => state.entities, 'new')
     return () => fresh().flatMap(([id, { item, position }]) => item ? [{ id, item, position }] : [])
@@ -107,12 +116,12 @@ const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange
     const gone = moved(() => state.entities, 'gone')
     return () => gone().flatMap(([id, { item, takenBy }]) => takenBy === undefined ? [] : [{ id, item, by: takenBy }])
   },
-  playerJoined: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'new'), ([, one]) => one),
-  playerLeft: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'gone'), ([, one]) => one),
-  windowOpen: ({ state }) => told(moved(() => windows(state.screen.window), 'new'), ([window]) => window),
-  windowClose: ({ state }) => told(moved(() => windows(state.screen.window), 'gone'), ([window]) => window),
-  weather: ({ world }) => turned(() => `${world.isRaining} ${world.isThundering}`, () => [{ raining: world.isRaining, thundering: world.isThundering }]),
-  bossBar: ({ state }) => {
+  playerJoin: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'new'), ([, player]) => ({ player })),
+  playerLeave: ({ players }) => told(moved(() => new Map(players.all.map(one => [one.uniqueId, one])), 'gone'), ([, player]) => ({ player })),
+  screenOpen: ({ state }) => told(moved(() => windows(state.screen.window), 'new'), ([window]) => ({ window })),
+  screenClose: ({ state }) => told(moved(() => windows(state.screen.window), 'gone'), ([window]) => ({ window })),
+  weatherChange: ({ world }) => turned(() => `${world.isRaining} ${world.isThundering}`, () => [{ isRaining: world.isRaining, isThundering: world.isThundering }]),
+  bossBarChange: ({ state }) => {
     let last = new Map(state.bosses)
     return () => {
       const before = last
@@ -120,7 +129,7 @@ const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange
       return [...last].filter(([id, bar]) => before.get(id) !== bar).map(([id, bar]) => ({ id, bar }))
     }
   },
-  bossBarGone: ({ state }) => told(moved(() => state.bosses, 'gone'), ([id]) => ({ id }))
+  bossBarRemove: ({ state }) => told(moved(() => state.bosses, 'gone'), ([id, bar]) => ({ id, bar }))
 }
 
 const windows = (window: Window | undefined): Map<Window, true> => new Map(window && [[window, true]])
@@ -134,7 +143,10 @@ export class Events {
   /** What packets have said that leaves nothing in the state. */
   private readonly said: Array<() => void> = []
 
-  constructor (client: Client) { this.client = client }
+  constructor (client: Client) {
+    this.client = client
+    client.internals.events = { hears: packet => { this.hears(packet) }, notify: () => { this.notify() }, tell: (name, event) => { this.tell(name, event) } }
+  }
 
   /** Listens from now on, until the function that it gives is called. A listener runs after the tick, and may do anything. */
   on<N extends Name> (name: N, listener: Listener<N>): () => void {
@@ -156,27 +168,27 @@ export class Events {
     } finally { stop() }
   }
 
-  /** Internal: a packet of which nothing stays in the state. */
-  hears ({ name, params }: PacketIn): void {
+  /** A packet of which nothing stays in the state. */
+  private hears ({ name, params }: PacketIn): void {
     const later = <N extends Name> (event: N, make: () => ClientEvents[N]) => { if (this.listeners.has(event)) this.said.push(() => { this.tell(event, make()) }) }
     const changed = (position: Vec3 | undefined) => { if (position) later('blockChange', () => ({ position, block: this.client.world.blockAt(position) })) }
     if (name === 'play_sound') {
       const { name: sound, coordinates: { x, y, z }, volume, pitch } = params
-      later('sound', () => ({ name: sound, position: { x: x / EIGHTH, y: y / EIGHTH, z: z / EIGHTH }, volume, pitch }))
-    } else if (name === 'level_sound_event') later('sound', () => ({ name: String(params.sound_id), position: params.position, entityType: shortName(params.entity_type) }))
-    else if (name === 'spawn_particle_effect') later('particle', () => ({ name: params.particle_name, position: params.position }))
+      later('soundPlay', () => ({ name: sound, position: { x: x / EIGHTH, y: y / EIGHTH, z: z / EIGHTH }, volume, pitch }))
+    } else if (name === 'level_sound_event') later('soundPlay', () => ({ name: String(params.sound_id), position: params.position, entityType: shortName(params.entity_type) }))
+    else if (name === 'spawn_particle_effect') later('particleSpawn', () => ({ name: params.particle_name, position: params.position }))
     else if (name === 'update_block' || name === 'update_block_synced') changed(params.position ?? params.coordinates)
     else if (name === 'update_subchunk_blocks') for (const { position } of [...params.blocks, ...params.extra]) changed(position)
   }
 
-  /** Internal: tells what the tick has changed. */
-  notify (): void {
+  /** Tells what the tick has changed. */
+  private notify (): void {
     for (const say of this.said.splice(0)) say()
     for (const [name, { watch }] of [...this.listeners]) for (const event of watch?.() ?? []) this.tell(name, event as ClientEvents[Name])
   }
 
-  /** Internal: what a listener fails at does not stop the others. */
-  tell<N extends Name> (name: N, event: ClientEvents[N]): void {
+  /** What a listener fails at does not stop the others. */
+  private tell<N extends Name> (name: N, event: ClientEvents[N]): void {
     for (const listener of [...this.listeners.get(name)?.tell ?? []] as Array<Listener<N>>) {
       try { listener(event) } catch (error) { this.client.problems.push(error as Error) }
     }

@@ -83,7 +83,7 @@ test('closing waits for the server, and opening closes what is open', async () =
 
 test('closing puts back what a workstation has, and drops nothing that has room', async () => {
   const { connection, client, at, sent } = playing('anvil', [[CURSOR, { name: 'stick', count: 3 }], [{ container: 'anvil_input', slot: 1 }, { name: 'diamond', count: 1 }]])
-  await client.screens.close()
+  await client.closeScreen()
   assert.deepEqual([at(own(0)), at(own(1)), at(CURSOR), client.state.screen.window], ['3 stick', '1 diamond', undefined, undefined])
   assert.deepEqual([sent(), connection.names().at(-1)], [[['place'], ['place']], 'container_close'])
 })
@@ -91,7 +91,7 @@ test('closing puts back what a workstation has, and drops nothing that has room'
 test('closing stops when the server closes the screen first', async () => {
   const { connection, client } = playing('anvil', [[CURSOR, { name: 'stick', count: 3 }]])
   connection.accepts = false
-  const closing = client.screens.close()
+  const closing = client.closeScreen()
   await settled()
   connection.receive('container_close', { window_id: 5 })
   connection.answer(-1, [['horse_equip', 99, 0, 0]])
@@ -108,7 +108,7 @@ test('an entity: the player looks at it, points at it and clicks it', async () =
   connection.receive('update_trade', { window_id: 6, window_type: 'trading', villager_unique_id: 90n, offers: root({}) })
   assert.equal((await opening).window.type, 'trading')
   assert.equal(client.state.player.rotation.yaw + 0, 0)
-  client.interaction.clickEntity(10n) // one that is not known is not looked at
+  client.internals.interaction.clickEntity(10n) // one that is not known is not looked at
   assert.deepEqual(connection.names().slice(2), ['interact', 'inventory_transaction'])
 })
 
@@ -116,10 +116,10 @@ test('the container of a script is closed by the player, or when the server asks
   const { connection, client } = joined('1.26.70')
   const said = () => connection.sent.splice(0).flatMap(p => p.name === 'virtual_container_close' ? [[p.params.session_id, p.params.kind, p.params.cause]] : [])
   const hears = (kind: string, session = 1n) => { connection.receive('virtual_container_close', { session_id: session, kind, cause: 'unknown' }) }
-  assert.throws(() => { client.screens.closeVirtual() }, /No virtual container/)
+  assert.throws(() => { client.internals.screens.closeVirtual() }, /No virtual container/)
   const open = () => { connection.receive('virtual_container_open', { container_id: 2, session_id: 1n, title: 'T', slots: [] }) }
   open()
-  client.screens.closeVirtual()
+  client.internals.screens.closeVirtual()
   assert.deepEqual([said(), client.state.screen.virtual?.title], [[[1n, 'closed', 'user_closed']], 'T'])
   hears('confirmed', 2n)
   assert.ok(client.state.screen.virtual, 'another session')
@@ -129,4 +129,16 @@ test('the container of a script is closed by the player, or when the server asks
   hears('request')
   client.step()
   assert.deepEqual(said(), [[1n, 'closed', 'server_requested']], 'once')
+})
+
+test('closeScreen closes the container of a script too, and waits until the server says that it is gone', async () => {
+  const { connection, client } = joined('1.26.70')
+  await client.closeScreen()
+  connection.receive('virtual_container_open', { container_id: 2, session_id: 1n, title: 'T', slots: [] })
+  const closed = client.closeScreen()
+  await settled()
+  assert.ok(connection.names().includes('virtual_container_close'))
+  connection.receive('virtual_container_close', { session_id: 1n, kind: 'closed', cause: 'unknown' })
+  await closed
+  assert.equal(client.state.screen.virtual, undefined)
 })

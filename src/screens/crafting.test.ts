@@ -16,7 +16,7 @@ test('recipesFor: of one station, the client\'s choice first', () => {
 
 test('from the recipe book: one request', async () => {
   const { client, sent, at } = playing('inventory', [[own(0), { name: 'planks', count: 5 }]], { recipes: [STICK], more: ['stick'] })
-  await client.screens.open('inventory').craft('stick', { times: 2 })
+  await client.screen('inventory').craft('stick', { times: 2 })
   assert.deepEqual([at(own(0)), client.inventory.count('stick')], ['1 planks', 8])
   assert.deepEqual(sent(), [['craft_recipe_auto', 'results_deprecated', 'consume', 'consume', 'place']])
 })
@@ -24,7 +24,7 @@ test('from the recipe book: one request', async () => {
 test('in the grid: fills it from several stacks, then crafts once or for each time', async () => {
   for (const [version, crafts] of [['1.21.42', 1], ['1.20.10', 2]] as const) {
     const { client, sent } = playing('inventory', [[own(0), { name: 'planks', count: 1 }], [own(1), { name: 'planks', count: 4 }]], { version, recipes: [STICK] })
-    await client.screens.open('inventory').craft(STICK, { grid: true, times: 2 })
+    await client.screen('inventory').craft(STICK, { grid: true, times: 2 })
     assert.equal(client.inventory.count('stick'), 8)
     assert.equal(sent().filter(actions => actions.includes('craft_recipe')).length, crafts)
   }
@@ -33,24 +33,24 @@ test('in the grid: fills it from several stacks, then crafts once or for each ti
 test('the size of the grid', async () => {
   const items: Parameters<typeof playing>[1] = [[own(0), { name: 'milk_bucket', count: 1 }], [own(1), { name: 'sugar', count: 1 }], [own(2), { name: 'egg', count: 1 }], [own(3), { name: 'wheat', count: 2 }]]
   const wide = { ...STICK, ingredients: STICK.ingredients.slice(0, 3), width: 3, height: 1 }
-  await assert.rejects(playing('inventory', items, { recipes: [CAKE] }).client.screens.open('inventory').craft('cake', { grid: true }), /cake needs a crafting table/)
-  await assert.rejects(playing('inventory', [[own(0), { name: 'planks', count: 2 }]]).client.screens.open('inventory').craft(wide, { grid: true }), /stick needs a crafting table/)
+  await assert.rejects(playing('inventory', items, { recipes: [CAKE] }).client.screen('inventory').craft('cake', { grid: true }), /cake needs a crafting table/)
+  await assert.rejects(playing('inventory', [[own(0), { name: 'planks', count: 2 }]]).client.screen('inventory').craft(wide, { grid: true }), /stick needs a crafting table/)
   const table = playing('workbench', items, { recipes: [CAKE], more: ['cake', 'bucket'] })
-  await table.client.screens.open('crafting_table').craft('cake', { grid: true })
+  await table.client.screen('crafting_table').craft('cake', { grid: true })
   assert.deepEqual([table.client.inventory.count('cake'), table.client.inventory.count('bucket')], [1, 1])
 })
 
 test('what is missing', async () => {
   const { client } = playing('inventory', [[own(0), { name: 'planks', count: 1 }]], { recipes: [STICK] })
-  await assert.rejects(client.screens.open('inventory').craft('stick'), /The ingredients for stick are missing/)
-  await assert.rejects(client.screens.open('inventory').craft(STICK), /The ingredients for stick are missing/)
-  await assert.rejects(client.screens.open('inventory').craft('cake'), /no recipe for cake/)
+  await assert.rejects(client.screen('inventory').craft('stick'), /The ingredients for stick are missing/)
+  await assert.rejects(client.screen('inventory').craft(STICK), /The ingredients for stick are missing/)
+  await assert.rejects(client.screen('inventory').craft('cake'), /no recipe for cake/)
 })
 
 test('what the server takes away while the grid is filled', async () => {
   const { client, connection } = playing('inventory', [[own(0), { name: 'planks', count: 1 }], [own(1), { name: 'planks', count: 1 }]], { recipes: [STICK] })
   connection.accepts = false
-  const failed = assert.rejects(client.screens.open('inventory').craft('stick', { grid: true }), /The ingredients for stick are missing/)
+  const failed = assert.rejects(client.screen('inventory').craft('stick', { grid: true }), /The ingredients for stick are missing/)
   await settled()
   connection.receive('inventory_content', { window_id: 'inventory', input: [] })
   connection.answer(-1, [['crafting_input', 28, 1, 5]])
@@ -60,8 +60,8 @@ test('what the server takes away while the grid is filled', async () => {
 test('takeCreative: into an empty slot or where it is asked for', async () => {
   const { client, state, at } = playing('inventory', [], { more: ['cake'] })
   state.globals.creative = [{ id: 12, item: { name: 'cake', count: 1, metadata: 0, stackId: 0 } }]
-  await client.screens.open('inventory').takeCreative('minecraft:cake')
-  await client.screens.open('inventory').takeCreative('cake', 5, CURSOR)
+  await client.screen('inventory').takeCreative('minecraft:cake')
+  await client.screen('inventory').takeCreative('cake', 5, CURSOR)
   assert.deepEqual([at(own(0)), at(CURSOR)], ['1 cake', '5 cake'])
-  await assert.rejects(client.screens.open('inventory').takeCreative('stick'), /no stick/)
+  await assert.rejects(client.screen('inventory').takeCreative('stick'), /no stick/)
 })

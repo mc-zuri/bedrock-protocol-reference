@@ -26,6 +26,7 @@ import { Entities } from './entities.ts'
 import { Events } from './events.ts'
 import { Player } from './player.ts'
 import { Players } from './players.ts'
+import { Internals } from './internals.ts'
 import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
@@ -35,7 +36,6 @@ import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
 import { sleep, wakeUp } from './systems/sleep.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
-import { Turns } from './turns.ts'
 import { WaitQueue, type Wait } from './waiter.ts'
 import { World } from './world.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
@@ -49,7 +49,7 @@ import { loadingScreens } from '../protocol/codecs/serverbound_loading_screen.ts
 import type { BlockFace } from '../protocol/enums.ts'
 import type { PacketsOut, Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
-import type { ScreenKind, ScreenOf } from '../screens/index.ts'
+import { screenOf, type ScreenKind, type ScreenOf } from '../screens/index.ts'
 import { applyPacket } from '../state/handlers/index.ts'
 import { endUse } from '../state/using.ts'
 import { latchInput } from '../state/input.ts'
@@ -94,10 +94,7 @@ export class Client {
   readonly world: World
   readonly inventory: Inventory
   readonly input: Input
-  /** Internal: single clicks, as `player` and `pointer` need them. */
-  readonly interaction: Interaction
   readonly stacks: StackRequests
-  readonly screens: Screens
   readonly pointer: Pointer
   readonly commands: Commands
   readonly chat: Chat
@@ -115,14 +112,10 @@ export class Client {
   readonly problems: Error[] = []
 
   private readonly connection: Connection
-  /** Internal: the optional physics engine. */
-  readonly physics: PhysicsEngine | undefined
   private readonly chunkCache: boolean | undefined
   private readonly loading: Loading
-  /** Internal: what the player does waits here for its turn. */
-  readonly turns: Turns
-  /** Internal: the time in ms. */
-  readonly time: () => number
+  /** For the client itself, and not for who uses it. */
+  readonly internals: Internals
   private readonly mine: () => void
   private readonly sounds: () => () => void
   private readonly vehicle: () => void
@@ -136,23 +129,22 @@ export class Client {
     this.connection = connection
     this.version = version
     this.clock = clock
-    this.physics = physics
+    this.internals = new Internals(this.waiters, time ?? (() => Number(this.state.player.tick) * 50), physics)
     this.chunkCache = chunkCache
     this.loading = { ...LOADING, ...loading }
-    this.time = time ?? (() => Number(this.state.player.tick) * 50)
     this.limits = { spawn: 600, answer: 100, click: 20, clickAgain: 6, ...limits }
     this.state = createState(createGlobals(version))
-    this.physics?.attach?.(this.state)
+    physics?.attach?.(this.state)
     this.mine = createMining(this)
     this.world = new World(this)
     this.sounds = createSounds(this)
     this.vehicle = createVehicle(this)
     this.inventory = new Inventory(this)
     this.input = new Input(this)
-    this.interaction = new Interaction(this)
+    this.internals.interaction = new Interaction(this)
     this.player = new Player(this)
     this.stacks = new StackRequests(this)
-    this.screens = new Screens(this)
+    this.internals.screens = new Screens(this)
     this.pointer = new Pointer(this)
     this.commands = new Commands(this)
     this.chat = new Chat(this)
@@ -165,7 +157,7 @@ export class Client {
     this.addSystem(() => askForChunks(this))
     connection.on('packet', ({ data }) => {
       this.packets.push(data)
-      if (data.name === 'add_entity') this.interaction.comes(data.params)
+      if (data.name === 'add_entity') this.internals.interaction.comes(data.params)
       if (data.name === 'play_status' && data.params.status === 'player_spawn') this.handshake()
     })
     connection.on('spawn', () => this.enter())
@@ -176,7 +168,6 @@ export class Client {
       else this.end(error.message)
     })
     connection.on('close', () => this.end('The connection is closed'))
-    this.turns = new Turns(this.waiters)
     this.stopTicking = clock.onTick(() => this.step())
   }
 
@@ -218,10 +209,14 @@ export class Client {
 
   // Screens: each one has what can be done in it
 
-  openInventory (wait?: Wait): Promise<ScreenOf<'inventory'>> { return this.screens.openInventory(wait) }
+  openInventory (wait?: Wait): Promise<ScreenOf<'inventory'>> { return this.internals.screens.openInventory(wait) }
   /** Clicks a block and gives its screen: `openBlock(at, 'anvil')`. A `container` is any screen. */
-  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, options?: Wait & { face?: BlockFace }): Promise<ScreenOf<Kind>> { return this.screens.openBlock(position, kind, options) }
-  openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind, wait?: Wait): Promise<ScreenOf<Kind>> { return this.screens.openEntity(entityId, kind, wait) }
+  openBlock<Kind extends ScreenKind> (position: Vec3, kind: Kind, options?: Wait & { face?: BlockFace }): Promise<ScreenOf<Kind>> { return this.internals.screens.openBlock(position, kind, options) }
+  openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind, wait?: Wait): Promise<ScreenOf<Kind>> { return this.internals.screens.openEntity(entityId, kind, wait) }
+  /** The screen that is open, to work with; an error when it is another one. */
+  screen<Kind extends ScreenKind> (kind: Kind): ScreenOf<Kind> { return screenOf(this, kind) }
+  /** Closes whatever is open. What the cursor and the slots of a workstation have goes back to the player, or on the ground if there is no room. */
+  closeScreen (wait?: Wait): Promise<void> { return this.internals.screens.close(wait) }
 
   // Time
 
@@ -237,7 +232,7 @@ export class Client {
     }
     // 5. Flush problems, tell what has happened and wake waiters
     this.problems.push(...this.state.problems.splice(0))
-    this.events.notify()
+    this.internals.events.notify()
     this.waiters.notify()
   }
 
@@ -251,18 +246,18 @@ export class Client {
   private act (): void {
     if (this.spawned) {
       syncPrediction(this)
-      this.interaction.pointAtNew()
+      this.internals.interaction.pointAtNew()
     }
     // 2. Run pre-physics steering hooks and latch hardware input
     if (this.spawned) wakeUp(this)
-    this.pointer.lift()
+    this.internals.pointer.lift()
     if (this.spawned) {
       // a key that is held does its work before the client says what is in the hand, but not until 1.19.0
-      if (this.state.globals.version.protocol < 534 || (!this.interaction.isTrying && !this.state.input.attack)) this.interaction.hold()
-      this.interaction.eat()
+      if (this.state.globals.version.protocol < 534 || (!this.internals.interaction.isTrying && !this.state.input.attack)) this.internals.interaction.hold()
+      this.internals.interaction.eat()
     }
-    this.input.runTickHooks()
-    if (this.spawned) this.interaction.build()
+    this.internals.input.runTickHooks()
+    if (this.spawned) this.internals.interaction.build()
     const latched = latchInput(this.state.input)
     endUse(this.state)
     // 3. Step optional physics engine & send player input
@@ -272,18 +267,18 @@ export class Client {
       sleep(this)
       this.mine()
       wearTool(this)
-      this.interaction.hold()
+      this.internals.interaction.hold()
     }
-    this.pointer.finish()
+    this.internals.pointer.finish()
     if (this.spawned) {
-      const heard = this.physics && this.sounds()
-      const simulated = this.physics?.step(this.state, latched)
+      const heard = this.internals.physics && this.sounds()
+      const simulated = this.internals.physics?.step(this.state, latched)
       sendMoves(this, simulated?.input_data)
       heard?.()
       this.vehicle()
       if (this.state.player.travel && waitsSilently(this.state)) this.state.player.tick++
       else sendInput(this, latched, simulated)
-      this.interaction.point()
+      this.internals.interaction.point()
       writePrediction(this)
     }
   }
@@ -307,27 +302,27 @@ export class Client {
   private takePackets (): void {
     const heard = new Set<bigint>()
     for (const packet of this.packets.splice(0)) {
-      this.physics?.beforePacket?.(packet)
+      this.internals.physics?.beforePacket?.(packet)
       applyPacket(this.state, packet)
-      this.events.hears(packet)
+      this.internals.events.hears(packet)
       // in its place among the slots that the server says
-      if (packet.name === 'item_stack_response') this.stacks.settle()
-      this.physics?.handlePacket?.(packet)
-      if (packet.name === 'animate' && packet.params.action_id === 'swing_arm' && BigInt(packet.params.runtime_entity_id) === this.state.player.entityId) this.interaction.swings(packet.params.swing_source)
+      if (packet.name === 'item_stack_response') this.internals.stacks.settle()
+      this.internals.physics?.handlePacket?.(packet)
+      if (packet.name === 'animate' && packet.params.action_id === 'swing_arm' && BigInt(packet.params.runtime_entity_id) === this.state.player.entityId) this.internals.interaction.swings(packet.params.swing_source)
       if (packet.name === 'entity_event' && packet.params.event_id === 'death_animation') this.leaveTrader(BigInt(packet.params.runtime_entity_id))
       if (packet.name === 'set_entity_link' && packet.params.link.type !== 0 && packet.params.link.rider_entity_id === this.state.player.uniqueId && this.state.globals.version.tellsLinks === 'both') this.send('set_entity_link', { link: { ...packet.params.link, angular_velocity: 0 } })
       if (packet.name === 'set_entity_data') heard.add(BigInt(packet.params.runtime_entity_id))
     }
-    if (this.spawned) this.interaction.heard(heard)
+    if (this.spawned) this.internals.interaction.heard(heard)
     for (const boss of this.state.player.bosses.splice(0)) this.send('boss_event', answerBar(this.state.player, boss))
-    this.pointer.tellStones(this.state.inventory.at(STONECUTTER.input)?.name, true)
+    this.internals.pointer.tellStones(this.state.inventory.at(STONECUTTER.input)?.name, true)
     if (this.state.inventory.mismatch) this.send('inventory_transaction', mismatch(this.state.globals))
     this.state.inventory.mismatch = false
-    if (this.state.screen.virtual?.asked) this.screens.closeVirtual()
+    if (this.state.screen.virtual?.asked) this.internals.screens.closeVirtual()
     for (const id of wantedMaps(this.state)) this.send('map_info_request', askForMap(id))
     for (const { id, reason } of this.state.forms.owed.splice(0)) this.send('modal_form_response', modalFormResponse(this.state.globals, { formId: id, cancelReason: reason }))
     for (const gone of this.state.forms.gone.splice(0)) this.send('serverbound_data_driven_screen_closed', screenClosed(gone, !gone.left))
-    this.interaction.release(this.state.player.tick)
+    this.internals.interaction.release(this.state.player.tick)
   }
 
   /** Vanilla spawn handshake: runs on play_status player_spawn (or spawn if no play_status was sent). */
@@ -358,11 +353,11 @@ export class Client {
   private end (reason: string): void {
     if (this.closed) return
     this.stopTicking()
-    this.input.dispose()
+    this.internals.input.dispose()
     this.takePackets()
     this.closed = new ActionError('disconnected', reason)
-    this.events.notify()
-    this.events.tell('end', this.closed)
+    this.internals.events.notify()
+    this.internals.events.tell('disconnect', { error: this.closed })
     this.waiters.close(this.closed)
   }
 }

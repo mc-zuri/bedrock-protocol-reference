@@ -64,7 +64,7 @@ export function createMining (client: Client): () => void {
     say(hit, stage)
     done = true
     gone.set(blockKey(hit.position), { at: hit.position, block: client.world.runtimeIdAt(hit.position), since: player.tick })
-    ended = rests ? client.time() : -Infinity
+    ended = rests ? client.internals.time() : -Infinity
   }
 
   function start (hit: Hit): void {
@@ -87,7 +87,7 @@ export function createMining (client: Client): () => void {
     const { x, y, z } = subtract(player.position, from), moved = Math.hypot(x, y, z)
     from = player.position
     if (moved > MOVES) way += moved
-    else if (client.time() - ended >= REST) { way = 0; return true }
+    else if (client.internals.time() - ended >= REST) { way = 0; return true }
     if (way <= 1) return false
     way -= Math.trunc(way)
     return true
@@ -106,10 +106,10 @@ export function createMining (client: Client): () => void {
     // the server has said what is there now
     for (const [key, { at, block }] of gone) if (client.world.runtimeIdAt(at) !== block) gone.delete(key)
     if (!held && !target) return
-    const { tick } = player, rests = client.time() - ended < REST
+    const { tick } = player, rests = client.internals.time() - ended < REST
     for (const [key, { since }] of gone) if (!rests && tick - since >= ANSWER) gone.delete(key)
     const { block: hit, entityId } = held ? lookedAt(state, gone) : {}
-    if (pressed && entityId !== undefined) client.interaction.attack(entityId)
+    if (pressed && entityId !== undefined) client.internals.interaction.attack(entityId)
     if (pressed && !hit && entityId === undefined && !target) misses()
     if (hit && (!target || tick - swings >= swingTicks(player))) {
       swings = tick

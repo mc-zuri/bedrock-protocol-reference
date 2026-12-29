@@ -210,7 +210,7 @@ test('the state has how the player moves itself: with the effects in its speed, 
   client.step()
   assert.equal(state.player.own?.speed, Math.fround(0.14))
   // as the server counts it for who sprints with slowness: the effect comes first
-  const engine = client.physics as unknown as { body: object, own: () => { speed: number } }
+  const engine = client.internals.physics as unknown as { body: object, own: () => { speed: number } }
   Object.assign(engine.body, { speed: 0, slowness: 4, attributes: { 'minecraft:movement': { base: Math.fround(0.1), current: Math.fround(0.13) } } })
   assert.equal(engine.own().speed, 0.05199999734759331)
 })

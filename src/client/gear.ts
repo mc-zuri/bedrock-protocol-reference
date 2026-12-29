@@ -25,7 +25,7 @@ export class Gear {
   private at (place: Place): Item | undefined { return this.client.state.inventory.at(place) }
 
   async wear (match: Match, to: EquipmentSlot, wait: Wait): Promise<void> {
-    const { interaction, state: { player, inventory } } = this.client
+    const { internals: { interaction }, state: { player, inventory } } = this.client
     if (to === 'mainhand') {
       const bar = this.hotbar(), ready = [player.selected, ...bar.keys()].find(slot => inventory.own(match).some(({ place }) => this.isAt(place, slot)))
       if (ready !== undefined) {
@@ -70,10 +70,10 @@ export class Gear {
 
   /** The server moves items only while a screen is open: any that is, and it stays so, but armor and the off hand only in the two that show them. */
   private async within<T> (where: EquipmentSlot, wait: Wait, act: (screen: Screen) => Promise<T>): Promise<T> {
-    const { screens, state: { screen: { window } } } = this.client
+    const { internals: { screens }, state: { screen: { window } } } = this.client
     if (window) {
       if (where !== 'mainhand' && window.type !== 'inventory' && window.type !== 'workbench') throw new ActionError('not_possible', `Close the screen ${window.type} first: it has no slot for the ${where}`)
-      return await act(screens.open('container'))
+      return await act(this.client.screen('container'))
     }
     const screen = await screens.showInventory(wait)
     try { return await act(screen) } finally { await screens.leave() }

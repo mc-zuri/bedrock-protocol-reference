@@ -51,11 +51,11 @@ export class Screen {
   /** Closes it, and gives back what is in its slots and on the cursor. */
   close (limit: Wait = {}): Promise<void> {
     // another one may be open when it is its turn
-    return this.inTurn(limit, async wait => { if (this.client.state.screen.window === this.window) await this.client.screens.leave(wait) })
+    return this.inTurn(limit, async wait => { if (this.client.state.screen.window === this.window) await this.client.internals.screens.leave(wait) })
   }
 
   /** What takes more than one request goes in its turn. */
-  protected inTurn<T> (limit: Wait, act: (wait: Wait) => Promise<T>): Promise<T> { return this.client.turns.take(act, limit) }
+  protected inTurn<T> (limit: Wait, act: (wait: Wait) => Promise<T>): Promise<T> { return this.client.internals.turns.take(act, limit) }
 
   /** Does something with an empty slot of the player, and gives what is there then. */
   protected async toEmpty (act: (to: Place) => Promise<unknown>): Promise<Stack> {

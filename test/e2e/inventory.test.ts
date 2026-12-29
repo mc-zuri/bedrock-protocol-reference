@@ -60,7 +60,7 @@ class World {
 
   async empty (): Promise<void> {
     const { client, server } = this
-    await client.screens.close()
+    await client.closeScreen()
     server.command('kill @e[type=item]') // or the player picks up what an earlier test has dropped
     server.command(`clear ${PLAYER}`)
     await client.until(() => client.inventory.items().length === 0, 'an empty inventory')
@@ -86,7 +86,7 @@ class World {
 
   /** What the server has in the player's slots: its answer to a request may not say all of it. */
   async check (expected: Record<string, number>): Promise<void> {
-    await this.client.screens.close()
+    await this.client.closeScreen()
     const names = new Set([...this.client.inventory.items().map(({ item }) => item.name), ...Object.keys(expected)])
     assert.deepEqual(Object.fromEntries([...names].map(name => [name, this.client.inventory.count(name)])), expected)
     for (const [name, count] of Object.entries(expected)) {

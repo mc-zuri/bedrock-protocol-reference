@@ -18,8 +18,8 @@ client.world.timeOfDay                             // 6000 at noon; isRaining, d
 client.entities.nearest('cow', 10)                 // { id, entity, distance }, from feet to feet
 client.player.position                             // of the feet
 
-client.events.on('health', ({ health }) => { })    // what a tick has changed; it gives the function that stops it
-await client.events.next('itemDrop')
+client.events.on('healthChange', ({ health }) => { }) // what a tick has changed; it gives the function that stops it
+await client.events.next('itemDrop')                // entityDie, playerJoin, screenOpen, blockChange, ...
 
 await client.player.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand; it waits until the block is gone
 client.player.select(3)                            // takes the block of that hotbar slot into the hand

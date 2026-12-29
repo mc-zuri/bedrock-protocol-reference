@@ -74,7 +74,7 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
         await client.until(() => name(chest) === 'chest', 'the chest')
         await client.openBlock(chest, 'container')
         await client.until(() => client.state.world.viewers.get(blockKey(chest)) === 1, 'the lid to open')
-        await client.screens.close()
+        await client.closeScreen()
         await client.until(() => !client.state.world.viewers.has(blockKey(chest)), 'the lid to close')
         assert.ok(client.state.world.blockEntities.has(blockKey(chest)), 'no NBT of the chest')
       })

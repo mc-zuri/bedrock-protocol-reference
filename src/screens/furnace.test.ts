@@ -7,7 +7,7 @@ import { playing, stack } from '../../test/support/fake.ts'
 
 test('waits until all is done', async () => {
   const { client, connection, at } = playing('furnace', [[own(0), { name: 'beef', count: 2 }], [own(1), { name: 'coal', count: 1 }]])
-  const done = client.screens.open('furnace').smelt({ item: 'beef', fuel: 'coal', count: 2 })
+  const done = client.screen('furnace').smelt({ item: 'beef', fuel: 'coal', count: 2 })
   let ended = false
   void done.then(() => { ended = true })
   await settled()
@@ -20,7 +20,7 @@ test('waits until all is done', async () => {
 
 test('without fuel, and not longer than the limit', async () => {
   const { client, clock } = playing('smoker', [[own(0), { name: 'beef', count: 1 }]])
-  const failed = assert.rejects(client.screens.open('furnace').smelt({ item: 'beef', ticks: 9 }), /9 ticks/)
+  const failed = assert.rejects(client.screen('furnace').smelt({ item: 'beef', ticks: 9 }), /9 ticks/)
   await settled()
   await clock.tick(9)
   await failed

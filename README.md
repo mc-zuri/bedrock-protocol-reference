@@ -73,6 +73,15 @@ client.disconnect()
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:
 `player.toss(/_log$/)`, `world.findBlocks(({ states }) => states.lit === 1)`.
 
+`client.events` tells what has happened. Its names say what it is about and what happens to it, as in
+`entityDie`; a verb alone is for the player itself, as in `die`. An event always gives an object:
+
+```ts
+const stop = client.events.on('healthChange', ({ health }) => { })
+client.events.on('die', ({ position }) => { })
+const { entity } = await client.events.next('entitySpawn', ({ entity }) => entity.type === 'cow')
+```
+
 What waits takes `{ ticks, signal }` last, or with its other options. `ticks` is the most that all of it may take, and a signal ends it
 early. The player does one thing at a time: what is asked for while another one goes on waits for its turn.
 
@@ -104,6 +113,9 @@ systems, which send what the client says by itself, and wakes whoever waits.
 | `src/protocol/` | Packets as bytes and types, the schemas, what differs between the versions, and in `codecs/` one file for each packet to send |
 | `src/client/` | `Client`: the queue, the tick and the waits. `systems/` has what it sends in each tick |
 | `src/screens/` | One class for each screen, with what can be done in it |
+
+`client.state`, `stacks`, `pointer` and `send` are the layer below, for what the rest can not do. `client.internals` is what the parts of
+the client need of each other: it can change at any time.
 
 Only `src/client` and `src/screens` send and wait. The rest are functions of the state, and can be used without a connection. All
 waits are in ticks, so a test with a `ManualClock` waits for nothing:

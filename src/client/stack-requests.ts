@@ -33,7 +33,10 @@ export class StackRequests {
   /** What is to go in the packet of the frame. */
   private frame: Draft[] | undefined
 
-  constructor (client: Client) { this.client = client }
+  constructor (client: Client) {
+    this.client = client
+    client.internals.stacks = { wear: () => this.wear(), settle: () => { this.settle() } }
+  }
 
   /**
    * Sends one request and waits for the answer. `make` sees the state after the request before it. The inventory changes when
@@ -96,8 +99,8 @@ export class StackRequests {
     inventory.apply(draft.changes)
   }
 
-  /** Internal: the tool in the hand has broken a block. The request for its wear goes with the input. */
-  wear (): Draft | undefined {
+  /** The tool in the hand has broken a block. The request for its wear goes with the input. */
+  private wear (): Draft | undefined {
     const { state } = this.client, tool = inHand(state), by = tool ? wearOf(tool) : 0
     if (!tool || !by) return undefined
     const draft = new Draft(state).mine(state.player.selected, worn(tool, by))
@@ -122,8 +125,8 @@ export class StackRequests {
   /** Whether the server has yet to answer what `predict` has done to a slot. */
   isOpen (place: Place): boolean { return [...this.guesses.values()].some(({ draft }) => draft.changes.has(slotKey(place))) }
 
-  /** Internal: takes the answers to what `predict` has done. */
-  settle (): void {
+  /** Takes the answers to what `predict` has done. */
+  private settle (): void {
     const { inventory, requests: { responses } } = this.client.state
     for (const [id, { before }] of this.guesses) {
       const response = responses.get(id)

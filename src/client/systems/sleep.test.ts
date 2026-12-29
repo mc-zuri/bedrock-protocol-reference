@@ -39,23 +39,23 @@ test('the player lies still until the server wakes it, and then stands beside th
 
 test('getting up by oneself, and a bed that cannot be slept in', async () => {
   const { connection, client, lies, actions } = tired()
-  assert.throws(() => { client.interaction.wake() }, /does not sleep/)
+  assert.throws(() => { client.internals.interaction.wake() }, /does not sleep/)
   const refused = client.player.sleep(BED)
   connection.receive('text', { type: 'json', needs_translation: false, message: '{"rawtext":[{"translate":"tile.bed.respawnSet"}]}' })
   connection.receive('text', { type: 'json', needs_translation: false, message: '{"rawtext":[{"translate":"tile.bed.noSleep"}]}' })
   await assert.rejects(refused, /cannot sleep: tile\.bed\.noSleep/)
   lies()
-  client.interaction.wake()
+  client.internals.interaction.wake()
   client.step()
   assert.deepEqual([client.player.isSleeping, actions()], [false, ['start_sleeping', 'stop_sleeping']])
 })
 
 test('the use key that goes up in the bed is told when the server has woken the player', async () => {
   const { connection, clock, client, lies, wakes } = tired(), told = () => connection.sent.flatMap(({ name, params }) => name === 'player_action' ? [params.action] : [])
-  client.interaction.clickBlock(BED)
+  client.internals.interaction.clickBlock(BED)
   lies()
   await clock.tick(3)
-  client.interaction.wake()
+  client.internals.interaction.wake()
   await clock.tick()
   assert.deepEqual(told().slice(-3), ['start_item_use_on', 'start_sleeping', 'stop_sleeping'])
   wakes()

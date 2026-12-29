@@ -10,7 +10,10 @@ export class Input {
   private readonly frameHooks = new Set<(dtMs: number) => void>()
   private stopFrames: (() => void) | undefined
 
-  constructor (client: Client) { this.client = client }
+  constructor (client: Client) {
+    this.client = client
+    client.internals.input = { runTickHooks: () => { this.runTickHooks() }, dispose: () => { this.dispose() } }
+  }
 
   /** Holds or releases a movement key (takes effect on the next simulation tick). */
   setKey (key: ControlKey, pressed: boolean): void { setKey(this.client.state.input, key, pressed) }
@@ -63,13 +66,13 @@ export class Input {
     }
   }
 
-  /** Internal: runs pre-physics tick hooks. */
-  runTickHooks (): void {
+  /** Runs pre-physics tick hooks. */
+  private runTickHooks (): void {
     for (const hook of [...this.tickHooks]) hook()
   }
 
-  /** Internal: detaches any active frame subscription on disconnect. */
-  dispose (): void {
+  /** Detaches any active frame subscription on disconnect. */
+  private dispose (): void {
     this.stopFrames?.()
     this.stopFrames = undefined
   }

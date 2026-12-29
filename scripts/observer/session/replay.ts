@@ -197,7 +197,7 @@ function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayin
 
 /** What the user did when the client says this, played by the methods that a user of this client has. */
 function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
-  const { interaction, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path } = params as Sayings
+  const { internals: { interaction }, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path } = params as Sayings
   if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
   if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.player.respawn() }
   if (name === 'interact' && actionId === 'open_inventory') return () => { client.send('interact', openInventory(client.state)) }
@@ -209,7 +209,7 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   if (name === 'server_settings_request') return () => { forms.openSettings() }
   if (name === 'block_pick_request' || name === 'entity_pick_request') return () => { interaction.pick() }
   if (name === 'show_credits') return () => { client.player.leaveCredits() }
-  if (name === 'virtual_container_close' && cause === 'user_closed') return () => { client.screens.closeVirtual() }
+  if (name === 'virtual_container_close' && cause === 'user_closed') return () => { client.internals.screens.closeVirtual() }
   if (name === 'player_action' && action === 'stop_sleeping') return () => { if (client.state.player.bed) interaction.wake() }
   if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
   if (name === 'mob_equipment' && windowId === 'inventory' && slot !== undefined) return slot === client.state.player.selected ? undefined : () => { interaction.select(slot) }
@@ -508,7 +508,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
         const text = String(entry.log['text']), next = steps.read(text)
         if (text === 'attack' && !hasAttackKey) client.input.attack(!client.state.input.attack && comesUp(i, 'attack'))
         if (text === 'use' && !hasUseKey) {
-          if (useIsDown) did(() => { client.interaction.release() })
+          if (useIsDown) did(() => { client.internals.interaction.release() })
           useIsDown = !useIsDown && comesUp(i, 'use')
         }
         if (text === 'key shift' && player.riding && !saysItLeaves(i)) client.state.input.dismount = true
@@ -521,7 +521,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       } else if (type === undefined) steps.note(entry.log)
       else if (type === 'auto-jump') physics.autoJump = enabled === true
       else if (type === 'input' && key === 'dismount' && down === true) client.state.input.dismount ||= !saysItLeaves(i)
-      else if (type === 'input' && key === 'use' && down === false) { if (!using) did(() => { client.interaction.release() }) }
+      else if (type === 'input' && key === 'use' && down === false) { if (!using) did(() => { client.internals.interaction.release() }) }
       else if (type === 'input' && key === 'attack') client.input.attack(down === true)
       // the observer's client draws no frames while it steps the ticks itself
       else if (type === 'lockstep') physics.drawsFrames = state !== 'on'
@@ -657,7 +657,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       const stop = client.input.onTick(() => {
         stop()
         for (const packet of within.splice(0)) applyPacket(client.state, packet)
-        client.stacks.settle()
+        client.internals.stacks.settle()
       })
     }
     if (!saysWaves) physics.waves = [waves.has(Number(params.tick)) ? 0 : 1]

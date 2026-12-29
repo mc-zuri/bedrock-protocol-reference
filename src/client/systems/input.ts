@@ -23,7 +23,7 @@ function sameMove (a: ReportedMove, b: ReportedMove): boolean {
 }
 
 /** With the breaking in the input the tool wears before it, which still has the tool as it was. */
-export function wearTool ({ state, state: { player: { digging, movementAuthority }, globals: { version } }, interaction }: Client): void {
+export function wearTool ({ state, state: { player: { digging, movementAuthority }, globals: { version } }, internals: { interaction } }: Client): void {
   if (digging && version.digsInInput && movementAuthority !== 'client' && breaksNow(state) && wearsTool(state)) interaction.tell(breaksWith(state), told => { digging.told = told })
 }
 
@@ -45,7 +45,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   if (destroys) client.send('player_action', destroys)
   if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
     for (const action of digActions(state)) client.send('player_action', action)
-    if (breaksNow(state)) client.interaction.tell(wearsTool(state) ? breaksWith(state) : [], told => client.send('inventory_transaction', breakBlock(state, digging, told)))
+    if (breaksNow(state)) client.internals.interaction.tell(wearsTool(state) ? breaksWith(state) : [], told => client.send('inventory_transaction', breakBlock(state, digging, told)))
   }
   const landed = !player.wasOnGround && player.onGround
 
@@ -65,7 +65,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     if (globals.version.legacyMoveReport && landed) {
       client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))
     }
-    const wear = wearsTool(state) && globals.serverBreaks ? client.stacks.wear() : undefined
+    const wear = wearsTool(state) && globals.serverBreaks ? client.internals.stacks.wear() : undefined
     client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }), ...(wear && { request: itemStackRequest(wear).requests[0]! }) }))
     // until 1.21.80 who gets off does not clear it
     const aim = clearAimAssist(globals, client.state.input.aimAssist), ridesOn = player.rideChanged && (player.riding !== undefined || globals.version.protocol >= 800)
