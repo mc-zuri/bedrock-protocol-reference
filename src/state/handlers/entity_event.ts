@@ -11,4 +11,5 @@ export const entityEvent: Handler<'entity_event'> = ({ player, entities }, { run
   const entity = entities.get(BigInt(id))
   if (entity && event === 'death_animation') entity.dying = true
   if (entity && event === 'firework_particles') entity.burst = true
+  if (entity && event === 'fish_hook_hook') entity.bites = true
 }

@@ -210,6 +210,7 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   if (name === 'block_pick_request' || name === 'entity_pick_request') return () => { interaction.pick() }
   if (name === 'show_credits') return () => { client.leaveCredits() }
   if (name === 'virtual_container_close' && cause === 'user_closed') return () => { client.screens.closeVirtual() }
+  if (name === 'player_action' && action === 'stop_sleeping') return () => { if (client.state.player.bed) interaction.wake() }
   if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
   if (name === 'mob_equipment' && windowId === 'inventory' && slot !== undefined) return slot === client.state.player.selected ? undefined : () => { interaction.select(slot) }
   if (!transaction) return undefined

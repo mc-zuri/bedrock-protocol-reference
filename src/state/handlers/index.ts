@@ -17,6 +17,7 @@ import { closeScriptScreen } from './clientbound_data_driven_ui_close_screen.ts'
 import { showScriptScreen } from './clientbound_data_driven_ui_show_screen.ts'
 import { clientboundDataStore } from './clientbound_data_store.ts'
 import { clientboundMapItemData } from './clientbound_map_item_data.ts'
+import { completedUsingItem } from './completed_using_item.ts'
 import { containerClose } from './container_close.ts'
 import { containerOpen } from './container_open.ts'
 import { containerSetData } from './container_set_data.ts'
@@ -47,6 +48,7 @@ import { networkChunkPublisherUpdate } from './network_chunk_publisher_update.ts
 import { openSign } from './open_sign.ts'
 import { playStatus } from './play_status.ts'
 import { adventureSettings } from './adventure_settings.ts'
+import { animate } from './animate.ts'
 import { playerAction } from './player_action.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
@@ -95,6 +97,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   add_painting: addPainting,
   add_player: addPlayer,
   adventure_settings: adventureSettings,
+  animate,
   block_entity_data: blockEntityData,
   block_event: blockEvent,
   boss_event: bossEvent,
@@ -103,6 +106,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   client_cache_miss_response: clientCacheMissResponse,
   clientbound_close_form: clientboundCloseForm,
   command_output: commandOutput,
+  completed_using_item: completedUsingItem,
   clientbound_data_driven_ui_close_screen: closeScriptScreen,
   clientbound_data_driven_ui_show_screen: showScriptScreen,
   clientbound_data_store: clientboundDataStore,

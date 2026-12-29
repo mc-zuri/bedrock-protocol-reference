@@ -20,22 +20,24 @@ const TAKES_CLICKS = /crafting_table|furnace|smoker|chest|barrel|shulker_box|anv
 const DRAWN = 3n
 /** The ticks after which a trident is ready to be thrown. */
 export const CHARGED = 10n
-const PLACED = /_sign$|^painting$/
+const PLACED = /_sign$|^(painting|bed)$/
 
 const one = (item: Item): Item | undefined => item.count > 1 ? { ...item, count: item.count - 1 } : undefined
 const inHandTurns = (state: ClientState, before: Item, after: Item | undefined): SlotChange[] => [{ place: own(state.player.selected), before, after }]
 const isEndless = ({ player }: ClientState): boolean => player.gameMode === 'creative'
 
-/** A sign and a painting: not blocks as items, but they are placed. */
+/** A sign, a painting and a bed: not blocks as items, but they are placed. */
 export const isHung = (item: Item | undefined): boolean => item !== undefined && PLACED.test(item.name)
 
 export const isThrown = (item: Item | undefined): boolean => item !== undefined && THROWN.test(item.name)
 
-/** Armor goes on when nothing is worn there, what is thrown is gone, and a new book opens. */
+/** Armor goes on when nothing is worn there, what is thrown is gone, a new book opens, and a rod pulls its hook in. */
 export function usedInAir (state: ClientState): SlotChange[] {
   const item = inHand(state)
   if (!item) return []
   if (isThrown(item)) return isEndless(state) ? [] : inHandTurns(state, item, one(item))
+  // the server has the hook in the rod, and the client takes it out when it pulls the hook in
+  if (item.nbt?.value['FishingHookId']) { const { FishingHookId: _hook, ...rest } = item.nbt.value; return inHandTurns(state, item, { ...item, nbt: root(rest) }) }
   if (isNewBook(item)) return inHandTurns(state, item, withPages(item, []))
   const slot = WORN.findIndex(name => name.test(item.name)), place: Place = { container: 'armor', slot }
   if (slot < 0 || state.inventory.at(place)) return []

@@ -168,6 +168,16 @@ export interface PlayerState {
   riptide: number
   /** The arm has swung at nothing in this tick. */
   missed: boolean
+  /** The head of the bed that the player lies in. */
+  bed?: Vec3 | undefined
+  /** It has lain down, and the server has not said since that it is awake. */
+  asleep: boolean
+  /** How many times it has lain down. */
+  sleeps: number
+  /** What the client has not said yet of lying down and getting up. */
+  sleepSays: Array<'start_sleeping' | 'stop_sleeping'>
+  /** The player has got up since the last input. */
+  gotUp: boolean
   /** The middle of the body, where most of its sounds are. */
   middle: Vec3
   /** The cell of the block on which it has last landed. */
@@ -217,6 +227,10 @@ export const createPlayer = (known: Partial<PlayerState> = {}): PlayerState => (
   rocket: false,
   riptide: 0,
   missed: false,
+  asleep: false,
+  sleeps: 0,
+  sleepSays: [],
+  gotUp: false,
   sunk: 0,
   inWater: false,
   tick: 0n,

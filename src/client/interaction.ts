@@ -1,6 +1,7 @@
 // What the player does with the hand.
 import { isDeepStrictEqual } from 'node:util'
 import type { Client } from './client.ts'
+import { fish, hookOf } from './fishing.ts'
 import { Glides } from './glides.ts'
 import { directionTo, goesThrough, intoCell, isBuiltOver, lookedAt, pointsAt, REACH, type Hit } from './crosshair.ts'
 import { add, directionOf, faceAlong, faceTowards, middleOf, subtract } from './look.ts'
@@ -17,6 +18,7 @@ import { startSpin, interactBlock, startItemUseOn, stopItemUseOn } from '../prot
 import { BlockFace, Enchantment, type HotbarSlot } from '../protocol/enums.ts'
 import { enchantmentIn } from '../protocol/nbt.ts'
 import type { PacketsIn, Vec3 } from '../protocol/packets.ts'
+import { getUp, saysUp } from '../state/bed.ts'
 import { isNewBook } from '../state/book.ts'
 import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
 import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
@@ -38,6 +40,8 @@ const HIT_BETWEEN = 898
 /** The protocol of 1.26.30, from which a hit says where the crosshair is on the entity. */
 const HIT_SAYS_WHERE = 1001
 const HALF_WIDTH = 0.3
+/** From where a hook is heard that is cast: before the eyes and below them. */
+const CASTS = { far: 0.15, below: 0.3 }
 /** Their slot among the armor. */
 const BOOTS = 3
 
@@ -58,6 +62,9 @@ const isSwapped = (item: Item, before: Item): boolean => item.request !== undefi
 /** From how many degrees on the player has turned: a teleport that keeps the view rounds it. */
 const TURNS = 0.01
 
+/** From 1.20.10 a click with a bed names the block that is clicked, and before that the cell above it. */
+const BEDS_IN_PLACE = 594
+
 export class Interaction {
   private readonly client: Client
   /** What the server has been told of the hand. */
@@ -71,6 +78,8 @@ export class Interaction {
 
   /** The use key is down on a block, and the cell before it. */
   private pressed: { cell: Vec3, tick?: bigint } | undefined
+  /** The use key has gone up while the player sleeps. */
+  private lifted = false
 
   private building: Building | undefined
   /** When the arm last began to swing for a block. */
@@ -93,7 +102,7 @@ export class Interaction {
   clickBlock (position: Vec3, face: BlockFace = BlockFace.Up, { source, held = false }: { source?: SwingSource, held?: boolean } = {}): void {
     const { client, client: { state } } = this, front = add(position, directionOf(face)), aimed = lookedAt(state).block
     this.release()
-    const item = inHand(state), cell = item && !item.blockId && !item.name.endsWith('_sign') ? position : front
+    const item = inHand(state), hangs = item && !item.blockId && !item.name.endsWith('_sign'), cell = hangs && (item.name !== 'bed' || state.globals.version.protocol >= BEDS_IN_PLACE) ? position : front
     // a bucket takes the water that the crosshair goes through
     const wet = isLiquid(state, position) ? intoCell(state, position) : undefined
     let at = middleOf(face)
@@ -133,11 +142,17 @@ export class Interaction {
   release (before?: bigint): void {
     const { client, pressed } = this
     if (before === undefined) this.building = undefined
-    if (!pressed || (before !== undefined && (pressed.tick === undefined || pressed.tick >= before))) return
+    if (!pressed || (before !== undefined && (this.lifted || pressed.tick === undefined || pressed.tick >= before))) return
+    // the key is not heard until the server has woken the player
+    this.lifted = client.state.player.asleep
+    if (this.lifted) return
     this.pressed = undefined
     const stop = stopItemUseOn(client.state, { position: pressed.cell })
     if (stop) client.send('player_action', stop)
   }
+
+  /** Internal: the key that went up while the player slept. */
+  liftKey (): void { if (this.lifted) this.release() }
 
   private holdKey (last?: Vec3): void {
     const { client, client: { state: { player: { position } } } } = this
@@ -221,6 +236,29 @@ export class Interaction {
       feet + (flags.sneaking ? 1.5 : 1.8) > cell.y && feet < cell.y + 1
   }
 
+  /** Lies down in a bed, and waits until the server has the player in it: it says why when it has not. */
+  async sleep (bed: Vec3): Promise<void> {
+    const { client, client: { chat: { messages }, state: { player } } } = this, { sleeps } = player, from = messages.length
+    if (player.bed) throw new Error('The player sleeps already')
+    this.clickBlock(bed)
+    await client.until(() => {
+      const refusal = messages.slice(from).map(({ message }) => /tile\.bed\.(?!respawnSet)\w+/.exec(message)?.[0]).find(Boolean)
+      if (refusal) throw new Error(`The player cannot sleep: ${refusal}`)
+      return player.sleeps > sleeps
+    }, 'the player to lie in the bed')
+  }
+
+  /** Gets up before the night is over. */
+  wake (): void {
+    const { state, state: { player } } = this.client
+    if (!player.bed) throw new Error('The player does not sleep')
+    getUp(state)
+    saysUp(state)
+  }
+
+  /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
+  fish (ticks?: number): Promise<Item | undefined> { return fish(this.client, ticks) }
+
   /** Throws one of the item in the hand away, or all. */
   drop (all = false): void {
     const { client, client: { state } } = this, item = inHand(state)
@@ -282,6 +320,10 @@ export class Interaction {
       player.rocket = true
       client.send('animate', swingArm(player.entityId, SwingSource.UseItem))
     }
+    if (inHand(state)?.name === 'fishing_rod') {
+      if (state.globals.version.playerSounds.casts && !hookOf(state)) client.send('level_sound_event', playerSound('Throw', this.handOfRod(), -1, state.globals.version.playerSounds.named))
+      client.send('animate', swingArm(player.entityId, SwingSource.UseItem))
+    }
     if (isThrown(inHand(state))) client.send('animate', swingArm(player.entityId, SwingSource.ThrowItem))
     if (isNewBook(inHand(state))) for (const page of [0, 1]) client.send('book_edit', replacePage(player.selected, page, ''))
     const changes = usedInAir(state), worn = changes.find(({ place }) => place.container === 'armor')
@@ -291,6 +333,12 @@ export class Interaction {
     this.tell(changes, told => client.send('inventory_transaction', clickAir(state, told)))
     startUse(state)
     if (held && !this.building) this.holdKey()
+  }
+
+  /** From where the rod in the hand is heard. */
+  private handOfRod (): Vec3 {
+    const { player: { position: { x, y, z } }, input: { camera: { yaw } } } = this.client.state, to = directionTo({ pitch: 0, yaw })
+    return { x: x + to.x * CASTS.far, y: y - CASTS.below, z: z + to.z * CASTS.far }
   }
 
   /** Lets the item go that is in use: a bow shoots, and who eats stops. */

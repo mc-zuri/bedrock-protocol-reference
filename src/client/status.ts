@@ -26,6 +26,7 @@ export class Status {
   get air (): number | undefined { return this.metadata('air') }
   get maxAir (): number | undefined { return this.metadata('max_airdata_max_air') }
   get isDead (): boolean { return this.client.state.player.dead !== undefined }
+  get isSleeping (): boolean { return this.client.state.player.bed !== undefined }
   /** By their numbers. */
   get effects (): ReadonlyMap<number, ActiveEffect> { return this.client.state.player.effects }
 }

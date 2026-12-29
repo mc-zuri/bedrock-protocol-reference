@@ -531,11 +531,11 @@ test('who sneaks has room for a block above the head, and who stands has not', a
   }
 })
 
-test('a sign names the cell that it goes to, and as a painting it is not used in the air besides', () => {
-  for (const [item, cell] of [['oak_sign', 100], ['painting', 99]] as const) {
-    const { client, connection, transactions } = aiming('1.26.60', item, 1)
+test('a sign names the cell that it goes to, as a bed does until 1.20.0, and as a painting it is not used in the air besides', () => {
+  for (const [item, cell, version = '1.26.60'] of [['oak_sign', 100], ['painting', 99], ['bed', 99], ['bed', 100, '1.20.0']] as const) {
+    const { client, connection, transactions } = aiming(version, item, 1)
     client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
-    assert.deepEqual([connection.sent.flatMap(p => p.name === 'player_action' ? [p.params.result_position?.y] : []), transactions()], [[cell], ['click_block']], item)
+    assert.deepEqual([connection.sent.flatMap(p => p.name === 'player_action' ? [p.params.result_position?.y] : []), transactions()], [[cell], ['click_block']], `${item} ${version}`)
   }
 })
 

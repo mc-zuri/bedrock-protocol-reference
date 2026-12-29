@@ -78,6 +78,10 @@ export interface Entity {
   item?: Item
   /** The runtime id of who has picked it up: it goes with the next packets. */
   takenBy?: bigint
+  /** A fish pulls at this fishing hook, or has. */
+  bites?: boolean
+  /** It has come out of the water with a fishing hook. */
+  fished?: boolean
   equipment?: Equipment
 }
 

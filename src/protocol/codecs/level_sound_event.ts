@@ -1,7 +1,7 @@
 import type { PacketsOut, Vec3 } from '../packets.ts'
 
 /** Their numbers in 1.16.201, which has no names for them. */
-const NUMBERS = { Hit: 1, Fall: 9, Land: 35, Splash: 27, AttackNoDamage: 42, AttackStrong: 43 }
+const NUMBERS = { Hit: 1, Fall: 9, Land: 35, Splash: 27, Throw: 40, AttackNoDamage: 42, AttackStrong: 43 }
 export type PlayerSound = Exclude<keyof typeof NUMBERS, 'Hit'> | ReturnType<typeof wearSound> | 'Disappeared' | 'Reappeared'
 
 const MATERIALS = { leather: 'ArmorEquipLeather', chainmail: 'ArmorEquipChain', iron: 'ArmorEquipIron', golden: 'ArmorEquipGold', diamond: 'ArmorEquipDiamond', elytra: 'ArmorEquipElytra' } as const
