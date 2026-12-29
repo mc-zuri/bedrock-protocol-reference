@@ -40,7 +40,7 @@ export function stateOf ({ player, inventory, window, enchantOptions = [], offer
 
 /** An entity that stands still at 0, but for what the test says. */
 export const entityOf = (type: string, uniqueId: bigint, more: Partial<Entity> = {}): Entity => ({
-  type: `minecraft:${type}`, uniqueId, position: { x: 0, y: 0, z: 0 }, rotation: { pitch: 0, yaw: 0, headYaw: 0 }, velocity: { x: 0, y: 0, z: 0 }, onGround: false, attributes: new Map(), metadata: new Map(), ...more
+  type, uniqueId, position: { x: 0, y: 0, z: 0 }, rotation: { pitch: 0, yaw: 0, headYaw: 0 }, velocity: { x: 0, y: 0, z: 0 }, onGround: false, attributes: new Map(), metadata: new Map(), ...more
 })
 
 export const stack = (name: keyof typeof ITEMS, count: number, stackId: number) => ({ network_id: ITEMS[name], count, metadata: 0, has_stack_id: 1, stack_id: stackId, block_runtime_id: 0, extra: { has_nbt: false, can_place_on: [], can_destroy: [] } })

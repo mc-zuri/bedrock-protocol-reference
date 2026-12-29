@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { stateOf } from '../../test/support/fake.ts'
-import { findBlocks, matcher } from './find.ts'
+import { findBlocks } from './find.ts'
 import { columnAt, setBlock } from './world.ts'
-
-test('a block by its name, with or without its states', () => {
-  const log = 'oak_log[pillar_axis=y]'
-  assert.deepEqual(['oak_log', log, 'oak', /_log$/, /axis/, (block: string) => block.includes('axis')].map(match => matcher(match)(log)), [true, true, false, true, false, true])
-})
 
 test('the nearest first, up to the distance, also where the column begins below 0', () => {
   const { world } = stateOf(), id = (name: string) => world.registry.blocksByName[name]!.defaultState!, around = { x: 0.5, y: 0.5, z: 0.5 }
@@ -18,6 +13,7 @@ test('the nearest first, up to the distance, also where the column begins below 
   for (const place of places) setBlock(world, place, id('stone'))
   setBlock(world, { x: 1, y: 0, z: 0 }, id('dirt'))
   assert.deepEqual([find('stone'), find('stone', 11).length, find('bedrock')], [[places[1], places[0]], 3, []])
+  assert.equal(find(({ name, states }) => name === 'stone' && !('pillar_axis' in states)).length, 2)
   assert.equal(find('air', 1).some(({ x, y }) => x === 1 && y === 0), false)
 })
 

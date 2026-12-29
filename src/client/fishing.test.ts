@@ -20,7 +20,7 @@ function fisher () {
 }
 
 test('fishing: the rod is used again when a fish pulls at the own hook, and what comes out near it is the catch', async () => {
-  const { clock, client, hook, bite, lands, gone, uses } = fisher(), fishing = client.interaction.fish()
+  const { clock, client, hook, bite, lands, gone, uses } = fisher(), fishing = client.player.fish()
   await clock.tick(3)
   hook(8n, 77n)
   hook(9n, client.state.player.uniqueId)
@@ -39,7 +39,7 @@ test('fishing: the rod is used again when a fish pulls at the own hook, and what
 })
 
 test('the server ends the use of the rod itself, and has the hook in it', async () => {
-  const { connection, clock, client, hook, bite, gone, uses } = fisher(), fishing = client.interaction.fish(), { inventory, player } = client.state
+  const { connection, clock, client, hook, bite, gone, uses } = fisher(), fishing = client.player.fish(), { inventory, player } = client.state
   assert.equal(player.using?.item.name, 'fishing_rod')
   connection.receive('completed_using_item', { used_item_id: 1, use_method: 'consume' })
   hook(9n, player.uniqueId)
@@ -70,9 +70,9 @@ test('until 1.20.0 the cast is heard before the player, and not the hook that co
 test('a fish that gets away, a hook that is gone, and what cannot be', async () => {
   const { clock, client, hook, bite, gone } = fisher(), own = client.state.player.uniqueId, settle = () => clock.tick(3)
   hook(8n, own)
-  await assert.rejects(client.interaction.fish(), /fishes already/)
+  await assert.rejects(client.player.fish(), /fishes already/)
   gone(8n)
-  const away = client.interaction.fish()
+  const away = client.player.fish()
   hook(9n, own)
   await settle()
   bite(9n)
@@ -81,11 +81,11 @@ test('a fish that gets away, a hook that is gone, and what cannot be', async () 
   await settle()
   await clock.tick(11)
   assert.equal(await away, undefined)
-  const lost = client.interaction.fish()
+  const lost = client.player.fish()
   hook(10n, own)
   await settle()
   gone(10n)
   await assert.rejects(lost, /hook is gone/)
   client.interaction.select(3)
-  await assert.rejects(client.interaction.fish(), /no fishing rod/)
+  await assert.rejects(client.player.fish(), /no fishing rod/)
 })

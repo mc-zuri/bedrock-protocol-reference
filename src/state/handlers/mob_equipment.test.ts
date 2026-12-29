@@ -20,6 +20,6 @@ test('what another entity holds in each hand', () => {
     return zombie.equipment
   }
   assert.deepEqual([holds(9n, 'inventory', stack('stick', 1, 0)), holds(9n, 'offhand', stack('stick', 1, 0)), holds(9n, 'inventory', EMPTY), holds(8n, 'inventory', EMPTY)],
-    [{ hand: stick }, { hand: stick, offhand: stick }, { offhand: stick }, { offhand: stick }])
+    [{ mainhand: stick }, { mainhand: stick, offhand: stick }, { offhand: stick }, { offhand: stick }])
   assert.equal(state.player.selected, 0)
 })

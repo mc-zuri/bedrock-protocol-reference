@@ -34,7 +34,7 @@ class BaseForm {
 }
 
 export class ActionForm extends BaseForm {
-  readonly kind = 'form' as const
+  readonly kind = 'action' as const
   readonly content: string
   readonly buttons: readonly ActionFormButton[]
 
@@ -49,7 +49,7 @@ export class ActionForm extends BaseForm {
 }
 
 export class MessageForm extends BaseForm {
-  readonly kind = 'modal' as const
+  readonly kind = 'message' as const
   readonly content: string
   readonly button1: string
   readonly button2: string
@@ -66,7 +66,7 @@ export class MessageForm extends BaseForm {
 }
 
 export class ModalForm extends BaseForm {
-  readonly kind = 'custom_form' as const
+  readonly kind = 'modal' as const
   readonly fields: readonly ModalFormField[]
 
   constructor (client: Client, id: number, title: string, fields: readonly ModalFormField[]) {
@@ -115,19 +115,19 @@ export class Forms {
 
   async nextActionForm (wait?: Wait): Promise<ActionForm> {
     const form = await this.nextForm(wait)
-    if (form.kind !== 'form') throw new ActionError('not_possible', `Expected an action form, got ${form.kind}`)
+    if (form.kind !== 'action') throw new ActionError('not_possible', `Expected an action form, got ${form.kind}`)
     return form
   }
 
   async nextMessageForm (wait?: Wait): Promise<MessageForm> {
     const form = await this.nextForm(wait)
-    if (form.kind !== 'modal') throw new ActionError('not_possible', `Expected a message form, got ${form.kind}`)
+    if (form.kind !== 'message') throw new ActionError('not_possible', `Expected a message form, got ${form.kind}`)
     return form
   }
 
   async nextModalForm (wait?: Wait): Promise<ModalForm> {
     const form = await this.nextForm(wait)
-    if (form.kind !== 'custom_form') throw new ActionError('not_possible', `Expected a custom modal form, got ${form.kind}`)
+    if (form.kind !== 'modal') throw new ActionError('not_possible', `Expected a modal form, got ${form.kind}`)
     return form
   }
 

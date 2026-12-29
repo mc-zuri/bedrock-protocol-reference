@@ -199,7 +199,7 @@ function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayin
 function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
   const { interaction, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path } = params as Sayings
   if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
-  if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.respawn() }
+  if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.player.respawn() }
   if (name === 'interact' && actionId === 'open_inventory') return () => { client.send('interact', openInventory(client.state)) }
   if (name === 'modal_form_response') return () => { if (forms.current?.id === form) answer(forms.current, data, reason) }
   // which button it was says only the packet
@@ -208,7 +208,7 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
   if (name === 'text' && message) return () => { client.chat.say(message) }
   if (name === 'server_settings_request') return () => { forms.openSettings() }
   if (name === 'block_pick_request' || name === 'entity_pick_request') return () => { interaction.pick() }
-  if (name === 'show_credits') return () => { client.leaveCredits() }
+  if (name === 'show_credits') return () => { client.player.leaveCredits() }
   if (name === 'virtual_container_close' && cause === 'user_closed') return () => { client.screens.closeVirtual() }
   if (name === 'player_action' && action === 'stop_sleeping') return () => { if (client.state.player.bed) interaction.wake() }
   if (name === 'player_action' && action === 'stop_item_use_on') return () => { interaction.release() }
@@ -231,8 +231,8 @@ function deedOf (client: Client, name: string, params: object): (() => void) | u
 function answer (form: FormHandle | undefined, data: string | undefined, reason?: FormCancelReason): void {
   const said = data === undefined ? null : JSON.parse(data) as unknown
   if (said === null) form?.cancel(reason)
-  else if (form?.kind === 'form') form.select(Number(said))
-  else if (form?.kind === 'modal') form.choose(said ? 1 : 2)
+  else if (form?.kind === 'action') form.select(Number(said))
+  else if (form?.kind === 'message') form.choose(said ? 1 : 2)
   else form?.submit(said as ModalValue[])
 }
 

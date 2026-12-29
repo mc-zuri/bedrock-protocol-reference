@@ -18,7 +18,7 @@ export function death (client: Client): void {
     player.vanishes = undefined
     puff('Disappeared')
   }
-  if (dead === 'dead' && globals.rules.get('doimmediaterespawn') === true) client.respawn()
+  if (dead === 'dead' && globals.rules.get('doimmediaterespawn') === true) client.player.respawn()
   if (dead !== 'placed' && player.credits !== 'placed') return
   player.dead = player.credits = undefined
   // only who has disappeared comes back

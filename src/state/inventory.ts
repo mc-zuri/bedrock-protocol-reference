@@ -2,10 +2,11 @@
 import { ActionError } from '../errors.ts'
 import { AREA_OF, type Area, type WindowArea } from '../protocol/containers.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
-import { shortName, type Item } from '../protocol/items.ts'
+import type { Item } from '../protocol/items.ts'
 import { compound, compoundIn, int, root, string } from '../protocol/nbt.ts'
 import type { ContainerName } from '../protocol/packets.ts'
 import type { Response } from '../protocol/requests.ts'
+import { labelOf, matcher, type MatchOf } from './match.ts'
 
 export interface Place { container: ContainerName, slot: number, /** a bundle's id */ dynamicId?: number }
 
@@ -26,8 +27,9 @@ export function slotKey ({ container, slot, dynamicId = 0 }: Place): string {
   return area === 'bundle' ? `bundle ${dynamicId} ${slot}` : `${area} ${slot}`
 }
 
-export type Match = string | ((item: Item) => boolean)
-const test = (match: Match): (item: Item) => boolean => typeof match === 'string' ? (item: Item) => item.name === shortName(match) : match
+/** Which items. */
+export type Match = MatchOf<Item>
+export const itemTest = (match: Match): (item: Item) => boolean => matcher(match, ({ name }) => name)
 
 /** A place that has an item. */
 export interface Stack { place: Place, item: Item }
@@ -36,7 +38,7 @@ const PLAYER: Place[] = Array.from({ length: 36 }, (_, slot) => own(slot as Play
 
 /** The items of the player's own 36 slots that match, from any view of the slots. */
 export const ownStacks = (at: (place: Place) => Item | undefined, match: Match = () => true): Stack[] =>
-  PLAYER.flatMap(place => { const item = at(place); return item && test(match)(item) ? [{ place, item }] : [] })
+  PLAYER.flatMap(place => { const item = at(place); return item && itemTest(match)(item) ? [{ place, item }] : [] })
 export const emptySlots = (at: (place: Place) => Item | undefined): Place[] => PLAYER.filter(place => !at(place))
 
 export class InventoryState {
@@ -79,7 +81,7 @@ export class InventoryState {
   /** The slot of an item that the player has. */
   require (match: Match, count = 1): Place {
     const found = this.own(match).find(({ item }) => item.count >= count)
-    if (!found) throw new ActionError('not_possible', `The player has no ${count} ${typeof match === 'string' ? match : 'such item'} in one stack`)
+    if (!found) throw new ActionError('not_possible', `The player has no ${count} ${labelOf(match)} in one stack`)
     return found.place
   }
 

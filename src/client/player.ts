@@ -1,0 +1,165 @@
+// The player: how it is, and what it does. What gives a promise is done when that is resolved; the rest is only sent.
+import { ActionError } from '../errors.ts'
+import type { Client } from './client.ts'
+import { Digger } from './digging.ts'
+import { fish } from './fishing.ts'
+import { Gear, placeOf } from './gear.ts'
+import { add, directionOf } from './look.ts'
+import type { Wait } from './waiter.ts'
+import { SwingSource } from '../protocol/codecs/animate.ts'
+import { askRespawn } from '../protocol/codecs/respawn.ts'
+import { creditsSeen } from '../protocol/codecs/show_credits.ts'
+import { BlockFace, type HotbarSlot } from '../protocol/enums.ts'
+import type { Item } from '../protocol/items.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { own, type Match, type Stack } from '../state/inventory.ts'
+import { feetOf, type ActiveEffect } from '../state/player.ts'
+import type { Equipment, EquipmentSlot } from '../state/state.ts'
+import { isDrink, isFood } from '../state/using.ts'
+import { blockKey } from '../state/world.ts'
+
+const SLOTS: readonly EquipmentSlot[] = ['mainhand', 'offhand', 'head', 'chest', 'legs', 'feet']
+
+/** The face of a block that is clicked. */
+export interface OnFace extends Wait { face?: BlockFace }
+
+export class Player {
+  private readonly client: Client
+  private readonly digger: Digger
+  private readonly gear: Gear
+
+  constructor (client: Client) {
+    this.client = client
+    this.digger = new Digger(client)
+    this.gear = new Gear(client)
+  }
+
+  // How it is, by the names of the server's attributes
+
+  private attribute (name: string): number | undefined { return this.client.state.player.attributes.get(`minecraft:${name}`) }
+  private metadata (key: string): number | undefined {
+    const value = this.client.state.player.metadata.get(key)
+    return typeof value === 'number' ? value : undefined
+  }
+
+  /** Of the feet, as those of the entities. */
+  get position (): Vec3 { return feetOf(this.client.state.player) }
+  /** Up to 20; undefined until the server has said it, as all of these. */
+  get health (): number | undefined { return this.attribute('health') }
+  get absorption (): number | undefined { return this.attribute('absorption') }
+  /** Up to 20. */
+  get food (): number | undefined { return this.attribute('player.hunger') }
+  get saturation (): number | undefined { return this.attribute('player.saturation') }
+  get level (): number | undefined { return this.attribute('player.level') }
+  /** How much of the next level there is, from 0 to 1. */
+  get experience (): number | undefined { return this.attribute('player.experience') }
+  /** The ticks of air that are left under water: up to `maxAir`. */
+  get air (): number | undefined { return this.metadata('air') }
+  get maxAir (): number | undefined { return this.metadata('max_airdata_max_air') }
+  get isDead (): boolean { return this.client.state.player.dead !== undefined }
+  get isSleeping (): boolean { return this.client.state.player.bed !== undefined }
+  /** By their numbers. */
+  get effects (): ReadonlyMap<number, ActiveEffect> { return this.client.state.player.effects }
+  /** Of the hotbar. */
+  get selected (): HotbarSlot { return this.client.state.player.selected }
+  /** What it holds and wears. */
+  get equipment (): Equipment {
+    return Object.fromEntries(SLOTS.flatMap(slot => { const item = this.client.inventory.at(placeOf(this.selected, slot)); return item ? [[slot, item]] : [] }))
+  }
+
+  // Looks and clicks: only sent
+
+  lookAt (point: Vec3): void { this.client.input.lookAt(point) }
+  /** Takes a hotbar slot into the hand. */
+  select (slot: HotbarSlot): void { this.client.interaction.select(slot) }
+  /** Clicks a block with what is in the hand. */
+  clickBlock (position: Vec3, face?: BlockFace): void { this.client.interaction.clickBlock(position, face) }
+  clickEntity (entityId: bigint): void { this.client.interaction.clickEntity(entityId) }
+  /** Hits an entity with what is in the hand. */
+  attack (entityId: bigint): void { this.client.interaction.attack(entityId) }
+  /** Uses the item in the hand in the air. */
+  useItem (): void { this.client.interaction.useItem() }
+  /** Lets the item go that is in use: a bow shoots, and who eats stops. */
+  releaseItem (): void { this.client.interaction.releaseItem() }
+
+  // Blocks
+
+  /** The ticks that a block takes with what is in the hand, as the player is now: 0 is at once, and Infinity never. */
+  digTime (position: Vec3): number { return this.digger.time(position) }
+  /** Whether the player can break a block from where it is. */
+  canDig (position: Vec3): boolean { return this.digger.can(position) }
+  /** Breaks a block with what is in the hand, and waits until it is gone. */
+  dig (position: Vec3, { face = BlockFace.Up, ...limit }: OnFace = {}): Promise<void> { return this.client.turns.take(wait => this.digger.dig(position, face, wait), limit) }
+  /** Lets go of the block that `dig` breaks: that promise is rejected. */
+  stopDigging (): void { this.digger.stop() }
+  /** Places the block in the hand against a face of another one, and gives where it is. */
+  place (against: Vec3, { face = BlockFace.Up, ...limit }: OnFace = {}): Promise<Vec3> { return this.client.turns.take(wait => this.builds(against, face, wait), limit) }
+
+  private async builds (against: Vec3, face: BlockFace, wait: Wait): Promise<Vec3> {
+    const { client, client: { world } } = this
+    // grass and water give way to the block
+    const places = [add(against, directionOf(face)), against], before = places.map(place => world.runtimeIdAt(place))
+    client.interaction.clickBlock(against, face, { source: SwingSource.Build })
+    return await client.until(() => places.find((place, i) => world.runtimeIdAt(place) !== before[i]), `a block at ${blockKey(places[0]!)}`, wait)
+  }
+
+  // Items
+
+  /** Takes an item into the hand or the off hand, or wears it: `equip('iron_helmet', 'head')`. What was there goes where the item was. While a chest or a workstation is open it is only for the hand. The server may select the slot from before again, when it has just picked something up for the player. */
+  equip (match: Match, to: EquipmentSlot = 'mainhand', limit?: Wait): Promise<void> { return this.client.turns.take(wait => this.gear.wear(match, to, wait), limit) }
+  /** Puts what is in a hand, or worn, into an empty slot of the player, and gives it with that slot; undefined when nothing was there. */
+  unequip (from: EquipmentSlot = 'mainhand', limit?: Wait): Promise<Stack | undefined> { return this.client.turns.take(wait => this.gear.takeOff(from, wait), limit) }
+  /** Throws items away, from as many stacks as it takes: all of them without a count. */
+  toss (match: Match, count?: number, limit?: Wait): Promise<void> { return this.client.turns.take(wait => this.gear.throwAway(match, wait, count), limit) }
+  /** Eats or drinks what is in the hand, and waits until the server has used it up: it does not when the player is not hungry. */
+  consume (limit?: Wait): Promise<void> { return this.client.turns.take(wait => this.useUp(wait), limit) }
+  /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
+  fish (limit?: Wait): Promise<Item | undefined> { return this.client.turns.take(wait => fish(this.client, wait), limit) }
+
+  private async useUp ({ ticks, signal }: Wait): Promise<void> {
+    const { client, client: { state: { player, inventory } } } = this, place = own(player.selected), item = inventory.at(place)
+    if (!item || !(isFood(item) || isDrink(item))) throw new ActionError('not_possible', 'There is nothing to eat or drink in the hand')
+    client.interaction.useItem()
+    const { using } = player
+    await client.until(() => {
+      const now = inventory.at(place)
+      // in creative nothing is used up
+      return now?.name !== item.name || now.count < item.count || (player.gameMode === 'creative' && !player.using)
+    }, `${item.name} to be used up`, { ticks: ticks ?? Number(using!.until! - using!.since) + client.limits.answer, signal })
+  }
+
+  // Sleep and death
+
+  /** Lies down in a bed, and waits until the server has the player in it: it says why when it has not. */
+  sleep (bed: Vec3, limit?: Wait): Promise<void> { return this.client.turns.take(wait => this.lieDown(bed, wait), limit) }
+
+  private async lieDown (bed: Vec3, wait: Wait): Promise<void> {
+    const { client, client: { chat: { messages }, state: { player } } } = this, { sleeps } = player, from = messages.length
+    if (player.bed) throw new ActionError('not_possible', 'The player sleeps already')
+    client.interaction.clickBlock(bed)
+    await client.until(() => {
+      const refusal = messages.slice(from).map(({ message }) => /tile\.bed\.(?!respawnSet)\w+/.exec(message)?.[0]).find(Boolean)
+      if (refusal) throw new ActionError('refused', `The player cannot sleep: ${refusal}`)
+      return player.sleeps > sleeps
+    }, 'the player to lie in the bed', wait)
+  }
+
+  /** Gets up before the night is over. */
+  wake (): void { this.client.interaction.wake() }
+
+  /** Asks for the respawn, as the button of the death screen does. */
+  respawn (): void {
+    const { client, client: { state, state: { player } } } = this
+    if (player.dead !== 'dead') throw new ActionError('not_possible', 'The player is not dead')
+    player.dead = 'asked'
+    client.send('respawn', askRespawn(state))
+  }
+
+  /** Leaves the credits that come after the End. */
+  leaveCredits (): void {
+    const { client, client: { state, state: { player } } } = this
+    if (player.credits !== 'shown') throw new ActionError('not_possible', 'No credits are shown')
+    player.credits = 'seen'
+    client.send('show_credits', creditsSeen(state))
+  }
+}

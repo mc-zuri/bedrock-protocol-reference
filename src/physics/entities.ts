@@ -107,7 +107,6 @@ export interface EntityRules {
 /** How often a boat has a big wave. */
 const BIG_WAVE = 0.03
 
-export const kindOf = ({ type }: Entity): string => type.replace(/^minecraft:/, '')
 const isSet = ({ metadata }: Entity, flag: string, among = 'flags'): boolean => (metadata.get(among) as Record<string, unknown> | undefined)?.[flag] === true
 const numberOf = ({ metadata }: Entity, key: string, other: number): number => { const value = metadata.get(key); return typeof value === 'number' ? value : other }
 const touches = (a: Box, b: Box): boolean => a.maxX > b.minX && a.minX < b.maxX && a.maxY > b.minY && a.minY < b.maxY && a.maxZ > b.minZ && a.minZ < b.maxZ
@@ -142,7 +141,7 @@ export class Entities {
   step (vehicle: EngineVehicle | undefined, letGo: boolean, drawnAt: number | undefined, framed: boolean): void {
     if (this.rules.boatsFirst) {
       for (const [id, view] of this.views) {
-        if ((view.returns && this.rules.boatsLinger) || this.state.player.riding?.entityId === id || !BOATS.has(kindOf(this.entity(id)))) continue
+        if ((view.returns && this.rules.boatsLinger) || this.state.player.riding?.entityId === id || !BOATS.has(this.entity(id).type)) continue
         this.play(id, view, this.state.player.tick, false, false)
         const { pos, rot } = view.follower.step(view.position, view.turn)
         Object.assign(view, { position: pos, turn: rot })
@@ -151,7 +150,7 @@ export class Entities {
     }
     this.solid = [...this.views].flatMap(([id, view]) => {
       const entity = this.entity(id)
-      if (BOATS.has(kindOf(entity))) return [this.boatBox(id, view)]
+      if (BOATS.has(entity.type)) return [this.boatBox(id, view)]
       return isSet(entity, 'collidable', 'flags_extended') ? [boxAt(view.position, numberOf(entity, 'boundingbox_width', 1), numberOf(entity, 'boundingbox_height', 1))] : []
     })
     for (const [id, view] of this.views) {
@@ -171,7 +170,7 @@ export class Entities {
         continue
       }
       if (view.gone) continue
-      const { pos, rot, rotPrev } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = kindOf(entity)
+      const { pos, rot, rotPrev } = view.follower.step(view.position, view.turn), entity = this.entity(id), kind = entity.type
       view.position = pos
       view.turn = rot
       view.turnBefore = rotPrev
@@ -190,7 +189,7 @@ export class Entities {
   /** After the player's step: where each entity goes next. */
   predict (tick: bigint, vehicle: EngineVehicle | undefined): void {
     for (const [id, view] of this.views) {
-      view.age += BOATS.has(kindOf(this.entity(id))) && this.rules.wave() <= BIG_WAVE ? 10 : 1
+      view.age += BOATS.has(this.entity(id).type) && this.rules.wave() <= BIG_WAVE ? 10 : 1
       const ridden = vehicle?.entityId === id, steered = ridden && vehicle.predicted
       if (steered) {
         view.position = plain(vehicle.pos)
@@ -299,7 +298,7 @@ export class Entities {
     vehicle.yaw = turnBefore.y
   }
 
-  private remembers (id: bigint): boolean { return BOATS.has(kindOf(this.entity(id))) ? this.rules.remembersBoats : this.rules.remembers }
+  private remembers (id: bigint): boolean { return BOATS.has(this.entity(id).type) ? this.rules.remembersBoats : this.rules.remembers }
 
   /** The player has left a vehicle that it steered: the entity goes on from there. */
   release (vehicle: EngineVehicle): void {
@@ -312,14 +311,14 @@ export class Entities {
     view.follower.finishes = false
     // what the server has said of it is of before the ride
     if (!this.rules.owns || this.remembers(entityId)) return
-    if (this.rules.jumpsBoats && BOATS.has(kindOf(this.entity(entityId)))) view.follower.forget()
+    if (this.rules.jumpsBoats && BOATS.has(this.entity(entityId).type)) view.follower.forget()
     else view.follower.tick(this.now, { pos: view.position, rot: view.turn, headYaw: 0, onGround }, true, false)
   }
 
   vehicleOf ({ entityId, driver, angularVelocity }: Riding): EngineVehicle | undefined {
     const entity = this.state.entities.get(entityId), view = this.views.get(entityId)
     if (!entity || !view) return undefined
-    const kind = kindOf(entity), horse = HORSES.has(kind), { interpolator } = view.follower, buoyancy = entity.metadata.get('buoyancy_data')
+    const kind = entity.type, horse = HORSES.has(kind), { interpolator } = view.follower, buoyancy = entity.metadata.get('buoyancy_data')
     const predicted = driver && this.rules.steers && (BOATS.has(kind) || (horse && isSet(entity, 'tamed') && isSet(entity, 'saddled')))
     const position = predicted && this.rules.startsAhead && !(horse && this.rules.vehiclesFirst) && interpolator.positionSteps > 0 ? interpolator.pos : view.position
     return {
@@ -359,7 +358,7 @@ export class Entities {
   dolphinIn (box: Box): boolean {
     return [...this.views].some(([id, { position }]) => {
       const entity = this.entity(id)
-      return kindOf(entity) === 'dolphin' && touches(boxAt(position, numberOf(entity, 'boundingbox_width', 0.9), numberOf(entity, 'boundingbox_height', 0.6)), box)
+      return entity.type === 'dolphin' && touches(boxAt(position, numberOf(entity, 'boundingbox_width', 0.9), numberOf(entity, 'boundingbox_height', 0.6)), box)
     })
   }
 
@@ -376,7 +375,7 @@ export class Entities {
   private add (id: bigint): void {
     const entity = this.state.entities.get(id)
     if (!entity) return
-    const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = kindOf(entity)
+    const { position, rotation: { pitch, yaw, headYaw }, velocity } = entity, kind = entity.type
     const view: View = {
       position, before: position, told: position, said: position, turn: { x: pitch, y: yaw }, turnBefore: { x: pitch, y: yaw }, turnedFrom: yaw, drawnYaw: yaw, onGround: !MINECARTS.has(kind) && kind !== 'arrow', age: 0, rearing: 0, rearedBefore: 0,
       follower: this.rules.follow({ time: this.now, sequence: this.sequence, interpolates: !BOATS.has(kind) || (this.rules.steers && this.rules.glidesBoats), waits: BOATS.has(kind) && this.rules.jumpsBoats })
@@ -391,11 +390,11 @@ export class Entities {
     const { position, rotation: { pitch, yaw, headYaw }, onGround } = entity, { follower } = view
     const { quantise } = this.rules, rot = { x: quantise(pitch), y: quantise(yaw) }
     view.onGround = onGround
-    if (view.left && this.rules.remembersBoats && BOATS.has(kindOf(entity))) view.returns = view.said
+    if (view.left && this.rules.remembersBoats && BOATS.has(entity.type)) view.returns = view.said
     view.left = false
     view.said = position
     if (this.rules.history && follower.accepting) follower.addMove(position, rot, quantise(headYaw), onGround, this.now)
-    else if (this.rules.vehiclesFirst && BOATS.has(kindOf(entity))) Object.assign(view, { position, turn: rot })
+    else if (this.rules.vehiclesFirst && BOATS.has(entity.type)) Object.assign(view, { position, turn: rot })
     else if (this.rules.vehiclesFirst) view.next = { pos: position, rot }
     else goTo(view, { pos: position, rot })
   }

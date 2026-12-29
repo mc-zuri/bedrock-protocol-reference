@@ -416,7 +416,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     // before the server tells of the boost, it lasts until the rocket on the player bursts, from 1.20.0 until a tick after it is gone
     if (!globals.version.movementEffects) {
       const until = globals.registry.version['<']('1.20.0')
-      const has = entities.values().some(({ type, metadata, burst }) => type === 'minecraft:fireworks_rocket' && metadata.get(ROCKET_OWNER) === uniqueId && !(until && burst))
+      const has = entities.values().some(({ type, metadata, burst }) => type === 'fireworks_rocket' && metadata.get(ROCKET_OWNER) === uniqueId && !(until && burst))
       body.fireworkRocketDuration = has || (this.hadRocket && !until) ? -1 : 0
       this.hasRocket = has
       rocket = false

@@ -2,14 +2,15 @@
 import type { Client } from './client.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { feetOf } from '../state/player.ts'
+import { matcher, type MatchOf } from '../state/match.ts'
 import type { Entity } from '../state/state.ts'
 import { blockOnRay, eyesOf } from './crosshair.ts'
 import { subtract } from './look.ts'
 
 export interface Near { id: bigint, entity: Entity, distance: number }
 
-/** A type such as "cow", or a test. */
-export type EntityMatch = string | ((entity: Entity, id: bigint) => boolean)
+/** Which entities, by their type. */
+export type EntityMatch = MatchOf<Entity>
 
 export class Entities {
   private readonly client: Client
@@ -21,9 +22,9 @@ export class Entities {
   /** Those that match and live, the nearest first: `near('cow', 10)`. The distance is from feet to feet. */
   near (match: EntityMatch = () => true, distance = Infinity): Near[] {
     const { entities, player } = this.client.state, feet = feetOf(player)
-    const test = typeof match === 'function' ? match : ({ type }: Entity) => type === match || type === `minecraft:${match}`
+    const test = matcher(match, ({ type }: Entity) => type)
     return [...entities]
-      .filter(([id, entity]) => id !== player.entityId && !entity.dying && test(entity, id))
+      .filter(([id, entity]) => id !== player.entityId && !entity.dying && test(entity))
       .map(([id, entity]) => ({ id, entity, distance: length(subtract(entity.position, feet)) }))
       .filter(({ distance: far }) => far <= distance)
       .sort((a, b) => a.distance - b.distance)

@@ -143,7 +143,7 @@ test('open: a barrel and a shulker box have slots of their own name', () => {
   const { client, state } = playing('container', []), { pointer } = client
   assert.equal(pointer.open(3).container, 'container')
   state.screen.window = { ...state.screen.window!, position: { x: 0, y: 0, z: 0 } }
-  const names = [undefined, 'chest', 'barrel[facing_direction=1]', 'undyed_shulker_box'].map(block => { client.world.blockAt = () => block; return pointer.open(3) })
+  const names = [undefined, 'chest', 'barrel', 'undyed_shulker_box'].map(block => { client.world.blockAt = position => block === undefined ? undefined : { name: block, states: {}, position }; return pointer.open(3) })
   assert.deepEqual(names, ['container', 'container', 'barrel', 'shulker'].map(container => ({ container, slot: 3 })))
 })
 

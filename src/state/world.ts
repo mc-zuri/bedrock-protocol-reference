@@ -2,6 +2,7 @@
 import prismarineChunk, { type Column, type ColumnClass } from 'prismarine-chunk'
 import type { BlockState, Registry } from 'prismarine-registry'
 import { BlockLayer, Dimension } from '../protocol/enums.ts'
+import { shortName } from '../protocol/items.ts'
 import type { NBT, PacketsIn, Vec3 } from '../protocol/packets.ts'
 
 /** A block that is an entity for some time: sand that falls. */
@@ -127,9 +128,18 @@ export function isSolid (world: WorldState, runtimeId: number): boolean {
   return known === undefined || [known].flat().some(id => world.registry.blockCollisionShapes?.shapes[id]?.length)
 }
 
+/** A kind of block: `{ name: 'oak_log', states: { pillar_axis: 'x' } }`. */
+export interface BlockKind { name: string, states: Record<string, string | number> }
+/** A block, and where it is. */
+export interface Block extends BlockKind { position: Vec3 }
+
+export function blockKind (world: WorldState, runtimeId: number): BlockKind {
+  const { name, states } = blockState(world, runtimeId)
+  return { name: shortName(name), states: Object.fromEntries(Object.entries(states).map(([key, { value }]) => [key, value])) }
+}
+
 /** "oak_log[pillar_axis=x]" */
 export function blockName (world: WorldState, runtimeId: number): string {
-  const { name, states } = blockState(world, runtimeId)
-  const said = Object.entries(states).map(([key, { value }]) => `${key}=${value}`).sort()
-  return `${name.replace('minecraft:', '')}${said.length ? `[${said.join(',')}]` : ''}`
+  const { name, states } = blockKind(world, runtimeId), said = Object.entries(states).map(([key, value]) => `${key}=${value}`).sort()
+  return `${name}${said.length ? `[${said.join(',')}]` : ''}`
 }

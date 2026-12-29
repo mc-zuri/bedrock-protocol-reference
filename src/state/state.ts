@@ -50,9 +50,13 @@ export interface Globals extends Context {
 
 export interface CreativeEntry { id: number, item: Item }
 /** What an entity wears and holds, where the server has said it. */
-export type Equipment = Partial<Record<'hand' | 'offhand' | 'helmet' | 'chestplate' | 'leggings' | 'boots' | 'body', Item>>
+/** Where an item is of use: in a hand, or worn. */
+export type EquipmentSlot = 'mainhand' | 'offhand' | 'head' | 'chest' | 'legs' | 'feet'
+/** `body` is for the armor of a horse, a wolf and the like. */
+export type Equipment = Partial<Record<EquipmentSlot | 'body', Item>>
 
 export interface Entity {
+  /** "cow" */
   type: string
   uniqueId: bigint
   /** Where the last packet has it, not where the client shows it. */

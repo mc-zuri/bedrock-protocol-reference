@@ -148,8 +148,8 @@ function validateForms (recordingsDir: string): { passed: number, failed: number
         form.cancel(reason)
       } else {
         const answer = (typeof p.params['data'] === 'string' ? p.params['data'] : '').trim()
-        if (form.kind === 'form') form.select(Number(answer))
-        else if (form.kind === 'modal') form.choose(answer === 'true' ? 1 : 2)
+        if (form.kind === 'action') form.select(Number(answer))
+        else if (form.kind === 'message') form.choose(answer === 'true' ? 1 : 2)
         else {
           // Vanilla JSON serializes slider floats as e.g. `5.0`; for JS JSON.stringify numbers match exact value
           const parsed = JSON.parse(answer) as Array<boolean | number | string | null>
@@ -166,7 +166,7 @@ function validateForms (recordingsDir: string): { passed: number, failed: number
       if (!outBytes.equals(p.raw)) {
         // Custom form float formatting (`5.0` vs `5`): compare semantically parsed JSON when custom_form, byte-exact otherwise!
         const ours = wire.read(outBytes).params as Record<string, unknown>
-        if (form.kind === 'custom_form' && !p.params['has_cancel_reason'] && json(JSON.parse(String(ours['data']))) === json(JSON.parse(String(p.params['data'])))) {
+        if (form.kind === 'modal' && !p.params['has_cancel_reason'] && json(JSON.parse(String(ours['data']))) === json(JSON.parse(String(p.params['data'])))) {
           packets++
           continue
         }

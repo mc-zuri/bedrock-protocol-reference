@@ -17,8 +17,8 @@ const CUBE: Boxes = [[0, 0, 0, 1, 1, 1]]
 /** They have an outline, and the crosshair goes through them. */
 const THROUGH = /^(.*_)?air$|water|lava|^structure_void$|^light_block/
 /** What lies about or flies is not hit. */
-const NO_TARGET = /:(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket|ender_pearl)$/
-const BOAT = /(boat|raft)$/, TNT = /^(minecraft:)?tnt$/
+const NO_TARGET = /^(item|xp_orb|.*arrow|thrown_trident|falling_block|fishing_hook|fireworks_rocket|ender_pearl)$/
+const BOAT = /(boat|raft)$/, TNT = /^tnt$/
 /** The crosshair meets an entity so far before its body, and a wind charge from further off. */
 const MARGIN = 0.1, WIND_CHARGE = /wind_charge_projectile$/
 

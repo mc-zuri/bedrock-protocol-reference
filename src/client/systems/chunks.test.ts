@@ -24,7 +24,7 @@ test('asks for the sections and the blobs that it needs, once in a tick', () => 
   connection.receive('client_cache_miss_response', { blobs: [{ hash: 7n, payload: BIOMES }] })
   connection.receive('subchunk', { cache_enabled: false, origin: { x: 0, y: 0, z: 0 }, entries: [{ dx: 0, dy: -4, dz: 0, result: 'success', payload: sectionOf('stone', -4) }] })
   client.step()
-  assert.deepEqual([world.blockAt({ x: 1, y: -64, z: 1 }), world.blockAt({ x: 100, y: 0, z: 0 }), client.problems], ['stone', undefined, []])
+  assert.deepEqual([world.blockAt({ x: 1, y: -64, z: 1 })?.name, world.blockAt({ x: 100, y: 0, z: 0 }), client.problems], ['stone', undefined, []])
   assert.equal(connection.sent.length, 3)
 })
 

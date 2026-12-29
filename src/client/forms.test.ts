@@ -41,17 +41,17 @@ test('forms waits for action, message, and custom modal forms and sends response
   // mismatched form kind throws clear errors
   const wrongAction = client.forms.nextActionForm()
   connection.receive('modal_form_request', { form_id: 4, data: JSON.stringify({ type: 'modal', title: 'M', content: '', button1: '1', button2: '2' }) })
-  await assert.rejects(wrongAction, /Expected an action form, got modal/)
+  await assert.rejects(wrongAction, /Expected an action form, got message/)
   open()?.cancel()
 
   const wrongMsg = client.forms.nextMessageForm()
   connection.receive('modal_form_request', { form_id: 5, data: JSON.stringify({ type: 'form', title: 'F', content: '', buttons: [] }) })
-  await assert.rejects(wrongMsg, /Expected a message form, got form/)
+  await assert.rejects(wrongMsg, /Expected a message form, got action/)
   open()?.cancel()
 
   const wrongModal = client.forms.nextModalForm()
   connection.receive('modal_form_request', { form_id: 6, data: JSON.stringify({ type: 'form', title: 'F', content: '', buttons: [] }) })
-  await assert.rejects(wrongModal, /Expected a custom modal form, got form/)
+  await assert.rejects(wrongModal, /Expected a modal form, got action/)
 })
 
 test('a form that comes while another is open is refused, and one that the server closes is answered', async () => {
@@ -69,7 +69,7 @@ test('a form that comes while another is open is refused, and one that the serve
   assert.equal(open(), undefined)
   receive(3)
   const form = open()
-  assert.ok(form?.kind === 'custom_form')
+  assert.ok(form?.kind === 'modal')
   form.submit([5, 0.5, true])
   assert.deepEqual(answers(), [[2, 'busy'], [1, 'closed'], [3, '[5.0,0.5,true]\n']])
 })
