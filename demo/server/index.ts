@@ -1,6 +1,7 @@
-// The demo: serves the page, and plays for it. Only for this computer.
+// The demo: serves the page, and plays for it. Only for this computer, and with HOST for the network of that address too.
 import { createReadStream } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, type RequestListener } from 'node:http'
+import { isIPv4 } from 'node:net'
 import { extname, join } from 'node:path'
 import { Server } from 'socket.io'
 import type { Found, ToPage, ToServer } from '../shared/messages.ts'
@@ -11,7 +12,10 @@ import { Session } from './session.ts'
 import { assetFile, viewerProblem } from './viewer.ts'
 
 const PORT = Number(process.env['PORT'] ?? 3000)
-const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`])
+/** An address of this computer in its network. Whoever reaches it plays, starts servers and uses the account that is signed in: there is no password. */
+const HOST = process.env['HOST']
+const ADDRESSES = ['127.0.0.1', ...HOST && HOST !== '127.0.0.1' ? [HOST] : []]
+const HOSTS = new Set(['localhost', ...ADDRESSES].map(host => `${host}:${PORT}`))
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }
 const PAGE: Record<string, string> = { '/': 'index.html', '/style.css': 'style.css' }
 
@@ -26,7 +30,12 @@ if (problem) {
   process.exit(1)
 }
 
-const http = createServer((request, response) => {
+if (!ADDRESSES.every(address => isIPv4(address) && address !== '0.0.0.0')) {
+  console.error(`HOST is one address of this computer, as 192.168.1.10, not ${HOST}`)
+  process.exit(1)
+}
+
+const serve: RequestListener = (request, response) => {
   // another site cannot read this through a name of its own
   if (!HOSTS.has(request.headers.host ?? '')) { response.writeHead(403).end(); return }
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
@@ -40,9 +49,9 @@ const http = createServer((request, response) => {
   if (!file) { response.writeHead(404).end(); return }
   response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': own ? 'no-cache' : `max-age=${KEPT}` })
   createReadStream(file, { highWaterMark: PIECE }).on('error', () => { response.destroy() }).pipe(response)
-})
+}
 
-const io = new Server<ToServer, ToPage>(http, {
+const io = new Server<ToServer, ToPage>({
   // a page of another site can open a socket, unless it is refused
   allowRequest: ({ headers: { host, origin } }, answer) => { answer(null, HOSTS.has(host ?? '') && (!origin || HOSTS.has(origin.replace('http://', '')))) }
 })
@@ -96,7 +105,15 @@ io.on('connection', socket => {
   socket.on('disconnect', () => { session.releaseKeys() })
 })
 
-http.listen(PORT, '127.0.0.1', () => { console.log(`http://localhost:${PORT}`) })
+for (const address of ADDRESSES) {
+  const http = createServer(serve)
+  io.attach(http)
+  http.once('error', error => {
+    console.error(`${address}:${PORT} can not be opened: ${error.message}`)
+    process.exit(1)
+  })
+  http.listen(PORT, address, () => { console.log(address === '127.0.0.1' ? `http://localhost:${PORT}` : `http://${address}:${PORT}  open to its network, without a password`) })
+}
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => { void session.logout().finally(() => { process.exit() }) })

@@ -79,7 +79,7 @@ export async function leave (): Promise<void> {
 export async function play (does: () => Promise<void>, fill = dedicated): Promise<void> {
   let failed = true
   try {
-    await page.goto(`http://localhost:${PORT}`)
+    await page.goto(`http://${process.env['HOST'] ?? 'localhost'}:${PORT}`)
     if (CACHE) await page.click('#cache')
     await enter(fill)
     await does()
