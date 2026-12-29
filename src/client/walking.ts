@@ -1,5 +1,5 @@
 // Goes somewhere with mineflayer-pathfinder: it plans the way and says which keys to press, and the physics does the moving.
-import pathfinding, { type Cell } from 'mineflayer-pathfinder'
+import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
 import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
 import { Dangers } from './dangers.ts'
@@ -8,6 +8,7 @@ import { awayFrom, goalAt, isIn } from './goals.ts'
 import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
+import { Planner } from './planner.ts'
 import { WaterDrop } from './water-drop.ts'
 import { ActionError } from '../errors.ts'
 import type { Vec3 } from '../protocol/packets.ts'
@@ -29,6 +30,8 @@ const LOOKS = 10
 const AHEAD = 24
 /** Who follows and finds no way tries again after so many ticks. */
 const LATER = 40
+/** So often it waits so long for more of the world, where that ends. */
+const WAITS = 3
 /** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
 const CELLS = 500
 
@@ -37,7 +40,7 @@ const cellOf = ({ x, y, z }: Vec3): Vec3 => ({ x: Math.floor(x), y: Math.floor(y
 export interface GotoOptions extends Nearby {
   /** It runs where the way is straight. Default: true. */
   sprint?: boolean
-  /** It jumps over gaps: of one block, and of up to three when it may sprint. Default: false. */
+  /** It jumps over gaps: of one block, and when it may sprint of up to three, slantwise too, and further down. Default: false. */
   jumpGaps?: boolean
   /** The highest drop, in blocks: more than 3, which is the default, hurts. Into water it is any. */
   maxDrop?: number
@@ -68,8 +71,7 @@ export class Walker {
   private readonly movements: OnFoot
   private readonly dangers: Dangers
   private readonly waterDrop: WaterDrop
-  /** The ticks that searches have taken: nobody is stuck in them. */
-  private searched = 0
+  private readonly planner: Planner
 
   constructor (client: Client) {
     const foresight = client.internals.physics?.foresee?.()
@@ -78,11 +80,13 @@ export class Walker {
     this.hands = new Hands(client)
     this.bot = new Bot(client, foresight, this.hands)
     pathfinding.pathfinder(this.bot)
-    Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS, bestHarvestTool: () => null })
-    this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
+    Object.assign(this.bot.pathfinder, { thinkTimeout: Infinity, tickTimeout: Infinity, tickNodes: CELLS, bestHarvestTool: () => null })
+    this.bot.pathfinder.now = () => Number(client.state.player.tick) * TICK
     this.movements = new OnFoot(this.bot, this.hands, client.state.world)
     this.bot.pathfinder.setMovements(this.movements)
     this.dangers = new Dangers(client)
+    this.planner = new Planner(this.bot, this.movements)
+    this.bot.pathfinder.getPathTo = this.planner.give
     this.waterDrop = this.movements.waterDrop = new WaterDrop(client, this.bot, this.hands)
   }
 
@@ -104,23 +108,32 @@ export class Walker {
     this.waterDrop.begin(pourWater, maxDrop)
     this.hands.begin(wait, build)
     this.bot.glides = this.movements.allowGliding
-    const { client, bot, hands, dangers, waterDrop, client: { state: { player } } } = this, name = blockKey(to), goal = goalAt(client, bot, to, range, now)
-    let way: readonly Cell[] = []
+    const { client, bot, hands, dangers, waterDrop, planner, client: { state: { player } } } = this, name = blockKey(to), goal = goalAt(client, bot, to, range, now)
+    let way: Cell[] = [], aim: Goal = goal
     const set = () => {
       way = []
-      bot.pathfinder.setGoal(goal, !!now)
+      bot.pathfinder.setGoal(aim, !!now && aim === goal)
     }
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
-    let searching = false, there = false, lost = false, stuck = 0, idle = 0, rest = 0, flees = false, from = player.position, problem = this.hindrance() ?? (now || bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
+    planner.isOutside = () => !bot.blockAt(goal)
+    let there = false, lost = false, stuck = 0, idle = 0, rest = 0, waits = 0, flees = false, from = player.position, problem = this.hindrance()
     const reached = () => { if (!flees) there = true }
-    /** Who follows tries again later. */
-    const fails = (why: string) => { if (flees) return; if (now) { rest = LATER; stuck = 0; bot.pathfinder.setGoal(null) } else problem ??= why }
+    /** Who follows tries again later, and so does who waits for more of the world. */
+    const fails = (why: string) => {
+      if (flees) return
+      if (now || (planner.isOutside() && ++waits < WAITS)) {
+        rest = LATER
+        stuck = 0
+        bot.pathfinder.setGoal(null)
+      } else problem ??= planner.isOutside() ? `${why} in the world that the server has sent` : why
+    }
     const { tell } = client.internals.events
-    const planned = ({ status, path }: { status: string, path: ReadonlyArray<Cell & { glide?: object }> }) => {
-      tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete: status === 'success' })
-      searching = status === 'partial'
+    const showWay = (path: readonly Cell[], isComplete: boolean) => { tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete }) }
+    const planned = ({ status, path }: { status: string, path: Array<Cell & { glide?: object }> }) => {
+      showWay(path, status === 'success' && !planner.hasMore)
       way = path
+      if (path.length) waits = 0
       // the rockets first: nobody opens the inventory in the air
       if (path.some(({ glide }) => glide) && client.inventory.count(ROCKET)) hands.take(ROCKET).catch(() => {})
       // it comes down somewhere
@@ -128,15 +141,17 @@ export class Walker {
       else if (status === 'noPath') fails(`There is no way to ${name}`)
       if (status === 'timeout') fails(`It takes too long to find a way to ${name}`)
     }
-    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) fails(`The player gets stuck on the way to ${name}`) }
+    const again = (reason: string) => { if (!(reason === 'goal_missed' && planner.hasMore) && (reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) fails(`The player gets stuck on the way to ${name}`) }
     /** From a creeper that blows up soon, and then on; around the others. */
     const keepAway = () => {
       const blasts = dangers.blasts(flees)
       if (blasts.length && !flees) {
         flees = true
-        bot.pathfinder.setGoal(awayFrom(blasts))
-      } else if (!blasts.length && (flees || (player.onGround && !searching && dangers.hasChanged(way.slice(0, AHEAD))))) {
+        aim = awayFrom(blasts)
+        set()
+      } else if (!blasts.length && (flees || (player.onGround && !planner.isThinking && dangers.hasChanged(way.slice(0, AHEAD))))) {
         flees = false
+        aim = goal
         set()
       }
     }
@@ -166,11 +181,14 @@ export class Walker {
           bot.clearControlStates()
           return
         }
-        try { bot.emit('physicsTick') } catch (error) { failure = { error } }
+        try {
+          // the plugin takes a new way when it asks again; also at the end of a part, when the next one is not there yet
+          if (planner.isThinking ? planner.thinks() : planner.hasMore && !way.length && !hands.work) set()
+          bot.emit('physicsTick')
+        } catch (error) { failure = { error } }
         waterDrop.falls()
-        // the plugin already goes to the best that it has found so far
-        if (searching || problem) bot.clearControlStates()
-        if (searching) this.searched++
+        if (planner.isThinking || problem) bot.clearControlStates()
+        else if (!flees && planner.goesOn(way, goal)) showWay(way, !planner.hasMore)
         if (lost && !bot.isGliding) {
           lost = false
           again('stuck')
@@ -178,7 +196,7 @@ export class Walker {
         }
         const { x, y, z } = player.position, moves = Math.hypot(x - from.x, y - from.y, z - from.z) >= STILL
         from = player.position
-        idle = moves || searching || hands.work || flees || (now && isIn(client, goal)) ? 0 : idle + 1
+        idle = moves || planner.isThinking || hands.work || flees || (now && isIn(client, goal)) ? 0 : idle + 1
         if (idle < IDLE) return
         // the plugin waits for what does not come: for the ground, or the edge of a block that is gone
         idle = 0
@@ -197,6 +215,7 @@ export class Walker {
       bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again).off('doorTurned', set).off('noBucket', set)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
+      planner.forget()
       await hands.end()
       tell('pathChange', { path: [], isComplete: false })
     }

@@ -31,7 +31,7 @@ export class Bot extends EventEmitter<PathEvents> {
   /** The plugin sets it. */
   pathfinder!: Pathfinder
   readonly registry: Client['state']['globals']['registry']
-  readonly entity: object
+  readonly entity: { readonly position: Cell, readonly [key: string]: unknown }
   readonly inventory = { slots: Array<Named | null>(46).fill(null), items: (): Named[] => this.client.inventory.items().map(({ item }) => item) }
   readonly game: { minY: number }
   readonly physics: { simulatePlayer: (copy: EngineBody) => EngineBody }

@@ -71,6 +71,9 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await player.goto(at(4, 1, 0), { maxDrop: 5 })
           command(`effect ${PLAYER} instant_health 1 10 true`, `summon cow 0.5 ${y + 1} 0.5`)
           await client.until(() => client.entities.near('cow').length > 0, 'the cow')
+          // it stays there
+          command('effect @e[type=cow] slowness 100 255 true')
+          await client.wait(5)
           let closest = Infinity
           const stop = client.input.onTick(() => { closest = Math.min(closest, client.entities.nearest('cow')?.distance ?? Infinity) })
           await player.goto(at(-4, 1, 0), { avoidEntities: true, sprint: false }).finally(stop)
@@ -145,6 +148,45 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
         } finally {
           command(`fill -3 ${y + 1} -5 3 ${y + 2} 1 air`, 'kill @e[type=item]', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
           await client.until(() => name(3, 1, 1) === 'air', 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
+      await t.test('goes far beyond what the server has sent, and does not stop on the way', async () => {
+        const ground = y - 10, to = { x: 230, y: ground, z: 12 }
+        command(`tp ${PLAYER} 60.5 ${ground} 0.5`)
+        try {
+          await client.until(() => Math.abs(player.position.x - 60.5) < 0.1 && state.player.onGround && world.blockAt({ x: 60, y: ground - 1, z: 0 })?.name.startsWith('grass'), 'the ground', { ticks: 400 })
+          await client.wait(20)
+          const known = world.blockAt(to), parts: boolean[] = []
+          let last = player.position.x, halts = 0
+          const stops = [
+            client.events.on('pathChange', ({ path, isComplete }) => { if (path.length) parts.push(isComplete) }),
+            client.input.onTick(() => { const { x } = player.position; if (x > 66 && x < 224 && x - last < 0.02) halts++; last = x })
+          ]
+          await player.goto(to)
+          for (const stop of stops) stop()
+          assert.deepEqual([known, Math.floor(player.position.x), halts], [undefined, 230, 0])
+          assert.ok(parts.length > 1 && !parts[0] && parts.at(-1), parts.join(' '))
+        } finally {
+          command(`tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => Math.abs(player.position.x - 0.5) < 0.1 && name(0, 0, 0) === 'stone' && state.player.onGround, 'the way back', { ticks: 400 })
+          await client.wait(20)
+        }
+      })
+      await t.test('jumps slantwise from block to block', async () => {
+        const blocks = [[-5, 5, -5], [-2, 5, -3], [0, 6, 0], [3, 6, -2], [5, 5, -5]] as const
+        command(...blocks.map(([x, up, z]) => `setblock ${x} ${y + up} ${z} stone`), `tp ${PLAYER} -4.5 ${y + 6} -4.5`)
+        try {
+          await client.until(() => name(5, 5, -5) === 'stone' && Math.abs(player.position.y - y - 6) < 0.1 && state.player.onGround, 'the blocks', { ticks: 200 })
+          await client.wait(10)
+          let lowest = Infinity
+          const stop = client.input.onTick(() => { lowest = Math.min(lowest, player.position.y) })
+          await player.goto({ x: 5, y: y + 6, z: -5 }, { jumpGaps: true })
+          stop()
+          assert.ok(lowest > y + 5.9, `${lowest - y}`)
+        } finally {
+          command(...blocks.map(([x, up, z]) => `setblock ${x} ${y + up} ${z} air`), `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(5, 5, -5) === 'air' && player.position.y < y + 1.1, 'the way without them', { ticks: 200 })
           await client.wait(10)
         }
       })
@@ -275,8 +317,11 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           assert.match(await said, /Found/)
           assert.ok(glides > 20 && left < 5 && player.health === 20, `${glides} ticks, ${left} rockets, ${player.health} health`)
           // from high up it comes down softly
-          command(`fill 0 ${y + 1} 0 0 ${y + 30} 0 stone`, `tp ${PLAYER} 0.5 ${y + 31} 0.5`)
-          await client.until(() => name(0, 30, 0) === 'stone' && player.position.y > y + 30 && state.player.onGround, 'the tower')
+          command(`fill 0 ${y + 1} 0 0 ${y + 30} 0 stone`)
+          await client.until(() => name(0, 30, 0) === 'stone', 'the tower')
+          await client.wait(10)
+          command(`tp ${PLAYER} 0.5 ${y + 31} 0.5`)
+          await client.until(() => player.position.y > y + 30 && state.player.onGround, 'the top of it')
           await client.wait(10)
           await player.goto(over, { glide: true })
           await client.wait(10)

@@ -4,6 +4,7 @@ import type { Bot } from './bot.ts'
 import type { Dangers } from './dangers.ts'
 import { getsPast } from './doorways.ts'
 import { FALLS, type Hands } from './hands.ts'
+import { jumpsFrom } from './jumps.ts'
 import type { WaterDrop } from './water-drop.ts'
 import { DOOR } from '../state/door.ts'
 import type { WorldState } from '../state/world.ts'
@@ -80,10 +81,17 @@ export class OnFoot extends pathfinding.Movements {
     // the plugin does not look where the head is
     this.getBlock(from, 0, 1, 0)
     let moves = super.getNeighbors(from)
+    if (stands && this.allowParkour && this.allowSprinting) moves.push(...this.jumps(from))
     if (this.atDoor) moves = moves.filter(move => getsPast(this, this.world, from, move))
     if (this.pours) moves = moves.filter(move => this.landsWell(from, move))
     if (this.dangers) for (const move of moves) move.cost += this.dangers.cost(move)
     return stands ? moves : moves.filter(({ toPlace }) => !toPlace.length)
+  }
+
+  /** What the plugin finds goes straight on. */
+  private jumps (from: Cell): Move[] {
+    return jumpsFrom(this, from, ({ x, y, z }, cost) => Object.assign(Object.create(Object.getPrototypeOf(from) as object) as Move,
+      { x, y, z, cost, remainingBlocks: (from as Move).remainingBlocks, toBreak: [], toPlace: [], parkour: true, hash: `${x},${y},${z}` }))
   }
 
   /** A deep fall ends in water, or beside the block that it begins at and where water can be poured. */

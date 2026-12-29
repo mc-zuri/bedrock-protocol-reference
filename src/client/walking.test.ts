@@ -439,7 +439,7 @@ test('not without physics, and not for who can not walk', async () => {
   const still = joined()
   await assert.rejects(still.client.player.goto(at(5, 0)), { code: 'not_possible', message: /no physics/ })
   const { go, state, state: { player, screen } } = walking()
-  await assert.rejects(go(at(500, 0)), { code: 'not_possible', message: 'The server has not sent the world at 500 101 0' })
+  await assert.rejects(go(at(500, 0)), { code: 'not_possible', message: 'There is no way to 500 101 0 in the world that the server has sent' })
   screen.window = { id: 5, type: 'container', data: {}, filled: true }
   await assert.rejects(go(at(5, 0)), /Close the screen container first/)
   screen.window = undefined
