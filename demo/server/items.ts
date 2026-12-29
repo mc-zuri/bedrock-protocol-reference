@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import type { Client, Item } from '../../src/index.ts'
 import type { Icon, ItemView, Slot } from '../shared/messages.ts'
+import type { PictureOf } from './forms.ts'
 import { assetFile } from './viewer.ts'
 
 interface Picture { texture?: string, overlay?: string, tint?: { base?: string, overlay?: string } }
@@ -10,13 +11,24 @@ interface Assets { items: Record<string, Entry>, textureFiles: Record<string, st
 
 export type IconOf = (name: string, metadata?: number) => Icon
 
-/** The pictures of a version; of none when the viewer has not got them. */
-export function readIcons (version: string): IconOf {
+function readAssets (version: string): Assets | undefined {
   const index = assetFile('/entities/index.json'), files = index ? JSON.parse(readFileSync(index, 'utf8')) as Record<string, string> : {}
   const file = assetFile(`/entities/${files[`bedrock_${version}`] ?? `bedrock_${version}`}.json`)
-  if (!file) return () => []
-  const { items, textureFiles } = JSON.parse(readFileSync(file, 'utf8')) as Assets
-  return iconsOf(items, textureFiles)
+  return file ? JSON.parse(readFileSync(file, 'utf8')) as Assets : undefined
+}
+
+/** The pictures of a version; of none when the viewer has not got them. */
+export function readIcons (version: string): IconOf {
+  const assets = readAssets(version)
+  return assets ? iconsOf(assets.items, assets.textureFiles) : () => []
+}
+
+/** The pictures that a form names: a texture of the game, or one of the web. */
+export const readPictures = (version: string): PictureOf => picturesOf(readAssets(version)?.textureFiles ?? {})
+export const picturesOf = (files: Assets['textureFiles']): PictureOf => ({ type, data }) => {
+  if (type === 'url') return /^https?:\/\//.test(data) ? data : undefined
+  const name = data.replace(/\.png$/, ''), file = files[name] ?? files[name.replace(/^textures\//, '')]
+  return file && `/textures/${file}`
 }
 
 export function iconsOf (items: Assets['items'], files: Assets['textureFiles']): IconOf {

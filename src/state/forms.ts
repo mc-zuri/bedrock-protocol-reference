@@ -3,6 +3,7 @@ import type { ScriptScreen } from '../protocol/codecs/data_driven_ui.ts'
 import type { NpcAnswer } from '../protocol/codecs/npc_request.ts'
 import { textIn, type Words } from './form-text.ts'
 import type { NpcDialogue } from './npc.ts'
+import type { ScriptValues } from './script-screen.ts'
 
 export interface FormImage { /** "path" is a texture of a pack, "url" one from the web. */ type: string, data: string }
 export interface ActionFormButton {
@@ -48,11 +49,13 @@ export interface FormsState {
   spoken: NpcAnswer[]
   /** How often what they show has been written, by its name. */
   counts: Map<string, number>
+  /** And what is written there. */
+  values: ScriptValues
   /** Every form received during the session (in arrival order). */
   history: OpenForm[]
 }
 
-export const createForms = (): FormsState => ({ history: [], owed: [], gone: [], spoken: [], counts: new Map() })
+export const createForms = (): FormsState => ({ history: [], owed: [], gone: [], spoken: [], counts: new Map(), values: new Map() })
 
 type Raw = Record<string, unknown>
 const listIn = (raw: unknown): Raw[] => Array.isArray(raw) ? raw as Raw[] : []

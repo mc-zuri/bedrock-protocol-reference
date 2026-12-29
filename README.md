@@ -134,7 +134,7 @@ npc.select('Trade')
 npc.close()
 ```
 
-`forms.current`, `forms.npc` and `forms.settings`, after `openSettings()`, are what is open now. Texts that the server only names, as
+`forms.current`, `forms.npc`, `forms.script` for the screens of scripts, and `forms.settings`, after `openSettings()`, are what is open now. Texts that the server only names, as
 `{ translate: 'gui.yes' }`, are in English.
 
 What waits takes `{ ticks, signal }` last, or with its other options. `ticks` is the most that all of it may take, and a signal ends it

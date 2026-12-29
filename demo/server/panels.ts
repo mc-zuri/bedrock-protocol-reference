@@ -3,13 +3,14 @@ import type { Client, Vec3 } from '../../src/index.ts'
 import type { ToPage } from '../shared/messages.ts'
 import { Desk } from './desk.ts'
 import type { Tell } from './feed.ts'
+import { formView, type PictureOf } from './forms.ts'
 import { hudOf } from './hud.ts'
 import { itemView, type IconOf } from './items.ts'
 import type { Packets } from './packets.ts'
 
 /** The speed is that of so many ticks, and the debug panel gets it as often. */
 const EACH = 5
-type Shown = 'hud' | 'screen' | 'names'
+type Shown = 'hud' | 'screen' | 'form' | 'names'
 
 export class Panels {
   readonly desk: Desk
@@ -18,16 +19,18 @@ export class Panels {
   private readonly tell: Tell
   private readonly icons: IconOf
   private readonly packets: Packets
+  private readonly pictures: PictureOf
   private readonly told = new Map<Shown, string>()
   private crafts: { of: number, names: string[] } = { of: -1, names: [] }
   private from: { tick: number, position: Vec3 }
   private on = true
 
-  constructor (client: Client, tell: Tell, icons: IconOf, packets: Packets) {
+  constructor (client: Client, tell: Tell, icons: IconOf, packets: Packets, pictures: PictureOf) {
     this.client = client
     this.tell = tell
     this.icons = icons
     this.packets = packets
+    this.pictures = pictures
     this.desk = new Desk(client, icons)
     this.from = this.here()
     client.addSystem(() => { if (this.on) this.tick() })
@@ -37,6 +40,7 @@ export class Panels {
   stop (): void {
     this.on = false
     this.tell('screen', null)
+    this.tell('form', null)
   }
 
   /** Everything again, for a page that has come. */
@@ -53,6 +57,7 @@ export class Panels {
     const { client, client: { inventory, state: { globals: { recipes } } } } = this
     this.show('hud', hudOf(client, this.icons))
     this.show('screen', this.desk.view())
+    this.show('form', formView(client, this.pictures))
     if (recipes.length !== this.crafts.of) this.crafts = { of: recipes.length, names: [...new Set(recipes.flatMap(({ station, results: [result] }) => station === 'crafting_table' && result ? [result.name] : []))].sort() }
     this.show('names', { crafts: this.crafts.names, has: [...new Set(inventory.items().map(({ item }) => item.name))].sort() })
     this.packets.tick = Number(client.state.player.tick)
