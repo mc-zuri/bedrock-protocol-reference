@@ -67,6 +67,8 @@ test('packetDifferences: a splash is as loud but for the last digits', () => {
   const compared = (one: Sent, other: Sent) => packetDifferences([{ tick: 1n, vanilla: [one], ours: [other] }])
   assert.deepEqual(compared(splash(803412), splash(803413)), [])
   for (const other of [splash(803512), splash(803413, 2), splash(803413, 1, 'Land'), sent('level_sound_event')]) assert.deepEqual(compared(splash(803412), other), ['differs level_sound_event'])
+  // a cast is heard from a point along the camera
+  assert.deepEqual([1.00000003, 1.000001].map(x => compared(splash(1, 1, 'Throw'), { ...splash(2, x, 'Throw'), params: { ...splash(1, x, 'Throw').params as object } })), [[], ['differs level_sound_event']])
 })
 
 test('packetDifferences: what only the frames decide does not count', () => {

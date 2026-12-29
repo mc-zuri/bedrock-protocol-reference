@@ -16,6 +16,7 @@ export const addItemEntity: Handler<'add_item_entity'> = ({ entities, globals, p
     attributes: new Map(),
     metadata: metadataIn(packet.metadata),
     since: player.tick,
-    ...(item && { item })
+    ...(item && { item }),
+    ...(packet.is_from_fishing && { fished: true })
   })
 }

@@ -32,6 +32,7 @@ import { askForChunks } from './systems/chunks.ts'
 import { sendInput, sendMoves, wearTool } from './systems/input.ts'
 import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
+import { sleep, wakeUp } from './systems/sleep.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
 import { WaitQueue } from './waiter.ts'
 import { World } from './world.ts'
@@ -248,6 +249,7 @@ export class Client {
       this.interaction.pointAtNew()
     }
     // 2. Run pre-physics steering hooks and latch hardware input
+    if (this.spawned) wakeUp(this)
     this.pointer.lift()
     if (this.spawned) {
       // a key that is held does its work before the client says what is in the hand, but not until 1.19.0
@@ -262,6 +264,7 @@ export class Client {
     if (this.spawned) {
       travel(this, this.loading)
       death(this)
+      sleep(this)
       this.mine()
       wearTool(this)
       this.interaction.hold()

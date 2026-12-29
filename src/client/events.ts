@@ -18,6 +18,10 @@ export interface ClientEvents {
   air: number | undefined
   death: undefined
   respawn: undefined
+  /** The player lies in a bed. */
+  sleep: undefined
+  /** It has got up. */
+  wake: undefined
   chat: ChatMessage
   title: Readonly<TitleState>
   entitySpawn: { id: bigint, entity: Entity }
@@ -77,6 +81,8 @@ const WATCHES: { [N in Exclude<Name, 'end' | 'sound' | 'particle' | 'blockChange
   air: ({ status }) => turned(() => status.air ?? '', () => [status.air]),
   death: ({ status }) => turned(() => status.isDead, dead => dead ? [undefined] : []),
   respawn: ({ status }) => turned(() => status.isDead, dead => dead ? [] : [undefined]),
+  sleep: ({ status }) => turned(() => status.isSleeping, sleeping => sleeping ? [undefined] : []),
+  wake: ({ status }) => turned(() => status.isSleeping, sleeping => sleeping ? [] : [undefined]),
   chat: ({ chat }) => {
     let last = chat.messages.length
     return () => {

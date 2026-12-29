@@ -83,6 +83,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.rideChanged = false
   player.rocket = false
   player.missed = false
+  player.gotUp = false
   player.cameraTurns = []
   player.riptide = 0
   player.left = undefined

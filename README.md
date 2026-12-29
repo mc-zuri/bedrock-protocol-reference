@@ -47,6 +47,8 @@ const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '
 client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"
 client.inventory.count('stick')
 await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand
+await client.interaction.fish()                    // with a rod in the hand: gives what was caught
+await client.interaction.sleep({ x: 3, y: -60, z: 2 }) // in a bed, at night
 
 const inventory = await client.openInventory()
 await inventory.move(own(0), own(20), 3)           // a part of a stack

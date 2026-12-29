@@ -14,7 +14,7 @@ export interface ItemUse {
 }
 
 const TICKS: Readonly<Record<string, number>> = { dried_kelp: 16, goat_horn: 20, honey_bottle: 40, brush: 200, potion: 32, milk_bucket: 32, ominous_bottle: 32 }
-const HELD: ReadonlySet<string> = new Set(['bow', 'crossbow', 'trident', 'shield', 'spyglass'])
+const HELD: ReadonlySet<string> = new Set(['bow', 'crossbow', 'trident', 'shield', 'spyglass', 'fishing_rod'])
 const FOOD = /^(apple|baked_potato|beef|beetroot|bread|carrot|chicken|chorus_fruit|cod|cooked_\w+|cookie|enchanted_golden_apple|glow_berries|golden_apple|golden_carrot|melon_slice|mutton|poisonous_potato|porkchop|potato|pufferfish|pumpkin_pie|rabbit|rotten_flesh|salmon|spider_eye|sweet_berries|tropical_fish|\w+_(soup|stew))$/
 
 export const isFood = ({ name }: Item): boolean => name === 'dried_kelp' || FOOD.test(name)

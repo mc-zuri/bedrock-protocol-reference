@@ -254,8 +254,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
   step (state: ClientState, input: LatchedInput): AuthInputPhysics {
     if (!this.physics || !this.session) this.attach(state)
     const physics = this.physics!, session = this.session!
-    if (state.player.travel) return this.stand(state, input)
-    if (this.sent) this.arrive(state.player)
+    if (state.player.travel || state.player.bed) return this.stand(state, input)
+    if (this.sent || state.player.gotUp) this.arrive(state.player)
     this.take(state)
     const { usingItem, itemUseStarted, fireworkUsed, riptideLaunch } = this.body
     // a jump that is let go before the input has not begun, but its key was hit
@@ -347,7 +347,7 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     return { flags: { sneaking, sprinting, gliding, spinAttack: spinning, swimming }, height: f(height!), speed: Math.max(0, slowed) }
   }
 
-  /** Nothing moves the player on its way to another dimension, and it touches what it did. */
+  /** Nothing moves the player on its way to another dimension or in a bed, and it touches what it did. */
   private stand ({ player }: ClientState, { camera: { pitch, yaw } }: LatchedInput): AuthInputPhysics {
     this.arrive(player)
     Object.assign(this.body, { bedrockPitch: pitch, bedrockYaw: yaw })

@@ -99,6 +99,8 @@ const BACK = 1.6
 const BROKEN = 7
 /** How loud a splash is comes of a speed that no packet says. */
 const LOUDNESS = 1
+/** A rod is cast along the camera, which has turned a last bit further than the tick says. */
+const CAST = 1e-7
 
 /** The client makes one up for each command. */
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
@@ -113,12 +115,13 @@ function alike (a: Sent, b: Sent): boolean {
   // the client makes up the id of the copy
   if (label === 'map_create_locked_copy') return isRecord(a.params) && isRecord(b.params) && json(a.params['original_map_id']) === json(b.params['original_map_id'])
   const sound = label === 'level_sound_event'
-  if (sound && isRecord(a.params) && a.params['sound_id'] !== 'Splash') return false
+  const cast = sound && isRecord(a.params) && a.params['sound_id'] === 'Throw'
+  if (sound && isRecord(a.params) && a.params['sound_id'] !== 'Splash' && !cast) return false
   const same = (one: unknown, other: unknown, far = 0): boolean => {
     if (typeof one === 'number' && typeof other === 'number') return Math.abs(one - other) <= far
     if (label === 'command_request' && typeof one === 'string' && UUID.test(one) && typeof other === 'string') return UUID.test(other)
     if (!isRecord(one) || !isRecord(other)) return json(one) === json(other)
-    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], sound ? key === 'extra_data' ? LOUDNESS : 0 : label === LET_GO ? key === 'face' ? BROKEN : 0 : key in POINTS ? a.comesDown && b.comesDown ? BACK : POINTS[key] : far))
+    return Object.keys({ ...one, ...other }).every(key => same(one[key], other[key], cast ? key === 'x' || key === 'z' ? CAST : 0 : sound ? key === 'extra_data' ? LOUDNESS : 0 : label === LET_GO ? key === 'face' ? BROKEN : 0 : key in POINTS ? a.comesDown && b.comesDown ? BACK : POINTS[key] : far))
   }
   return same(a.params, b.params)
 }
