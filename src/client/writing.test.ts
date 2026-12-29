@@ -42,9 +42,9 @@ const CHANGED = '0: container creative creative'
 
 test('a new book gets its pages with the first use, and only then', () => {
   const { client, said, book } = reading('writable_book')
-  client.interaction.useItem()
+  client.internals.interaction.useItem()
   assert.deepEqual([said(), book()], [['replace_page 0  ', 'replace_page 1  ', '-4: container'], ['writable_book']])
-  client.interaction.useItem()
+  client.internals.interaction.useItem()
   assert.deepEqual(said(), ['0: '])
 })
 

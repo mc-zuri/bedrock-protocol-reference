@@ -152,23 +152,23 @@ export class Interaction {
     if (stop) client.send('player_action', stop)
   }
 
-  /** Internal: the key that went up while the player slept. */
+  /** The key that went up while the player slept. */
   liftKey (): void { if (this.lifted) this.release() }
 
   private holdKey (last?: Vec3): void {
     const { client, client: { state: { player: { position } } } } = this
-    this.building = { last, since: last ? client.time() : -Infinity, from: position, byPress: last !== undefined }
+    this.building = { last, since: last ? client.internals.time() : -Infinity, from: position, byPress: last !== undefined }
   }
 
-  /** Internal: the use key is held, and what is in the hand is not in use. */
+  /** The use key is held, and what is in the hand is not in use. */
   get isTrying (): boolean { return this.building !== undefined && !this.client.state.player.using }
 
   /**
-   * Internal: with the use key held, tries to build at the crosshair. Who walks builds on from the last block, the way they go. Two blocks
+   * With the use key held, tries to build at the crosshair. Who walks builds on from the last block, the way they go. Two blocks
    * side by side make a line: then only its next cell is built, while the crosshair goes through it. The cell has to be free of the player.
    */
   build (): void {
-    const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), now = client.time()
+    const { client, client: { state, state: { player, world } }, building } = this, item = inHand(state), now = client.internals.time()
     if (!building) return
     const { last, line, since, from, byPress } = building, moved = subtract(player.position, from), goes = Math.hypot(moved.x, moved.y, moved.z)
     building.from = player.position
@@ -253,7 +253,7 @@ export class Interaction {
     this.tell(dropped(state, all), told => client.send('inventory_transaction', dropItem(state, all ? item : { ...item, count: 1 }, told)))
   }
 
-  /** Internal: sends a use with what it does to the slots, and does it. */
+  /** Sends a use with what it does to the slots, and does it. */
   tell (changes: SlotChange[], send: (told: Told) => void): void {
     const { requests, inventory } = this.client.state, id = requests.lastLegacy - 2
     send({ id, changes })
@@ -338,7 +338,7 @@ export class Interaction {
     player.using = undefined
   }
 
-  /** Internal: who eats says so, from the seventh tick on. */
+  /** Who eats says so, from the seventh tick on. */
   eat (): void {
     const { client, client: { state: { player, player: { using, tick }, globals } } } = this
     if (!using || !isFood(using.item)) return
@@ -349,7 +349,7 @@ export class Interaction {
 
   private pointsAt (): ReturnType<typeof pointsAt> {
     const { client } = this
-    return pointsAt(client.state, (id, entity) => client.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
+    return pointsAt(client.state, (id, entity) => client.internals.physics?.shownAt?.(id) ?? this.glides.where(id, entity))
   }
 
   /** The entities that have come since the last tick, and when. */
@@ -357,19 +357,19 @@ export class Interaction {
   /** Where the player looked when it last pointed. */
   private looked: { pitch: number, yaw: number } | undefined
 
-  /** Internal: when an entity has come, which is before the tick that it is handled in. */
+  /** When an entity has come, which is before the tick that it is handled in. */
   comes ({ runtime_id: id, runtime_entity_id: old = id }: PacketsIn['add_entity']): void {
-    if (old !== undefined) this.came.set(BigInt(old), this.client.time())
+    if (old !== undefined) this.came.set(BigInt(old), this.client.internals.time())
   }
 
-  /** Internal: before the input the player points at an entity that has just come if a frame has shown it: the others wait until after the input. */
+  /** Before the input the player points at an entity that has just come if a frame has shown it: the others wait until after the input. */
   pointAtNew (): void {
     const { client, came } = this, found = came.size ? this.pointsAt() : undefined, since = found && came.get(found.entityId)
     came.clear()
-    if (since !== undefined && client.time() - since >= SHOWN) this.point()
+    if (since !== undefined && client.internals.time() - since >= SHOWN) this.point()
   }
 
-  /** Internal: says which entity the player points at, when that has changed. */
+  /** Says which entity the player points at, when that has changed. */
   point (): void {
     const { client, over } = this
     this.glides.step(client.state.entities)
@@ -388,12 +388,12 @@ export class Interaction {
     this.pointed = client.state.player.tick
   }
 
-  /** Internal: the server says that the player's arm swings, as when an entity takes a click: the client says it back. */
+  /** The server says that the player's arm swings, as when an entity takes a click: the client says it back. */
   swings (source: string | undefined): void {
     if (source) this.client.send('animate', swingArm(this.client.state.player.entityId, source as SwingSource))
   }
 
-  /** Internal: the server has said something of these entities. When the player points at one, and has not looked away since, the client says so again. */
+  /** The server has said something of these entities. When the player points at one, and has not looked away since, the client says so again. */
   heard (entities: ReadonlySet<bigint>): void {
     const { over, looked, client: { state: { input: { camera: { pitch, yaw } } } } } = this
     if (!over || !entities.has(over.entityId)) return
@@ -414,7 +414,7 @@ export class Interaction {
     this.hold()
   }
 
-  /** Internal: says what is in the hand when it has changed: another slot, or another item in it. */
+  /** Says what is in the hand when it has changed: another slot, or another item in it. */
   hold (): void {
     this.holdMain()
     this.holdOff()

@@ -24,7 +24,7 @@ test('what it holds and wears', () => {
 })
 
 test('what it does is what the hand does', () => {
-  const { client, client: { player, interaction, input } } = joined(), done: unknown[] = []
+  const { client, client: { player, internals: { interaction }, input } } = joined(), done: unknown[] = []
   for (const name of ['select', 'clickBlock', 'clickEntity', 'attack', 'useItem', 'releaseItem', 'wake'] as const) interaction[name] = (...args: unknown[]) => { done.push([name, ...args]) }
   input.lookAt = point => { done.push(['lookAt', point]) }
   player.lookAt(AT)

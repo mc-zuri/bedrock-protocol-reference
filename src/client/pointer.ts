@@ -71,7 +71,10 @@ export class Pointer {
   /** The ingredients that it has put there, and from which slots. */
   private lent: Array<{ from: PlayerSlot, to: Place, count: number }> = []
 
-  constructor (client: Client) { this.client = client }
+  constructor (client: Client) {
+    this.client = client
+    client.internals.pointer = { lift: () => { this.lift() }, finish: () => { this.finish() }, tellStones: (input, byServer) => { this.tellStones(input, byServer) } }
+  }
 
   /** A slot of an open chest and the like. A barrel and a shulker box have names of their own, which only their blocks tell. */
   open (slot: number): Place {
@@ -362,14 +365,14 @@ export class Pointer {
     this.leaving = true
   }
 
-  /** Internal: the button of a click goes up in the tick after. */
-  lift (): void {
+  /** The button of a click goes up in the tick after. */
+  private lift (): void {
     for (const does of this.later.splice(0)) does()
     if (this.lifting) this.release()
   }
 
-  /** Internal: the screen closes when the server knows what is in the hand. */
-  finish (): void {
+  /** The screen closes when the server knows what is in the hand. */
+  private finish (): void {
     const { client, client: { state: { screen: { window } } } } = this
     if (this.leaving && window?.type === 'lectern') this.leaveLectern(window.position!)
     else if (this.leaving && window?.type === 'structure_editor') this.leaveStructure(window.position!)
@@ -457,10 +460,10 @@ export class Pointer {
   }
 
   /**
-   * Internal: the list of the stonecutter is another one when another item is in it, also when the server has put it there or has
+   * The list of the stonecutter is another one when another item is in it, also when the server has put it there or has
    * not taken over what the client did. The client says the first recipe then, for the slot and for the list; and for a screen that opens with one.
    */
-  tellStones (input: string | undefined, byServer = false): void {
+  private tellStones (input: string | undefined, byServer = false): void {
     const { client, client: { state: { screen: { window }, globals: { version } } }, stones } = this
     if (!version.choosesStone || window?.type !== 'stonecutter') return
     const opens = stones?.window !== window

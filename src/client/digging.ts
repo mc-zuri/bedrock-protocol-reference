@@ -53,7 +53,7 @@ export class Digger {
     if (player.digging) await client.until(() => !player.digging, 'the last block to be let go', wait)
     const block = this.blockAt(position)
     if (!block || !isDug(block)) throw new ActionError('not_possible', `There is no block at ${key}`)
-    client.interaction.lookAt(add(position, middleOf(face)))
+    client.internals.interaction.lookAt(add(position, middleOf(face)))
     breaking.delete(key)
     this.stopped = false
     const is = (stage: Digging['stage'], progress?: number) => { player.digging = { position, face, stage, progress } }

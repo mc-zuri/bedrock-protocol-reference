@@ -397,7 +397,7 @@ test('a bundle in a bundle takes its own room and that of what it has', () => {
 
 test('a villager: an offer that is chosen gets its price from the player, and its result is taken when the price is there', () => {
   const stackOf = (name: string, count: number) => compound({ Name: string(`minecraft:${name}`), Count: int(count), Damage: int(0) })
-  const { client: { pointer }, state, at, connection, sent } = playing('trading', [[own(0), { name: 'diamond', count: 3 }], [own(1), sticks(5)]])
+  const { client, client: { pointer }, state, at, connection, sent } = playing('trading', [[own(0), { name: 'diamond', count: 3 }], [own(1), sticks(5)]])
   state.screen.offers = [{ netId: int(1), buyA: stackOf('stick', 2), sell: stackOf('diamond', 1) }, { netId: int(2), buyA: stackOf('diamond', 1), buyB: stackOf('stick', 9), sell: stackOf('stick', 1) }]
   pointer.takeResult()
   assert.deepEqual(connection.names(), [])
@@ -412,7 +412,7 @@ test('a villager: an offer that is chosen gets its price from the player, and it
   pointer.choose(5)
   assert.deepEqual([sent().length, at(TRADE.first), at(TRADE.second)], [requests + 2, undefined, undefined])
   pointer.leave()
-  pointer.finish()
+  client.internals.pointer.finish()
   const closed = connection.sent.at(-1)
   assert.equal(closed?.name === 'container_close' && closed.params.window_id, 'none')
 })
@@ -439,11 +439,11 @@ test('the anvil shows no result for an empty slot, nor when the material does no
 })
 
 test('a stack that goes back into two slots takes two requests, and one that has gone back does not go again', () => {
-  const { client: { pointer }, connection, at } = playing('anvil', [[own(0), sticks(60)], [ANVIL.input, sticks(10)]])
+  const { client, client: { pointer }, connection, at } = playing('anvil', [[own(0), sticks(60)], [ANVIL.input, sticks(10)]])
   pointer.giveBack()
   assert.deepEqual([at(own(0)), at(own(1)), connection.requests().map(({ actions }) => actions.length)], ['64 stick', '6 stick', [1, 1]])
   pointer.leave({ gives: false })
-  pointer.finish()
+  client.internals.pointer.finish()
   assert.deepEqual(connection.names(), ['item_stack_request', 'container_close'])
 })
 

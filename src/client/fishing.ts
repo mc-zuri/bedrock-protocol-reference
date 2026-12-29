@@ -19,7 +19,7 @@ export const hookOf = ({ entities, player }: ClientState): [bigint, Entity] | un
 
 /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
 export async function fish (client: Client, wait: Wait): Promise<Item | undefined> {
-  const { state, state: { entities }, interaction } = client
+  const { state, state: { entities }, internals: { interaction } } = client
   if (inHand(state)?.name !== 'fishing_rod') throw new ActionError('not_possible', 'There is no fishing rod in the hand')
   const cast = () => hookOf(state)
   if (cast()) throw new ActionError('not_possible', 'The player fishes already')

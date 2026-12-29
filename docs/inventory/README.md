@@ -9,7 +9,8 @@ Everything that goes through item stack requests: moving items, containers, craf
 
 ## Use
 
-`openInventory`, `openBlock` and `openEntity` give the screen that has opened. Every screen has `at`, `move`, `swap`, `drop`, `put`,
+`openInventory`, `openBlock` and `openEntity` give the screen that has opened. `client.screen('anvil')` gives the one that is open, and
+`client.closeScreen()` closes any. Every screen has `at`, `move`, `swap`, `drop`, `put`,
 `take`, `act` and `close`, and what is its own. `slot(4)` is a slot of a chest and the like, `slots` has those of a workstation by name.
 What gives an item gives `{ place, item }`: where it is, and what.
 

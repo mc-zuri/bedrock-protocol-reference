@@ -21,7 +21,7 @@ test('equip: the slot of the hotbar that has it, an empty one, or the hand', asy
   assert.deepEqual([selected(), sent()], [3, []])
   await player.equip('planks')
   assert.deepEqual([selected(), at(own(1)), at(own(20))], [1, '4 planks', undefined])
-  client.interaction.select(8)
+  client.internals.interaction.select(8)
   await player.equip('iron_sword')
   assert.deepEqual([selected(), at(own(8))], [8, '1 iron_sword'])
   await assert.rejects(player.equip('apple'), /apple/)

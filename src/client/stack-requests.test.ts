@@ -129,7 +129,7 @@ test('two requests for one slot that are both refused leave it as it was before 
 })
 
 test('a signal keeps a request from being sent, and not its answer from being taken', async () => {
-  const { client, connection, sent, at } = playing('container', [[own(0), { name: 'stick', count: 5 }]]), stops = new AbortController(), screen = client.screens.open('container')
+  const { client, connection, sent, at } = playing('container', [[own(0), { name: 'stick', count: 5 }]]), stops = new AbortController(), screen = client.screen('container')
   connection.accepts = false
   const first = screen.move(own(0), own(1), 2, { signal: stops.signal }), second = assert.rejects(screen.move(own(0), own(2), 2, { signal: stops.signal }), { code: 'cancelled' })
   await settled()
