@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events'
 import type { Cell, PathEvents, Pathfinder } from 'mineflayer-pathfinder'
 import { Vec3 as Vector3 } from 'vec3'
 import type { Client } from './client.ts'
+import { foreseeGlide, isEarly, pullUp, ROCKET } from './glide.ts'
 import type { Hands } from './hands.ts'
 import { add } from './look.ts'
 import { WATER } from './on-foot.ts'
@@ -20,21 +21,28 @@ const RADIANS = Math.PI / 180
 interface Named { name: string }
 
 /** What a prediction does not take from the body as it is: it has its own, or gets a copy. */
-const OWN = new Set(['bedrockYaw', 'bedrockPitch'])
+const OWN = new Set(['bedrockYaw', 'bedrockPitch', 'elytraFlying', 'fireworkUsed', 'fireworkRocketDuration'])
+/** So many ticks a rocket pushes where the server does not say it. */
+const PUSH = 20
+/** So many ticks after a rocket the server has not answered yet. */
+const ANSWER = 10
 
 export class Bot extends EventEmitter<PathEvents> {
   /** The plugin sets it. */
   pathfinder!: Pathfinder
   readonly registry: Client['state']['globals']['registry']
   readonly entity: object
-  /** What the player wears is in the body already. */
-  readonly inventory = { slots: Array<null>(46).fill(null), items: (): Named[] => this.client.inventory.items().map(({ item }) => item) }
+  readonly inventory = { slots: Array<Named | null>(46).fill(null), items: (): Named[] => this.client.inventory.items().map(({ item }) => item) }
   readonly game: { minY: number }
   readonly physics: { simulatePlayer: (copy: EngineBody) => EngineBody }
   private readonly client: Client
   private readonly world: Pick<ReturnType<typeof createWorldAdapter>, 'getBlock'>
   private readonly foresight: Foresight
   private readonly hands: Hands
+  /** Whether it may glide. */
+  glides = false
+  /** When it last used a rocket. */
+  private fired: bigint | undefined
   /** The block that it digs. */
   private digs: Vec3 | undefined
 
@@ -56,19 +64,20 @@ export class Bot extends EventEmitter<PathEvents> {
       get velocity () { return body.vel.clone() },
       get onGround () { return body.onGround === true },
       get flying () { return body.bedrock?.flying === true },
+      get elytraFlying () { return body.elytraFlying === true },
       get isInWater () { return body.isInWater === true },
       // 0 is to the north, and it grows to the left
       get yaw () { return Math.PI - camera.yaw * RADIANS },
       get pitch () { return -camera.pitch * RADIANS }
     }
     this.physics = {
-      simulatePlayer (copy) {
+      simulatePlayer: copy => {
         if (!begun.has(copy)) {
           begun.add(copy)
           // the numbers and switches of the body, as its effects, its boots and its food
           for (const [key, value] of Object.entries(body)) if (!OWN.has(key) && (typeof value !== 'object' || key === 'attributes')) Object.assign(copy, { [key]: value })
         }
-        return foresight.simulate(copy)
+        return this.glides ? foreseeGlide(copy, foresight.simulate) : foresight.simulate(copy)
       }
     }
   }
@@ -81,16 +90,26 @@ export class Bot extends EventEmitter<PathEvents> {
 
   get bedrockPhysicsState (): EngineBody['bedrock'] { return this.foresight.copyOfState() }
   get bedrockVehicle (): EngineBody['vehicle'] { return this.foresight.copyOfVehicle() }
+  /** Not from the state, where the server says it. */
+  get isGliding (): boolean { return this.foresight.body.elytraFlying === true }
+  /** The plugin looks there for an elytra. */
+  wears (): boolean { return (this.inventory.slots[6] = this.client.player.equipment.chest ?? null)?.name === 'elytra' }
   /** Not from the state, which has it before the body is in it. */
   get vehicle (): object | undefined { return this.foresight.body.vehicle }
+  /** How long a rocket pushes on, in ticks. */
+  get fireworkRocketDuration (): number {
+    const { client: { state: { player: { tick } } }, fired, foresight: { body: { fireworkRocketDuration: ticks = 0 } } } = this
+    return ticks < 0 || (!ticks && fired !== undefined && tick - fired < ANSWER) ? PUSH : ticks
+  }
+
   get heldItem (): Named | undefined { return inHand(this.client.state) }
   get controlState (): Record<ControlKey, boolean> { return { ...this.client.state.input.held } }
   /** It has a key more, which says what a jump is for. */
-  setControlState (key: ControlKey | 'fly', pressed: boolean): void { if (key !== 'fly') this.client.input.setKey(key, pressed) }
+  setControlState (key: ControlKey | 'fly', pressed: boolean): void { if (key !== 'fly') this.client.input.setKey(key, pressed && !(key === 'jump' && this.glides && isEarly(this.foresight.body))) }
   clearControlStates (): void { this.client.input.clearKeys() }
   look (yaw: number, pitch: number): void {
-    const degrees = 180 - yaw / RADIANS
-    this.client.input.look(-pitch / RADIANS, degrees - 360 * Math.floor((degrees + 180) / 360))
+    const degrees = 180 - yaw / RADIANS, up = this.isGliding ? pullUp(pitch, this.foresight.body.vel.y) : pitch
+    this.client.input.look(-up / RADIANS, degrees - 360 * Math.floor((degrees + 180) / 360))
   }
 
   lookAt (point: Vec3): void { this.client.input.lookAt(point) }
@@ -134,6 +153,15 @@ export class Bot extends EventEmitter<PathEvents> {
     const isSolid = (dx: number, dz: number) => [0, 1].some(up => this.blockAt({ x: x + dx, y: y + up, z: z + dz })?.boundingBox === 'block')
     const [west, east, north, south] = [sides.some(i => isSolid(-1, i)), sides.some(i => isSolid(1, i)), sides.some(i => isSolid(i, -1)), sides.some(i => isSolid(i, 1))].map(Number) as [number, number, number, number]
     return this.hands.launch({ x, y, z }, { x: x + 0.5 + (west - east) * 0.3, y: y + 1, z: z + 0.5 + (north - south) * 0.3 })
+  }
+
+  /** Uses the rocket in the hand. */
+  activateItem (): void {
+    const { client, client: { state } } = this
+    // the server has to know that it glides
+    if (inHand(state)?.name !== ROCKET || !state.player.flags.gliding) return
+    this.fired = state.player.tick
+    client.internals.interaction.useItem()
   }
 
   mount ({ id }: { id: bigint }): void { this.client.internals.interaction.clickEntity(id) }

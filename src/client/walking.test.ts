@@ -387,6 +387,71 @@ for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
   })
 }
 
+/** The player on a tower, with an elytra; the server knows at once that it glides. */
+function gliding (version: string, height: number, floor: (x: number) => string | undefined = () => 'stone', rockets = 0) {
+  const physics = new BedrockPhysicsEngine(), game = walking(version, floor, physics), { put, state, connection } = game
+  const all = (name: (x: number) => string | undefined) => { for (let x = -16; x < 96; x++) for (let z = -16; z < 32; z++) put(at(x, z, 0), name(x) ?? 'air') }
+  for (let x = -1; x < 6; x++) for (let z = -1; z < 2; z++) columnAt(state.world, x, z)
+  all(floor)
+  for (let x = -16; x < 96; x += 16) for (const z of [-16, 0, 16]) for (let up = 4; up < 80; up += 16) { put(at(x, z, up), 'stone'); put(at(x, z, up), 'air') }
+  for (let up = 1; up <= height; up++) put(at(0, 0, up), 'stone')
+  physics.reset({ position: { x: 0.5, y: FLOOR + 1 + height, z: 0.5 }, velocity: { x: 0, y: 0, z: 0 }, onGround: true, collidedVertically: true, collidedHorizontally: false })
+  state.globals.items.register(itemStates(['elytra', 'firework_rocket']))
+  state.inventory.apply([['armor 1', { name: 'elytra', count: 1, metadata: 0, stackId: 7 }], ['inventory 5', rockets ? { name: 'firework_rocket', count: rockets, metadata: 0, stackId: 8 } : undefined]])
+  const seen = { glides: 0, rockets: [] as number[], fastest: 0 }
+  const each = () => {
+    const { elytraFlying = false, vel } = (physics as unknown as { body: { elytraFlying?: boolean, vel: Vec3 } }).body
+    state.player.flags.gliding = elytraFlying
+    if (elytraFlying) { seen.glides++; seen.fastest = Math.min(seen.fastest, vel.y) }
+    for (const { name, params } of connection.sent.splice(0)) if (name === 'inventory_transaction' && JSON.stringify(params, (_, value: unknown) => typeof value === 'bigint' ? String(value) : value).includes('"click_air"')) seen.rockets.push(Number(state.player.tick))
+  }
+  return { ...game, seen, each, all }
+}
+
+for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+  test(`${version}: it glides down from a tower, and lands softly`, async () => {
+    const { go, each, seen, client, state } = gliding(version, 30)
+    await assert.rejects(go(at(28, 3)), /There is no way/)
+    assert.deepEqual(await go(at(28, 3), { glide: true }, each), [28, 1, 3])
+    assert.ok(seen.glides > 50 && seen.fastest > -0.5, JSON.stringify(seen))
+    assert.deepEqual([client.problems, Object.values(state.input.held).some(Boolean)], [[], false])
+  })
+}
+
+test('it crosses a gap with rockets', async () => {
+  const { go, each, seen } = gliding('1.21.42', 0, x => x < 10 || x > 60 ? 'stone' : undefined, 5)
+  assert.deepEqual(await go(at(80, 5), { glide: true }, each), [80, 1, 5])
+  assert.ok(seen.rockets.length > 0 && seen.rockets.length < 5, JSON.stringify(seen))
+  // it gives the server the time to show the rocket before it uses another one
+  const old = gliding('1.16.201', 0, x => x < 10 || x > 60 ? 'stone' : undefined, 5)
+  await assert.rejects(old.go(at(80, 5), { glide: true, ticks: 40 }, old.each))
+  assert.ok(old.seen.rockets.length > 1 && old.seen.rockets.every((tick, i, all) => !i || tick - all[i - 1]! >= 10), JSON.stringify(old.seen))
+})
+
+test('without an elytra it walks', async () => {
+  assert.deepEqual(await walking().go(at(5, 0), { glide: true }), [5, 1, 0])
+})
+
+test('a rocket waits until the server knows of the glide, and the way ends while one is still brought to the hand', async () => {
+  const { go, each, seen, state } = gliding('1.21.42', 0, x => x < 10 || x > 60 ? 'stone' : undefined, 5)
+  await go(at(80, 5), { glide: true }, () => { each(); if (seen.glides < 5) state.player.flags.gliding = false })
+  assert.ok(seen.rockets.length > 0)
+  const far = gliding('1.21.42', 0, x => x < 10 || x > 60 ? 'stone' : undefined, 5)
+  far.state.inventory.apply([['inventory 20', { name: 'firework_rocket', count: 5, metadata: 0, stackId: 8 }], ['inventory 5', undefined]])
+  await assert.rejects(far.go(at(80, 5), { glide: true, ticks: 10 }), { code: 'timeout' })
+  assert.ok(far.connection.sent.some(({ name, params }) => name === 'interact' && 'action_id' in params && params.action_id === 'open_inventory'))
+})
+
+test('a glide that has lost its landing goes on, and the player walks on from where it comes down', async () => {
+  const { go, each, all, seen } = gliding('1.21.42', 20)
+  assert.deepEqual(await go(at(60, 3), { glide: true }, tick => {
+    each()
+    if (tick === 30) all(() => 'air')
+    if (tick === 40) all(() => 'stone')
+  }), [60, 1, 3])
+  assert.ok(seen.glides > 30)
+})
+
 test('it looks for another way when a block comes into this one', async () => {
   const { go, update } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)
   assert.deepEqual(await go(at(12, 0), {}, tick => {

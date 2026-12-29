@@ -2,6 +2,7 @@
 import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
 import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
+import { ROCKET } from './glide.ts'
 import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
@@ -41,6 +42,8 @@ export interface GotoOptions extends Nearby {
   boats?: boolean
   /** It flies where that is shorter, when the player may, as in creative: also to a place in the air, where it stays. Default: false. */
   fly?: boolean
+  /** It glides over long ways with the elytra that it wears, and uses the firework rockets that it has. Not where it may fly. Default: false. */
+  glide?: boolean
 }
 
 export class Walker {
@@ -64,20 +67,25 @@ export class Walker {
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, fly = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, openGates = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, canOpenDoors: openGates, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
     this.hands.begin(wait, build)
+    this.bot.glides = this.movements.allowGliding
     const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
-    let searching = false, there = false, stuck = 0, idle = 0, from = player.position, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
+    let searching = false, there = false, lost = false, stuck = 0, idle = 0, from = player.position, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
     const reached = () => { there = true }
     const { tell } = client.internals.events
-    const planned = ({ status, path }: { status: string, path: readonly Cell[] }) => {
+    const planned = ({ status, path }: { status: string, path: ReadonlyArray<Cell & { glide?: object }> }) => {
       tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete: status === 'success' })
       searching = status === 'partial'
-      if (status === 'noPath') problem ??= `There is no way to ${name}`
+      // the rockets first: nobody opens the inventory in the air
+      if (path.some(({ glide }) => glide) && client.inventory.count(ROCKET)) hands.take(ROCKET).catch(() => {})
+      // it comes down somewhere
+      if (status === 'noPath' && bot.isGliding) lost = true
+      else if (status === 'noPath') problem ??= `There is no way to ${name}`
       if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
     }
     const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
@@ -101,6 +109,11 @@ export class Walker {
         // the plugin already goes to the best that it has found so far
         if (searching || problem) bot.clearControlStates()
         if (searching) this.searched++
+        if (lost && !bot.isGliding) {
+          lost = false
+          again('stuck')
+          bot.pathfinder.setGoal(goal)
+        }
         const { x, y, z } = player.position, moves = Math.hypot(x - from.x, y - from.y, z - from.z) >= STILL
         from = player.position
         idle = moves || searching || hands.work ? 0 : idle + 1
@@ -144,11 +157,12 @@ export class Walker {
   }
 
   /** Who stands on a slab is in its cell, but the search has it in the one above. */
-  private goalAt (to: Vec3, range: number): Goal {
+  private goalAt (to: Vec3, range: number): Goal & Vec3 {
     const goal = new pathfinding.goals.GoalNear(to.x, to.y, to.z, range), near = (cell: Cell) => goal.isEnd(cell)
     const isLow = (cell: Cell) => { const top = Math.max(0, ...this.bot.blockAt(cell)!.shapes!.map(shape => shape[4]!)); return top > 0 && top < 1 }
     // in a boat nobody is there yet
     const isEnd = (cell: Cell & { boat?: boolean }) => { if (cell.boat) return false; const below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
-    return { heuristic: cell => goal.heuristic(cell), isEnd, hasChanged: () => false, isValid: () => true }
+    // a glide aims there
+    return { x: to.x, y: to.y, z: to.z, heuristic: cell => goal.heuristic(cell), isEnd, hasChanged: () => false, isValid: () => true }
   }
 }

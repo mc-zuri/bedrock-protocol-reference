@@ -182,6 +182,37 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('glides with an elytra and rockets, when it is to', async () => {
+        const over = { x: 0, y: y + 1, z: 60 }, heals = () => { command(`effect ${PLAYER} instant_health 1 10 true`); return client.until(() => player.health === 20, 'the health', { ticks: 200 }) }
+        command(`fill -5 ${y} 50 5 ${y} 66 stone`)
+        await has('elytra', 1)
+        await has('firework_rocket', 5)
+        await player.equip('elytra', 'chest')
+        try {
+          await client.until(() => name(5, 0, 66) === 'stone', 'the other side')
+          await client.wait(10)
+          await assert.rejects(player.goto(over), { code: 'not_possible' })
+          await heals()
+          let glides = 0
+          const stop = client.input.onTick(() => { if (state.player.flags.gliding) glides++ })
+          await player.goto(over, { glide: true }).finally(stop)
+          const { position } = player, said = server.line(/Found |No targets matched/, 5000), left = inventory.count('firework_rocket')
+          command(`testfor @a[x=${position.x.toFixed(2)},y=${position.y.toFixed(2)},z=${position.z.toFixed(2)},r=1]`)
+          assert.match(await said, /Found/)
+          assert.ok(glides > 20 && left < 5 && player.health === 20, `${glides} ticks, ${left} rockets, ${player.health} health`)
+          // from high up it comes down softly
+          command(`fill 0 ${y + 1} 0 0 ${y + 30} 0 stone`, `tp ${PLAYER} 0.5 ${y + 31} 0.5`)
+          await client.until(() => name(0, 30, 0) === 'stone' && player.position.y > y + 30 && state.player.onGround, 'the tower')
+          await client.wait(10)
+          await player.goto(over, { glide: true })
+          await client.wait(10)
+          assert.equal(player.health, 20)
+        } finally {
+          command(`fill -5 ${y} 50 5 ${y} 66 air`, `fill 0 ${y + 1} 0 0 ${y + 30} 0 air`, `clear ${PLAYER}`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(5, 0, 66) !== 'stone' && inventory.count('firework_rocket') === 0 && state.player.onGround, 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)
