@@ -360,7 +360,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
   /** What is left to do of the last step on a screen: each part waits for the moment in which the vanilla client did it. */
   let parts: Part[] = [], details: CraftLog = {}
   /** The id of the first request that the vanilla client has sent since the last input. */
-  let request: number | undefined
+  let request: number | undefined, legacy: number | undefined
   /** The vanilla client has closed a screen since the last input, and what the server has said to it. */
   let closing = false, placed = false, using = false, useIsDown = false, closed: object | undefined
   const within: PacketIn[] = []
@@ -369,7 +369,8 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       stop()
       // one step that differs does not make all requests after it differ
       if (request !== undefined) client.state.requests.last = request + 2
-      request = undefined
+      if (legacy !== undefined) client.state.requests.lastLegacy = legacy + 2
+      request = legacy = undefined
       try { does() } catch (error) { client.problems.push(error as Error) }
     })
   }
@@ -571,7 +572,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       if (named !== undefined) steps.typed(named)
       const { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
       // a book is signed with an id too, and a tool wears with one
-      if (id && (transaction?.transaction_type === 'normal' || transaction?.transaction_data?.action_type === 'break_block')) request ??= id
+      if (id && (transaction?.transaction_type === 'normal' || transaction?.transaction_data?.action_type === 'break_block')) legacy ??= id
       if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
       if (OF_STEPS.has(moment) || (name === 'animate' && parts[0]?.by === name)) playPart(moment, (params as { requests?: StackRequest[] }).requests)
@@ -618,7 +619,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       if (deed && !goesWith) {
         const stop = client.input.onTick(() => {
           stop()
-          if (id) client.state.requests.last = id + 2
+          if (id) client.state.requests.lastLegacy = id + 2
           // the key goes down in a frame, before the tick that it is done in here
           const now = ticked
           ticked = entry.time + READING
@@ -644,11 +645,12 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
     const { item_stack_request: asks, transaction: breaks } = params as Pick<Sayings, 'transaction'> & { item_stack_request?: { request_id: number } }
-    const wear = asks?.request_id ?? breaks?.legacy?.legacy_request_id
-    if (wear) {
-      client.state.requests.last = wear + 2
-      asked.add(wear)
+    const wears = breaks?.legacy?.legacy_request_id
+    if (asks) {
+      client.state.requests.last = asks.request_id + 2
+      asked.add(asks.request_id)
     }
+    if (wears) client.state.requests.lastLegacy = wears + 2
     connection.sent.length = 0
     for (const does of before.splice(0)) does()
     if (within.length) {
@@ -667,7 +669,7 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
     closing = placed = false
     if (closed) connection.receive('container_close', closed)
     closed = undefined
-    request = undefined
+    request = legacy = undefined
     const sent = connection.sent.map(packet => packet as PacketOut), at = sent.findIndex(packet => packet.name === 'player_auth_input')
     tick.tick = BigInt(params.tick)
     tick.ours.push(...others(sent.slice(0, at)))

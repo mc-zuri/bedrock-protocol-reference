@@ -88,6 +88,8 @@ export interface Entity {
 export interface RequestsState {
   /** The id of the last request: they are negative and go down by 2. */
   last: number
+  /** The same for what a transaction does to the slots: the server takes even ids only. */
+  lastLegacy: number
   /** The answers that nobody has taken yet, by request id. */
   responses: Map<number, Response>
 }
@@ -135,7 +137,7 @@ export function createState (globals: Globals): ClientState {
     entities: new Map(),
     world: createWorld(globals.registry, problems),
     environment: createEnvironment(),
-    requests: { last: 1, responses: new Map() },
+    requests: { last: 1, lastLegacy: -2, responses: new Map() },
     commands: createCommands(),
     chat: createChat(),
     forms: createForms(),

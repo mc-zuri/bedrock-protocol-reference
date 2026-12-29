@@ -203,7 +203,7 @@ export class Interaction {
     if (fails || !item.blockId) {
       click()
       // a try that fails uses an id up too
-      state.requests.last -= 2
+      state.requests.lastLegacy -= 2
       return
     }
     // on 1.19.0 the block that begins a line is named as the one that is clicked too
@@ -269,10 +269,10 @@ export class Interaction {
 
   /** Internal: sends a use with what it does to the slots, and does it. */
   tell (changes: SlotChange[], send: (told: Told) => void): void {
-    const { requests, inventory } = this.client.state, id = requests.last - 2
+    const { requests, inventory } = this.client.state, id = requests.lastLegacy - 2
     send({ id, changes })
     if (!changes.length) return
-    if (changes.some(({ after }) => after)) requests.last = id
+    if (changes.some(({ after }) => after)) requests.lastLegacy = id
     inventory.apply(changes.map(({ place, after }) => [slotKey(place), after]))
   }
 

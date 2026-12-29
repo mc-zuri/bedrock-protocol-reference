@@ -148,10 +148,10 @@ function aiming (version: string, item: string, count = 2, more: string[] = []) 
 
 test('a block that is placed is gone from the hand, and until 1.26.60 the key is used in the air too', () => {
   for (const [version, clicks] of [['1.26.60', ['click_block', 'click_air']], ['1.26.70', ['click_block']]] as const) {
-    const { client, state, transactions } = aiming(version, 'stone'), last = state.requests.last
+    const { client, state, transactions } = aiming(version, 'stone'), last = state.requests.lastLegacy
     state.player.position = { x: 0.5, y: 101.62001, z: 3.5 }
     client.interaction.clickBlock({ x: 0, y: 99, z: 0 })
-    assert.deepEqual([transactions(), state.inventory.at(own(0))?.count, state.requests.last], [clicks, 1, last - 2], version)
+    assert.deepEqual([transactions(), state.inventory.at(own(0))?.count, state.requests.lastLegacy], [clicks, 1, last - 2], version)
   }
 })
 
@@ -171,9 +171,9 @@ test('no block is placed where the player is: the click fails, and the key is us
 })
 
 test('what is thrown is tried on the block under the crosshair first', () => {
-  const { connection, client, state, transactions } = aiming('1.26.70', 'snowball', 1), last = state.requests.last
+  const { connection, client, state, transactions } = aiming('1.26.70', 'snowball', 1), last = state.requests.lastLegacy
   client.interaction.useItem()
-  assert.deepEqual([connection.names(), transactions(), state.inventory.at(own(0)), state.requests.last], [['inventory_transaction', 'animate', 'inventory_transaction'], ['click_block', 'click_air'], undefined, last])
+  assert.deepEqual([connection.names(), transactions(), state.inventory.at(own(0)), state.requests.lastLegacy], [['inventory_transaction', 'animate', 'inventory_transaction'], ['click_block', 'click_air'], undefined, last])
 })
 
 test('one of the hand is thrown away, or all, or nothing', () => {
@@ -347,8 +347,8 @@ test('who holds the use key builds as soon as the cell is free, and on from ther
   const { at, client, state, connection } = holding('1.26.70')
   Object.assign(state.input.camera, { pitch: 65, yaw: 0 })
   client.interaction.useItem({ held: true })
-  const { last } = state.requests
-  assert.deepEqual([await at(5.9), state.requests.last], [['0 99 6 1 failure'], last - 2], 'a try that fails uses an id up')
+  const last = state.requests.lastLegacy
+  assert.deepEqual([await at(5.9), state.requests.lastLegacy], [['0 99 6 1 failure'], last - 2], 'a try that fails uses an id up')
   assert.deepEqual(await at(5.6), ['0 99 6 1 success'])
   assert.deepEqual([await at(5.45), await at(5.3)], [[], []], 'it rests')
   assert.deepEqual(await at(5.1), ['0 100 6 2 failure'], 'not on the floor, but on the last block')

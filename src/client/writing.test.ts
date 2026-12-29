@@ -43,7 +43,7 @@ const CHANGED = '0: container creative creative'
 test('a new book gets its pages with the first use, and only then', () => {
   const { client, said, book } = reading('writable_book')
   client.interaction.useItem()
-  assert.deepEqual([said(), book()], [['replace_page 0  ', 'replace_page 1  ', '-1: container'], ['writable_book']])
+  assert.deepEqual([said(), book()], [['replace_page 0  ', 'replace_page 1  ', '-4: container'], ['writable_book']])
   client.interaction.useItem()
   assert.deepEqual(said(), ['0: '])
 })
@@ -67,7 +67,7 @@ test('pages are written, added, swapped and deleted; the book is told of when th
 test('a book is signed with the Xbox user id of the player, who is in the list before the world starts', () => {
   const { client, connection, writing, said, book } = reading('writable_book', ['one'])
   writing.signBook('Mine')
-  assert.deepEqual([said(), book()], [['-1: container creative creative', 'sign Mine Author Unknown '], ['written_book', 'one']])
+  assert.deepEqual([said(), book()], [['-4: container creative creative', 'sign Mine Author Unknown '], ['written_book', 'one']])
   assert.throws(() => { writing.page(0, 'x') }, /No book to write in/)
   const other = reading('writable_book', ['one'])
   other.connection.receive('player_list', { records: [undefined, { uuid: 'x' }, { uuid: 'a', entity_unique_id: 1n, username: 'A', xbox_user_id: '42' }, { uuid: 'b', entity_unique_id: 2n, xbox_user_id: '43' }] })
