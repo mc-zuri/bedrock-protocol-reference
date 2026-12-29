@@ -24,6 +24,9 @@ class Listeners<Args extends unknown[]> {
   }
 }
 
+/** A computer that has stood still does not do all the ticks of that time: the game too makes up for 10 at most. */
+const MADE_UP = 10
+
 /** Ticks as a server does: every 50 ms while something listens, plus optional frame ticks when a frame listener is active. */
 export class RealClock implements Clock {
   private count = 0
@@ -43,11 +46,20 @@ export class RealClock implements Clock {
 
   onTick (listener: () => void): () => void {
     const remove = this.ticks.add(listener)
-    this.timer ??= setInterval(() => { this.count++; this.ticks.fire() }, this.length).unref()
+    if (!this.timer) this.schedule(performance.now() + this.length)
     return () => {
       remove()
-      if (this.ticks.idle) { clearInterval(this.timer); this.timer = undefined }
+      if (this.ticks.idle) { clearTimeout(this.timer); this.timer = undefined }
     }
+  }
+
+  /** A timer is late, by up to 15 ms on Windows: the next one is that much earlier. */
+  private schedule (due: number): void {
+    this.timer = setTimeout(() => {
+      this.schedule(Math.max(due, performance.now() - MADE_UP * this.length) + this.length)
+      this.count++
+      this.ticks.fire()
+    }, Math.max(1, due - performance.now())).unref()
   }
 
   onFrame (listener: (dtMs: number) => void): () => void {
