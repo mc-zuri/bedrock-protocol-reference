@@ -25,7 +25,7 @@ import { FakeConnection } from '../../../test/support/fake-connection.ts'
 import { entries, recording, versionOf, type Logged } from '../../../test/support/recording.ts'
 import { detailOf, digsByFrame, IGNORED, inputDifferences, onlyDigs, packetDifferences, type Digs, type Sent, type Tick } from './compare.ts'
 import { OF_STEPS, Steps, WITHOUT_KEYS, type CraftLog, type Part } from './steps.ts'
-import { press } from './input.ts'
+import { look, press } from './input.ts'
 import { bigWaves, type BoatTick, type Ride } from './waves.ts'
 import { readBlob, type Session } from './paths.ts'
 
@@ -644,6 +644,10 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
 
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
+    const turned = client.input.onTick(() => {
+      turned()
+      look(client, vanilla)
+    })
     const { item_stack_request: asks, transaction: breaks } = params as Pick<Sayings, 'transaction'> & { item_stack_request?: { request_id: number } }
     const wears = breaks?.legacy?.legacy_request_id
     if (asks) {

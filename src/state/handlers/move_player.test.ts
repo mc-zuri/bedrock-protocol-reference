@@ -63,3 +63,10 @@ test('a teleport is what the client remembers of its last tick', () => {
   const { past } = after('move_player', { runtime_id: 1, position: POSITION, mode: MoveMode.Teleport }, { player: { entityId: 1n, tick: 10n, past: new Map([[8n, had], [9n, had]]) } }).player
   assert.deepEqual([past.get(9n), past.get(8n)], [{ position: POSITION, velocity: { x: 0, y: 0, z: 0 }, onGround: true }, had])
 })
+
+test('the camera goes on from where the server has turned the player', () => {
+  const { input: { camera } } = after('move_player', { runtime_id: 1, position: POSITION, pitch: 15, yaw: 90 }, { player: { entityId: 1n } })
+  assert.deepEqual([camera.pitch, camera.yaw, camera.deltaPitch, camera.deltaYaw], [15, 90, 0, 0])
+  const reset = after('move_player', { runtime_id: 1, position: POSITION, pitch: 15, yaw: 90, mode: MoveMode.Reset }, { player: { entityId: 1n } })
+  assert.deepEqual([reset.player.rotation.yaw, reset.input.camera.yaw], [90, 0], 'but not in another dimension')
+})

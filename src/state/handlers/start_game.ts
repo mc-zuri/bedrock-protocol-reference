@@ -1,5 +1,6 @@
 import { toDimension } from '../../protocol/enums.ts'
 import type { Vec3 } from '../../protocol/packets.ts'
+import { face } from '../input.ts'
 import type { MovementAuthority } from '../player.ts'
 import { gameRulesChanged } from './game_rules_changed.ts'
 import type { Handler } from './handler.ts'
@@ -20,7 +21,7 @@ export const startGame: Handler<'start_game'> = (state, packet) => {
   // 1.16.201 names the initial spawn position `spawn` rather than `player_position`.
   const position = packet.player_position ?? (packet as { spawn?: Vec3 }).spawn
   if (position) player.position = position
-  if (packet.rotation) player.rotation = { pitch: packet.rotation.x, yaw: packet.rotation.z }
+  if (packet.rotation) face(state, { pitch: packet.rotation.x, yaw: packet.rotation.z })
   if (typeof packet.movement_authority === 'string' && AUTHORITIES.has(packet.movement_authority)) {
     player.movementAuthority = packet.movement_authority as MovementAuthority
   }

@@ -1,5 +1,6 @@
 // Hardware input state: pressed keys, edge transitions, and camera look/delta sampled between and during ticks.
 import type { Vec3 } from '../protocol/packets.ts'
+import type { ClientState } from './state.ts'
 
 export const ControlKey = {
   Forward: 'forward',
@@ -91,6 +92,12 @@ export function setLook (input: InputState, { pitch, yaw }: { readonly pitch: nu
   input.camera.deltaYaw += yaw - input.camera.yaw
   input.camera.pitch = pitch
   input.camera.yaw = yaw
+}
+
+/** The server has turned the player: its next input looks there. */
+export function face ({ player, input: { camera } }: ClientState, rotation: { pitch: number, yaw: number }): void {
+  player.rotation = rotation
+  Object.assign(camera, rotation)
 }
 
 /** Applies an incremental mouse/hardware look delta (clamping pitch to [-90, 90]). */

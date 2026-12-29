@@ -5,8 +5,9 @@ import { POSITION, after } from '../../../test/support/receive.ts'
 const PLAYER = { entity_id: 1n, runtime_entity_id: 5, player_gamemode: 'creative' }
 
 test('who and where the player is', () => {
-  const { player } = after('start_game', { ...PLAYER, player_position: POSITION, rotation: { x: 15, z: 90 }, movement_authority: 'client' })
+  const { player, input: { camera } } = after('start_game', { ...PLAYER, player_position: POSITION, rotation: { x: 15, z: 90 }, movement_authority: 'client' })
   assert.deepEqual([player.entityId, player.gameMode, player.position, player.rotation, player.movementAuthority], [5n, 'creative', POSITION, { pitch: 15, yaw: 90 }, 'client'])
+  assert.deepEqual([camera.pitch, camera.yaw, camera.deltaYaw], [15, 90, 0], 'the player goes on from there')
   assert.deepEqual(after('start_game', { ...PLAYER, spawn: POSITION }, {}, '1.16.201').player.position, POSITION)
   assert.deepEqual(after('start_game', PLAYER).player.position, { x: 0, y: 0, z: 0 })
 })
