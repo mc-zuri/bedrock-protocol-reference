@@ -55,6 +55,7 @@ export class Bot extends EventEmitter<PathEvents> {
       get position () { return body.vehicle ? body.vehicle.pos.offset(0, -BOAT_FLOOR, 0) : body.pos.clone() },
       get velocity () { return body.vel.clone() },
       get onGround () { return body.onGround === true },
+      get flying () { return body.bedrock?.flying === true },
       get isInWater () { return body.isInWater === true },
       // 0 is to the north, and it grows to the left
       get yaw () { return Math.PI - camera.yaw * RADIANS },
@@ -84,7 +85,8 @@ export class Bot extends EventEmitter<PathEvents> {
   get vehicle (): object | undefined { return this.foresight.body.vehicle }
   get heldItem (): Named | undefined { return inHand(this.client.state) }
   get controlState (): Record<ControlKey, boolean> { return { ...this.client.state.input.held } }
-  setControlState (key: ControlKey, pressed: boolean): void { this.client.input.setKey(key, pressed) }
+  /** It has a key more, which says what a jump is for. */
+  setControlState (key: ControlKey | 'fly', pressed: boolean): void { if (key !== 'fly') this.client.input.setKey(key, pressed) }
   clearControlStates (): void { this.client.input.clearKeys() }
   look (yaw: number, pitch: number): void {
     const degrees = 180 - yaw / RADIANS
