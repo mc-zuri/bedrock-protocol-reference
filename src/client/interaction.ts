@@ -20,9 +20,9 @@ import { enchantmentIn } from '../protocol/nbt.ts'
 import type { PacketsIn, Vec3 } from '../protocol/packets.ts'
 import { getUp, saysUp } from '../state/bed.ts'
 import { isNewBook } from '../state/book.ts'
-import { OFFHAND, slotKey, type Place } from '../state/inventory.ts'
+import { OFFHAND, own, slotKey, type Place } from '../state/inventory.ts'
 import { CHARGED, dropped, isHung, isLiquid, isThrown, shot, takesClick, usedInAir, usedOnBlock, type SlotChange } from '../state/use-item.ts'
-import { inHand, isFood, startUse } from '../state/using.ts'
+import { inHand, isDrink, isFood, startUse } from '../state/using.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
 import { feet } from './systems/sounds.ts'
 import { blockKey, changeBlock, isSolid } from '../state/world.ts'
@@ -350,6 +350,19 @@ export class Interaction {
     this.tell(shot(state), told => this.client.send('inventory_transaction', releaseItem(state, told)))
     player.tapped = using?.since === player.tick ? using : undefined
     player.using = undefined
+  }
+
+  /** Eats or drinks what is in the hand, and waits until the server has used it up: it does not when the player is not hungry. */
+  async consume (): Promise<void> {
+    const { client, client: { state: { player, inventory } } } = this, place = own(player.selected), item = inventory.at(place)
+    if (!item || !(isFood(item) || isDrink(item))) throw new Error('There is nothing to eat or drink in the hand')
+    this.useItem()
+    const { using } = player
+    await client.until(() => {
+      const now = inventory.at(place)
+      // in creative nothing is used up
+      return now?.name !== item.name || now.count < item.count || (player.gameMode === 'creative' && !player.using)
+    }, `${item.name} to be used up`, Number(using!.until! - using!.since) + client.limits.answer)
   }
 
   /** Internal: who eats says so, from the seventh tick on. */
