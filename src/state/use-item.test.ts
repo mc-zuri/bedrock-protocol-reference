@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dropped, shot, usedInAir, usedOnBlock, wearOf, type SlotChange } from './use-item.ts'
+import { breaksWith, dropped, shot, usedInAir, usedOnBlock, wearOf, type SlotChange } from './use-item.ts'
 import { InventoryState } from './inventory.ts'
 import type { PlayerState } from './player.ts'
 import { columnAt, setBlock } from './world.ts'
@@ -58,7 +58,9 @@ test('a drawn bow takes the first arrow and wears', () => {
 })
 
 test('tools wear when they break a block, swords twice as much', () => {
-  assert.deepEqual(['iron_pickaxe', 'stone_axe', 'golden_shovel', 'wooden_hoe', 'iron_sword', 'stick'].map(name => wearOf({ name, count: 1, metadata: 0, stackId: 1 })), [1, 1, 1, 1, 2, 0])
+  assert.deepEqual(['iron_pickaxe', 'stone_axe', 'golden_shovel', 'wooden_hoe', 'shears', 'iron_sword', 'stick'].map(name => wearOf({ name, count: 1, metadata: 0, stackId: 1 })), [1, 1, 1, 1, 1, 2, 0])
+  // neither a stick nor an empty hand wears
+  assert.deepEqual([breaksWith(stateOf()), breaksWith(stateOf({ inventory: new InventoryState([['inventory 0', { name: 'stick', count: 1, metadata: 0, stackId: 1 }]]) }))], [[], []])
 })
 
 test('one of the hand is thrown away, or all of it', () => {

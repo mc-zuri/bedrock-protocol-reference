@@ -49,6 +49,7 @@ export interface AuthInputContext extends HeldContext {
     readonly rotation: { readonly pitch: number, readonly yaw: number }
     readonly tick: bigint
     readonly teleported: boolean
+    readonly missed?: boolean
     readonly digging?: Digging | undefined
     readonly using?: { readonly since: bigint } | undefined
     readonly tapped?: { readonly since: bigint } | undefined
@@ -61,7 +62,7 @@ type InputFlagName = Extract<Out['input_data'], readonly unknown[]>[number]
 
 /** What the player does in a tick: hardware input or physics-simulated movement, look, and digging. */
 export function playerAuthInput (state: AuthInputContext, options: { input?: InputSnapshot, physics?: AuthInputPhysics, request?: NonNullable<Out['item_stack_request']> } = {}): Out {
-  const { player: { position: playerPos, rotation, tick, teleported, digging, using, tapped }, globals: { version } } = state
+  const { player: { position: playerPos, rotation, tick, teleported, digging, using, tapped, missed }, globals: { version } } = state
   const { input, physics, request } = options
   const pitch = physics?.pitch ?? input?.camera?.pitch ?? rotation.pitch
   const yaw = physics?.yaw ?? input?.camera?.yaw ?? rotation.yaw
@@ -71,9 +72,9 @@ export function playerAuthInput (state: AuthInputContext, options: { input?: Inp
   const delta = physics?.delta ?? { x: 0, y: 0, z: 0 }
   const move = physics?.move_vector ?? moveVectorOf(input?.held)
   const actions = version.digsInInput ? blockActions(state) : []
-  const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging).transaction : undefined
+  const broken = version.digsInInput && digging && breaksNow(state) ? breakBlock(state, digging, digging.told).transaction : undefined
 
-  const flags = collectFlags({ version, teleported, startsUse: (using ?? tapped)?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, hasRequest: request !== undefined, input, physics })
+  const flags = collectFlags({ version, teleported, missed: missed === true, startsUse: (using ?? tapped)?.since === tick, hasBlockAction: actions.length > 0, hasItemInteract: broken !== undefined, hasRequest: request !== undefined, input, physics })
   const inputData: Out['input_data'] = version.inputForm === 'list'
     ? flags as InputFlagName[]
     : { ...RELEASED, _value: version.smallIds ? 0 : 0n, ...Object.fromEntries(flags.map(flag => [flag, true])) }
@@ -113,9 +114,10 @@ const FLAG_SINCE_PROTOCOL: Readonly<Record<string, number>> = {
   horizontal_collision: 729 // 1.21.30
 }
 
-function collectFlags ({ version, teleported, startsUse, hasBlockAction, hasItemInteract, hasRequest, input, physics }: {
+function collectFlags ({ version, teleported, missed, startsUse, hasBlockAction, hasItemInteract, hasRequest, input, physics }: {
   version: AuthInputContext['globals']['version']
   teleported: boolean
+  missed: boolean
   startsUse: boolean
   hasBlockAction: boolean
   hasItemInteract: boolean
@@ -125,6 +127,7 @@ function collectFlags ({ version, teleported, startsUse, hasBlockAction, hasItem
 }): string[] {
   const active = new Set<string>(physics ? physics.input_data : ['block_breaking_delay_enabled', 'vertical_collision'])
   if (teleported && !physics) active.add('handled_teleport')
+  if (missed) active.add('missed_swing')
   if (startsUse) active.add('start_using_item')
   if (hasBlockAction) active.add('block_action')
   if (hasItemInteract) active.add('item_interact')

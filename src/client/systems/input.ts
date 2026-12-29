@@ -1,5 +1,5 @@
 import type { Client } from '../client.ts'
-import { breaksNow, destroysBlock, digActions } from '../../protocol/codecs/digging.ts'
+import { breaksNow, destroysBlock, digActions, wearsTool } from '../../protocol/codecs/digging.ts'
 import { clearAimAssist } from '../../protocol/codecs/client_camera_aim_assist.ts'
 import { flies } from '../../protocol/codecs/flying.ts'
 import { itemStackRequest } from '../../protocol/codecs/item_stack_request.ts'
@@ -12,13 +12,19 @@ import { unlink } from '../../protocol/codecs/vehicle.ts'
 import type { LatchedInput } from '../../state/input.ts'
 import type { Digging, ReportedMove } from '../../state/player.ts'
 import { remember } from '../../state/player.ts'
+import { breaksWith } from '../../state/use-item.ts'
 
 /** What comes after each stage of digging: from 'go on' the one who digs ends it. */
-const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', next: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go' }
+const NEXT: Partial<Record<Digging['stage'], Digging['stage']>> = { start: 'go on', next: 'go on', 'go on': 'go on', end: 'let go', 'at once': 'let go', 'start and end': 'let go' }
 
 function sameMove (a: ReportedMove, b: ReportedMove): boolean {
   return a.position.x === b.position.x && a.position.y === b.position.y && a.position.z === b.position.z &&
     a.pitch === b.pitch && a.yaw === b.yaw && a.onGround === b.onGround
+}
+
+/** With the breaking in the input the tool wears before it, which still has the tool as it was. */
+export function wearTool ({ state, state: { player: { digging, movementAuthority }, globals: { version } }, interaction }: Client): void {
+  if (digging && version.digsInInput && movementAuthority !== 'client' && breaksNow(state) && wearsTool(state)) interaction.tell(breaksWith(state), told => { digging.told = told })
 }
 
 /** What the player begins and ends in a tick, where the input cannot say it: this comes before the sounds of the tick. */
@@ -39,7 +45,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   if (destroys) client.send('player_action', destroys)
   if (digging && (!globals.version.digsInInput || player.movementAuthority === 'client')) {
     for (const action of digActions(state)) client.send('player_action', action)
-    if (breaksNow(state)) client.send('inventory_transaction', breakBlock(state, digging))
+    if (breaksNow(state)) client.interaction.tell(wearsTool(state) ? breaksWith(state) : [], told => client.send('inventory_transaction', breakBlock(state, digging, told)))
   }
   const landed = !player.wasOnGround && player.onGround
 
@@ -59,7 +65,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
     if (globals.version.legacyMoveReport && landed) {
       client.send('move_player', movePlayer(state, { position, pitch, yaw, headYaw, onGround: true }))
     }
-    const wear = digging?.stage === 'end' && globals.serverBreaks ? client.stacks.wear() : undefined
+    const wear = wearsTool(state) && globals.serverBreaks ? client.stacks.wear() : undefined
     client.send('player_auth_input', playerAuthInput(state, { input, ...(physics && { physics }), ...(wear && { request: itemStackRequest(wear).requests[0]! }) }))
     // until 1.21.80 who gets off does not clear it
     const aim = clearAimAssist(globals, client.state.input.aimAssist), ridesOn = player.rideChanged && (player.riding !== undefined || globals.version.protocol >= 800)
@@ -76,6 +82,7 @@ export function sendInput (client: Client, input: LatchedInput, physics?: AuthIn
   player.teleported = false
   player.rideChanged = false
   player.rocket = false
+  player.missed = false
   player.cameraTurns = []
   player.riptide = 0
   player.left = undefined

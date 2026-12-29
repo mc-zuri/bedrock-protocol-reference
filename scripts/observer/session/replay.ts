@@ -569,8 +569,8 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
       const [named] = (params as { requests?: Array<{ custom_names: string[] }> }).requests?.[0]?.custom_names ?? []
       if (named !== undefined) steps.typed(named)
       const { transaction } = params as Sayings, id = transaction?.legacy?.legacy_request_id ?? transaction?.legacy_request_id
-      // a book is signed with an id too
-      if (transaction?.transaction_type === 'normal' && id) request ??= id
+      // a book is signed with an id too, and a tool wears with one
+      if (id && (transaction?.transaction_type === 'normal' || transaction?.transaction_data?.action_type === 'break_block')) request ??= id
       if (name === 'book_edit' && 'title' in params) steps.titled(String(params.title))
       const moment = name === 'serverbound_cursor_item_drag' ? `drag ${String(params.state)}` : name
       if (OF_STEPS.has(moment) || (name === 'animate' && parts[0]?.by === name)) playPart(moment, (params as { requests?: StackRequest[] }).requests)
@@ -642,10 +642,11 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
 
     const vanilla = params as unknown as Record<string, unknown>
     press(client, vanilla)
-    const { item_stack_request: wear } = params as { item_stack_request?: { request_id: number } }
+    const { item_stack_request: asks, transaction: breaks } = params as Pick<Sayings, 'transaction'> & { item_stack_request?: { request_id: number } }
+    const wear = asks?.request_id ?? breaks?.legacy?.legacy_request_id
     if (wear) {
-      client.state.requests.last = wear.request_id + 2
-      asked.add(wear.request_id)
+      client.state.requests.last = wear + 2
+      asked.add(wear)
     }
     connection.sent.length = 0
     for (const does of before.splice(0)) does()

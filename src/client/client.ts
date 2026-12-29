@@ -29,7 +29,7 @@ import { Packs } from './packs.ts'
 import { Screens } from './screens.ts'
 import { StackRequests } from './stack-requests.ts'
 import { askForChunks } from './systems/chunks.ts'
-import { sendInput, sendMoves } from './systems/input.ts'
+import { sendInput, sendMoves, wearTool } from './systems/input.ts'
 import { createMining } from './systems/mine.ts'
 import { death } from './systems/death.ts'
 import { LOADING, travel, waitsSilently, type Loading } from './systems/travel.ts'
@@ -263,6 +263,7 @@ export class Client {
       travel(this, this.loading)
       death(this)
       this.mine()
+      wearTool(this)
       this.interaction.hold()
     }
     this.pointer.finish()

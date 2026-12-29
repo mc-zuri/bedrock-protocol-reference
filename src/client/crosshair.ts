@@ -5,8 +5,10 @@ import type { Vec3 } from '../protocol/packets.ts'
 import type { ClientState, Entity } from '../state/state.ts'
 import { blockKey, blockState, runtimeIdAt, type WorldState } from '../state/world.ts'
 
-/** How far the hand gets. */
-export const REACH = 6
+/** How far the hand gets with a mouse: to where the ray meets an entity, and to the middle of a block. */
+export const REACH = 5.7
+/** From 1.20.80 on, and until this version, the middle of the block did not count: measured in recordings. */
+const MIDDLE_AGAIN = '1.21.20'
 const AXES = ['x', 'y', 'z'] as const
 /** The faces that a ray enters which goes up an axis, and down it. */
 const ENTERS = { x: [4, 5], y: [0, 1], z: [2, 3] } as const
@@ -65,19 +67,13 @@ export function outlineOf (world: WorldState, runtimeId: number): Boxes {
 /** Whether a block takes its place, as that of air, water or fire. */
 export const isBuiltOver = (world: WorldState, runtimeId: number): boolean => /^((.*_)?air|(flowing_)?(water|lava)|(soul_)?fire)$/.test(blockState(world, runtimeId).name.replace('minecraft:', ''))
 
-/** Whether it stops a body. */
-export function isSolid (world: WorldState, runtimeId: number): boolean {
-  const known = world.registry.blockCollisionShapes?.blocks[blockState(world, runtimeId).name.replace('minecraft:', '')]
-  return known === undefined || [known].flat().some(id => world.registry.blockCollisionShapes?.shapes[id]?.length)
-}
-
-/** The first block on a ray, but for the one with the key `skip`; it ends after `reach`. */
-export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: string, reach = REACH): Hit | undefined {
+/** The first block on a ray, but for those with the keys `skip`; it ends after `reach`, and where the middle of the block is further away than `middle`. */
+export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: Pick<ReadonlySet<string>, 'has'>, reach = REACH, middle = world.registry.version['>=']('1.20.80') && world.registry.version['<'](MIDDLE_AGAIN) ? Infinity : REACH): Hit | undefined {
   const at = { x: Math.floor(from.x), y: Math.floor(from.y), z: Math.floor(from.z) }
   const border = (axis: 'x' | 'y' | 'z') => to[axis] ? (at[axis] + (to[axis] > 0 ? 1 : 0) - from[axis]) / to[axis] : Infinity
   for (let distance = 0; distance <= reach;) {
-    const id = blockKey(at) === skip ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, outlineOf(world, id))
-    if (hit) return hit.distance <= reach ? { position: { ...at }, ...hit } : undefined
+    const id = skip?.has(blockKey(at)) ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, outlineOf(world, id))
+    if (hit) return hit.distance <= reach && Math.hypot(...AXES.map(axis => at[axis] + 0.5 - from[axis])) <= middle ? { position: { ...at }, ...hit } : undefined
     const axis = AXES.reduce((a, b) => border(b) < border(a) ? b : a), step = directionOf(ENTERS[axis][to[axis] > 0 ? 1 : 0])
     distance = border(axis)
     for (const one of AXES) at[one] += step[one]
@@ -129,7 +125,7 @@ export function pointsAt (state: ClientState, where?: (id: bigint, entity: Entit
 }
 
 /** The block or the entity that is nearer. */
-export function lookedAt (state: ClientState, skip?: string): { block?: Hit, entityId?: bigint } {
+export function lookedAt (state: ClientState, skip?: Pick<ReadonlySet<string>, 'has'>): { block?: Hit, entityId?: bigint } {
   const { input: { camera }, world } = state, position = eyesOf(state), to = directionTo(camera)
   const block = blockOnRay(world, position, to, skip), entity = entityOnRay(state, position, to)
   if (entity && entity.distance < (block?.distance ?? Infinity)) return { entityId: entity.entityId }
