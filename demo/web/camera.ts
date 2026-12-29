@@ -1,8 +1,18 @@
 // Where the camera is: in the eyes, or behind them as near as the blocks leave room for, as in the game.
 import type { Shapes, Vec } from '../shared/messages.ts'
 
-export type Mode = 'first' | 'third'
+export type Mode = 'first' | 'third' | 'walk'
 const BEHIND = 4
+/** The camera of the walk view goes around the player. */
+export const orbit = { yaw: 0, pitch: 40, distance: 8 }
+const FARTHEST = 16, CLOSEST = 2
+
+export function turnOrbit (yaw: number, pitch: number): void {
+  orbit.yaw += yaw
+  orbit.pitch = Math.max(-89.9, Math.min(89.9, orbit.pitch + pitch))
+}
+export function zoomOrbit (factor: number): void { orbit.distance = Math.max(CLOSEST, Math.min(FARTHEST, orbit.distance * factor)) }
+
 /** Eight rays go from the corners of a cube around the eyes. */
 const CORNER = 0.1
 export const NEAR = 0.05
@@ -76,9 +86,9 @@ function enters (from: Vec, way: Vec, cell: Vec, box: number[]): number | undefi
 /** How far behind the eyes the camera is: 0 is in them. */
 export function distanceOf (mode: Mode, eyes: Vec, way: Vec, blocks: Blocks): number {
   if (mode === 'first' || blocks.hides(eyes)) return 0
-  const back = { x: -way.x, y: -way.y, z: -way.z }, sides = [-CORNER, CORNER]
-  const free = sides.flatMap(x => sides.flatMap(y => sides.map(z => blocks.reach({ x: eyes.x + x, y: eyes.y + y, z: eyes.z + z }, back, BEHIND + NEAR))))
-  return Math.max(NEAREST, Math.min(BEHIND, Math.min(...free) - NEAR))
+  const behind = mode === 'walk' ? orbit.distance : BEHIND, back = { x: -way.x, y: -way.y, z: -way.z }, sides = [-CORNER, CORNER]
+  const free = sides.flatMap(x => sides.flatMap(y => sides.map(z => blocks.reach({ x: eyes.x + x, y: eyes.y + y, z: eyes.z + z }, back, behind + NEAR))))
+  return Math.max(NEAREST, Math.min(behind, Math.min(...free) - NEAR))
 }
 
 export const placeOf = (eyes: Vec, way: Vec, distance: number): Vec => along(eyes, way, -distance)

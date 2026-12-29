@@ -2,22 +2,36 @@
 import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
 import { Bot, OnFoot } from './bot.ts'
 import type { Client } from './client.ts'
-import type { Wait } from './waiter.ts'
+import type { Nearby } from './player.ts'
 import { ActionError } from '../errors.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { blockKey } from '../state/world.ts'
 
 /** So often it may get stuck, and look for another way. */
 const TRIES = 3
+/** Who goes around entities goes this much further, in blocks, for each cell that one is in. */
+const AROUND = 20
 /** Slower than this, in blocks a tick, it stands. */
 const STILL = 0.01
 const TICK = 50
 /** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
 const CELLS = 500
 
+export interface GotoOptions extends Nearby {
+  /** It runs where the way is straight. Default: true. */
+  sprint?: boolean
+  /** It jumps over gaps: of one block, and of up to three when it may sprint. Default: false. */
+  jumpGaps?: boolean
+  /** The highest drop, in blocks: more than 3, which is the default, hurts. Into water it is any. */
+  maxDrop?: number
+  /** It goes around mobs and other players, as they stand when it looks for the way. Default: false. */
+  avoidEntities?: boolean
+}
+
 export class Walker {
   readonly bot: Bot
   private readonly client: Client
+  private readonly movements: OnFoot
   /** The ticks that searches have taken: nobody is stuck in them. */
   private searched = 0
 
@@ -29,16 +43,21 @@ export class Walker {
     pathfinding.pathfinder(this.bot)
     Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS })
     this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
-    this.bot.pathfinder.setMovements(new OnFoot(this.bot))
+    this.movements = new OnFoot(this.bot)
+    this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, range: number, { ticks = Infinity, signal }: Wait): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, ticks = Infinity, signal }: GotoOptions): Promise<void> {
+    // it counts to the block that is landed on
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND })
     const { client, bot, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
     let searching = false, there = false, stuck = 0, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
     const reached = () => { there = true }
-    const planned = ({ status }: { status: string }) => {
+    const { tell } = client.internals.events
+    const planned = ({ status, path }: { status: string, path: readonly Cell[] }) => {
+      tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete: status === 'success' })
       searching = status === 'partial'
       if (status === 'noPath') problem ??= `There is no way to ${name}`
       if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
@@ -76,6 +95,7 @@ export class Walker {
       bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
+      tell('pathChange', { path: [], isComplete: false })
     }
   }
 

@@ -53,6 +53,7 @@ items.find('stick')                                // { place, item }, and items
 
 await player.equip('iron_pickaxe')                 // into the hand, or 'offhand', 'head', 'chest', 'legs', 'feet'
 await player.goto({ x: 4, y: -59, z: 2 })          // walks, jumps and swims there: { range: 3 } is near enough
+await player.goto(there, { jumpGaps: true, maxDrop: 5, avoidEntities: true, sprint: false })
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)

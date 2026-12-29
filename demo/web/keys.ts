@@ -8,6 +8,7 @@ const KEYS: Record<string, Key> = {
   // Ctrl+W closes the tab before the page sees it
   ControlLeft: 'sprint', KeyR: 'sprint'
 }
+const WALKS = new Set<Key | undefined>(['forward', 'back', 'left', 'right'])
 const ARROWS: Record<string, [yaw: number, pitch: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 /** Degrees in a second. */
 const ARROW_SPEED = 120
@@ -16,8 +17,18 @@ const MOUSE_SPEED = 0.15
 /** The cursor has jumped, as the lock began. */
 const JUMP = 256
 
-/** `view` takes the mouse; `press` gets the other keys. */
-export function listen (view: HTMLElement, isPlaying: () => boolean, press: (code: string) => void): void {
+interface Listening {
+  isPlaying: () => boolean
+  /** A click on the view takes the mouse. */
+  locks: () => boolean
+  /** The other keys. */
+  press: (code: string) => void
+  /** The arrows, in degrees. */
+  turns: (yaw: number, pitch: number) => void
+}
+
+/** `view` takes the mouse. It gives whether a key moves the player. */
+export function listen (view: HTMLElement, { isPlaying, locks, press, turns }: Listening): () => boolean {
   const held = new Set<string>()
   const release = () => {
     if (held.size) socket.emit('releaseKeys')
@@ -41,7 +52,7 @@ export function listen (view: HTMLElement, isPlaying: () => boolean, press: (cod
   addEventListener('blur', release)
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) release() })
   view.addEventListener('pointerdown', ({ button, pointerType }) => {
-    if (button === 0 && pointerType === 'mouse' && isPlaying() && !document.pointerLockElement) void lock(view)
+    if (button === 0 && pointerType === 'mouse' && isPlaying() && locks() && !document.pointerLockElement) void lock(view)
   })
   document.addEventListener('mousemove', ({ movementX: x, movementY: y }) => {
     if (document.pointerLockElement === view && Math.max(Math.abs(x), Math.abs(y)) < JUMP) turnBy(x * MOUSE_SPEED, y * MOUSE_SPEED)
@@ -52,11 +63,12 @@ export function listen (view: HTMLElement, isPlaying: () => boolean, press: (cod
     last = now
     for (const code of held) {
       const way = ARROWS[code]
-      if (way) turnBy(way[0] * degrees, way[1] * degrees)
+      if (way) turns(way[0] * degrees, way[1] * degrees)
     }
     requestAnimationFrame(turn)
   }
   requestAnimationFrame(turn)
+  return () => [...held].some(code => WALKS.has(KEYS[code]))
 }
 
 /** The browser refuses it for a moment after Escape: the next click asks again. */

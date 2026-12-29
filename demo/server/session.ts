@@ -1,8 +1,9 @@
 // One player on one server: from the login to the logout.
 import { Client } from '../../src/index.ts'
-import type { Key, Login, Status } from '../shared/messages.ts'
+import type { Key, Login, Status, Vec, WalkOptions } from '../shared/messages.ts'
 import { startDedicated } from './dedicated.ts'
 import { Feed, type Tell } from './feed.ts'
+import { Walks } from './walks.ts'
 
 const PLAYER = 'Player'
 
@@ -13,6 +14,7 @@ export class Session {
   private work: Promise<void> = Promise.resolve()
   private client: Client | undefined
   private feed: Feed | undefined
+  private walks: Walks | undefined
 
   constructor (tell: Tell) { this.tell = tell }
 
@@ -34,7 +36,14 @@ export class Session {
     await this.work
   }
 
-  key (key: Key, pressed: boolean): void { this.client?.input.setKey(key, pressed) }
+  /** Who presses a key walks by itself again. */
+  key (key: Key, pressed: boolean): void {
+    if (pressed) this.walks?.stop()
+    this.client?.input.setKey(key, pressed)
+  }
+
+  goTo (block: Vec, face: Vec, options: WalkOptions): void { void this.walks?.go(block, face, options) }
+  stop (): void { this.walks?.stop() }
   releaseKeys (): void { this.client?.input.clearKeys() }
   look (look: { yaw: number, pitch: number, turn: number }): void { this.feed?.turned(look) }
 
@@ -61,10 +70,12 @@ export class Session {
           })
           this.say({ stage: 'playing', version })
           this.feed = new Feed(client, this.tell)
+          this.walks = new Walks(client, this.tell)
           message = await ended
         } finally {
+          this.walks?.close()
           this.feed?.stop()
-          this.feed = this.client = undefined
+          this.walks = this.feed = this.client = undefined
           client.disconnect()
         }
       } finally { await server.stop() }

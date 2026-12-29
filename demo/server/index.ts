@@ -48,6 +48,8 @@ io.on('connection', socket => {
   socket.on('logout', () => { void session.logout() })
   socket.on('key', (key, pressed) => { session.key(key, pressed) })
   socket.on('releaseKeys', () => { session.releaseKeys() })
+  socket.on('goTo', (block, face, options) => { session.goTo(block, face, options) })
+  socket.on('stop', () => { session.stop() })
   socket.on('look', look => { session.look(look) })
   // nobody holds them any more
   socket.on('disconnect', () => { session.releaseKeys() })

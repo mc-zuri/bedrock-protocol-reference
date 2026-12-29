@@ -56,6 +56,8 @@ export interface ClientEvents {
   columnRemove: { x: number, z: number }
   /** The server has put the player elsewhere than the client had it: its feet. */
   moveCorrection: Here
+  /** The way that `player.goto` takes, from where the player is: nothing when it has ended. Not complete: as near as the search has got so far. */
+  pathChange: { path: Vec3[], isComplete: boolean }
   soundPlay: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
   particleSpawn: { name: string, position: Vec3 }
   /** The connection has ended: nothing comes after it. */
@@ -93,7 +95,7 @@ const told = <A, B> (watch: Watch<A>, tell: (one: A) => B): Watch<B> => () => wa
 /** Tells when it becomes so, and where the player is then. */
 const becomes = ({ player }: Client, value: () => boolean, so: boolean): Watch<Here> => turned(value, now => now === so ? [{ position: player.position }] : [])
 
-const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn' | 'blockChange' | 'moveCorrection'>]: (client: Client) => Watch<ClientEvents[N]> } = {
+const WATCHES: { [N in Exclude<Name, 'disconnect' | 'soundPlay' | 'particleSpawn' | 'blockChange' | 'moveCorrection' | 'pathChange'>]: (client: Client) => Watch<ClientEvents[N]> } = {
   spawn: client => becomes(client, () => client.spawned, true),
   healthChange: ({ player }) => turned(() => `${player.health} ${player.food} ${player.saturation}`, () => [{ health: player.health, food: player.food, saturation: player.saturation }]),
   experienceChange: ({ player }) => turned(() => `${player.level} ${player.experience}`, () => [{ level: player.level, experience: player.experience }]),

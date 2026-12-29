@@ -12,6 +12,8 @@ declare module 'prismarine-viewer/viewer' {
     removeColumn (x: number, z: number): void
     setBlockStateId (position: unknown, stateId: number, layer?: number): void
     updateEntity (entity: { id: string, name?: string, pos?: { x: number, y: number, z: number }, width?: number, height?: number, itemName?: string, delete?: boolean }): void
+    /** The id alone takes it away. */
+    updatePrimitive (primitive: { id: string, type?: 'line' | 'points' | 'boxgrid', points?: Array<{ x: number, y: number, z: number }>, start?: object, end?: object, color?: number, size?: number }): void
     resetAll (): void
     update (): void
   }

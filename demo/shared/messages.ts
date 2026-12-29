@@ -25,6 +25,15 @@ export interface Login {
 /** How far the login is. `out`: nobody plays, and `message` says why when something has failed. */
 export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', message?: string, version?: string }
 
+/** The highest blocks of a column, from the north west: x first. */
+export interface MapColumn { x: number, z: number, names: string[], /** In `names`, or -1. */ tops: number[], heights: number[] }
+
+/** The way that the player goes: nothing when it has ended. Not `complete`: as near as the search has got. */
+export interface Route { path: Vec[], complete: boolean }
+export interface Walk { state: 'going' | 'there' | 'stopped' | 'failed', to: Vec, message?: string }
+/** Those of `goto`. */
+export interface WalkOptions { sprint: boolean, jumpGaps: boolean, avoidEntities: boolean, maxDrop: number }
+
 /** The player after a tick. */
 export interface Pose {
   tick: number
@@ -67,6 +76,9 @@ export interface ToPage {
   world: (world: { version: string, hashes: boolean, /** 0 is the overworld, 1 the nether, 2 the end. */ dimension: number }) => void
   /** In chunks. `blocks` is the column as prismarine-chunk writes it. */
   column: (at: { x: number, z: number, blocks: string }) => void
+  map: (column: MapColumn) => void
+  route: (route: Route) => void
+  walk: (walk: Walk) => void
   columnGone: (at: { x: number, z: number }) => void
   /** The runtime ids of both layers. */
   block: (at: Vec, layers: Array<number | undefined>) => void
@@ -85,6 +97,9 @@ export interface ToServer {
   logout: () => void
   key: (key: Key, pressed: boolean) => void
   releaseKeys: () => void
+  /** Walks to a block that was clicked; `face` is the way out of its side. */
+  goTo: (block: Vec, face: Vec, options: WalkOptions) => void
+  stop: () => void
   /** `turn` is that of the last `turned`. */
   look: (look: { yaw: number, pitch: number, turn: number }) => void
 }

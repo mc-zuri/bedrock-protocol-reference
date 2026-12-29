@@ -8,7 +8,7 @@ import { Gear, placeOf } from './gear.ts'
 import { add, directionOf } from './look.ts'
 import { nameOfCraft } from './recipes.ts'
 import type { Wait } from './waiter.ts'
-import { Walker } from './walking.ts'
+import { Walker, type GotoOptions } from './walking.ts'
 import { SwingSource } from '../protocol/codecs/animate.ts'
 import { askRespawn } from '../protocol/codecs/respawn.ts'
 import { creditsSeen } from '../protocol/codecs/show_credits.ts'
@@ -96,10 +96,11 @@ export class Player {
 
   /**
    * Walks, jumps and swims to a block, or to within `range` blocks of it, and waits until the player stands there. It goes around lava, fire and
-   * falls of more than 3 blocks, digs and builds nothing, opens no doors, and knows only what the server has sent of the world.
+   * falls of more than 3 blocks, digs and builds nothing, opens no doors, and knows only what the server has sent of the world. The event
+   * `pathChange` tells its way.
    */
-  goto (to: Vec3, { range = 0, ...limit }: Nearby = {}): Promise<void> {
-    return this.client.internals.turns.take(wait => (this.walker ??= new Walker(this.client)).walk(to, range, wait), limit)
+  goto (to: Vec3, { ticks, signal, ...how }: GotoOptions = {}): Promise<void> {
+    return this.client.internals.turns.take(wait => (this.walker ??= new Walker(this.client)).walk(to, { ...how, ...wait }), { ticks, signal })
   }
 
   // Blocks
