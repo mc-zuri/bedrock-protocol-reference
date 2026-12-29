@@ -1,56 +1,10 @@
-// Plays in a browser without a window: logs in, walks, and looks at what is drawn.
-//   BEDROCK_SERVERS=<folder> BEDROCK_VIEWER=<checkout> VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal npm run test:browser
-// It takes Chrome, or the browser of the BROWSER variable.
+// Walks: with the keys, to a click, and on the map. How to start it is in game.ts.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { launch, type Page } from 'puppeteer-core'
 import type { WorldMap } from '../../web/map.ts'
 import type { View } from '../../web/scene.ts'
+import { errors, look, name, page, play, shot, ticks, WORLD } from './game.ts'
 
-const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', BROWSER, PORT = '3100' } = process.env
-const OUT = join(import.meta.dirname, '../../../out/demo')
-const name = `${VERSION}${HASHES ? '-hashes' : ''}${CACHE ? '-cache' : ''}-${WORLD}`
-mkdirSync(OUT, { recursive: true })
-
-/** What the page has now. */
-const look = (page: Page) => page.evaluate(() => {
-  const { view } = (globalThis as unknown as { demo: { view: View } }).demo, pose = view.timeline.at(performance.now())
-  const text = (id: string) => document.getElementById(id)?.textContent ?? ''
-  return { drawn: Object.keys(view.viewer.world.sectionMeshs).length, waiting: view.viewer.world.sectionsOutstanding.size, pose, camera: { x: view.viewer.camera.position.x, y: view.viewer.camera.position.y, z: view.viewer.camera.position.z }, message: text('message'), corrections: text('corrections'), problems: document.getElementById('problems')?.title ?? '', problem: text('problem') }
-})
-
-const server = spawn(process.execPath, [join(import.meta.dirname, '../../server/index.ts')], { env: { ...process.env, PORT }, stdio: ['ignore', 'pipe', 'inherit'] })
-await new Promise(resolve => { server.stdout.once('data', resolve) })
-const browser = await launch({ ...(BROWSER ? { executablePath: BROWSER } : { channel: 'chrome' }), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1000,700'], defaultViewport: { width: 1000, height: 700 } })
-const page = await browser.newPage(), errors: string[] = []
-page.on('pageerror', error => { errors.push(String(error)) })
-page.on('console', message => { if (message.type() === 'error') errors.push(`${message.text()} ${message.location().url ?? ''}`) })
-const shot = (what: string) => page.screenshot({ path: join(OUT, `${name}-${what}.png`) })
-const wait = (ms: number) => new Promise(resolve => { setTimeout(resolve, ms) })
-/** Waits by the ticks of the player: a busy computer has fewer in a second. */
-const ticks = async (count: number) => {
-  const from = (await look(page)).pose!.tick
-  await page.waitForFunction(end => ((globalThis as unknown as { demo: { view: View } }).demo.view.timeline.at(performance.now())?.tick ?? 0) >= end, { timeout: 20_000 }, from + count)
-}
-let failed = true
-try {
-  await page.goto(`http://localhost:${PORT}`)
-  await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#login-button')!.disabled)
-  await page.select('#version', VERSION)
-  await page.select('[name=world]', WORLD)
-  if (HASHES) await page.click('#hashes')
-  if (CACHE) await page.click('#cache')
-  await shot('login')
-  await page.click('#login-button')
-  await page.waitForFunction(() => !document.getElementById('game')!.hidden || /[^…]$/.test(document.getElementById('message')!.textContent ?? ''), { timeout: 60_000 })
-  assert.equal((await look(page)).message, 'Playing…')
-  await page.waitForFunction(() => {
-    const { world } = (globalThis as unknown as { demo: { view: View } }).demo.view.viewer
-    return Object.keys(world.sectionMeshs).length >= 60 && !world.sectionsOutstanding.size
-  }, { timeout: 40_000 })
-  await ticks(20)
+await play(async () => {
   await shot('first')
   const before = await look(page), start = performance.now()
   await page.keyboard.down('KeyW')
@@ -123,17 +77,4 @@ try {
     await ticks(10)
     await shot('map')
   }
-  await page.click('#logout')
-  await page.waitForFunction(() => !document.getElementById('landing')!.hidden && document.getElementById('message')!.textContent === '', { timeout: 20_000 })
-  failed = false
-} catch (error) {
-  console.error(name, error, await look(page).catch(() => undefined), errors)
-  await shot('failed').catch(() => {})
-  // its server has to stop too
-  await page.evaluate(() => { document.getElementById('logout')!.click() }).catch(() => {})
-  await wait(8000)
-} finally {
-  await browser.close()
-  server.kill()
-}
-process.exitCode = failed ? 1 : 0
+})

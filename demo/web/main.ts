@@ -2,16 +2,19 @@
 import type { Route, Status, Vec } from '../shared/messages.ts'
 import { orbit, turnOrbit, zoomOrbit, type Mode } from './camera.ts'
 import { look, turnBy, wrap } from './look.ts'
+import { scroll, select } from './hud.ts'
 import { listen } from './keys.ts'
 import { WorldMap } from './map.ts'
 import { $, socket } from './page.ts'
+import { toggle } from './panels.ts'
 import { View } from './scene.ts'
+import { isOpen, screenKey, whenOpened } from './screen.ts'
 
 const STAGES: Record<Status['stage'], string> = { out: '', server: 'Starting the server', joining: 'Joining', playing: 'Playing' }
 type Shown = Mode | 'map'
 const HINTS: Record<Shown, string> = {
-  first: 'Click to look around, Esc frees the mouse. WASD, Space, Shift sneaks, Ctrl or R sprints, V changes the view.',
-  third: 'Click to look around, Esc frees the mouse. WASD, Space, Shift sneaks, Ctrl or R sprints, V changes the view.',
+  first: 'Click to look around, Esc frees the mouse. The buttons hit and use. WASD walks, E is the inventory, V changes the view.',
+  third: 'Click to look around, Esc frees the mouse. The buttons hit and use. WASD walks, E is the inventory, V changes the view.',
   walk: 'Click a block to walk there, X stops. Drag with the right button to turn, the wheel zooms. WASD walks away from the camera.',
   map: 'Click a place to walk there, X stops. Drag to move the map, the wheel zooms, C goes back to the player.'
 }
@@ -27,7 +30,7 @@ let mode: Shown = 'first', route: Route | undefined
 const map = new WorldMap(), mapCanvas = $<HTMLCanvasElement>('map'), miniCanvas = $<HTMLCanvasElement>('minimap')
 const view = new View($('view'), problem => { $('problem').textContent = problem })
 // for the console, and for the tests
-Object.assign(globalThis, { demo: { view, look, socket, map } })
+Object.assign(globalThis, { demo: { view, look, turnBy, socket, map } })
 
 function show (next: Shown): void {
   // it goes on from where the player looks
@@ -82,6 +85,7 @@ form.addEventListener('submit', event => {
   event.preventDefault()
   const data = new FormData(form)
   localStorage.setItem('version', version.value)
+  view.prepare(version.value)
   socket.emit('login', {
     version: version.value,
     hashes: hashes.checked,
@@ -158,7 +162,10 @@ socket.on('route', now => {
 socket.on('walk', ({ state, to: { x, y, z }, message }) => {
   $('walk').textContent = state === 'failed' ? message ?? '' : `${{ going: 'Going to', there: 'Got to', stopped: 'Stopped on the way to' }[state]} ${x} ${y} ${z}`
 })
-function draw (): void {
+/** In ms. */
+const MINIMAP_EVERY = 100
+let minimapAt = 0
+function draw (now: number): void {
   // forward is away from the camera
   if (mode === 'walk' && isMoving() && Math.abs(wrap(orbit.yaw - look.yaw)) > 0.01) turnBy(wrap(orbit.yaw - look.yaw), 0)
   const pose = status.stage === 'playing' ? view.timeline.at(performance.now()) : undefined
@@ -168,14 +175,41 @@ function draw (): void {
     while (route.path.length > 1 && far(route.path[1]!) < far(route.path[0]!)) route.path.shift()
   }
   if (pose && mode === 'map') map.draw(mapCanvas, pose, look.yaw, route, { scale: map.scale * devicePixelRatio, center: map.center ?? pose.position })
-  else if (pose) map.draw(miniCanvas, pose, look.yaw, route, { scale: 2 * devicePixelRatio, center: pose.position })
+  else if (pose && now - minimapAt >= MINIMAP_EVERY) {
+    minimapAt = now
+    map.draw(miniCanvas, pose, look.yaw, route, { scale: 2 * devicePixelRatio, center: pose.position })
+  }
   requestAnimationFrame(draw)
 }
+
+whenOpened(() => {
+  document.exitPointerLock()
+  socket.emit('releaseKeys')
+})
 
 const isMoving = listen($('view'), {
   isPlaying: () => status.stage === 'playing',
   locks: () => mode === 'first' || mode === 'third',
-  press: code => {
+  busy: isOpen,
+  button: (button, pressed) => {
+    if (button === 0) socket.emit('attack', pressed)
+    if (button === 2) socket.emit('use', pressed)
+  },
+  scroll,
+  press: (code, event) => {
+    if (isOpen()) {
+      screenKey(code)
+      return
+    }
+    const digit = /^Digit([1-9])$/.exec(code)?.[1]
+    if (digit) select(Number(digit) - 1)
+    if (code === 'KeyE') socket.emit('openInventory')
+    if (code === 'KeyQ') socket.emit('dropHeld', event.ctrlKey)
+    if (code === 'KeyP') toggle('actions')
+    if (code === 'F3') {
+      event.preventDefault()
+      toggle('debug')
+    }
     if (code === 'KeyV' || code === 'F5') show(mode === 'first' ? 'third' : 'first')
     if (code === 'KeyM') show(mode === 'map' ? view.mode : 'map')
     if (code === 'KeyX') socket.emit('stop')

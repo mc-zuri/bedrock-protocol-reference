@@ -34,6 +34,64 @@ export interface Walk { state: 'going' | 'there' | 'stopped' | 'failed', to: Vec
 /** Those of `goto`. */
 export interface WalkOptions { sprint: boolean, jumpGaps: boolean, avoidEntities: boolean, maxDrop: number }
 
+/** One picture over the other, each in its colour. */
+export type Icon = Array<{ url: string, tint?: string }>
+export interface ItemView { name: string, label: string, count: number, icon: Icon, /** From 0 to 1; not for one that is new. */ left?: number, enchanted?: boolean }
+export type Slot = ItemView | null
+
+/** What is over the hotbar, and in it. */
+export interface Hud {
+  hotbar: Slot[]
+  offhand: Slot
+  selected: number
+  /** Undefined until the server has said it, as all of these. */
+  health?: number | undefined
+  absorption?: number | undefined
+  food?: number | undefined
+  /** From 0 to 1; only when some is missing. */
+  air?: number | undefined
+  level?: number | undefined
+  experience?: number | undefined
+  effects: Array<{ name: string, level: number, seconds: number }>
+  gameMode: string
+  dead: boolean
+}
+
+/** Something of a workstation to choose: an offer, a pattern, what a stone is cut into. */
+export interface Choice { label: string, icon?: Icon, cost?: Array<{ label: string, icon: Icon }>, chosen?: boolean, off?: boolean }
+export interface ScreenView {
+  type: string
+  title: string
+  /** Each slot has the number by which a click names it. */
+  groups: Array<{ label: string, columns: number, slots: Array<{ id: number, item: Slot }> }>
+  cursor: Slot
+  /** Undefined where the screen makes nothing. `item` is null when only the server knows it. */
+  result?: { ready: boolean, item: Slot }
+  choices: Choice[]
+  /** Two choices are made, and then confirmed. */
+  beacon?: boolean
+  /** The items of the creative inventory can be taken. */
+  creative?: boolean
+  /** The name box of the anvil. */
+  name?: string
+  /** How far it is, from 0 to 1, by what it is of. */
+  progress: Array<{ label: string, value: number }>
+}
+export type SlotClick = 'left' | 'right' | 'shift' | 'double' | 'drop' | number
+
+/** What the actions panel asks of the client's API. */
+export type Task =
+  | { do: 'plan' | 'craft', item: string, count: number }
+  | { do: 'smelt', item: string, fuel: string, count: number }
+  | { do: 'equip', item: string, to: 'mainhand' | 'offhand' | 'head' | 'chest' | 'legs' | 'feet' }
+  | { do: 'toss', item: string, count: number }
+  | { do: 'dig' | 'goto', x: number, y: number, z: number }
+  | { do: 'consume' }
+export interface TaskResult { task: string, state: 'running' | 'done' | 'failed', text?: string, /** Of the `ActionError`. */ code?: string }
+
+export interface PacketSeen { tick: number, out: boolean, name: string, count: number }
+export interface Debug { tick: number, /** Blocks in a second. */ speed: number, rise: number, onGround: boolean, columns: number, entities: number, waiting: number, packets: PacketSeen[] }
+
 /** The player after a tick. */
 export interface Pose {
   tick: number
@@ -78,6 +136,14 @@ export interface ToPage {
   column: (at: { x: number, z: number, blocks: string }) => void
   map: (column: MapColumn) => void
   route: (route: Route) => void
+  hud: (hud: Hud) => void
+  /** Null when it is closed. */
+  screen: (screen: ScreenView | null) => void
+  /** What can be crafted, and what the player has: for the lists of the actions panel. */
+  creative: (items: Array<{ entry: number, label: string, icon: Icon }>) => void
+  names: (names: { crafts: string[], has: string[] }) => void
+  task: (result: TaskResult) => void
+  debug: (debug: Debug) => void
   walk: (walk: Walk) => void
   columnGone: (at: { x: number, z: number }) => void
   /** The runtime ids of both layers. */
@@ -100,6 +166,28 @@ export interface ToServer {
   /** Walks to a block that was clicked; `face` is the way out of its side. */
   goTo: (block: Vec, face: Vec, options: WalkOptions) => void
   stop: () => void
+  /** The mouse buttons in the world. */
+  attack: (pressed: boolean) => void
+  use: (pressed: boolean) => void
+  select: (slot: number) => void
+  dropHeld: (all: boolean) => void
+  respawn: () => void
+  openInventory: () => void
+  closeScreen: () => void
+  clickSlot: (id: number, click: SlotClick) => void
+  /** Beside the slots. */
+  dropCursor: (one: boolean) => void
+  takeResult: (shift: boolean) => void
+  choose: (index: number) => void
+  takeCreative: (entry: number, shift: boolean) => void
+  confirmBeacon: (primary: number, secondary: number) => void
+  rename: (name: string) => void
+  run: (task: Task) => void
+  cancelTask: () => void
+  /** Whether the panel is open. */
+  watchDebug: (on: boolean) => void
+  /** For the console of the server. */
+  command: (line: string) => void
   /** `turn` is that of the last `turned`. */
   look: (look: { yaw: number, pitch: number, turn: number }) => void
 }

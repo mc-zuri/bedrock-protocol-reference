@@ -42,6 +42,8 @@
       <span id="position"></span>
       <span>Corrected <b id="corrections">0</b></span>
       <span>Problems <b id="problems">0</b></span>
+      <button type="button" id="actions-button" aria-pressed="false">Actions</button>
+      <button type="button" id="debug-button" aria-pressed="false">Debug</button>
       <button type="button" id="logout">Logout</button>
     </header>
     <div id="view">
@@ -58,6 +60,58 @@
         </fieldset>
       </div>
       <div id="crosshair"></div>
+      <ul id="effects" aria-label="Effects"></ul>
+      <div id="hud">
+        <div id="bars"></div>
+        <div id="hotbar" role="group" aria-label="Hotbar"></div>
+      </div>
+      <aside id="actions-panel" class="side" aria-label="Actions" hidden>
+        <form id="actions">
+          <label class="row">Do <select id="do">
+            <option value="craft">craft</option><option value="plan">plan a craft</option><option value="smelt">smelt</option><option value="equip">equip</option>
+            <option value="toss">toss</option><option value="consume">consume</option><option value="dig">dig</option><option value="goto">go to</option>
+          </select></label>
+          <label class="row" data-field="item">Item <input id="item" list="crafts" autocomplete="off"></label>
+          <label class="row" data-field="fuel">Fuel <input id="fuel" list="has" autocomplete="off"></label>
+          <label class="row" data-field="to">To <select id="to"><option>mainhand</option><option>offhand</option><option>head</option><option>chest</option><option>legs</option><option>feet</option></select></label>
+          <label class="row" data-field="count">Count <input id="count" type="number" min="1" value="1"></label>
+          <div class="row" data-field="at">At <span class="at"><input id="x" type="number" aria-label="x"><input id="y" type="number" aria-label="y"><input id="z" type="number" aria-label="z"></span></div>
+          <div class="actions"><button id="run" class="primary">Run</button><button type="button" id="cancel-task" hidden>Cancel</button></div>
+          <output id="task"></output>
+        </form>
+        <form id="command-form">
+          <label for="command">Command for the server</label>
+          <div class="row"><input id="command" placeholder="give Player bread 5" autocomplete="off"><button>Send</button></div>
+        </form>
+        <datalist id="crafts"></datalist>
+        <datalist id="has"></datalist>
+      </aside>
+      <aside id="debug-panel" class="side" aria-label="Debug" hidden>
+        <dl id="facts"></dl>
+        <ul id="problem-list"></ul>
+        <table><thead><tr><th>Tick</th><th></th><th>Packet</th><th>Times</th></tr></thead><tbody id="packets"></tbody></table>
+      </aside>
+      <div id="screen" hidden>
+        <section role="dialog" aria-labelledby="screen-title">
+          <header><h2 id="screen-title"></h2><button type="button" id="close-screen">Close</button></header>
+          <div id="station"></div>
+          <label id="rename" class="row" hidden>Name <input id="name" maxlength="50" autocomplete="off"></label>
+          <div id="beacon" hidden>
+            <label>First <select id="primary"><option value="1">Speed</option><option value="3">Haste</option><option value="11">Resistance</option><option value="8">Jump boost</option><option value="5">Strength</option></select></label>
+            <label>Second <select id="secondary"><option value="0">None</option><option value="10">Regeneration</option><option value="1">Speed</option><option value="3">Haste</option><option value="11">Resistance</option><option value="8">Jump boost</option><option value="5">Strength</option></select></label>
+            <button type="button" id="confirm-beacon">Confirm</button>
+          </div>
+          <div id="choices" hidden></div>
+          <div id="creative" hidden>
+            <input id="creative-search" type="search" placeholder="Search the creative inventory" aria-label="Search the creative inventory">
+            <div id="creative-items"></div>
+            <small id="creative-count"></small>
+          </div>
+          <div id="own"></div>
+        </section>
+      </div>
+      <div id="cursor"></div>
+      <div id="dead" hidden><h2>The player has died</h2><button type="button" id="respawn" class="primary">Respawn</button></div>
       <div id="problem"></div>
       <p id="keys"></p>
     </div>

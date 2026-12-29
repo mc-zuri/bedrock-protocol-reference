@@ -14,6 +14,11 @@ const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`])
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }
 const PAGE: Record<string, string> = { '/': 'index.html', '/style.css': 'style.css' }
 
+/** The browser keeps the pictures and models of the viewer, in seconds. */
+const KEPT = 3600
+/** Some of them are large. */
+const PIECE = 1 << 20
+
 const problem = viewerProblem()
 if (problem) {
   console.error(problem)
@@ -29,10 +34,11 @@ const http = createServer((request, response) => {
     bundlePage().then(script => { response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script) }, (error: Error) => { response.writeHead(500).end(error.message) })
     return
   }
-  const file = PAGE[pathname] ? join(import.meta.dirname, '../web', PAGE[pathname]) : assetFile(decodeURIComponent(pathname))
+  const own = PAGE[pathname]
+  const file = own ? join(import.meta.dirname, '../web', own) : assetFile(decodeURIComponent(pathname))
   if (!file) { response.writeHead(404).end(); return }
-  response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
-  createReadStream(file).on('error', () => { response.destroy() }).pipe(response)
+  response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': own ? 'no-cache' : `max-age=${KEPT}` })
+  createReadStream(file, { highWaterMark: PIECE }).on('error', () => { response.destroy() }).pipe(response)
 })
 
 const io = new Server<ToServer, ToPage>(http, {
@@ -51,6 +57,24 @@ io.on('connection', socket => {
   socket.on('goTo', (block, face, options) => { session.goTo(block, face, options) })
   socket.on('stop', () => { session.stop() })
   socket.on('look', look => { session.look(look) })
+  socket.on('attack', pressed => { session.attack(pressed) })
+  socket.on('use', pressed => { session.use(pressed) })
+  socket.on('select', slot => { session.select(slot) })
+  socket.on('dropHeld', all => { session.dropHeld(all) })
+  socket.on('respawn', () => { session.respawn() })
+  socket.on('openInventory', () => { session.openInventory() })
+  socket.on('closeScreen', () => { session.closeScreen() })
+  socket.on('clickSlot', (id, click) => { session.desk('Click', desk => { desk.click(id, click) }) })
+  socket.on('dropCursor', one => { session.desk('Drop', (_, { pointer }) => { pointer.drop(one ? 'right' : 'left') }) })
+  socket.on('takeResult', shift => { session.desk('Take', (_, { pointer }) => { pointer.takeResult(shift) }) })
+  socket.on('choose', index => { session.desk('Choose', desk => { desk.choose(index) }) })
+  socket.on('takeCreative', (entry, shift) => { session.desk('Take', (_, { pointer }) => { pointer.takeCreative(entry, { shift }) }) })
+  socket.on('confirmBeacon', (primary, secondary) => { session.desk('Confirm', desk => { desk.confirmBeacon(primary, secondary) }) })
+  socket.on('rename', name => { session.desk('Name', (_, { pointer }) => { pointer.type(name) }) })
+  socket.on('run', task => { session.run(task) })
+  socket.on('cancelTask', () => { session.cancelTask() })
+  socket.on('watchDebug', on => { session.watchDebug(on) })
+  socket.on('command', line => { session.command(line) })
   // nobody holds them any more
   socket.on('disconnect', () => { session.releaseKeys() })
 })
