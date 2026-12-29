@@ -1,0 +1,18 @@
+{
+  "format_version": "1.17",
+  "minecraft:npc_dialogue": {
+    "scenes": [
+      {
+        "scene_tag": "reference_npc",
+        "npc_name": "Guide",
+        "text": { "rawtext": [{ "text": "one " }, { "translate": "item.apple.name" }] },
+        "buttons": [
+          { "name": "first", "commands": ["/say pressed first"] },
+          { "name": "second", "commands": ["/say pressed second"] }
+        ],
+        "on_open_commands": ["/say opened"],
+        "on_close_commands": ["/say closed"]
+      }
+    ]
+  }
+}

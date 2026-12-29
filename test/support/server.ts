@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { addPack } from './pack.ts'
 
 const { BEDROCK_SERVERS, VERSION } = process.env
 /** Servers that no version of minecraft-data fits: 1.19.63.01 calls a client of protocol 567 and of 568 outdated. */
@@ -25,9 +26,9 @@ export function installed (known: readonly string[], port: number): Array<{ buil
 
 export interface Server { port: number, command: (line: string) => void, /** Waits for a line of the log. */ line: (pattern: RegExp, timeout?: number) => Promise<string>, stop: () => Promise<void> }
 
-export interface ServerOptions { /** The name of its world, which is new each time. */ world?: string, /** For server.properties, over those of the tests. */ properties?: Record<string, string | number | boolean> }
+export interface ServerOptions { /** The name of its world, which is new each time. */ world?: string, /** With the pack of the tests: its forms and dialogues. */ pack?: boolean, /** For server.properties, over those of the tests. */ properties?: Record<string, string | number | boolean> }
 
-export async function startServer (build: string, port: number, transport: 'raknet' | 'nethernet' = 'raknet', { world = WORLD, properties }: ServerOptions = {}): Promise<Server> {
+export async function startServer (build: string, port: number, transport: 'raknet' | 'nethernet' = 'raknet', { world = WORLD, pack = false, properties }: ServerOptions = {}): Promise<Server> {
   const dir = join(BEDROCK_SERVERS!, build)
   const file = join(dir, 'server.properties')
   const backup = join(BACKUPS, `${build}.server.properties`)
@@ -41,6 +42,7 @@ export async function startServer (build: string, port: number, transport: 'rakn
   if (existsSync(backup)) restore() // the last run was interrupted
   forget()
   copyFileSync(file, backup)
+  if (pack) addPack(join(dir, 'worlds', world), build)
   const set: Record<string, string | number | boolean> = {
     'server-name': `TEST reference ${build}`,
     'server-port': port,
