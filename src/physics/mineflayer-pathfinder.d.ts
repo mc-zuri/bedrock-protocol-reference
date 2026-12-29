@@ -13,7 +13,7 @@ export interface Goal {
 }
 
 /** A block as the search sees it. `physical`: it can be stood on. `safe`: a body can be in it. */
-export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean }
+export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, canFall: boolean }
 
 export class Movements {
   constructor (bot: object)
@@ -26,6 +26,10 @@ export class Movements {
   maxDropDown: number
   scafoldingBlocks: number[]
   climbables: Set<number>
+  /** A search begins. */
+  startSearch (goal: Goal): void
+  safeToBreak (block: PathBlock): boolean
+  getNeighbors (from: Cell): Cell[]
   getBlock (at: Cell, dx: number, dy: number, dz: number): PathBlock
   /** Adds the way to a neighbour over a corner, if there is one. */
   getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Cell[]): void
@@ -40,6 +44,8 @@ export interface Pathfinder {
   tickTimeout: number
   tickNodes: number
   setMovements: (movements: Movements) => void
+  /** Null: the bot takes the tool itself. */
+  bestHarvestTool: (block: EngineBlock) => null
   setGoal: (goal: Goal | null) => void
 }
 
@@ -48,6 +54,7 @@ export interface PathEvents {
   path_update: [{ status: 'success' | 'partial' | 'timeout' | 'noPath', path: Cell[] }]
   path_reset: [reason: string]
   physicsTick: []
+  diggingCompleted: []
   blockUpdate: [before: { type: number, position: Cell }, now: { type: number }]
 }
 

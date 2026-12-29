@@ -5,7 +5,7 @@ import { joined } from '../../test/support/fake.ts'
 import type { Tell } from '../server/feed.ts'
 import { Walks } from '../server/walks.ts'
 
-const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, maxDrop: 3 }
+const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, dig: false, maxDrop: 3 }
 const UP = { x: 0, y: 1, z: 0 }
 
 /** `goto` is the test's own: what it was asked for, and how it ends. */

@@ -26,6 +26,8 @@ export interface GotoOptions extends Nearby {
   maxDrop?: number
   /** It goes around mobs and other players, as they stand when it looks for the way. Default: false. */
   avoidEntities?: boolean
+  /** It digs through what is in the way when that is shorter, each block with the best tool: not next to water and lava, nor under sand, nor chests and what else holds something. Default: false. */
+  dig?: boolean
 }
 
 export class Walker {
@@ -41,15 +43,16 @@ export class Walker {
     this.client = client
     this.bot = new Bot(client, foresight)
     pathfinding.pathfinder(this.bot)
-    Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS })
+    Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS, bestHarvestTool: () => null })
     this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
     this.movements = new OnFoot(this.bot)
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, ticks = Infinity, signal }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND })
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig })
+    this.bot.begin(wait)
     const { client, bot, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
@@ -62,7 +65,7 @@ export class Walker {
       if (status === 'noPath') problem ??= `There is no way to ${name}`
       if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
     }
-    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
+    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
     const arrived = () => {
       if (failure) throw failure.error
       problem ??= this.hindrance()
@@ -89,12 +92,13 @@ export class Walker {
     bot.on('goal_reached', reached).on('path_update', planned).on('path_reset', again)
     try {
       if (!problem) bot.pathfinder.setGoal(goal)
-      await client.until(arrived, `the player to get to ${name}`, { ticks, signal })
+      await client.until(arrived, `the player to get to ${name}`, { ...wait, ticks })
     } finally {
       for (const stop of stops) stop()
       bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
+      await bot.work
       tell('pathChange', { path: [], isComplete: false })
     }
   }
@@ -106,7 +110,8 @@ export class Walker {
     if (player.bed) return 'The player sleeps'
     if (player.riding) return 'The player rides something'
     if (player.abilities.flying) return 'The player flies'
-    return window && `Close the screen ${window.type} first`
+    // it takes the tool out of the inventory
+    return window && !this.bot.work ? `Close the screen ${window.type} first` : undefined
   }
 
   /** Who has stopped swimming sinks. */

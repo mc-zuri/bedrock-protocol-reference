@@ -4,7 +4,7 @@ import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
 import { BlockLayer } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { columnAt, setBlock } from '../state/world.ts'
-import { entityOf, joined } from '../../test/support/fake.ts'
+import { entityOf, itemStates, joined } from '../../test/support/fake.ts'
 import type { GotoOptions } from './walking.ts'
 
 const FLOOR = 100
@@ -148,6 +148,85 @@ test('around entities, when it is to, and it tells the way', async () => {
     assert.equal(ways[0]!.path.some(({ x, z }) => Math.floor(x) === 5 && Math.floor(z) === 0), !avoidEntities)
     assert.deepEqual([ways[0]!.isComplete, ways[0]!.path.at(-1), ways.at(-1)], [true, { x: 10.5, y: FLOOR + 1, z: 0.5 }, { path: [], isComplete: false }])
   }
+})
+
+/** The server breaks what the player digs, or puts it back. */
+function breaking ({ state, update, connection }: ReturnType<typeof walking>, becomes = 'air') {
+  const dug: string[] = [], due: Array<() => void> = []
+  return { dug, each: () => {
+    due.shift()?.()
+    const { digging } = state.player
+    // in creative it is over within the tick
+    const creative = connection.sent.splice(0).flatMap(({ name, params }) => name === 'player_action' && 'action' in params && params.action === 'creative_player_destroy_block' ? [params.position as Vec3] : [])
+    const position = creative[0] ?? (digging?.stage === 'end' ? digging.position : undefined)
+    if (!position) return
+    const { x, y, z } = position
+    dug.push(`${x} ${y - FLOOR} ${z}`)
+    due.push(() => {}, () => { update(position, 'air'); if (becomes !== 'air') update(position, becomes) })
+  } }
+}
+/** A wall all around, `thick` blocks of it, from under the floor to over the head. */
+const wall = (put: (at: Vec3, name: string) => void, name: string, thick = 1) => {
+  for (let deep = 3; deep < 3 + thick; deep++) for (let i = -deep; i <= deep; i++) for (let up = 0; up < 5; up++) for (const [x, z] of [[i, -deep], [i, deep], [-deep, i], [deep, i]] as const) put(at(x, z, up), name)
+}
+
+test('through a wall, when it may dig', async () => {
+  for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+    const game = walking(version), { put, go, client } = game, { dug, each } = breaking(game)
+    wall(put, 'dirt', 2)
+    if (version === '1.21.42') await assert.rejects(go(at(8, 0)), /There is no way/)
+    assert.deepEqual(await go(at(8, 0), { dig: true }, each), [8, 1, 0], version)
+    assert.deepEqual([dug.toSorted(), client.problems], [['3 1 0', '3 2 0', '4 1 0', '4 2 0'], []], version)
+  }
+})
+
+test('out of a wall on each side', async () => {
+  for (const to of [at(8, 0), at(-8, 0), at(0, 8), at(0, -8)]) {
+    const game = walking(), { put, go } = game, { dug, each } = breaking(game)
+    wall(put, 'dirt')
+    assert.deepEqual(await go(to, { dig: true }, each), [to.x, 1, to.z])
+    assert.equal(dug.length, 2)
+  }
+})
+
+test('down and up through the ground, and at once in creative', async () => {
+  const game = walking('1.21.42', () => 'dirt'), { put, go, state } = game, { each } = breaking(game)
+  for (let x = -4; x < 12; x++) for (let z = -4; z < 5; z++) for (let up = -5; up < 0; up++) put(at(x, z, up), 'dirt')
+  assert.deepEqual(await go(at(3, 0, -3), { dig: true }, each), [3, -3, 0])
+  assert.deepEqual(await go(at(9, 0), { dig: true }, each), [9, 1, 0])
+  state.player.gameMode = 'creative'
+  assert.deepEqual(await go(at(4, 2, -2), { dig: true }, each), [4, -2, 2])
+})
+
+test('it takes the best tool, and digs neither chests nor next to lava nor under sand', async () => {
+  const game = walking(), { put, go, client, state } = game, { dug, each } = breaking(game)
+  state.globals.items.register(itemStates(['iron_shovel']))
+  state.inventory.apply([['inventory 4', { name: 'iron_shovel', count: 1, metadata: 0, stackId: 9 }]])
+  wall(put, 'dirt')
+  for (let z = -2; z < 3; z++) put(at(3, z, 2), 'chest')
+  for (let x = -2; x < 3; x++) { put(at(x, -3, 3), 'sand'); put(at(x, 4, 2), 'lava') }
+  for (let z = -2; z < 2; z++) put(at(-3, z), 'cactus')
+  assert.deepEqual(await go(at(8, 0), { dig: true }, each), [8, 1, 0])
+  assert.deepEqual([dug.toSorted(), client.player.equipment.mainhand?.name], [['-3 1 2', '-3 2 2'], 'iron_shovel'])
+})
+
+test('it digs no block that never breaks, and none that comes back again and again', async () => {
+  const hard = walking()
+  wall(hard.put, 'bedrock')
+  for (let x = -2; x < 3; x++) for (let z = -2; z < 3; z++) { hard.put(at(x, z, 0), 'bedrock'); hard.put(at(x, z, 4), 'bedrock') }
+  await assert.rejects(hard.go(at(8, 0), { dig: true }), /There is no way/)
+  const game = walking(), { dug, each } = breaking(game, 'dirt')
+  wall(game.put, 'dirt')
+  await assert.rejects(game.go(at(8, 0), { dig: true }, each), { code: 'not_possible', message: /gets stuck/ })
+  assert.ok(dug.length < 40, `${dug.length}`)
+})
+
+test('it lets go of the block when it is cancelled', async () => {
+  const game = walking(), { go, client, state } = game, stops = new AbortController()
+  wall(game.put, 'stone')
+  await assert.rejects(go(at(8, 0), { dig: true, signal: stops.signal }, () => { if (state.player.digging?.stage === 'go on') stops.abort() }), { code: 'cancelled' })
+  await game.clock.tick(3)
+  assert.deepEqual([state.player.digging, client.player['walker']!.bot.work], [undefined, undefined])
 })
 
 test('it looks for another way when a block comes into this one', async () => {

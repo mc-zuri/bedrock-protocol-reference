@@ -81,6 +81,23 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('digs its way out, when it is to', async () => {
+        await has('iron_pickaxe', 1)
+        command(`fill -3 ${y + 1} -5 3 ${y + 4} 1 stone`, `fill -2 ${y + 1} -4 2 ${y + 3} 0 air`)
+        try {
+          await client.until(() => name(0, 1, -5) === 'stone' && name(0, 1, -4) === 'air', 'the room')
+          await client.wait(10)
+          await player.goto({ x: 0, y: y + 1, z: -6 }, { dig: true })
+          assert.equal(player.equipment.mainhand?.name, 'iron_pickaxe')
+          const { x, z } = player.position, said = server.line(/Found |No targets matched/, 5000)
+          command(`testfor @a[x=${x.toFixed(2)},y=${y + 1},z=${z.toFixed(2)},r=1]`)
+          assert.match(await said, /Found/)
+        } finally {
+          command(`fill -3 ${y + 1} -5 3 ${y + 4} 1 air`, `clear ${PLAYER}`, 'kill @e[type=item]', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(3, 1, 1) === 'air' && !inventory.items().length, 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)
