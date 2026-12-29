@@ -2,6 +2,7 @@
 import type { PacketsIn } from '../../protocol/packets.ts'
 import type { PacketIn } from '../../protocol/wire.ts'
 import { addEntity } from './add_entity.ts'
+import { addItemEntity } from './add_item_entity.ts'
 import { addPainting } from './add_painting.ts'
 import { addPlayer } from './add_player.ts'
 import { blockEntityData } from './block_entity_data.ts'
@@ -34,6 +35,7 @@ import { itemStackResponse } from './item_stack_response.ts'
 import { levelChunk } from './level_chunk.ts'
 import { levelEvent } from './level_event.ts'
 import { levelSoundEvent } from './level_sound_event.ts'
+import { mobArmorEquipment } from './mob_armor_equipment.ts'
 import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
 import { modalFormRequest } from './modal_form_request.ts'
@@ -53,14 +55,19 @@ import { removeEntity } from './remove_entity.ts'
 import { resourcePackStack } from './resource_pack_stack.ts'
 import { resourcePacksInfo } from './resource_packs_info.ts'
 import { respawn } from './respawn.ts'
+import { setDifficulty } from './set_difficulty.ts'
 import { setEntityData } from './set_entity_data.ts'
 import { setEntityLink } from './set_entity_link.ts'
 import { setEntityMotion } from './set_entity_motion.ts'
 import { setMovementAuthority } from './set_movement_authority.ts'
 import { setPlayerGameType } from './set_player_game_type.ts'
+import { setSpawnPosition } from './set_spawn_position.ts'
+import { setTime } from './set_time.ts'
 import { setTitle } from './set_title.ts'
 import { startGame } from './start_game.ts'
 import { subchunk } from './subchunk.ts'
+import { syncWorldClocks } from './sync_world_clocks.ts'
+import { takeItemEntity } from './take_item_entity.ts'
 import { text } from './text.ts'
 import { toastRequest } from './toast_request.ts'
 import { transfer } from './transfer.ts'
@@ -80,6 +87,7 @@ import { updatePlayerGameType } from './update_player_game_type.ts'
 
 export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = {
   add_entity: addEntity,
+  add_item_entity: addItemEntity,
   add_painting: addPainting,
   add_player: addPlayer,
   adventure_settings: adventureSettings,
@@ -111,6 +119,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   level_chunk: levelChunk,
   level_event: levelEvent,
   level_sound_event: levelSoundEvent,
+  mob_armor_equipment: mobArmorEquipment,
   mob_effect: mobEffect,
   entity_event: entityEvent,
   mob_equipment: mobEquipment,
@@ -130,14 +139,19 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   resource_pack_stack: resourcePackStack,
   resource_packs_info: resourcePacksInfo,
   respawn,
+  set_difficulty: setDifficulty,
   set_entity_data: setEntityData,
   set_entity_link: setEntityLink,
   set_entity_motion: setEntityMotion,
   set_movement_authority: setMovementAuthority,
   set_player_game_type: setPlayerGameType,
+  set_spawn_position: setSpawnPosition,
+  set_time: setTime,
   set_title: setTitle,
   start_game: startGame,
   subchunk,
+  sync_world_clocks: syncWorldClocks,
+  take_item_entity: takeItemEntity,
   text,
   toast_request: toastRequest,
   transfer,

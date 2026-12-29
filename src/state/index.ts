@@ -3,6 +3,7 @@ export { actions, draftOf, type ActionArgs, type ActionName, type Build, type To
 export { createChat, type ChatMessage, type ChatState, type TitleState, type ToastMessage } from './chat.ts'
 export { createCommands, type CommandsState } from './commands.ts'
 export { accept, Draft } from './draft.ts'
+export { createEnvironment, timeOf, type Difficulty, type EnvironmentState, type SpawnPoint, type WorldClock } from './environment.ts'
 export { createForms, parseForm, type ActionFormButton, type FormPayload, type FormsState, type ModalFormField, type OpenForm } from './forms.ts'
 export { applyPacket, handlers } from './handlers/index.ts'
 export type { Handler } from './handlers/handler.ts'

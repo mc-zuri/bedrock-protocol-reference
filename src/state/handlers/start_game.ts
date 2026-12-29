@@ -3,6 +3,7 @@ import type { Vec3 } from '../../protocol/packets.ts'
 import type { MovementAuthority } from '../player.ts'
 import { gameRulesChanged } from './game_rules_changed.ts'
 import type { Handler } from './handler.ts'
+import { setDifficulty } from './set_difficulty.ts'
 import { setGameMode } from './set_player_game_type.ts'
 
 const AUTHORITIES: ReadonlySet<string> = new Set(['client', 'server', 'server_with_rewind'])
@@ -23,6 +24,9 @@ export const startGame: Handler<'start_game'> = (state, packet) => {
   if (typeof packet.movement_authority === 'string' && AUTHORITIES.has(packet.movement_authority)) {
     player.movementAuthority = packet.movement_authority as MovementAuthority
   }
+  setDifficulty(state, packet)
+  state.environment.rain = packet.rain_level ?? 0
+  state.environment.thunder = packet.lightning_level ?? 0
   gameRulesChanged(state, { rules: packet.gamerules ?? [] })
   world.dimension = toDimension(packet.dimension)
 }

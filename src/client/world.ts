@@ -3,10 +3,13 @@ import type { Client } from './client.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { BlockFace, BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
+import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
 import { add, directionOf, middleOf } from './look.ts'
 import { breaksAtOnce } from './systems/mine.ts'
 import type { Digging } from '../state/player.ts'
+
+const DAY = 24000
 
 export class World {
   private readonly client: Client
@@ -23,6 +26,21 @@ export class World {
 
   /** What a sign, a chest and so on has besides its states. */
   blockEntityAt (position: Vec3): NBT | undefined { return this.client.state.world.blockEntities.get(blockKey(position)) }
+
+  /** The ticks of all days until now, as the client counts them on between two packets; undefined until the server has said it. */
+  get time (): number | undefined { return timeOf(this.client.state.environment, this.client.state.player.tick) }
+
+  /** From 0 in the morning to 24000: noon is 6000. */
+  get timeOfDay (): number | undefined { return this.time === undefined ? undefined : this.time % DAY }
+
+  get isRaining (): boolean { return this.client.state.environment.rain > 0 }
+
+  get isThundering (): boolean { return this.client.state.environment.thunder > 0 }
+
+  get difficulty (): Difficulty { return this.client.state.environment.difficulty }
+
+  /** Where the player comes back: undefined with no point of its own. */
+  get spawnPoint (): SpawnPoint | undefined { return this.client.state.environment.spawn }
 
   /** Breaks a block with what is in the hand, and waits until it is gone. */
   async dig (position: Vec3, face: BlockFace = BlockFace.Up): Promise<void> {

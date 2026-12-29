@@ -161,3 +161,24 @@ test('place: at the face that was clicked, or where grass gives way', async () =
     assert.deepEqual([await placed, client.world.blockAt(at)], [at, 'dirt'])
   }
 })
+
+test('the time goes on until the game rule stops it, and the weather, the difficulty and the spawn point are what the server says', () => {
+  const { connection, client, world } = playing()
+  const receive = (name: Parameters<typeof connection.receive>[0], params: object) => { connection.receive(name, params); client.step() }
+  const rule = (value: boolean) => { receive('game_rules_changed', { rules: [{ name: 'doDayLightCycle', type: 'bool', value }] }) }
+  assert.deepEqual([world.time, world.timeOfDay, world.isRaining, world.isThundering, world.spawnPoint], [undefined, undefined, false, false, undefined])
+  receive('set_time', { time: 30000 })
+  client.state.player.tick += 10n
+  assert.deepEqual([world.time, world.timeOfDay], [30010, 6010])
+  rule(false)
+  client.state.player.tick += 10n
+  assert.equal(world.time, 30010)
+  rule(true)
+  client.state.player.tick += 10n
+  assert.equal(world.time, 30020)
+  receive('set_difficulty', { difficulty: 3 })
+  receive('level_event', { event: 'start_rain', position: AT, data: 65535 })
+  receive('level_event', { event: 'start_thunder', position: AT, data: 65535 })
+  receive('set_spawn_position', { spawn_type: 'player', player_position: AT, world_position: { x: -2147483648, y: 0, z: 0 }, dimension: 0 })
+  assert.deepEqual([world.difficulty, world.isRaining, world.isThundering, world.spawnPoint], ['hard', true, true, { position: AT, dimension: 0 }])
+})
