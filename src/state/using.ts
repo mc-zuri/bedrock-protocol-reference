@@ -19,6 +19,8 @@ const FOOD = /^(apple|baked_potato|beef|beetroot|bread|carrot|chicken|chorus_fru
 
 export const isFood = ({ name }: Item): boolean => name === 'dried_kelp' || FOOD.test(name)
 
+export const isDrink = ({ name }: Item): boolean => /^(potion|milk_bucket|honey_bottle|ominous_bottle)$/.test(name)
+
 /** The server gives a stack an id when it says it again. */
 const same = (a: Item | undefined, b: Item): boolean => a?.name === b.name && a.count === b.count && isDeepStrictEqual(a.nbt, b.nbt)
 

@@ -18,6 +18,9 @@ export class Chat {
     this.client.send('text', chatMessage(globals, { message, sourceName: sourceName ?? self?.name ?? '', xuid: xuid ?? self?.xuid ?? '' }))
   }
 
+  /** Says something to one player only, with the command for it; an error when the server has no such player. */
+  async whisper (name: string, message: string): Promise<void> { await this.client.commands.must(`tell ${JSON.stringify(name)} ${message}`) }
+
   /** Waits for a new chat message matching `match` (checked from the current message count onward). */
   async waitFor (match: string | RegExp | ((message: ChatMessage) => boolean), ticks = this.client.limits.answer): Promise<ChatMessage> {
     const start = this.messages.length

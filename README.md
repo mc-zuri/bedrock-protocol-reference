@@ -46,6 +46,10 @@ const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '
 
 client.world.blockAt({ x: 1, y: -60, z: 2 })       // "oak_log[pillar_axis=y]"
 client.inventory.count('stick')
+await client.inventory.equip('iron_pickaxe')       // into the hand, or 'offhand', 'head', ...
+await client.inventory.toss('dirt', 10)
+await client.interaction.consume()                 // what is in the hand
+await client.chat.whisper('Somebody', 'hello')
 await client.world.dig({ x: 1, y: -60, z: 2 })     // with what is in the hand
 await client.interaction.fish()                    // with a rod in the hand: gives what was caught
 await client.interaction.sleep({ x: 3, y: -60, z: 2 }) // in a bed, at night

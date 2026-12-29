@@ -28,3 +28,19 @@ test('the player speaks by the name that the server lists', () => {
   client.chat.say('hi', 'Alex', '43')
   assert.deepEqual(said(), [['', ''], ['Steve', '42'], ['Alex', '43']])
 })
+
+test('a whisper is a command, and an error when there is no such player', async () => {
+  const { connection, client } = joined()
+  const answer = (count: number) => {
+    const sent = connection.sent.at(-1)!
+    assert.ok(sent.name === 'command_request')
+    connection.receive('command_output', { origin: { type: 'player', uuid: sent.params.origin.uuid, request_id: '' }, output_type: 'all', success_count: count, output: [] })
+    return sent.params.command
+  }
+  const said = client.chat.whisper('Some One', 'hello there')
+  assert.equal(answer(1), '/tell "Some One" hello there')
+  await said
+  const lost = client.chat.whisper('Nobody', 'hello')
+  answer(0)
+  await assert.rejects(lost, /failed/)
+})
