@@ -40,6 +40,8 @@ import { mobArmorEquipment } from './mob_armor_equipment.ts'
 import { mobEffect } from './mob_effect.ts'
 import { mobEquipment } from './mob_equipment.ts'
 import { modalFormRequest } from './modal_form_request.ts'
+import { npcDialogue } from './npc_dialogue.ts'
+import { serverSettingsResponse } from './server_settings_response.ts'
 import { moveEntity } from './move_entity.ts'
 import { moveEntityDelta } from './move_entity_delta.ts'
 import { movePlayer } from './move_player.ts'
@@ -137,6 +139,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   move_player: movePlayer,
   movement_effect: movementEffect,
   network_chunk_publisher_update: networkChunkPublisherUpdate,
+  npc_dialogue: npcDialogue,
   open_sign: openSign,
   play_status: playStatus,
   player_action: playerAction,
@@ -148,6 +151,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   resource_pack_stack: resourcePackStack,
   resource_packs_info: resourcePacksInfo,
   respawn,
+  server_settings_response: serverSettingsResponse,
   set_difficulty: setDifficulty,
   set_display_objective: setDisplayObjective,
   set_entity_data: setEntityData,

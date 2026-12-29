@@ -7,6 +7,7 @@ import { feet } from '../../../src/client/systems/sounds.ts'
 import { ManualClock } from '../../../src/client/clock.ts'
 import { Client } from '../../../src/client/client.ts'
 import type { FormCancelReason } from '../../../src/protocol/codecs/modal_form_response.ts'
+import { npcButton } from '../../../src/protocol/codecs/npc_request.ts'
 import type { FormHandle, ModalValue } from '../../../src/client/forms.ts'
 import { BedrockPhysicsEngine } from '../../../src/physics/bedrock.ts'
 import { openInventory } from '../../../src/protocol/codecs/interact.ts'
@@ -171,6 +172,7 @@ interface Sayings {
   name?: string
   path?: string
   form_id?: number
+  request_type?: string
   message?: string
   cause?: string
   cancel_reason?: FormCancelReason
@@ -197,12 +199,14 @@ function changesIn ({ actions = [], inventory_actions: flat }: NonNullable<Sayin
 
 /** What the user did when the client says this, played by the methods that a user of this client has. */
 function deedOf (client: Client, name: string, params: object): (() => void) | undefined {
-  const { internals: { interaction }, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path } = params as Sayings
+  const { internals: { interaction }, commands, forms } = client, { transaction, command, data, action, action_id: actionId, selected_slot: slot, window_id: named, windows_id: windowId = named, message, cause, cancel_reason: reason, form_id: form, name: store, path, request_type: request } = params as Sayings
   if (name === 'command_request' && command) return () => { commands.run(command).catch(() => {}) }
   if (name === 'respawn') return () => { if (client.state.player.dead === 'dead') client.player.respawn() }
   if (name === 'interact' && actionId === 'open_inventory') return () => { client.send('interact', openInventory(client.state)) }
   if (name === 'modal_form_response') return () => { if (forms.current?.id === form) answer(forms.current, data, reason) }
+  if (name === 'npc_request' && request === 'execute_closing_commands') return () => { forms.npc?.close() }
   // which button it was says only the packet
+  if (name === 'npc_request' && request === 'execute_action') return () => { forms.npc?.select(npcButton(params as { action_type: string | number })) }
   if (name === 'serverbound_data_store') return () => { forms.press(/([^.]+)\.onClick$/.exec(path ?? store ?? '')?.[1] ?? '') }
   if (name === 'filter_text_packet') return () => { client.pointer.type(String((params as { text: string }).text)) }
   if (name === 'text' && message) return () => { client.chat.say(message) }
