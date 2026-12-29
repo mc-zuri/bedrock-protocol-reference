@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BedrockPhysicsEngine } from '../physics/bedrock.ts'
-import { BlockLayer } from '../protocol/enums.ts'
+import { BlockLayer, type BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { entityOf, itemStates, joined } from '../../test/support/fake.ts'
+import { add, directionOf } from './look.ts'
 import type { GotoOptions } from './walking.ts'
 
 const FLOOR = 100
@@ -24,7 +25,12 @@ function walking (version = '1.21.42', floor: (x: number, z: number) => string |
     let ended = false
     const going = client.player.goto(to, options).finally(() => { ended = true })
     going.catch(() => {})
-    for (let tick = 0; tick < 1500 && !ended; tick++) { each(tick); await clock.tick() }
+    for (let tick = 0; tick < 1500 && !ended; tick++) {
+      each(tick)
+      // what comes from a server is done before the next tick
+      await new Promise(setImmediate)
+      await clock.tick()
+    }
     await going
     const { x, y, z } = client.player.position
     return [Math.floor(x), Math.round((y - FLOOR) * 100) / 100, Math.floor(z)]
@@ -165,6 +171,22 @@ function breaking ({ state, update, connection }: ReturnType<typeof walking>, be
     due.push(() => {}, () => { update(position, 'air'); if (becomes !== 'air') update(position, becomes) })
   } }
 }
+/** The player has so many blocks, and the server puts them where they are clicked to, or never does. */
+function building (game: ReturnType<typeof walking>, name = 'dirt', count = 64, puts = true) {
+  const { state, connection, update } = game, built: string[] = [], due: Array<() => void> = []
+  state.globals.items.register(itemStates([name]))
+  state.inventory.apply([['hotbar 0', undefined], ['inventory 5', { name, count, metadata: 0, stackId: 9, blockId: state.globals.registry.blocksByName[name]!.defaultState! }]])
+  return { built, each: () => {
+    due.shift()?.()
+    for (const { name: said, params } of connection.sent.splice(0)) {
+      const { transaction } = params as { transaction?: { transaction_type: string, transaction_data: { action_type: string, block_position: Vec3, face: number } } }
+      if (said !== 'inventory_transaction' || transaction?.transaction_type !== 'item_use' || transaction.transaction_data.action_type !== 'click_block') continue
+      const { block_position: against, face } = transaction.transaction_data, { x, y, z } = add(against, directionOf(face as BlockFace))
+      built.push(`${x} ${y - FLOOR} ${z}`)
+      due.push(() => {}, () => { update({ x, y, z }, puts ? name : 'air') })
+    }
+  } }
+}
 /** A wall all around, `thick` blocks of it, from under the floor to over the head. */
 const wall = (put: (at: Vec3, name: string) => void, name: string, thick = 1) => {
   for (let deep = 3; deep < 3 + thick; deep++) for (let i = -deep; i <= deep; i++) for (let up = 0; up < 5; up++) for (const [x, z] of [[i, -deep], [i, deep], [-deep, i], [deep, i]] as const) put(at(x, z, up), name)
@@ -226,7 +248,42 @@ test('it lets go of the block when it is cancelled', async () => {
   wall(game.put, 'stone')
   await assert.rejects(go(at(8, 0), { dig: true, signal: stops.signal }, () => { if (state.player.digging?.stage === 'go on') stops.abort() }), { code: 'cancelled' })
   await game.clock.tick(3)
-  assert.deepEqual([state.player.digging, client.player['walker']!.bot.work], [undefined, undefined])
+  assert.deepEqual([state.player.digging, client.player['walker']!['hands'].work], [undefined, undefined])
+})
+
+test('over a gap and up a pillar, when it may build', async () => {
+  for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+    const game = walking(version, x => x < 3 || x > 6 ? 'stone' : undefined), { go, client } = game, { built, each } = building(game)
+    if (version === '1.21.42') await assert.rejects(go(at(9, 0)), /There is no way/)
+    assert.deepEqual(await go(at(9, 0), { build: 'dirt' }, each), [9, 1, 0], version)
+    assert.deepEqual([built, client.problems], [['3 0 0', '4 0 0', '5 0 0', '6 0 0'], []], version)
+    assert.deepEqual(await go(at(9, 0, 4), { build: 'dirt' }, each), [9, 4, 0], version)
+    assert.deepEqual([built.slice(4), client.problems], [['9 1 0', '9 2 0', '9 3 0'], []], version)
+  }
+})
+
+test('from a block that opens when it is clicked', async () => {
+  const game = walking('1.21.42', x => x < 2 || x > 4 ? 'stone' : x === 2 ? 'crafting_table' : undefined), { state } = game, { built, each } = building(game)
+  let ticks = 0
+  assert.deepEqual(await game.go(at(7, 0), { build: 'dirt' }, () => {
+    each()
+    // the server says it some ticks later
+    ticks = state.input.held.sneak ? ticks + 1 : 0
+    state.player.flags.sneaking = ticks > 12
+  }), [7, 1, 0])
+  assert.deepEqual(built, ['3 0 0', '4 0 0'])
+})
+
+test('it builds with what it is to, while there is some, and not with what falls', async () => {
+  const gap = () => walking('1.21.42', x => x < 3 || x > 6 ? 'stone' : undefined)
+  for (const [name, count, build] of [['dirt', 3, 'dirt'], ['sand', 64, 'sand'], ['dirt', 64, /stone/]] as const) {
+    const game = gap(), { built, each } = building(game, name, count)
+    await assert.rejects(game.go(at(9, 0), { build }, each), /There is no way/, name)
+    assert.deepEqual(built, [])
+  }
+  const game = gap(), { each } = building(game, 'dirt', 64, false)
+  await assert.rejects(game.go(at(9, 0), { build: 'dirt' }, each), { code: 'not_possible', message: /gets stuck/ })
+  assert.equal(Object.values(game.state.input.held).some(Boolean), false)
 })
 
 test('it looks for another way when a block comes into this one', async () => {

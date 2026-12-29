@@ -1,10 +1,13 @@
 // Goes somewhere with mineflayer-pathfinder: it plans the way and says which keys to press, and the physics does the moving.
 import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
-import { Bot, OnFoot } from './bot.ts'
+import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
+import { Hands } from './hands.ts'
+import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
 import { ActionError } from '../errors.ts'
 import type { Vec3 } from '../protocol/packets.ts'
+import type { Match } from '../state/inventory.ts'
 import { blockKey } from '../state/world.ts'
 
 /** So often it may get stuck, and look for another way. */
@@ -13,6 +16,8 @@ const TRIES = 3
 const AROUND = 20
 /** Slower than this, in blocks a tick, it stands. */
 const STILL = 0.01
+/** So many ticks it may stand on the way, when it neither searches nor uses its hands. */
+const IDLE = 80
 const TICK = 50
 /** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
 const CELLS = 500
@@ -28,10 +33,13 @@ export interface GotoOptions extends Nearby {
   avoidEntities?: boolean
   /** It digs through what is in the way when that is shorter, each block with the best tool: not next to water and lava, nor under sand, nor chests and what else holds something. Default: false. */
   dig?: boolean
+  /** What it may build with, bridges and pillars, when there is no shorter way: `/^(dirt|cobblestone)$/`. What falls down, as sand, is not used. Default: nothing. */
+  build?: Match | undefined
 }
 
 export class Walker {
   readonly bot: Bot
+  private readonly hands: Hands
   private readonly client: Client
   private readonly movements: OnFoot
   /** The ticks that searches have taken: nobody is stuck in them. */
@@ -41,22 +49,23 @@ export class Walker {
     const foresight = client.internals.physics?.foresee?.()
     if (!foresight) throw new ActionError('not_possible', 'The client has no physics that walks')
     this.client = client
-    this.bot = new Bot(client, foresight)
+    this.hands = new Hands(client)
+    this.bot = new Bot(client, foresight, this.hands)
     pathfinding.pathfinder(this.bot)
     Object.assign(this.bot.pathfinder, { tickTimeout: Infinity, tickNodes: CELLS, bestHarvestTool: () => null })
     this.bot.pathfinder.now = () => (Number(client.state.player.tick) - this.searched) * TICK
-    this.movements = new OnFoot(this.bot)
+    this.movements = new OnFoot(this.bot, this.hands)
     this.bot.pathfinder.setMovements(this.movements)
   }
 
-  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
+  async walk (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, dig = false, build, ticks = Infinity, ...wait }: GotoOptions): Promise<void> {
     // it counts to the block that is landed on
-    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig })
-    this.bot.begin(wait)
-    const { client, bot, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
+    Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, maxDropDown: maxDrop + 1, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined })
+    this.hands.begin(wait, build)
+    const { client, bot, hands, client: { state: { player } } } = this, name = blockKey(to), goal = this.goalAt(to, range)
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
-    let searching = false, there = false, stuck = 0, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
+    let searching = false, there = false, stuck = 0, idle = 0, from = player.position, problem = this.hindrance() ?? (bot.blockAt(to) ? undefined : `The server has not sent the world at ${name}`)
     const reached = () => { there = true }
     const { tell } = client.internals.events
     const planned = ({ status, path }: { status: string, path: readonly Cell[] }) => {
@@ -65,7 +74,7 @@ export class Walker {
       if (status === 'noPath') problem ??= `There is no way to ${name}`
       if (status === 'timeout') problem ??= `It takes too long to find a way to ${name}`
     }
-    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
+    const again = (reason: string) => { if ((reason === 'stuck' || reason === 'goal_missed' || reason === 'dig_error' || reason === 'place_error') && ++stuck === TRIES) problem ??= `The player gets stuck on the way to ${name}` }
     const arrived = () => {
       if (failure) throw failure.error
       problem ??= this.hindrance()
@@ -86,6 +95,14 @@ export class Walker {
         // the plugin already goes to the best that it has found so far
         if (searching || problem) bot.clearControlStates()
         if (searching) this.searched++
+        const { x, y, z } = player.position, moves = Math.hypot(x - from.x, y - from.y, z - from.z) >= STILL
+        from = player.position
+        idle = moves || searching || hands.work ? 0 : idle + 1
+        if (idle < IDLE) return
+        // the plugin waits for what does not come: for the ground, or the edge of a block that is gone
+        idle = 0
+        again('stuck')
+        bot.pathfinder.setGoal(goal)
       }),
       client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
     ]
@@ -98,7 +115,7 @@ export class Walker {
       bot.off('goal_reached', reached).off('path_update', planned).off('path_reset', again)
       // lets go of the keys too
       bot.pathfinder.setGoal(null)
-      await bot.work
+      await hands.end()
       tell('pathChange', { path: [], isComplete: false })
     }
   }
@@ -110,8 +127,8 @@ export class Walker {
     if (player.bed) return 'The player sleeps'
     if (player.riding) return 'The player rides something'
     if (player.abilities.flying) return 'The player flies'
-    // it takes the tool out of the inventory
-    return window && !this.bot.work ? `Close the screen ${window.type} first` : undefined
+    // it takes tools and blocks out of the inventory
+    return window && !this.hands.work ? `Close the screen ${window.type} first` : undefined
   }
 
   /** Who has stopped swimming sinks. */

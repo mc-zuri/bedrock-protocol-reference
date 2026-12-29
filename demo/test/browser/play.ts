@@ -62,14 +62,45 @@ await play(async () => {
     })
     await page.click('[data-mode=map]')
     await ticks(5)
-    await walked('map', async () => {
-      const place = await page.evaluate(() => {
+    const clickMap = async (left: number, top: number) => {
+      const place = await page.evaluate((x: number, y: number) => {
         const { map, view } = (globalThis as unknown as Demo).demo, canvas = document.querySelector<HTMLCanvasElement>('#map')!, { left, top } = canvas.getBoundingClientRect()
-        return map.placeAt(canvas, view.timeline.at(performance.now())!, 450 - left, 400 - top)
-      })
-      await page.mouse.click(450, 400)
+        return map.placeAt(canvas, view.timeline.at(performance.now())!, x - left, y - top)
+      }, left, top)
+      await page.mouse.click(left, top)
       return place
-    })
+    }
+    await walked('map', () => clickMap(450, 400))
+    // out of a wall all around
+    const corner = async () => { const { x, y, z } = (await look(page)).pose!.position; return [Math.floor(x) - 2, Math.round(y), Math.floor(z) - 2] as const }
+    /** Fills the four sides around the player. */
+    const around = async ([west, floor, north]: readonly [number, number, number], down: number, up: number, block: string, ...more: string[]) => {
+      const sides = [[0, 0, 4, 0], [0, 4, 4, 4], [0, 0, 0, 4], [4, 0, 4, 4]] as const
+      await page.click('#actions-button')
+      for (const line of [...more, ...sides.map(([dx, dz, toX, toZ]) => `fill ${west + dx} ${floor + down} ${north + dz} ${west + toX} ${floor + up} ${north + toZ} ${block}`)]) {
+        await page.type('#command', line)
+        await page.keyboard.press('Enter')
+      }
+      await page.click('#actions-button')
+    }
+    /** How many of the 16 cells around have ground at `floor` or over it, on the map. */
+    const high = ([west, floor, north]: readonly [number, number, number]) => page.evaluate((west: number, north: number, floor: number) => {
+      const { map } = (globalThis as unknown as Demo).demo, ring = Array.from({ length: 25 }, (_, i) => [i % 5, Math.floor(i / 5)] as const).filter(([x, z]) => x % 4 === 0 || z % 4 === 0)
+      return ring.filter(([x, z]) => (map.top(west + x, north + z)?.y ?? -Infinity) >= floor).length
+    }, west, north, floor)
+    const inside = await corner()
+    await around(inside, 0, 2, 'dirt')
+    for (let left = 50; await high(inside) < 16; left--) { assert.ok(left, 'the wall is there'); await ticks(2) }
+    await page.click('#dig')
+    await walked('dig', () => clickMap(560, 330))
+    // and over a moat without a ground
+    const island = await corner(), [west, floor, north] = island
+    await around(island, -4, -1, 'air', `give Player dirt 8`)
+    for (let left = 50; await high([west, floor - 1, north]); left--) { assert.ok(left, 'the moat is there'); await ticks(2) }
+    await page.click('#dig')
+    await page.click('#build')
+    await walked('build', () => clickMap(440, 420))
+    assert.ok(await high([west, floor - 1, north]) > 0, 'a bridge is over the moat')
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {

@@ -7,6 +7,8 @@ import type { Tell } from './feed.ts'
 
 /** So far under a place may be the floor that is meant. */
 const DOWN = 16
+/** What it builds with. */
+const BLOCKS = /^(dirt|stone|cobblestone|netherrack|(.*_)?planks)$/
 
 export class Walks {
   private readonly client: Client
@@ -35,7 +37,7 @@ export class Walks {
     const going = this.going = new AbortController(), to = this.floorOf(this.stops(block) ? { x: block.x + face.x, y: block.y + face.y, z: block.z + face.z } : block)
     this.tell('walk', { state: 'going', to })
     try {
-      await this.client.player.goto(to, { ...options, signal: going.signal })
+      await this.client.player.goto(to, { ...options, build: options.build ? BLOCKS : undefined, signal: going.signal })
       if (this.going === going) this.tell('walk', { state: 'there', to })
     } catch (error) {
       if (this.going === going) this.tell('walk', { state: going.signal.aborted ? 'stopped' : 'failed', to, message: (error as Error).message })

@@ -55,6 +55,7 @@ await player.equip('iron_pickaxe')                 // into the hand, or 'offhand
 await player.goto({ x: 4, y: -59, z: 2 })          // walks, jumps and swims there: { range: 3 } is near enough
 await player.goto(there, { jumpGaps: true, maxDrop: 5, avoidEntities: true, sprint: false })
 await player.goto(there, { dig: true })            // through walls and the ground, with the best tool
+await player.goto(there, { build: 'dirt' })        // over bridges and up pillars of it
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)
@@ -88,7 +89,8 @@ where the server puts it. A `Client` made with `new` has only the physics that i
 
 `player.goto` needs that physics. It plans with [mineflayer-pathfinder](https://github.com/mc-zuri/mineflayer-pathfinder/tree/bedrock-viewer),
 goes around lava, fire and falls of more than 3 blocks, and looks for another way when a block changes. With `dig` it breaks
-blocks, but none beside water or lava, under sand, or that holds something. It does not build, climb ladders or open doors, and it knows only the chunks that the server has sent: where there is no way through them it says `not_possible`.
+blocks, but none beside water or lava, under sand, or that holds something. With `build` it places those
+blocks. It does not climb ladders or open doors, and it knows only the chunks that the server has sent: where there is no way through them it says `not_possible`.
 
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:

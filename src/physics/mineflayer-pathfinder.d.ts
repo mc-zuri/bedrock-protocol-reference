@@ -4,6 +4,9 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 
 export interface Cell { x: number, y: number, z: number }
 
+/** A step of the way, with what is to be dug and placed before it. */
+export interface Move extends Cell { toBreak: Cell[], toPlace: object[] }
+
 export interface Goal {
   heuristic: (cell: Cell) => number
   /** Of a cell of the search, or of the one that the player is in. */
@@ -13,7 +16,7 @@ export interface Goal {
 }
 
 /** A block as the search sees it. `physical`: it can be stood on. `safe`: a body can be in it. */
-export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, canFall: boolean }
+export interface PathBlock extends Omit<EngineBlock, 'liquid'> { safe: boolean, physical: boolean, liquid: boolean, replaceable: boolean, canFall: boolean }
 
 export class Movements {
   constructor (bot: object)
@@ -24,15 +27,18 @@ export class Movements {
   allowEntityDetection: boolean
   entityCost: number
   maxDropDown: number
+  placeCost: number
   scafoldingBlocks: number[]
   climbables: Set<number>
   /** A search begins. */
   startSearch (goal: Goal): void
   safeToBreak (block: PathBlock): boolean
-  getNeighbors (from: Cell): Cell[]
+  getNeighbors (from: Cell): Move[]
+  countScaffoldingItems (): number
+  getScaffoldingItem (): object
   getBlock (at: Cell, dx: number, dy: number, dz: number): PathBlock
   /** Adds the way to a neighbour over a corner, if there is one. */
-  getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Cell[]): void
+  getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Move[]): void
 }
 
 export interface Pathfinder {
