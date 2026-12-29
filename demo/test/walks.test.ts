@@ -5,7 +5,9 @@ import { joined } from '../../test/support/fake.ts'
 import type { Tell } from '../server/feed.ts'
 import { Walks } from '../server/walks.ts'
 
-const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, dig: false, maxDrop: 3 }
+const OPTIONS = { sprint: true, jumpGaps: false, avoidEntities: false, dig: false, build: false, maxDrop: 3 }
+/** With the blocks to build with, when it may. */
+const ASKED = { ...OPTIONS, build: undefined }
 const UP = { x: 0, y: 1, z: 0 }
 
 /** `goto` is the test's own: what it was asked for, and how it ends. */
@@ -33,10 +35,10 @@ test('a click on the ground, a wall or the air goes to where the player can stan
     await walk
     return asked.pop()
   }
-  assert.deepEqual(await click({ x: 3, y: 4, z: 0 }, UP), [{ x: 3, y: 5, z: 0 }, OPTIONS])
-  assert.deepEqual(await click({ x: 9, y: 7, z: 0 }, { x: -1, y: 0, z: 0 }), [{ x: 8, y: 5, z: 0 }, OPTIONS])
+  assert.deepEqual(await click({ x: 3, y: 4, z: 0 }, UP), [{ x: 3, y: 5, z: 0 }, ASKED])
+  assert.deepEqual(await click({ x: 9, y: 7, z: 0 }, { x: -1, y: 0, z: 0 }), [{ x: 8, y: 5, z: 0 }, ASKED])
   // nothing stands in it, such as grass
-  assert.deepEqual(await click({ x: 4, y: 5, z: 0 }, UP), [{ x: 4, y: 5, z: 0 }, OPTIONS])
+  assert.deepEqual(await click({ x: 4, y: 5, z: 0 }, UP), [{ x: 4, y: 5, z: 0 }, ASKED])
 })
 
 test('the page hears how it ends: of the last one only', async () => {

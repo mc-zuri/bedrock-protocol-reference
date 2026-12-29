@@ -1,0 +1,125 @@
+// What the player does with its hands on the way that `goto` goes: it digs and builds.
+import type { Client } from './client.ts'
+import { eyesOf } from './crosshair.ts'
+import { Digger } from './digging.ts'
+import { Gear } from './gear.ts'
+import { add, faceAlong, faceTowards, subtract } from './look.ts'
+import { breaksAtOnce } from './systems/mine.ts'
+import type { Wait } from './waiter.ts'
+import { ActionError } from '../errors.ts'
+import { SwingSource } from '../protocol/codecs/animate.ts'
+import type { Item } from '../protocol/items.ts'
+import type { Vec3 } from '../protocol/packets.ts'
+import { digSpeed } from '../state/dig.ts'
+import { itemTest, type Match } from '../state/inventory.ts'
+import { feetOf } from '../state/player.ts'
+import { takesClick } from '../state/use-item.ts'
+import { inHand } from '../state/using.ts'
+import { blockKey, changeBlock } from '../state/world.ts'
+
+/** These fall when nothing is under them. */
+export const FALLS = /^((red_|suspicious_)?sand|(suspicious_)?gravel|.*concrete_?powder|(.*_)?anvil|dragon_egg)$/
+/** A block that is there again, or gone again, after so many times stays so. */
+const TIMES = 3
+const TICK = 50
+
+export class Hands {
+  /** What they do now, until that has ended. */
+  work: Promise<unknown> | undefined
+  private stops = new AbortController()
+  private wait: Wait = {}
+  /** Whether an item is one to build with. */
+  private builds: (item: Item) => boolean = itemTest('')
+  /** How often each cell was changed on this way. */
+  private readonly changed = new Map<string, number>()
+  /** By runtime id, in ms. */
+  private readonly times = new Map<number, number>()
+  private readonly client: Client
+  private readonly digger: Digger
+  private readonly gear: Gear
+
+  constructor (client: Client) {
+    this.client = client
+    this.digger = new Digger(client)
+    this.gear = new Gear(client)
+  }
+
+  /** A new way, which `wait` ends: `build` are the items to build with. */
+  begin (wait: Wait, build?: Match): void {
+    const { blocksByName } = this.client.state.globals.registry, test = itemTest(build ?? '')
+    this.wait = wait
+    this.builds = item => !!(item.blockId ?? blocksByName[item.name]) && !FALLS.test(item.name) && test(item)
+    this.changed.clear()
+  }
+
+  async end (): Promise<void> {
+    this.stop()
+    await this.work
+  }
+
+  stop (): void { this.stops.abort() }
+
+  private busy<T> (act: (wait: Wait) => Promise<T>): Promise<T> {
+    const { signal } = this.wait
+    if (this.stops.signal.aborted) this.stops = new AbortController()
+    const doing = act({ ...this.wait, signal: AbortSignal.any([this.stops.signal, ...signal ? [signal] : []]) })
+    const work = this.work = Promise.allSettled([this.work, doing]).then(() => { if (this.work === work) this.work = undefined })
+    return doing
+  }
+
+  private changes (at: Vec3): void {
+    const key = blockKey(at), times = (this.changed.get(key) ?? 0) + 1
+    if (times > TIMES) throw new ActionError('not_possible', `The block at ${key} does not stay as the player makes it`)
+    this.changed.set(key, times)
+  }
+
+  // Digging
+
+  /** The player may have got another tool. */
+  forgetTimes (): void { this.times.clear() }
+
+  /** How long a block takes with the best tool that the player has. */
+  digTime (position: Vec3, id: number): number {
+    const known = this.times.get(id)
+    if (known !== undefined) return known
+    const { client, client: { state } } = this
+    // what only the server knows has no shape: nobody digs it here
+    const speed = breaksAtOnce(client, id) ? Infinity : digSpeed({ ...state, player: { ...state.player, onGround: true } }, id, this.digger.bestTool(position)?.item ?? inHand(state))!
+    const time = Math.ceil(1 / speed) * TICK
+    this.times.set(id, time)
+    return time
+  }
+
+  /** Breaks a block with the best tool. */
+  dig (at: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      this.changes(at)
+      const best = this.digger.bestTool(at)
+      if (best) await this.gear.wear(item => item === best.item, 'mainhand', wait)
+      // the side that the player sees
+      await this.digger.dig(at, faceAlong(subtract(eyesOf(this.client.state), add(at, { x: 0.5, y: 0.5, z: 0.5 }))), wait)
+    })
+  }
+
+  // Building
+
+  count (): number { return this.client.inventory.items().reduce((sum, { item }) => sum + (this.builds(item) ? item.count : 0), 0) }
+
+  /** Places a block to build with against another one, on the side of `cell`. Under who jumps it comes when they are high enough. */
+  place (against: Vec3, cell: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      const { client, client: { state, state: { player, input, world } } } = this, face = faceTowards(against, cell)!, key = blockKey(cell)
+      this.changes(cell)
+      await this.gear.wear(this.builds, 'mainhand', wait)
+      // who sneaks builds on a chest, and does not open it
+      if (takesClick(state, against)) await client.until(() => !takesClick(state, against), 'the player to sneak', wait)
+      const before = client.world.runtimeIdAt(cell), jumps = input.held.jump
+      if (jumps) await client.until(() => feetOf(player).y >= cell.y + 1, `the player to be over ${key}`, wait)
+      const { blockId } = inHand(state)!
+      client.internals.interaction.clickBlock(against, face, { source: SwingSource.Build })
+      // the player lands on it before the server has said that it is there
+      if (jumps && blockId) changeBlock(world, cell, blockId)
+      else await client.until(() => client.world.runtimeIdAt(cell) !== before, `a block at ${key}`, wait)
+    })
+  }
+}

@@ -98,6 +98,26 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('builds a bridge and a pillar, when it is to', async () => {
+        const at = (x: number, up: number) => ({ x, y: y + up, z: -5 })
+        await has('cobblestone', 16)
+        command(`setblock -5 ${y + 5} -5 stone`, `setblock 1 ${y + 5} -5 stone`, `tp ${PLAYER} -4.5 ${y + 6} -4.5`)
+        try {
+          await client.until(() => name(1, 5, -5) === 'stone' && Math.abs(player.position.y - y - 6) < 0.1 && state.player.onGround, 'the way up there', { ticks: 200 })
+          await client.wait(10)
+          await assert.rejects(player.goto(at(1, 6)), { code: 'not_possible' })
+          await player.goto(at(1, 6), { build: 'cobblestone' })
+          assert.deepEqual([-4, -3, -2, -1, 0].map(x => name(x, 5, -5)), Array(5).fill('cobblestone'))
+          await player.goto(at(1, 9), { build: /stone/ })
+          assert.deepEqual([6, 7, 8].map(up => name(1, up, -5)), Array(3).fill('cobblestone'))
+          await client.wait(10)
+          assert.deepEqual([inventory.count('cobblestone'), player.position.y.toFixed(2)], [8, (y + 9).toFixed(2)])
+        } finally {
+          command(`fill -5 ${y + 5} -5 1 ${y + 9} -5 air`, `clear ${PLAYER}`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
+          await client.until(() => name(1, 5, -5) === 'air' && !inventory.items().length, 'the way without it', { ticks: 200 })
+          await client.wait(10)
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)
