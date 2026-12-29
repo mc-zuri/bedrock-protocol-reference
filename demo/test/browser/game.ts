@@ -34,6 +34,21 @@ export const ticks = async (count: number) => {
   const from = (await look(page)).pose!.tick
   await page.waitForFunction(end => ((globalThis as unknown as { demo: { view: View } }).demo.view.timeline.at(performance.now())?.tick ?? 0) >= end, { timeout: 40_000 }, from + count)
 }
+/** Waits until the blocks near the player are drawn; it fails when no more come. Far off it takes as long as the world is wild. */
+async function nearDrawn (): Promise<void> {
+  for (let last = '', since = performance.now(); ;) {
+    const { done, progress } = await page.evaluate(() => {
+      const { view } = (globalThis as unknown as { demo: { view: View } }).demo, { world } = view.viewer, at = view.timeline.at(performance.now())?.position
+      const near = (key: string) => { const [x = 0, , z = 0] = key.split(',').map(Number); return Math.hypot(x - at!.x, z - at!.z) < 64 }
+      const drawn = Object.keys(world.sectionMeshs), waiting = [...world.sectionsOutstanding]
+      return { done: at !== undefined && drawn.filter(near).length >= 30 && !waiting.some(near), progress: `${drawn.length} drawn, ${waiting.length} to come` }
+    })
+    if (done) return
+    if (progress !== last) [last, since] = [progress, performance.now()]
+    assert.ok(performance.now() - since < 40_000, `No more blocks are drawn: ${progress}`)
+    await wait(250)
+  }
+}
 /** Logs in, waits for the world, plays and logs out. */
 export async function play (does: () => Promise<void>): Promise<void> {
   let failed = true
@@ -49,12 +64,7 @@ export async function play (does: () => Promise<void>): Promise<void> {
     await page.click('#login-button')
     await page.waitForFunction(() => !document.getElementById('game')!.hidden || /[^…]$/.test(document.getElementById('message')!.textContent ?? ''), { timeout: 60_000 })
     assert.equal((await look(page)).message, 'Playing…')
-    await page.waitForFunction(() => {
-      const { view } = (globalThis as unknown as { demo: { view: View } }).demo, { world } = view.viewer, at = view.timeline.at(performance.now())?.position
-      // far off it takes as long as the world is wild
-      const near = (key: string) => { const [x = 0, , z = 0] = key.split(',').map(Number); return Math.hypot(x - at!.x, z - at!.z) < 64 }
-      return at && Object.keys(world.sectionMeshs).filter(near).length >= 30 && ![...world.sectionsOutstanding].some(near)
-    }, { timeout: 40_000 })
+    await nearDrawn()
     await ticks(20)
     await does()
     await page.click('#logout')
