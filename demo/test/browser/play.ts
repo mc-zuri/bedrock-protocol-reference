@@ -77,7 +77,7 @@ await play(async () => {
     const around = async ([west, floor, north]: readonly [number, number, number], down: number, up: number, block: string, ...more: string[]) => {
       const sides = [[0, 0, 4, 0], [0, 4, 4, 4], [0, 0, 0, 4], [4, 0, 4, 4]] as const
       await page.click('#actions-button')
-      for (const line of [...more, ...sides.map(([dx, dz, toX, toZ]) => `fill ${west + dx} ${floor + down} ${north + dz} ${west + toX} ${floor + up} ${north + toZ} ${block}`)]) {
+      for (const line of [...sides.map(([dx, dz, toX, toZ]) => `fill ${west + dx} ${floor + down} ${north + dz} ${west + toX} ${floor + up} ${north + toZ} ${block}`), ...more]) {
         await page.type('#command', line)
         await page.keyboard.press('Enter')
       }
@@ -99,8 +99,16 @@ await play(async () => {
     for (let left = 50; await high([west, floor - 1, north]); left--) { assert.ok(left, 'the moat is there'); await ticks(2) }
     await page.click('#dig')
     await page.click('#build')
-    await walked('build', () => clickMap(440, 420))
+    await walked('build', () => clickMap(540, 420))
     assert.ok(await high([west, floor - 1, north]) > 0, 'a bridge is over the moat')
+    // and out of a pen, through its gate
+    const pen = await corner()
+    await around(pen, 0, 0, 'cobblestone_wall', `setblock ${pen[0] + 4} ${pen[1]} ${pen[2] + 2} fence_gate`)
+    for (let left = 50; await high(pen) < 16; left--) { assert.ok(left, 'the pen is there'); await ticks(2) }
+    await ticks(10)
+    await page.click('#build')
+    await page.click('#open-gates')
+    await walked('gate', () => clickMap(540, 372))
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {

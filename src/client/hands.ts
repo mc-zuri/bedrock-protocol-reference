@@ -8,6 +8,7 @@ import { breaksAtOnce } from './systems/mine.ts'
 import type { Wait } from './waiter.ts'
 import { ActionError } from '../errors.ts'
 import { SwingSource } from '../protocol/codecs/animate.ts'
+import type { BlockFace } from '../protocol/enums.ts'
 import type { Item } from '../protocol/items.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { digSpeed } from '../state/dig.ts'
@@ -73,6 +74,21 @@ export class Hands {
     this.changed.set(key, times)
   }
 
+  /** The side of a block that the player sees. */
+  private faceOf (at: Vec3): BlockFace { return faceAlong(subtract(eyesOf(this.client.state), add(at, { x: 0.5, y: 0.5, z: 0.5 }))) }
+
+  /** Clicks on a gate. */
+  open (at: Vec3): Promise<void> {
+    return this.busy(async wait => {
+      const { client, client: { state, world } } = this, before = world.runtimeIdAt(at)
+      this.changes(at)
+      // who sneaks would build on it
+      await client.until(() => takesClick(state, at), 'the player to stand up', wait)
+      client.internals.interaction.clickBlock(at, this.faceOf(at))
+      await client.until(() => world.runtimeIdAt(at) !== before, `the gate at ${blockKey(at)} to open`, wait)
+    })
+  }
+
   // Digging
 
   /** The player may have got another tool. */
@@ -96,8 +112,7 @@ export class Hands {
       this.changes(at)
       const best = this.digger.bestTool(at)
       if (best) await this.gear.wear(item => item === best.item, 'mainhand', wait)
-      // the side that the player sees
-      await this.digger.dig(at, faceAlong(subtract(eyesOf(this.client.state), add(at, { x: 0.5, y: 0.5, z: 0.5 }))), wait)
+      await this.digger.dig(at, this.faceOf(at), wait)
     })
   }
 

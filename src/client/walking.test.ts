@@ -286,6 +286,33 @@ test('it builds with what it is to, while there is some, and not with what falls
   assert.equal(Object.values(game.state.input.held).some(Boolean), false)
 })
 
+test('through a gate, when it may open it', async () => {
+  for (const version of ['1.16.201', '1.19.1', '1.21.42', '1.26.70']) {
+    const game = walking(version), { go, put, state, connection, client } = game, { blocksByName, blockStatesByStateId } = state.globals.registry
+    put(at(3, 0), 'fence_gate')
+    const { minStateId, maxStateId } = blocksByName['fence_gate']! as unknown as { minStateId: number, maxStateId: number }
+    const open = Array.from({ length: maxStateId - minStateId + 1 }, (_, i) => minStateId + i).find(id => Number((blockStatesByStateId[id]!.states as Record<string, { value: unknown }>)['open_bit']!.value))!
+    for (let up = 1; up < 4; up++) for (let i = -3; i < 4; i++) for (const [x, z] of [[i, -3], [i, 3], [-3, i], [3, i]] as const) if (x !== 3 || z) put(at(x, z, up), 'cobblestone_wall')
+    await assert.rejects(go(at(8, 0)), /There is no way/)
+    let clicks = 0, opens = true
+    const each = () => {
+      for (const { name, params } of connection.sent.splice(0)) {
+        if (name !== 'inventory_transaction' || !JSON.stringify(params, (_, value: unknown) => typeof value === 'bigint' ? String(value) : value).includes('"click_block"')) continue
+        clicks++
+        if (opens) connection.receive('update_block', { position: at(3, 0), block_runtime_id: open })
+      }
+    }
+    opens = false
+    await assert.rejects(go(at(8, 0), { openGates: true }, each), /gets stuck/)
+    opens = true
+    clicks = 0
+    assert.deepEqual(await go(at(8, 0), { openGates: true }, each), [8, 1, 0], version)
+    assert.deepEqual([clicks, client.problems], [1, []], version)
+    // it is open now
+    assert.deepEqual(await go(at(0, 0)), [0, 1, 0], version)
+  }
+})
+
 test('it looks for another way when a block comes into this one', async () => {
   const { go, update } = walking('1.21.42', (_, z) => Math.abs(z) < 3 ? 'stone' : undefined)
   assert.deepEqual(await go(at(12, 0), {}, tick => {

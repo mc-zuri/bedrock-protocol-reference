@@ -107,6 +107,12 @@ export class Bot extends EventEmitter<PathEvents> {
     return this.hands.place({ x, y, z }, add({ x, y, z }, side))
   }
 
+  /** Opens a gate. Without an answer the plugin waits, and `goto` looks for another way: it would ask again in each tick. */
+  activateBlock ({ position }: EngineBlock): Promise<void> {
+    const { x, y, z } = position as Vec3
+    return this.hands.open({ x, y, z }).catch(() => new Promise(() => {}))
+  }
+
   /** Null where the client has not got the world: the way does not go there. */
   blockAt (at: Cell): EngineBlock | null {
     const block = this.world.getBlock(new Vector3(at.x, at.y, at.z))

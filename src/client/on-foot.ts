@@ -1,5 +1,6 @@
 // Where `goto` goes, as mineflayer-pathfinder searches it: on foot and through water.
 import pathfinding, { type Cell, type Goal, type Move, type PathBlock } from 'mineflayer-pathfinder'
+import type { Bot } from './bot.ts'
 import { FALLS, type Hands } from './hands.ts'
 
 export const WATER = /water|^bubble_column$/
@@ -10,6 +11,8 @@ const HARMS = /lava|^(soul_)?(fire|campfire)$|^(magma|cactus|web|sweet_berry_bus
 const KEPT = /chest|barrel|shulker_box|furnace|smoker|hopper|dispenser|dropper|crafter|brewing_stand|jukebox|lectern|decorated_pot|bed$|_sign$|spawner|beacon|conduit|lodestone|respawn_anchor|^frame$|glow_frame/
 /** To place a block takes as long as to walk so many: the player sneaks to the edge for it. */
 const PLACE = 4
+/** Not doors: minecraft-data has the same shape for one that is open. */
+const GATE = /fence_gate$/
 /** For the plugin: which item it is, the hands know. */
 const BUILDS = {}
 
@@ -20,10 +23,11 @@ export class OnFoot extends pathfinding.Movements {
   build = false
   private readonly hands: Hands
 
-  constructor (bot: object, hands: Hands) {
+  constructor (bot: Pick<Bot, 'registry'>, hands: Hands) {
     super(bot)
     this.hands = hands
     Object.assign(this, { canDig: false, allow1by1towers: false, allowParkour: false, scafoldingBlocks: [], climbables: new Set(), placeCost: PLACE })
+    this.openable = new Set(Object.entries(bot.registry.blocksByName).flatMap(([name, block]) => GATE.test(name) ? [(block as { id: number }).id] : []))
   }
 
   override getBlock (at: Cell, dx: number, dy: number, dz: number): PathBlock {
@@ -49,6 +53,8 @@ export class OnFoot extends pathfinding.Movements {
     this.canDig = this.dig && stands
     this.allow1by1towers = this.build
     const moves = super.getNeighbors(from)
+    // a gate that opens takes no block
+    for (const move of moves) move.remainingBlocks += move.toPlace.filter(({ useOne }) => useOne).length
     return stands ? moves : moves.filter(({ toPlace }) => !toPlace.length)
   }
 
