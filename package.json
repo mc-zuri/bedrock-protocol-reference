@@ -22,6 +22,8 @@
     "setup": "node scripts/setup.ts",
     "demo": "node demo/server/index.ts",
     "demo:setup": "node demo/scripts/setup.ts",
+    "mcp": "node mcp/server/index.ts",
+    "mcp:setup": "npm --prefix mcp install --no-audit --no-fund",
     "test": "node --test \"src/**/*.test.ts\" \"test/support/*.test.ts\" \"test/versions/*.test.ts\" \"scripts/**/*.test.ts\"",
     "coverage": "node scripts/coverage.ts",
     "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.ts\"",

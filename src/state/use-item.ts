@@ -81,10 +81,10 @@ export const wearOf = ({ name }: Item): number => /^shears$|_(pickaxe|axe|shovel
 
 export const worn = (item: Item, by: number): Item => ({ ...item, nbt: root({ ...item.nbt?.value, Damage: int((numberIn(item.nbt?.value['Damage']) ?? 0) + by) }) })
 
-/** What the tool in the hand becomes by a block that it breaks. */
+/** What the tool in the hand becomes by a block that it breaks. Until 1.17.0 the server knows one that was crafted as worn by 0, which the client has no tag for, and lets no other one break a block. */
 export function breaksWith (state: ClientState): SlotChange[] {
   const tool = inHand(state), by = tool ? wearOf(tool) : 0
-  return tool && by ? inHandTurns(state, tool, worn(tool, by)) : []
+  return tool && by ? inHandTurns(state, state.globals.version.protocol < 448 ? worn(tool, 0) : tool, worn(tool, by)) : []
 }
 
 /** A drawn bow takes the first arrow, and wears. A trident that is ready is gone, but for one with riptide. */

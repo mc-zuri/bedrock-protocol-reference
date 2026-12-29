@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import nbt from 'prismarine-nbt'
+import { building } from '../../test/support/building.ts'
 import { builderOf, scene, worldOf } from '../../test/support/scene.ts'
 import { compound, compounds, int, root } from '../protocol/nbt.ts'
 import type { Tag } from '../protocol/packets.ts'
@@ -57,4 +58,14 @@ test('a file need not say anything of chests', () => {
 
 test('says when it is no such file', () => {
   for (const bytes of [Buffer.from('no nbt'), nbt.writeUncompressed(root({}) as Parameters<typeof nbt.writeUncompressed>[0], 'little'), file([4], [])]) assert.throws(() => Structure.read(bytes), /no .mcstructure file/)
+})
+
+test('designs one of its own, with the states that are not as usual', () => {
+  const { client: { world } } = building({}), stairs = { name: 'minecraft:oak_stairs', states: { weirdo_direction: 2 } }
+  const structure: Structure = world.design({ x: 3, y: 1, z: 1 }, ({ x }) => [stairs, 'stone'][x]), kinds = [0, 1, 2].map(x => structure.at({ x, y: 0, z: 0 })?.block)
+  assert.deepEqual(kinds, [{ name: 'oak_stairs', states: { weirdo_direction: 2, upside_down_bit: 0 } }, { ...kinds[1], name: 'stone' }, undefined])
+  assert.deepEqual(Structure.read(structure.write()).materials(), [{ name: 'oak_stairs', count: 1 }, { name: 'stone', count: 1 }])
+  const one = { x: 1, y: 1, z: 1 }
+  assert.throws(() => world.design(one, () => 'marmalade'), /no block marmalade/)
+  assert.throws(() => world.design(one, () => ({ name: 'oak_stairs', states: { half: 'top' } })), /There is no oak_stairs with {"half":"top"}: it has {.*weirdo_direction/)
 })

@@ -4,7 +4,7 @@ import { BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
 import { findBlocks, type BlockMatch } from '../state/find.ts'
-import { Structure } from '../build/structure.ts'
+import { Structure, type Drawn } from '../build/structure.ts'
 import { feetOf } from '../state/player.ts'
 import { blockKey, blockKind, runtimeIdAt, type Block } from '../state/world.ts'
 import { blockOnRay, eyesOf, outlineOf } from './crosshair.ts'
@@ -47,6 +47,12 @@ export class World {
 
   /** What stands between two corners, to build it again elsewhere or to keep it as a file. */
   copy (from: Vec3, to: Vec3): Structure { return Structure.of(this.client.state.world, from, to) }
+
+  /**
+   * A building of your own: `blockAt` says for each cell, from 0 0 0 on, which block belongs there, with those of its states that are not as usual;
+   * undefined leaves it as it is, and 'air' clears it. `design({ x: 5, y: 3, z: 5 }, ({ y }) => y ? 'oak_planks' : 'stone')`
+   */
+  design (size: Vec3, blockAt: (cell: Vec3) => Drawn | undefined): Structure { return Structure.design(this.client.state.world, size, blockAt) }
 
   /** What a sign, a chest and so on has besides its states. */
   blockEntityAt (position: Vec3): NBT | undefined { return this.client.state.world.blockEntities.get(blockKey(position)) }

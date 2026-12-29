@@ -32,6 +32,7 @@ npm test
 | `npm run validate` | What a change of minecraft-data fixes and breaks: [how](docs/validate.md) |
 | `BEDROCK_SERVERS=<folder> npm run test:e2e` | Real servers: the folder has one for each build, such as `1.21.93.1` |
 | `npm run demo` | Plays on a server [in the browser](demo/README.md) |
+| `npm run mcp` | Lets an AI play, [over MCP](mcp/README.md) |
 | `npm run typecheck` | The strictest checks of TypeScript |
 | `npm run types` | Makes the packet types again, after a change of minecraft-data |
 | `npm run docs` | Makes the version tables and the examples again |
@@ -65,6 +66,7 @@ await player.goto(there, { fly: true })            // in creative, also to a pla
 await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
 await player.build(Structure.read(readFileSync('house.mcstructure')), { at: { x: 8, y: -60, z: 0 }, chests: [chest] })
 await player.build(world.copy(corner, other), { at: there, turns: 1 })
+await player.build(world.design({ x: 5, y: 3, z: 1 }, ({ y }) => y ? 'oak_planks' : 'stone'), { at: there })
 using crew = await Crew.connect(['One', 'Two'].map(username => ({ host, port, version, username })))
 await crew.build(house, { at: there, chests: [chest] })   // together, each its part: `crew.clients` are the players
 await player.follow(cow.id, { range: 3 })           // until it is gone, or `signal` ends it
@@ -75,6 +77,7 @@ await player.consume()                             // what is in the hand
 const stop = player.eatWhenHungry()                // by itself, while it does nothing else
 await player.craft('iron_pickaxe')                 // from logs and ingots too: makes the planks and sticks first
 await player.fish()                                // with a rod in the hand: gives what was caught
+await player.mendElytras({ chest })                // those with Mending, with the bottles o' enchanting in a chest
 await player.sleep({ x: 3, y: -60, z: 2 })         // in a bed, at night
 await client.chat.whisper('Somebody', 'hello')
 

@@ -1,0 +1,19 @@
+{
+  "name": "bedrock-protocol-reference-mcp",
+  "private": true,
+  "type": "module",
+  "description": "An MCP server with which an AI plays on a Bedrock server, with the client of this repository",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/index.ts",
+    "check": "tsc -p . && oxlint --type-aware -c oxlint.json . && node --test \"test/*.test.ts\"",
+    "test:live": "node --test test/live/play.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}

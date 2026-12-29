@@ -3,7 +3,7 @@ import type { Vec3 } from '../protocol/packets.ts'
 import { EYE_HEIGHT } from '../state/player.ts'
 import { blockKey, isSolid, runtimeIdAt, type WorldState } from '../state/world.ts'
 import { outlineOf } from '../client/crosshair.ts'
-import { subtract } from '../client/look.ts'
+import { add, directionOf, subtract } from '../client/look.ts'
 import type { Aim } from './clicks.ts'
 import type { Survey } from './survey.ts'
 
@@ -37,11 +37,13 @@ export class Stands {
     return { cell, eyes: { x: cell.x + 0.5, y: cell.y + (floor ?? 0) + EYE_HEIGHT, z: cell.z + 0.5 }, hasFloor: floor !== null, isOpen: survey.isOpen(cell) || survey.isOpen({ ...cell, y: cell.y + 1 }) }
   }
 
-  /** The first of some columns that have a floor near the height of the cell. */
+  isOnScaffold (cell: Vec3): boolean { return this.survey.scaffold.has(blockKey(add(cell, directionOf(0)))) }
+
+  /** The first of some columns that have a floor near the height of the cell, and none of scaffold. */
   standIn (columns: readonly Vec3[]): Vec3 | undefined {
     for (const { x, y, z } of columns) for (let up = FAR; up >= -FAR; up--) {
       const stand = this.at({ x, y: y + up, z })
-      if (stand?.hasFloor) return stand.cell
+      if (stand?.hasFloor && !this.isOnScaffold(stand.cell)) return stand.cell
     }
     return undefined
   }

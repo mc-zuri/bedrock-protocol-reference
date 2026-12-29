@@ -332,6 +332,28 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
           await client.wait(10)
         }
       })
+      await t.test('repairs elytras with Mending', async () => {
+        const spare = inventory.items().length
+        for (const more of [1, 2]) {
+          command(`give ${PLAYER} elytra 1 40`)
+          await client.until(() => inventory.count('elytra') === more, 'an elytra', { ticks: 200 })
+          await player.equip(item => item.name === 'elytra' && !item.nbt?.value['ench'])
+          await client.wait(5)
+          command(`enchant ${PLAYER} mending 1`)
+          await client.until(() => inventory.items(item => item.nbt?.value['ench'] !== undefined).length === more, 'the enchantment', { ticks: 200 })
+        }
+        command(`setblock 2 ${y + 1} 0 chest`)
+        await client.until(() => name(2, 1, 0) === 'chest', 'the chest')
+        command(`replaceitem block 2 ${y + 1} 0 slot.container 0 experience_bottle 40`)
+        try {
+          await client.wait(20)
+          const result = await player.mendElytras({ chest: { x: 2, y: y + 1, z: 0 } }), damage = inventory.items('elytra').concat(player.equipment.chest ? [{ place: own(0), item: player.equipment.chest }] : []).map(({ item }) => item.nbt?.value['Damage'])
+          assert.deepEqual([result, damage.map(tag => tag?.value ?? 0), spare], [{ mended: 80, damaged: 0 }, [0, 0], 0])
+        } finally {
+          command(`setblock 2 ${y + 1} 0 air`, `clear ${PLAYER}`, 'kill @e[type=item]')
+          await client.until(() => !inventory.items().length && !player.equipment.chest, 'empty hands', { ticks: 200 })
+        }
+      })
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
         await has('shield', 1)

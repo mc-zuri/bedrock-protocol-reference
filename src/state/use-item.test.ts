@@ -63,6 +63,11 @@ test('tools wear when they break a block, swords twice as much', () => {
   assert.deepEqual([breaksWith(stateOf()), breaksWith(stateOf({ inventory: new InventoryState([['inventory 0', { name: 'stick', count: 1, metadata: 0, stackId: 1 }]]) }))], [[], []])
 })
 
+test('a tool without a damage is worn by 0 for servers until 1.17.0', () => {
+  const before = (version: string) => breaksWith(holding({ name: 'wooden_pickaxe', count: 1 }, {}, {}, 'stone', version))[0]?.before?.nbt
+  assert.deepEqual([before('1.17.0'), before('1.17.10')], [root({ Damage: int(0) }), undefined])
+})
+
 test('one of the hand is thrown away, or all of it', () => {
   const state = holding({ name: 'stick', count: 3 })
   assert.deepEqual([said(dropped(state, false)), said(dropped(state, true)), dropped(holding(undefined), true)], [['hotbar 0: 2 stick'], ['hotbar 0: -'], []])

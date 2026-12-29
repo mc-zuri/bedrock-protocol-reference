@@ -170,6 +170,12 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await assert.rejects(player.craft('piston'), { name: 'MissingItemsError', message: 'Missing for 1 piston: 4 cobblestone, 1 redstone' })
     assert.equal(await player.craft('iron_axe', 1, { grid: true }), 1)
     await w.check({ iron_pickaxe: 2, iron_axe: 1, stick: 2, [log]: 2 })
+    // the server lets a tool that the client has made break a block
+    const stone = { x: 1, y: FLOOR + 1, z: 0 }
+    w.server.command(`setblock ${stone.x} ${stone.y} ${stone.z} stone`)
+    await client.until(() => client.world.blockAt(stone)?.name === 'stone', 'the stone')
+    await player.equipBestTool(stone)
+    await player.dig(stone)
   },
   async 'crafting: two kinds of planks, and more than a stack' (w) {
     const { client: { player, inventory } } = w, kinds = w.client.state.globals.items.has('oak_planks') ? [['oak_planks', 0], ['birch_planks', 0]] as const : [['planks', 0], ['planks', 2]] as const

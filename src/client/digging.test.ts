@@ -59,7 +59,7 @@ test('dig: the client breaks the block when the server leaves it to the client',
 
 test('dig: a client that breaks blocks itself says how the tool wears, with the tool as it was', async () => {
   const damage = (item: unknown) => (item as { extra?: { nbt?: { nbt: { value: { Damage: unknown } } } }, nbt?: { nbt: { value: { Damage: unknown } } } }).extra?.nbt?.nbt.value.Damage ?? (item as { nbt?: { nbt: { value: { Damage: unknown } } } }).nbt?.nbt.value.Damage
-  for (const [version, before] of [['1.19.80', true], ['1.16.201', false]] as const) {
+  for (const [version, before, was] of [['1.19.80', true, undefined], ['1.16.201', false, int(0)]] as const) {
     const { connection, clock, client, update, dirt } = digging(version)
     dirt()
     await clock.tick()
@@ -72,7 +72,7 @@ test('dig: a client that breaks blocks itself says how the tool wears, with the 
     const names = connection.names(), at = connection.sent.findIndex(({ name, params }) => name === (before ? 'player_auth_input' : 'inventory_transaction') && 'transaction' in params && params.transaction)
     const { transaction } = connection.sent[at]!.params as { transaction: { actions?: Array<{ old_item: unknown, new_item: unknown }>, inventory_actions?: Array<{ old_item: unknown, new_item: unknown }>, data?: { held_item: unknown }, transaction_data?: { held_item: unknown } } }
     const [change] = transaction.actions ?? transaction.inventory_actions ?? []
-    assert.deepEqual([change?.old_item, change?.new_item, (transaction.data ?? transaction.transaction_data)?.held_item].map(damage), [undefined, int(1), undefined], version)
+    assert.deepEqual([change?.old_item, change?.new_item, (transaction.data ?? transaction.transaction_data)?.held_item].map(damage), [was, int(1), was], version)
     // the hand is said before the input that breaks the block, and in 1.16.201 after it
     assert.equal(names.lastIndexOf('mob_equipment') < at, before, version)
     assert.deepEqual(client.state.inventory.slots.get('inventory 0')?.nbt?.value['Damage'], int(1))

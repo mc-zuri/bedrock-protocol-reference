@@ -46,7 +46,7 @@ const TIMES = 4
 const NEAR = 24
 /** So often scaffold is tried again that could not be taken away, */
 const AGAIN = 3
-/** and so often it waits for that in all. */
+/** and so often it waits for that while none of it goes away. */
 const WAITS = 12
 /** The ticks until it looks again what the others have done. */
 const PAUSE = 5
@@ -74,8 +74,9 @@ export class Builder {
   /** Where the player does not get to, as long as nothing has changed. */
   private readonly bad = new Map<string, number>()
   private readonly board: Board
-  /** How often it has waited for scaffold that it could not take away. */
+  /** How often it has waited for scaffold that it could not take away, and how much of it stood then. */
   private waits = 0
+  private stood = 0
   private readonly ticks: number | undefined
 
   constructor (client: Client, walker: Walker, structure: Structure, { ticks, signal, ...options }: BuildOptions) {
@@ -120,7 +121,7 @@ export class Builder {
       if (end !== undefined && player.tick >= end) throw new TimeoutError(`The building is not finished after ${this.ticks} ticks`)
       const open = survey.look().filter(task => !survey.skipped.has(task))
       this.tell(open)
-      const step = this.next(open)
+      const goesOn = this.board.goesOn(this, open.filter(task => survey.stateOf(task) !== 'left').length, this.scaffold().length), step = goesOn ? this.next(open) : this.giveUp(open)
       if (!step) break
       // each step has a turn of its own: between two of them the player may eat
       await this.client.internals.turns.take(async wait => {
@@ -134,6 +135,11 @@ export class Builder {
     result.skipped = [...survey.skipped].filter(([task]) => survey.judge(task) !== 'done').map(([{ at, block: { name } }, why]) => ({ position: at, block: name, why }))
     result.left.push(...this.scaffold())
     return result
+  }
+
+  /** What is open then stays so. */
+  private giveUp (open: readonly Task[]): undefined {
+    for (const task of open) if (!['left', 'half'].includes(this.survey.stateOf(task))) this.survey.skipped.set(task, 'the players are in each other\'s way')
   }
 
   private tell (open: readonly Task[]): void {
@@ -173,6 +179,8 @@ export class Builder {
     const stays = this.scaffold()
     const left = stays.filter(at => !this.rested(blockKey(at)) && !board.isTaken(this, blockKey(at)) && !board.isOccupied(this, at, true)).sort((a, b) => this.timesAt(blockKey(a)) - this.timesAt(blockKey(b)) || b.y - a.y || this.far(a) - this.far(b))
     if (left.length) return this.work(left.map(at => ({ at, key: blockKey(at) }) as Task), task => wait => this.dig(task.at, task.key, wait), (from, { at }) => clicks.onto(from, at))
+    if (stays.length < this.stood) this.waits = 0
+    this.stood = stays.length
     // another player stands on it, or it was tried once too early
     if (stays.some(at => this.timesAt(blockKey(at)) < AGAIN) && this.waits++ < WAITS) return async wait => {
       await this.pause(wait)
@@ -186,10 +194,10 @@ export class Builder {
 
   /** Waits for what the others do, and out of their way. */
   private async pause (wait: Wait): Promise<void> {
-    const { client, wayOut } = this, cell = this.cell(), out = wayOut.isInside(cell) && this.stands.standIn(wayOut.around(cell))
+    const { client, wayOut } = this, cell = this.cell(), out = (wayOut.isInside(cell) || this.stands.isOnScaffold(cell)) && this.stands.standIn(wayOut.around(cell))
     // where it stood something can be done now
-    if (out && await this.goes([out], wait)) this.board.done++
-    await client.wait(PAUSE, wait)
+    if (out && this.bad.get(blockKey(out)) !== this.done && await this.goes([out], wait)) this.board.done++
+    await this.board.rest(this, () => client.wait(PAUSE, wait))
   }
 
   /** The part of the building that is this player's own: the others come there last. */
@@ -247,8 +255,8 @@ export class Builder {
 
   private async goes (cells: readonly Vec3[], wait: Wait): Promise<boolean> {
     const { survey, options: { scaffold = 'dirt' }, client } = this, builds = client.inventory.count(scaffold) ? scaffold : undefined
-    // from a roof there may be no other way than to fall further, as far as that does no great harm
-    const drops = cells.some(({ y }) => y < this.cell().y - DROP) ? [DROP, DROP + Math.max(0, Math.floor((client.player.health ?? 20) / 2) - 1)] : [DROP]
+    // from a roof there may be no other way than to fall further, as far as that does no great harm: also into the floor under it, whose door is outside
+    const drops = cells.some(({ y }) => y < this.cell().y) ? [DROP, DROP + Math.max(0, Math.floor((client.player.health ?? 20) / 2) - 1)] : [DROP]
     for (const maxDrop of drops) {
       try {
         await this.walker.walkToOne(cells, { ...wait, build: builds, openDoors: true, maxDrop }, { mayBuild: at => !survey.isOpen(at) && !this.board.isOccupied(this, at), builds: at => { survey.scaffold.set(blockKey(at), at) } })

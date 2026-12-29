@@ -52,6 +52,7 @@ import { playStatus } from './play_status.ts'
 import { adventureSettings } from './adventure_settings.ts'
 import { animate } from './animate.ts'
 import { playerAction } from './player_action.ts'
+import { playerArmorDamage } from './player_armor_damage.ts'
 import { playerEnchantOptions } from './player_enchant_options.ts'
 import { playerHotbar } from './player_hotbar.ts'
 import { playerList } from './player_list.ts'
@@ -143,6 +144,7 @@ export const handlers: { readonly [Name in keyof PacketsIn]?: Handler<Name> } = 
   open_sign: openSign,
   play_status: playStatus,
   player_action: playerAction,
+  player_armor_damage: playerArmorDamage,
   player_enchant_options: playerEnchantOptions,
   player_hotbar: playerHotbar,
   player_list: playerList,

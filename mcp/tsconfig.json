@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    // the types of the packages do not fit the strict check
+    "skipLibCheck": true
+  },
+  "include": ["../src/**/*.d.ts", "server", "test"]
+}

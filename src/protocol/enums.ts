@@ -151,7 +151,7 @@ export type VanillaBannerPattern = (typeof BannerPattern)[keyof typeof BannerPat
 export type BannerPattern = VanillaBannerPattern | (string & {})
 
 /** The enchantments that change how the player moves, by their ids in the NBT of an item. */
-export const Enchantment = { DepthStrider: 7, AquaAffinity: 8, Efficiency: 15, Riptide: 30, SoulSpeed: 36, SwiftSneak: 37 } as const
+export const Enchantment = { DepthStrider: 7, AquaAffinity: 8, Efficiency: 15, Mending: 26, Riptide: 30, SoulSpeed: 36, SwiftSneak: 37 } as const
 
 export const isBlockFace = (value: number): value is BlockFace => Number.isInteger(value) && value >= 0 && value <= 5
 export const isBlockLayer = (value: number): value is BlockLayer => value === 0 || value === 1

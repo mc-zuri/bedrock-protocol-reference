@@ -5,13 +5,31 @@ import { compound, compoundIn, compounds, compoundsIn, int, root, string, string
 import { shortName } from '../protocol/items.ts'
 import type { NBT, Tag, Vec3 } from '../protocol/packets.ts'
 import { itemLabel, itemsFor } from './survey.ts'
-import { blockKey, blockState, runtimeIdAt, type BlockKind, type WorldState } from '../state/world.ts'
+import { blockKey, blockKind, blockState, runtimeIdAt, type BlockKind, type WorldState } from '../state/world.ts'
 
 const ints = (value: number[]) => ({ type: 'list', value: { type: 'int', value } }) as unknown as Tag
 const intsIn = (tag: Tag | undefined): number[] | undefined => tag?.type === 'list' && tag.value.type === 'int' ? tag.value.value as number[] : undefined
 
 /** What a cell of a building has; nothing is said about one that is left as it is. */
 export interface Part { block: BlockKind, /** What a chest or a sign has besides its states. */ entity: Tagged | undefined }
+
+/** What to put into a cell: a block by its name, with those of its states that are not as usual. */
+export type Drawn = string | { name: string, states?: Readonly<Record<string, string | number>> | undefined }
+
+/** The runtime id of what is drawn. */
+function idOf (world: WorldState, drawn: Drawn): number {
+  const { name, states } = typeof drawn === 'string' ? { name: drawn, states: undefined } : drawn, { registry } = world, usual = registry.blocksByName[shortName(name)]?.defaultState
+  if (usual === undefined) throw new ActionError('not_possible', `This version has no block ${name}`)
+  if (!states) return usual
+  const wanted = Object.entries({ ...blockKind(world, usual).states, ...states })
+  const id = Object.keys(registry.blockStatesByStateId).map(Number).find(one => {
+    if (shortName(registry.blockStatesByStateId[one]!.name) !== shortName(name)) return false
+    const has = blockKind(world, one).states
+    return wanted.every(([key, value]) => has[key] === value)
+  })
+  if (id !== undefined) return id
+  throw new ActionError('not_possible', `There is no ${name} with ${JSON.stringify(states)}: it has ${JSON.stringify(blockKind(world, usual).states)}`)
+}
 
 export class Structure {
   readonly size: Vec3
@@ -44,14 +62,33 @@ export class Structure {
 
   /** What stands in the world between two corners. */
   static of (world: WorldState, from: Vec3, to: Vec3): Structure {
-    const low = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), z: Math.min(from.z, to.z) }, size = { x: Math.abs(to.x - from.x) + 1, y: Math.abs(to.y - from.y) + 1, z: Math.abs(to.z - from.z) + 1 }
-    const palette = new Map<number, number>(), cells: number[] = [], entities = new Map<number, Tagged>()
-    for (let x = 0; x < size.x; x++) for (let y = 0; y < size.y; y++) for (let z = 0; z < size.z; z++) {
-      const at = { x: low.x + x, y: low.y + y, z: low.z + z }, id = runtimeIdAt(world, at), entity = world.blockEntities.get(blockKey(at))
+    const low = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), z: Math.min(from.z, to.z) }, size = { x: Math.abs(to.x - from.x) + 1, y: Math.abs(to.y - from.y) + 1, z: Math.abs(to.z - from.z) + 1 }, entities = new Map<number, Tagged>()
+    return Structure.made(world, size, entities, (cell, i) => {
+      const at = { x: low.x + cell.x, y: low.y + cell.y, z: low.z + cell.z }, id = runtimeIdAt(world, at), entity = world.blockEntities.get(blockKey(at))
       if (id === undefined) throw new ActionError('not_possible', `The server has not sent the block at ${blockKey(at)}`)
-      if (!palette.has(id)) palette.set(id, palette.size)
-      if (entity) entities.set(cells.length, entity.value as Tagged)
-      cells.push(palette.get(id)!)
+      if (entity) entities.set(i, entity.value as Tagged)
+      return id
+    })
+  }
+
+  /** One of your own: `blockAt` says for each cell, from 0 0 0 on, what belongs there. */
+  static design (world: WorldState, size: Vec3, blockAt: (cell: Vec3) => Drawn | undefined): Structure {
+    const known = new Map<string, number>()
+    return Structure.made(world, size, new Map(), cell => {
+      const drawn = blockAt(cell)
+      if (drawn === undefined) return undefined
+      const key = JSON.stringify(drawn), id = known.get(key) ?? idOf(world, drawn)
+      known.set(key, id)
+      return id
+    })
+  }
+
+  private static made (world: WorldState, size: Vec3, entities: ReadonlyMap<number, Tagged>, idAt: (cell: Vec3, i: number) => number | undefined): Structure {
+    const palette = new Map<number, number>(), cells: number[] = []
+    for (let x = 0; x < size.x; x++) for (let y = 0; y < size.y; y++) for (let z = 0; z < size.z; z++) {
+      const id = idAt({ x, y, z }, cells.length)
+      if (id !== undefined && !palette.has(id)) palette.set(id, palette.size)
+      cells.push(id === undefined ? -1 : palette.get(id)!)
     }
     const blocks = [...palette.keys()].map(id => { const { name, states, version } = blockState(world, id); return { name: string(`minecraft:${shortName(name)}`), states: compound(states as unknown as Tagged), version: int(version!) } })
     return new Structure(size, blocks, cells, entities)

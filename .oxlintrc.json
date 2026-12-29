@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "import", "oxc"],
-  "ignorePatterns": ["deps/**", "out/**", "node_modules/**", "src/protocol/generated/**", "demo/**"],
+  "ignorePatterns": ["deps/**", "out/**", "node_modules/**", "src/protocol/generated/**", "demo/**", "mcp/**"],
   "options": {
     "typeAware": true
   },

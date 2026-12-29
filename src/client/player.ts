@@ -9,6 +9,7 @@ import { eatWhenHungry, type EatOptions } from './eating.ts'
 import { fish } from './fishing.ts'
 import { Gear, placeOf } from './gear.ts'
 import { BOOK, putBook, takeBook } from './lectern.ts'
+import { mendElytras, type MendOptions, type MendResult } from './mending.ts'
 import { add, directionOf } from './look.ts'
 import { nameOfCraft } from './recipes.ts'
 import type { Wait } from './waiter.ts'
@@ -167,6 +168,11 @@ export class Player {
   putBook (lectern: Vec3, match: Match = BOOK, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => putBook(this.client, this.gear, lectern, match, wait), limit) }
   /** Hits a lectern, and waits until its book falls to the ground. */
   takeBook (lectern: Vec3, limit?: Wait): Promise<void> { return this.client.internals.turns.take(wait => takeBook(this.client, this.digger, lectern, wait), limit) }
+  /**
+   * Repairs the elytras with Mending that the player has: puts on one after the other, and throws bottles o' enchanting at its feet, those that it has or
+   * some of a `chest` within reach. With `farm` it waits for experience when it has none. The last one stays on. It ends when all are whole or nothing more comes.
+   */
+  mendElytras ({ ticks, signal, ...how }: MendOptions = {}): Promise<MendResult> { return this.client.internals.turns.take(wait => mendElytras(this.client, this.gear, { ...how, ...wait }), { ticks, signal }) }
   /** Casts the rod in the hand, waits for a fish and pulls it out: gives what was caught, or undefined when it got away. */
   fish (limit?: Wait): Promise<Item | undefined> { return this.client.internals.turns.take(wait => fish(this.client, wait), limit) }
 

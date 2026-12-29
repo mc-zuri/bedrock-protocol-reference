@@ -7,10 +7,12 @@ import { feetOf } from '../state/player.ts'
 /** `building`: it does something for the building. `cleaning`: only scaffold is left for it to take away. `finished`: it finds nothing more to do. */
 export type Phase = 'building' | 'cleaning' | 'finished'
 
-interface Member { client: Client, /** The cells that it does, or has just done: the others see a block a little later. */ claims: string[], phase: Phase, /** The chest that it uses. */ chest?: string | undefined }
+interface Member { client: Client, /** The cells that it does, or has just done: the others see a block a little later. */ claims: string[], phase: Phase, /** It waits for the others. */ rests?: boolean, /** The chest that it uses. */ chest?: string | undefined }
 
 /** So many of its last cells stay the player's own. */
 const CLAIMS = 3
+/** After so many steps for nothing the players are in each other's way: one puts there what another one takes away. */
+const STEPS = 500
 
 /** One for each building: `player.build(structure, { at, board })` for each player that has a part in it. */
 export class Board {
@@ -18,6 +20,8 @@ export class Board {
   readonly scaffold = new Map<string, Vec3>()
   /** Grows with each thing that is done. */
   done = 0
+  private steps = 0
+  private least = [Infinity, Infinity] as const
   private readonly members = new Map<object, Member>()
 
   join (who: object, client: Client): void { this.members.set(who, { client, claims: [], phase: 'building' }) }
@@ -31,6 +35,22 @@ export class Board {
   claim (who: object, key: string): void {
     const { claims } = this.members.get(who)!
     if (claims[0] !== key) claims.splice(0, claims.length, key, ...claims.filter(one => one !== key).slice(0, CLAIMS - 1))
+  }
+
+  /** The player waits for the others. After it they have seen what it did last, and may need its cells. */
+  async rest (who: object, wait: () => Promise<void>): Promise<void> {
+    const member = this.members.get(who)!
+    member.rests = true
+    try { await wait() } finally { member.rests = false }
+    member.claims.length = 0
+  }
+
+  /** Each step of a player tells how many cells are open, and how much scaffold stands. False when that has led nowhere for long; who waits while another one works does not count. */
+  goesOn (who: object, open: number, scaffold: number): boolean {
+    const [cells, blocks] = this.least
+    if (open < cells || (open === cells && scaffold < blocks)) [this.least, this.steps] = [[open, scaffold], 0]
+    else if (this.others(who).every(({ rests }) => rests)) this.steps++
+    return this.steps < STEPS
   }
 
   isTaken (who: object, key: string): boolean { return this.others(who).some(({ claims }) => claims.includes(key)) }

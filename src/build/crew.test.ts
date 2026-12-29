@@ -97,3 +97,49 @@ test('a way out goes through doors, over scaffold and up, and not through what i
   assert.equal(new Stands(world, survey).standIn([{ x: 5, y: 120, z: 5 }]), undefined)
   assert.deepEqual(way.around({ x: 4, y: 101, z: 5 })[0], { x: 3, y: 101, z: 5 })
 })
+
+test('from a roof it falls further than usual to take scaffold away on the floor under it, whose door is above the ground', async () => {
+  const { fill, take } = builderOf('1.21.42')
+  fill({ x: 0, y: 0, z: 0 }, { x: 7, y: 6, z: 5 }, 'stone')
+  fill({ x: 1, y: 4, z: 1 }, { x: 6, y: 5, z: 4 }, 'air')
+  fill({ x: 5, y: 4, z: 0 }, { x: 5, y: 5, z: 0 }, 'air')
+  const structure = take({ x: 8, y: 7, z: 6 }), game = building({ stone: 64, dirt: 62 }), { state: { player }, connection } = game, scaffold = { x: 6, y: 105, z: 8 }
+  for (const { at: cell, block } of new Site(structure, { at }).parts()) if (block.name !== 'air') game.set(cell, block)
+  game.set(scaffold, { name: 'dirt', states: {} })
+  connection.receive('move_player', { runtime_id: player.entityId, position: { x: 10.5, y: 109.62001, z: 7.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'teleport', on_ground: true, ridden_runtime_id: 0, tick: 0n } as never)
+  assert.deepEqual([await game.build(structure, { at, left: [scaffold] }), game.kindAt(scaffold).name], [{ placed: 0, broken: 0, skipped: [], left: [] }, 'air'])
+})
+
+test('who has nothing to do steps off the scaffold that another one needs', async () => {
+  const structure = box(true), left = [{ x: 7, y: 101, z: 2 }, { x: 7, y: 102, z: 2 }], game = crew([{ stone: 128, dirt: 64 }, { stone: 128, dirt: 64 }])
+  for (const { set } of game.players) {
+    for (const { at: cell, block } of new Site(structure, { at }).parts()) if (block.name !== 'air') set(cell, block)
+    for (const cell of left) set(cell, { name: 'dirt', states: {} })
+  }
+  const { client, connection, state } = game.players[1]!
+  connection.receive('move_player', { runtime_id: state.player.entityId, position: { x: 7.5, y: 104.62001, z: 2.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'teleport', on_ground: true, ridden_runtime_id: 0, tick: 0n } as never)
+  const results = await game.build(structure, { at, left })
+  assert.deepEqual([results.flatMap(({ left: stays }) => stays), game.players[0]!.kindAt(left[0]!).name, client.player.position.y < 101.1], [[], 'air', true])
+})
+
+test('the board: who waits gives its cells up, and steps that lead nowhere come to an end', async () => {
+  const board = new Board(), one = {}, two = {}, { client } = building({}), steps = (who: object, most: number) => { let count = 0; while (count < most && board.goesOn(who, 3, 2)) count++; return count }
+  board.join(one, client)
+  board.join(two, client)
+  board.claim(one, 'a')
+  const rest = Promise.withResolvers<void>(), waits = board.rest(one, () => rest.promise)
+  assert.equal(board.isTaken(two, 'a'), true)
+  // while one waits the other one's steps count, and its own do not
+  assert.deepEqual([steps(one, 2000), steps(two, 2000)], [2000, 499])
+  assert.deepEqual([board.goesOn(two, 3, 1), board.goesOn(two, 2, 9), steps(two, 2000)], [true, true, 499])
+  rest.resolve()
+  await waits
+  assert.equal(board.isTaken(two, 'a'), false)
+})
+
+test('players who get nowhere stop, and say what is missing', async t => {
+  const structure = box(true), stone = structure.materials()[0]!.count
+  t.mock.method(Board.prototype, 'goesOn', () => false)
+  const { skipped, left } = await building({ stone: 128, dirt: 64 }).build(structure, { at })
+  assert.deepEqual([skipped.length, skipped[0]!.why, left], [stone, 'the players are in each other\'s way', []])
+})
