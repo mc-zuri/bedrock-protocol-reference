@@ -6,12 +6,12 @@ import { AnvilScreen } from './anvil.ts'
 import { BeaconScreen } from './beacon.ts'
 import { BrewingScreen } from './brewing.ts'
 import { CartographyScreen } from './cartography.ts'
+import { ContainerScreen } from './container.ts'
 import { CraftingScreen } from './crafting.ts'
 import { EnchantingScreen } from './enchanting.ts'
 import { FurnaceScreen } from './furnace.ts'
 import { GrindstoneScreen } from './grindstone.ts'
 import { LoomScreen } from './loom.ts'
-import { Screen } from './screen.ts'
 import { SmithingScreen } from './smithing.ts'
 import { StonecutterScreen } from './stonecutter.ts'
 import { TradingScreen } from './trading.ts'
@@ -24,7 +24,7 @@ export interface ScreensByKind {
   brewing_stand: BrewingScreen
   cartography_table: CartographyScreen
   /** Any screen: a chest, a hopper, a horse. */
-  container: Screen
+  container: ContainerScreen
   crafting_table: CraftingScreen
   enchanting_table: EnchantingScreen
   /** Also a blast furnace and a smoker. */
@@ -44,7 +44,7 @@ const SCREENS: { [Kind in ScreenKind]: { type: new (client: Client, window: Wind
   beacon: { type: BeaconScreen, windows: ['beacon'] },
   brewing_stand: { type: BrewingScreen, windows: ['brewing_stand'] },
   cartography_table: { type: CartographyScreen, windows: ['cartography'] },
-  container: { type: Screen },
+  container: { type: ContainerScreen },
   crafting_table: { type: CraftingScreen, windows: ['workbench'] },
   enchanting_table: { type: EnchantingScreen, windows: ['enchantment'] },
   furnace: { type: FurnaceScreen, windows: ['furnace', 'blast_furnace', 'smoker'] },

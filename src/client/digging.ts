@@ -4,9 +4,12 @@ import type { Client } from './client.ts'
 import type { Wait } from './waiter.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import type { BlockFace } from '../protocol/enums.ts'
+import type { Item } from '../protocol/items.ts'
 import type { Vec3 } from '../protocol/packets.ts'
-import { digSpeed } from '../state/dig.ts'
+import { digSpeed, harvests } from '../state/dig.ts'
+import type { Stack } from '../state/inventory.ts'
 import type { Digging } from '../state/player.ts'
+import { inHand } from '../state/using.ts'
 import { blockKey, blockName, runtimeIdAt } from '../state/world.ts'
 import { eyesOf, REACH } from './crosshair.ts'
 import { add, middleOf, subtract } from './look.ts'
@@ -42,6 +45,24 @@ export class Digger {
   can (position: Vec3): boolean {
     const { x, y, z } = subtract(add(position, { x: 0.5, y: 0.5, z: 0.5 }), eyesOf(this.client.state))
     return Math.hypot(x, y, z) <= REACH && this.time(position) < Infinity
+  }
+
+  /** The item of the player that is best for a block: of those that get out what it drops, or else of all, the fastest. What is in the hand, when none is better. */
+  bestTool (position: Vec3): Stack | undefined {
+    const { client, client: { state } } = this, id = this.runtimeIdAt(position)
+    if (id === undefined || !isDug(this.blockAt(position)!)) throw new ActionError('not_possible', `There is no block at ${blockKey(position)}`)
+    if (breaksAtOnce(client, id)) return undefined
+    /** What never breaks the block gets nothing out of it. */
+    const worth = (item: Item | undefined): [number, number] => {
+      const speed = digSpeed(state, id, item) ?? 0
+      return [Number(speed > 0 && harvests(state, id, item)), speed]
+    }
+    let best: Stack | undefined, [drops, speed] = worth(inHand(state))
+    for (const stack of client.inventory.items()) {
+      const [also, fast] = worth(stack.item)
+      if (also > drops || (also === drops && fast > speed)) [best, drops, speed] = [stack, also, fast]
+    }
+    return best
   }
 
   stop (): void { this.stopped = true }

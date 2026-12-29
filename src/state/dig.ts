@@ -7,7 +7,7 @@ import type { Vec3 } from '../protocol/packets.ts'
 import type { PlayerState } from './player.ts'
 import type { ClientState } from './state.ts'
 import { inHand } from './using.ts'
-import { blockName, runtimeIdAt, type WorldState } from './world.ts'
+import { blockKind, blockName, runtimeIdAt, type WorldState } from './world.ts'
 
 /** By what a tool is made of. */
 const SPEEDS: Partial<Record<string, number>> = { wooden: 2, stone: 4, copper: 5, iron: 6, diamond: 8, golden: 12, netherite: 9 }
@@ -50,13 +50,19 @@ export function swingTicks (player: Pick<PlayerState, 'effects'>): bigint {
   return BigInt(Math.max(0, Math.trunc((boost ? 6 - boost : 6 + 2 * fatigue) / 2)) + 1)
 }
 
-/** How much of a block breaks in a tick, with what is in the hand: 1 and more is one tick, and 0 is never; undefined for a block that only the server knows. */
-export function digSpeed (state: ClientState, runtimeId: number): number | undefined {
+/** Whether an item, or the bare hand, gets out of a block what it drops: not of one that only the server knows. */
+export function harvests ({ world }: Pick<ClientState, 'world'>, runtimeId: number, item: Item | undefined): boolean {
+  const { blocks, items } = factsOf(world), known = blocks.get(blockKind(world, runtimeId).name)
+  return known !== undefined && (!known.harvestTools || (item !== undefined && Object.keys(known.harvestTools).some(id => items.get(Number(id)) === item.name)))
+}
+
+/** How much of a block breaks in a tick, with what is in the hand or with another item: 1 and more is one tick, and 0 is never; undefined for a block that only the server knows. */
+export function digSpeed (state: ClientState, runtimeId: number, item = inHand(state)): number | undefined {
   const { player, player: { position: { x, y, z } }, world, inventory } = state
-  const { blocks, items } = factsOf(world), name = blockName(world, runtimeId).replace(/\[.*/, '')
+  const { blocks } = factsOf(world), { name } = blockKind(world, runtimeId)
   const known = blocks.get(name)
   if (!known) return undefined
-  const { hardness, material = '', harvestTools } = known, item = inHand(state)
+  const { hardness, material = '' } = known
   if (hardness === 0) return Infinity
   // bedrock
   if (!hardness || hardness < 0) return 0
@@ -69,8 +75,7 @@ export function digSpeed (state: ClientState, runtimeId: number): number | undef
   if (player.riding || (!player.onGround && !player.abilities.flying)) speed = f(speed / 5)
   const eyes = { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) }
   if (isWater(world, eyes) && !enchantmentIn(inventory.at({ container: 'armor', slot: HELMET })?.nbt, Enchantment.AquaAffinity)) speed = f(speed / 5)
-  const right = !harvestTools || (item && Object.keys(harvestTools).some(id => items.get(Number(id)) === item.name))
-  let rate = f(f(speed / f(hardness)) / (right ? 30 : 100))
+  let rate = f(f(speed / f(hardness)) / (harvests(state, runtimeId, item) ? 30 : 100))
   if (boost) rate = f(rate * f(1.2) ** boost)
   if (fatigue) rate = f(rate * f(0.7) ** fatigue)
   return rate

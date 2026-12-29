@@ -228,6 +228,18 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     }
     await w.check({ diamond: 5 })
   },
+  async 'chest: deposit and withdraw' (w) {
+    await w.give('diamond', 40)
+    await w.give('stick', 64)
+    await w.give('stick', 36)
+    const chest = await w.open('chest', 'container')
+    assert.deepEqual([await chest.deposit('stick', 70), await chest.deposit('diamond'), await chest.withdraw('stick', 20)], [70, 40, 20])
+    const again = await w.open('chest', 'container'), count = (name: string) => again.items(name).reduce((sum, { item }) => sum + item.count, 0)
+    assert.deepEqual([count('stick'), count('diamond')], [50, 40])
+    await assert.rejects(again.withdraw('stick', 51), { code: 'not_possible' })
+    assert.deepEqual([await again.withdraw('stick'), await again.withdraw(/diamond/), again.items()], [50, 40, []])
+    await w.check({ stick: 100, diamond: 40 })
+  },
   async 'chest minecart' (w) {
     const { client, server } = w
     await w.give('diamond', 5)

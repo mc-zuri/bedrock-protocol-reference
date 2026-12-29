@@ -9,7 +9,7 @@ import type { Draft } from '../state/draft.ts'
 import type { Window } from '../state/screen.ts'
 import type { ClientState } from '../state/state.ts'
 
-/** An open screen: moves items between any two of its slots and the player's. A chest needs no more than this. */
+/** An open screen: moves items between any two of its slots and the player's. */
 export class Screen {
   readonly client: Client
   readonly window: Window
