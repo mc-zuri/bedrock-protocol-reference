@@ -1,6 +1,6 @@
 // Goes somewhere with mineflayer-pathfinder: it plans the way and says which keys to press, and the physics does the moving.
 import pathfinding, { type Cell, type Goal } from 'mineflayer-pathfinder'
-import { Bot, cellOf, OnFoot } from './bot.ts'
+import { Bot, OnFoot } from './bot.ts'
 import type { Client } from './client.ts'
 import type { Wait } from './waiter.ts'
 import { ActionError } from '../errors.ts'
@@ -99,7 +99,7 @@ export class Walker {
   private goalAt (to: Vec3, range: number): Goal {
     const goal = new pathfinding.goals.GoalNear(to.x, to.y, to.z, range), near = (cell: Cell) => goal.isEnd(cell)
     const isLow = (cell: Cell) => { const top = Math.max(0, ...this.bot.blockAt(cell)!.shapes!.map(shape => shape[4]!)); return top > 0 && top < 1 }
-    const isEnd = (move: Cell) => { const cell = cellOf(move), below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
+    const isEnd = (cell: Cell) => { const below = { x: cell.x, y: cell.y - 1, z: cell.z }; return near(cell) || (near(below) && isLow(below)) }
     return { heuristic: cell => goal.heuristic(cell), isEnd, hasChanged: () => false, isValid: () => true }
   }
 }
