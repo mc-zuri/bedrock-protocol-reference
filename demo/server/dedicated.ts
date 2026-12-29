@@ -1,7 +1,9 @@
 // The dedicated servers that are installed in BEDROCK_SERVERS: started as for the tests, in a world of the demo.
 import { VERSIONS } from '../../src/index.ts'
-import { installed, startServer, type Server } from '../../test/support/server.ts'
-import type { Choices, Login } from '../shared/messages.ts'
+import { installed, startServer } from '../../test/support/server.ts'
+import type { Choices, Target } from '../shared/messages.ts'
+import type { Running } from './running.ts'
+import { savedWorlds } from './worlds/saved.ts'
 
 const PORT = 25000
 /** From this version on the server can send hashes, and from 1.26.60 on it speaks NetherNet. */
@@ -10,15 +12,14 @@ const since = (version: string, first: string): boolean => version.localeCompare
 
 const servers = () => installed(VERSIONS, PORT)
 
+/** The newest version first, and its newest build. */
 export function choices (): Choices {
-  // the newest build of each version, the newest version first
-  const known = new Map(servers().map(({ version, build }) => [version, { version, build, hashes: since(version, HASHES) }]))
-  return known.size ? { versions: [...known.values()].reverse() } : { versions: [], problem: 'No server found: set BEDROCK_SERVERS to a folder with one dedicated server in a folder for each version' }
+  const builds = new Map(servers().map(({ version, build }) => [version, build]))
+  const versions = VERSIONS.map(version => ({ version, hashes: since(version, HASHES), ...(builds.has(version) && { build: builds.get(version)! }) })).reverse()
+  return { versions, worlds: savedWorlds(), ...(!builds.size && { problem: 'No dedicated server found: set BEDROCK_SERVERS to a folder with one dedicated server in a folder for each version' }) }
 }
 
-export interface Running extends Server { connection: Record<string, unknown> }
-
-export async function startDedicated ({ version, hashes, world, gameMode }: Login): Promise<Running> {
+export async function startDedicated (version: string, hashes: boolean, { world, gameMode }: Extract<Target, { kind: 'dedicated' }>): Promise<Running> {
   const found = servers().findLast(server => server.version === version)
   if (!found) throw new Error(`No server of ${version} is installed`)
   const nethernet = since(version, NETHERNET)
@@ -33,5 +34,6 @@ export async function startDedicated ({ version, hashes, world, gameMode }: Logi
     }
   })
   // a server of its own on this computer: its key is not one to ask about
-  return { ...server, connection: nethernet ? { transport: 'nethernet', nethernet: { signalling: 'http', onServerKey: () => true } } : { transport: 'raknet' } }
+  const connection = { host: '127.0.0.1', port: server.port, version }
+  return { ...server, connection: nethernet ? { ...connection, transport: 'nethernet', nethernet: { signalling: 'http', onServerKey: () => true } } : { ...connection, transport: 'raknet' } }
 }

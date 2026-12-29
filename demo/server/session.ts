@@ -2,16 +2,24 @@
 import { connect } from '../../src/client/connection.ts'
 import { BedrockPhysicsEngine, Client, type HotbarSlot } from '../../src/index.ts'
 import type { Key, Login, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
-import { startDedicated, type Running } from './dedicated.ts'
+import { startDedicated } from './dedicated.ts'
 import { Feed, type Tell } from './feed.ts'
 import { Hands } from './hands.ts'
 import { readIcons } from './items.ts'
 import { Packets } from './packets.ts'
 import { Panels } from './panels.ts'
+import { lookUp } from './remote.ts'
+import type { Running } from './running.ts'
 import { Tasks } from './tasks.ts'
 import { Walks } from './walks.ts'
+import { startInternal } from './worlds/internal.ts'
+import { startProxy } from './worlds/proxy.ts'
+import { SavedWorld } from './worlds/saved.ts'
+import { grid, saved } from './worlds/source.ts'
 
 const PLAYER = 'Player'
+/** A sign-in takes a while: 15 minutes, in ticks. */
+const SIGN_IN = 15 * 60 * 20
 
 /** The parts of a game that listen to the page. */
 interface Game { client: Client, server: Running, feed: Feed, walks: Walks, hands: Hands, panels: Panels, tasks: Tasks }
@@ -25,7 +33,12 @@ export class Session {
   /** The debug panel is open: also before the game begins. */
   private debugs = false
 
+  private answered: ((yes: boolean) => void) | undefined
+
   constructor (tell: Tell) { this.tell = tell }
+
+  get isOut (): boolean { return this.status.stage === 'out' }
+  answer (yes: boolean): void { this.answered?.(yes) }
 
   /** For a page that has come. */
   greet (): void {
@@ -80,7 +93,7 @@ export class Session {
     this.debugs = on
     if (this.game) this.game.panels.debugs = on
   }
-  command (line: string): void { this.game?.server.command(line.replace(/[\r\n]+/g, ' ').replace(/^\//, '')) }
+  command (line: string): void { this.act('Console', ({ server }) => { server.command(line.replace(/[\r\n]+/g, ' ').replace(/^\//, '')) }) }
 
   /** What can not be done is told, and the player plays on. */
   private act (task: string, does: (game: Game) => unknown): void {
@@ -94,17 +107,49 @@ export class Session {
     this.tell('status', status)
   }
 
+  /** Asks the page, and waits for its answer. */
+  private async confirm (question: string, signal: AbortSignal): Promise<boolean> {
+    const before = this.status
+    this.say({ ...before, question })
+    try {
+      return await new Promise<boolean>((resolve, reject) => {
+        this.answered = resolve
+        signal.addEventListener('abort', () => { reject(new Error('The login was cancelled')) }, { once: true })
+      })
+    } finally {
+      this.answered = undefined
+      this.say(before)
+    }
+  }
+
+  /** The server that was chosen, with the proxy in front of it. */
+  private async start ({ version, hashes, target, save }: Login, signal: AbortSignal): Promise<Running> {
+    if (target.kind === 'internal') {
+      const world = target.world === undefined ? undefined : SavedWorld.open(target.world)
+      return startInternal({ version: world?.info.version ?? version, hashes, source: (registry, Column) => world ? saved(world, registry, Column) : grid(registry, Column) })
+    }
+    const ask = { say: (message: string, link?: string) => { this.say({ ...this.status, message, ...(link && { link }) }) }, confirm: (question: string) => this.confirm(question, signal), signal }
+    const server = await (target.kind === 'dedicated' ? startDedicated(version, hashes, target) : lookUp(target, version, ask))
+    if (save === undefined) return server
+    try {
+      return await startProxy(server, SavedWorld.forSaving(save, server.connection.version))
+    } catch (error) {
+      await server.stop()
+      throw error
+    }
+  }
+
   private async play (login: Login, signal: AbortSignal): Promise<void> {
-    const { version, cache } = login
+    const { cache, target } = login, signIn = target.kind === 'remote' && target.signIn
     let message: string | undefined
     try {
-      this.say({ stage: 'server', version })
-      const server = await startDedicated(login)
+      this.say({ stage: 'server', message: target.kind === 'remote' ? 'Looking for the server…' : 'Starting the server…' })
+      const server = await this.start(login, signal), { version } = server.connection
       try {
         signal.throwIfAborted()
         this.say({ stage: 'joining', version })
-        const icons = readIcons(version), connection = connect({ host: '127.0.0.1', port: server.port, version, username: PLAYER, ...server.connection }), packets = new Packets(connection)
-        const client = await new Client(connection, version, { physics: new BedrockPhysicsEngine(), chunkCache: cache }).join({ signal })
+        const icons = readIcons(version), connection = connect({ ...server.connection, username: PLAYER }), packets = new Packets(connection)
+        const client = await new Client(connection, version, { physics: new BedrockPhysicsEngine(), chunkCache: cache }).join({ signal, ...(signIn && { ticks: SIGN_IN }) })
         try {
           const ended = new Promise<string | undefined>(resolve => {
             client.events.on('disconnect', ({ error }) => { resolve(error.message) })
@@ -114,7 +159,7 @@ export class Session {
           this.game = {
             client,
             server,
-            feed: new Feed(client, this.tell),
+            feed: new Feed(client, this.tell, () => server.problems ?? []),
             walks: new Walks(client, this.tell),
             hands: new Hands(client),
             panels: new Panels(client, this.tell, icons, packets),

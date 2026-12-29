@@ -5,25 +5,35 @@ export const KEYS = ['forward', 'back', 'left', 'right', 'jump', 'sneak', 'sprin
 export type Key = typeof KEYS[number]
 
 /** What can be chosen before the login. */
-export interface Choices { versions: Version[], /** Why there is nothing to choose. */ problem?: string }
+export interface Choices { versions: Version[], worlds: Array<{ name: string, version: string }>, /** Why no dedicated server can be chosen. */ problem?: string }
 export interface Version {
   version: string
-  /** The installed dedicated server. */
-  build: string
+  /** The dedicated server that is installed. */
+  build?: string
   /** The server can send hashes for the runtime ids of blocks. */
   hashes: boolean
 }
 
 export interface Login {
+  /** Empty for a remote server: that of the server. A saved world has its own. */
   version: string
   hashes: boolean
   cache: boolean
-  world: 'flat' | 'normal'
-  gameMode: 'survival' | 'creative'
+  target: Target
+  /** The world to save, with a proxy in front of the server. */
+  save?: string
 }
+export type Target =
+  | { kind: 'dedicated', world: 'flat' | 'normal', gameMode: 'survival' | 'creative' }
+  /** Without a server of Minecraft: a grid of all blocks, or a saved world. */
+  | { kind: 'internal', world?: string }
+  | { kind: 'remote', host: string, port: number, /** Of a world that NetherNet has found. */ networkId?: string, /** With a Microsoft account. */ signIn: boolean }
+
+/** A server of the local network. */
+export type Found = { name: string, version?: string } & ({ transport: 'raknet', host: string, port: number } | { transport: 'nethernet', networkId: string })
 
 /** How far the login is. `out`: nobody plays, and `message` says why when something has failed. */
-export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', message?: string, version?: string }
+export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', message?: string, version?: string, /** Belongs to the message. */ link?: string, /** Waits for an `answer`. */ question?: string }
 
 /** The highest blocks of a column, from the north west: x first. */
 export interface MapColumn { x: number, z: number, names: string[], /** In `names`, or -1. */ tops: number[], heights: number[] }
@@ -130,6 +140,8 @@ export interface Shapes extends Vec {
 export interface ToPage {
   choices: (choices: Choices) => void
   status: (status: Status) => void
+  /** One after another; null when the search has ended. */
+  found: (server: Found | null) => void
   /** A new world: what the page has is forgotten. */
   world: (world: { version: string, hashes: boolean, /** 0 is the overworld, 1 the nether, 2 the end. */ dimension: number }) => void
   /** In chunks. `blocks` is the column as prismarine-chunk writes it. */
@@ -161,6 +173,9 @@ export interface ToPage {
 export interface ToServer {
   login: (login: Login) => void
   logout: () => void
+  /** Looks for servers in the local network. */
+  search: () => void
+  answer: (yes: boolean) => void
   key: (key: Key, pressed: boolean) => void
   releaseKeys: () => void
   /** Walks to a block that was clicked; `face` is the way out of its side. */

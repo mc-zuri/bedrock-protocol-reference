@@ -9,7 +9,7 @@ import { launch, type Page } from 'puppeteer-core'
 import type { View } from '../../web/scene.ts'
 
 const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', MODE = 'survival', BROWSER, PORT = '3100' } = process.env
-export { MODE, WORLD }
+export { CACHE, HASHES, MODE, VERSION, WORLD }
 const OUT = join(import.meta.dirname, '../../../out/demo')
 export const name = `${VERSION}${HASHES ? '-hashes' : ''}${CACHE ? '-cache' : ''}-${WORLD}${MODE === 'survival' ? '' : `-${MODE}`}`
 mkdirSync(OUT, { recursive: true })
@@ -49,26 +49,41 @@ async function nearDrawn (): Promise<void> {
     await wait(250)
   }
 }
+async function dedicated (): Promise<void> {
+  await page.select('#version', VERSION)
+  await page.select('[name=world]', WORLD)
+  await page.select('[name=gameMode]', MODE)
+  if (HASHES) await page.click('#hashes')
+}
+/** Logs in with what `fill` writes in the form, and waits for the world. */
+export async function enter (fill: () => Promise<void>): Promise<void> {
+  await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#login-button')!.disabled)
+  await fill()
+  await shot('login')
+  await page.click('#login-button')
+  // a server that has a key of its own is asked about
+  const ended = await page.waitForFunction(() => {
+    if (!document.getElementById('question')!.hidden) document.getElementById('yes')!.click()
+    return !document.getElementById('game')!.hidden || (/[^…]$/.test(document.getElementById('message')!.textContent ?? '') && document.getElementById('cancel')!.hidden)
+  }, { timeout: 60_000 })
+  await ended.dispose()
+  assert.equal((await look(page)).message, 'Playing…')
+  await nearDrawn()
+  await ticks(20)
+}
+export async function leave (): Promise<void> {
+  await page.click('#logout')
+  await page.waitForFunction(() => !document.getElementById('landing')!.hidden && document.getElementById('message')!.textContent === '', { timeout: 20_000 })
+}
 /** Logs in, waits for the world, plays and logs out. */
-export async function play (does: () => Promise<void>): Promise<void> {
+export async function play (does: () => Promise<void>, fill = dedicated): Promise<void> {
   let failed = true
   try {
     await page.goto(`http://localhost:${PORT}`)
-    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#login-button')!.disabled)
-    await page.select('#version', VERSION)
-    await page.select('[name=world]', WORLD)
-    await page.select('[name=gameMode]', MODE)
-    if (HASHES) await page.click('#hashes')
     if (CACHE) await page.click('#cache')
-    await shot('login')
-    await page.click('#login-button')
-    await page.waitForFunction(() => !document.getElementById('game')!.hidden || /[^…]$/.test(document.getElementById('message')!.textContent ?? ''), { timeout: 60_000 })
-    assert.equal((await look(page)).message, 'Playing…')
-    await nearDrawn()
-    await ticks(20)
+    await enter(fill)
     await does()
-    await page.click('#logout')
-    await page.waitForFunction(() => !document.getElementById('landing')!.hidden && document.getElementById('message')!.textContent === '', { timeout: 20_000 })
+    await leave()
     failed = false
   } catch (error) {
     console.error(name, error, await look(page).catch(() => undefined), errors)

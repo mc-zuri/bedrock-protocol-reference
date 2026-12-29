@@ -3,9 +3,10 @@ import { createReadStream } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { Server } from 'socket.io'
-import type { ToPage, ToServer } from '../shared/messages.ts'
+import type { Found, ToPage, ToServer } from '../shared/messages.ts'
 import { bundlePage } from './bundle.ts'
 import { choices } from './dedicated.ts'
+import { findServers } from './lan.ts'
 import { Session } from './session.ts'
 import { assetFile, viewerProblem } from './viewer.ts'
 
@@ -45,12 +46,28 @@ const io = new Server<ToServer, ToPage>(http, {
   // a page of another site can open a socket, unless it is refused
   allowRequest: ({ headers: { host, origin } }, answer) => { answer(null, HOSTS.has(host ?? '') && (!origin || HOSTS.has(origin.replace('http://', '')))) }
 })
-const session = new Session((name, ...args) => { io.emit(name, ...args) })
+const session = new Session((name, ...args) => {
+  io.emit(name, ...args)
+  // the proxy may have saved a world
+  if (name === 'status' && session.isOut) io.emit('choices', choices())
+})
+
+let searching: Promise<void> | undefined
+/** One at a time, for all pages. */
+function search (tell: (found: Found | null) => void): Promise<void> {
+  searching ??= findServers(tell).catch((error: unknown) => { console.error(error) }).finally(() => {
+    searching = undefined
+    tell(null)
+  })
+  return searching
+}
 
 io.on('connection', socket => {
   socket.emit('choices', choices())
   session.greet()
   socket.on('login', login => { session.login(login) })
+  socket.on('search', () => { void search(found => { io.emit('found', found) }) })
+  socket.on('answer', yes => { session.answer(yes) })
   socket.on('logout', () => { void session.logout() })
   socket.on('key', (key, pressed) => { session.key(key, pressed) })
   socket.on('releaseKeys', () => { session.releaseKeys() })
