@@ -106,6 +106,9 @@ export interface EngineBody {
   flySpeed?: number | undefined
   verticalFlySpeed?: number | undefined
   elytraEquipped?: boolean
+  elytraFlying?: boolean
+  /** In radians, up is positive: of a copy that mineflayer-pathfinder has made. */
+  pitch?: number
   leatherBoots?: boolean
   depthStrider?: number
   soulSpeed?: number

@@ -134,6 +134,20 @@ await play(async () => {
     await page.click('#fly')
     await walked('fly', () => clickMap(540, 372))
     assert.equal(await high(start), 16, 'the wall is whole')
+    // and down from a tower with an elytra
+    const foot = (await look(page)).pose!.position, tower = [Math.floor(foot.x), Math.round(foot.y), Math.floor(foot.z)] as const
+    await page.click('#fly')
+    await page.click('#actions-button')
+    for (const line of ['gamemode survival Player', 'replaceitem entity Player slot.armor.chest 0 elytra', `fill ${tower[0]} ${tower[1]} ${tower[2]} ${tower[0]} ${tower[1] + 24} ${tower[2]} stone`, `tp Player ${tower[0]}.5 ${tower[1] + 25} ${tower[2]}.5`]) {
+      await page.type('#command', line)
+      await page.keyboard.press('Enter')
+    }
+    await page.click('#actions-button')
+    for (let left = 50; (await look(page)).pose!.position.y < tower[1] + 24.9; left--) { assert.ok(left, 'the player is on the tower'); await ticks(2) }
+    await ticks(20)
+    await page.click('#glide')
+    await walked('glide', () => clickMap(540, 450))
+    assert.ok((await look(page)).pose!.position.y < tower[1] + 2, 'it is down')
     const end = await look(page)
     assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
   } else {

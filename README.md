@@ -59,6 +59,7 @@ await player.goto(there, { build: 'dirt' })        // over bridges and up pillar
 await player.goto(there, { openGates: true })      // the gates of fences: it leaves them open
 await player.goto(there, { boats: true })          // over water in a boat that it has, or that floats there: it leaves it on the other side
 await player.goto(there, { fly: true })            // in creative, also to a place in the air
+await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
 await player.toss('dirt', 10)

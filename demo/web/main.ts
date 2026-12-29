@@ -76,6 +76,7 @@ const options = () => ({
   openGates: $<HTMLInputElement>('open-gates').checked,
   boats: $<HTMLInputElement>('boats').checked,
   fly: $<HTMLInputElement>('fly').checked,
+  glide: $<HTMLInputElement>('glide').checked,
   maxDrop: Math.max(1, Math.min(16, Math.round($<HTMLInputElement>('max-drop').valueAsNumber) || 3))
 })
 function goTo (block: Vec, face: Vec): void { socket.emit('goTo', block, face, options()) }
