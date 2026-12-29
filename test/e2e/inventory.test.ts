@@ -285,6 +285,108 @@ const tests: Record<string, (world: World) => Promise<void>> = {
     await w.check({ diamond: 5 })
     server.command('kill @e[type=chest_minecart]')
   },
+  async 'crafter' (w) {
+    const { client, server } = w, at = { x: 5, y: FLOOR + 1, z: 4 }, over = `${at.x} ${at.y + 1} ${at.z}`
+    if (client.version.localeCompare('1.21.0', 'en', { numeric: true }) < 0) return
+    server.command(`setblock ${over} air`)
+    server.command(`setblock ${at.x} ${at.y} ${at.z} crafter`)
+    server.command(`tp ${PLAYER} 3.5 ${FLOOR + 1} 3.5`)
+    await w.give('oak_planks', 7)
+    await client.wait(10)
+    const crafter = await client.openBlock(at, 'crafter')
+    await crafter.lay('stick', 2)
+    assert.deepEqual([crafter.recipe?.results[0]?.name, crafter.items().length, crafter.shut.length], ['stick', 2, 7])
+    assert.equal(await crafter.deposit('oak_planks'), 3, 'only the open cells take items')
+    const made = crafter.crafted()
+    server.command(`setblock ${over} redstone_block`)
+    assert.deepEqual([(await made)?.name, crafter.items().reduce((sum, { item }) => sum + item.count, 0)], ['stick', 5])
+    // the player may pick up the sticks, into the slot where the planks would go
+    await client.wait(30)
+    const empty = crafter.shut[0]!
+    await crafter.shutCell(empty, false)
+    assert.equal(crafter.shut.length, 6)
+    await crafter.withdraw('oak_planks')
+    await w.check({ oak_planks: 5, ...(client.inventory.count('stick') && { stick: 4 }) })
+    server.command(`setblock ${over} air`)
+    server.command(`setblock ${at.x} ${at.y} ${at.z} air`)
+    server.command(`tp ${PLAYER} 0.5 ${FLOOR + 1} 0.5`)
+  },
+  async 'horse and donkey' (w) {
+    const { client, server, client: { player } } = w
+    const summon = async (type: string) => {
+      server.command(client.version.localeCompare('1.19.70', 'en', { numeric: true }) < 0 ? `summon ${type} 0.5 ${FLOOR + 1} 3.5 minecraft:on_tame` : `summon ${type} 0.5 ${FLOOR + 1} 3.5 0 0 minecraft:on_tame`)
+      server.command(`effect @e[type=${type}] slowness 1000 255 true`)
+      const { id } = await client.until(() => client.entities.nearest(type, 8), `the ${type}`)
+      await client.wait(10)
+      return id
+    }
+    const gone = async () => { await client.closeScreen(); server.command('kill @e[type=!player]'); await client.wait(10); server.command('kill @e[type=item]') }
+    await w.give('saddle')
+    await w.give(w.name('iron_horse_armor', 'horsearmoriron'))
+    const horse = await client.openEntity(await summon('horse'), 'horse')
+    assert.deepEqual([horse.saddle, horse.armor, horse.hasChest], [undefined, undefined, false])
+    await horse.putSaddle()
+    await horse.putArmor(/horse_?armor/)
+    assert.deepEqual([horse.saddle?.name, /horse_?armor/.test(horse.armor?.name ?? '')], ['saddle', true])
+    await horse.takeArmor()
+    await horse.takeSaddle()
+    assert.deepEqual([horse.saddle, horse.armor, client.state.player.flags.sneaking], [undefined, undefined, false])
+    await gone()
+    await w.give('chest')
+    const donkey = await summon('donkey')
+    await player.equip('chest')
+    player.clickEntity(donkey)
+    await client.until(() => !client.inventory.count('chest'), 'the chest to be on the donkey')
+    const screen = await client.openEntity(donkey, 'horse')
+    assert.equal(screen.hasChest, true)
+    await screen.putSaddle()
+    assert.equal(await screen.deposit(/horse_?armor/), 1)
+    assert.deepEqual([screen.saddle?.name, screen.items().map(({ place: { slot } }) => slot)], ['saddle', [1]])
+    assert.throws(() => screen.putArmor(/horse_?armor/), { code: 'not_possible' })
+    // who sits on it opens it as the inventory
+    await screen.close()
+    player.select(8)
+    await client.wait(4)
+    player.clickEntity(donkey)
+    await client.until(() => client.state.player.riding, 'the ride')
+    const ridden = await client.openEntity(donkey, 'horse')
+    assert.equal(await ridden.withdraw(/horse_?armor/), 1)
+    await ridden.close()
+    client.input.setKey('sneak', true)
+    await client.until(() => !client.state.player.riding, 'the player to get off')
+    client.input.setKey('sneak', false)
+    await gone()
+    server.command(`tp ${PLAYER} 0.5 ${FLOOR + 1} 0.5`)
+  },
+  async 'lectern' (w) {
+    const { client, server, client: { player } } = w, at = { x: 0, y: FLOOR + 1, z: 4 }
+    server.command(`setblock 0 ${at.y} 4 lectern`)
+    server.command(`tp ${PLAYER} 0.5 ${FLOOR + 1} 1.5`)
+    await w.give('writable_book')
+    await player.equip('writable_book')
+    player.useItem()
+    await client.wait(8) // or the server does not know it as open yet
+    for (const [page, text] of ['one', 'two', 'three', 'four', 'five'].entries()) client.writing.page(page, text)
+    await client.wait(20)
+    await player.putBook(at)
+    assert.equal(client.inventory.count('writable_book'), 0)
+    await assert.rejects(player.putBook(at), { code: 'not_possible' })
+    const screen = await client.openBlock(at, 'lectern')
+    assert.deepEqual([screen.book.pages, screen.page], [['one', 'two', 'three', 'four', 'five'], 1])
+    await screen.turnTo(4)
+    assert.equal(screen.page, 3)
+    await screen.close()
+    const again = await client.openBlock(at, 'lectern')
+    assert.equal(again.page, 3)
+    await assert.rejects(again.turnTo(6), { code: 'not_possible' })
+    await again.close()
+    await player.takeBook(at)
+    await client.wait(5)
+    assert.equal(client.world.blockAt(at)?.name, 'lectern')
+    server.command(`setblock 0 ${at.y} 4 air`)
+    server.command('kill @e[type=item]')
+    server.command(`tp ${PLAYER} 0.5 ${FLOOR + 1} 0.5`)
+  },
   async 'furnace, blast furnace and smoker' (w) {
     await w.give('coal', 3)
     await w.give('sand', 1)

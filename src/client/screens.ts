@@ -1,17 +1,20 @@
 // Opens and closes screens.
 import { lentTo } from '../actions/slots.ts'
 import type { Client } from './client.ts'
-import { openInventory } from '../protocol/codecs/interact.ts'
+import { openInventory, openMount } from '../protocol/codecs/interact.ts'
 import { SCREEN_AREA } from '../protocol/containers.ts'
 import { BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { screenOf, type ScreenKind, type ScreenOf } from '../screens/index.ts'
 import { virtualClosed } from '../protocol/codecs/virtual_container_close.ts'
-import { containerClose } from '../protocol/codecs/container_close.ts'
+import { leaveWindow } from './leaving.ts'
 import type { Window } from '../state/screen.ts'
 import { blockKey } from '../state/world.ts'
 import { ActionError, TimeoutError } from '../errors.ts'
 import type { Wait } from './waiter.ts'
+
+/** A click gets on it. */
+const RIDDEN = /^(horse|donkey|mule|skeleton_horse|zombie_horse|llama|trader_llama|camel|camel_husk|chest_boat)$/
 
 export class Screens {
   private readonly client: Client
@@ -44,9 +47,24 @@ export class Screens {
     }, `the block at ${blockKey(position)}`, wait), limit)
   }
 
-  /** Clicks an entity: a villager, a chest minecart, or a tamed horse that the player rides. */
+  /** Clicks an entity: a villager, a chest minecart, or what can be ridden, such as a tamed horse. That it does while the player sneaks, or sits on it. */
   openEntity<Kind extends ScreenKind> (entityId: bigint, kind: Kind, limit?: Wait): Promise<ScreenOf<Kind>> {
-    return this.client.internals.turns.take(wait => this.show(kind, () => this.client.internals.interaction.clickEntity(entityId), `the entity ${entityId}`, wait), limit)
+    return this.client.internals.turns.take(wait => this.show(kind, () => this.clickOn(entityId, wait), `the entity ${entityId}`, wait), limit)
+  }
+
+  private async clickOn (entityId: bigint, wait: Wait): Promise<void> {
+    const { client, client: { state: { player, entities, input: { held } } } } = this
+    if (player.riding?.entityId === entityId) client.send('interact', openMount(entityId))
+    else if (!RIDDEN.test(entities.get(entityId)?.type ?? '') || player.flags.sneaking) client.internals.interaction.clickEntity(entityId)
+    else {
+      const { sneak } = held
+      client.input.setKey('sneak', true)
+      try {
+        await client.until(() => player.flags.sneaking, 'the player to sneak', wait)
+        client.internals.interaction.clickEntity(entityId)
+        await client.until(() => this.window, `the entity ${entityId} to open`, wait)
+      } finally { client.input.setKey('sneak', sneak) }
+    }
   }
 
   /** Closes what is open, in its turn. */
@@ -68,7 +86,7 @@ export class Screens {
       if (this.window !== window) return
       if (client.inventory.at(from)) await client.stacks.act('putBack', { from }, wait)
     }
-    client.send('container_close', containerClose(window))
+    leaveWindow(client, window)
     await client.until(() => this.window !== window, `${window.type} to close`, wait)
   }
 

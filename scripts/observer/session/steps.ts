@@ -33,7 +33,8 @@ function placeOf (client: Client, control: string, index: number): Place | undef
     case 'crafting_input_items': return cellAt(gridOf(type).first + index)
     case 'brewing_result_items': return BREWING.bottles[index]
     case 'furnace_ingredient_items': return type && furnaceInput(type)
-    case 'container_items': return client.pointer.open(index)
+    // the chest of a donkey comes after what it wears
+    case 'container_items': return client.pointer.open(index + (client.state.screen.window?.equips?.length ?? 0))
     default: return SLOTS[control]
   }
 }
@@ -123,6 +124,7 @@ export class Steps {
     if (slot) return this.press(() => slot, 'left')
     // the observer clicks the second offer, and the first
     if (text === 'left click at -90,-28' && screen.window?.type === 'trading') return [{ does: () => { pointer.choose(1) } }]
+    if (text === 'left click next_button' && screen.window?.type === 'lectern') return [{ by: 'lectern_update', does: () => { pointer.choose((screen.chosen ?? 0) + 1) } }]
     if (text === 'left click trade_toggle') return [{ does: () => { pointer.choose(0) } }]
     if (text === 'left click text_edit_control' && this.text !== undefined) {
       const input = inventory.at(ANVIL.input)

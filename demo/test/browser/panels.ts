@@ -1,17 +1,8 @@
 // The HUD, the screens and the panels; with MODE=creative that inventory, and the mouse in the world. How to start it is in game.ts.
 import assert from 'node:assert/strict'
 import { errors, MODE, name, page, play, shot, ticks } from './game.ts'
+import { aim, button, closed, command, feet, has, opened, PLAYER, press, text, until, use } from './hands.ts'
 
-const PLAYER = 'Player'
-const text = (selector: string) => page.$eval(selector, one => one.textContent)
-/** Waits until something is so in the page. */
-const until = (what: string, test: string) => page.waitForFunction(test, { timeout: 15_000 }).catch(() => { throw new Error(`Not in time: ${what}`) })
-const command = async (line: string) => {
-  await page.type('#command', line)
-  await page.keyboard.press('Enter')
-}
-const has = (selector: string, item: RegExp) => until(`${String(item)} in ${selector}`, `[...document.querySelectorAll('${selector} [title]')].some(({ title }) => ${String(item)}.test(title))`)
-const slotWith = (selector: string, item: RegExp) => page.evaluateHandle((where, source) => [...document.querySelectorAll<HTMLElement>(`${where} [title]`)].find(({ title }) => new RegExp(source).test(title))!, selector, item.source)
 const run = async (task: string, fields: Record<string, string>) => {
   await page.select('#do', task)
   for (const [id, value] of Object.entries(fields)) await page.$eval(`#${id}`, (input, to) => { (input as HTMLInputElement).value = to }, value)
@@ -22,35 +13,6 @@ const run = async (task: string, fields: Record<string, string>) => {
   console.log(name, task, JSON.stringify(said))
   return said
 }
-/** Where the player stands, in blocks. */
-const feet = async () => (await text('#position')).trim().split(/\s+/).slice(0, 3).map(part => Math.floor(Number(part) + 0.01)) as [number, number, number]
-const button = (name: 'use' | 'attack', pressed: boolean) => page.evaluate((what, down) => {
-  const { demo: { socket } } = globalThis as unknown as { demo: { socket: { emit: (...args: unknown[]) => void } } }
-  socket.emit(what, down)
-}, name, pressed)
-/** Turns the player to a block, as the mouse in the view does. */
-const aim = async (x: number, y: number, z: number) => {
-  await page.evaluate((to: number[]) => {
-    const { demo: { look, view, turnBy } } = globalThis as unknown as { demo: { look: { yaw: number, pitch: number }, turnBy: (yaw: number, pitch: number) => void, view: { timeline: { at: (now: number) => { position: { x: number, y: number, z: number }, eyes: number } } } } }
-    const { position, eyes } = view.timeline.at(performance.now()), dx = to[0]! + 0.5 - position.x, dy = to[1]! + 0.5 - position.y - eyes, dz = to[2]! + 0.5 - position.z
-    turnBy(Math.atan2(-dx, dz) * 180 / Math.PI - look.yaw, -Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI - look.pitch)
-  }, [x, y, z])
-  await ticks(4)
-}
-const use = async (x: number, y: number, z: number) => {
-  await aim(x, y, z)
-  await button('use', true)
-  await button('use', false)
-}
-const opened = async (title: string, open: () => Promise<unknown>) => {
-  await open()
-  await until(`the screen ${title}`, `!document.getElementById('screen').hidden && document.getElementById('screen-title').textContent === '${title}'`)
-}
-const closed = async () => {
-  await page.keyboard.press('KeyE')
-  await until('the screen to close', 'document.getElementById(\'screen\').hidden')
-}
-
 async function creative (): Promise<void> {
   await opened('Inventory', () => page.keyboard.press('KeyE'))
   await page.type('#creative-search', 'cobblestone wall')
@@ -106,16 +68,16 @@ await play(MODE === 'creative' ? creative : async () => {
   await page.click('#actions-button')
 
   // the mouse: from the hotbar into a chest and back, with the shift key and by hand
-  await opened('Container', () => use(x - 2, y, z))
+  await opened('Chest', () => use(x - 2, y, z))
   await page.keyboard.down('Shift')
-  await (await slotWith('#own', /Coal$/)).click()
+  await press('#own', /Coal$/)
   await page.keyboard.up('Shift')
   await has('#station', /Coal$/)
   await shot('chest')
   await ticks(10)
-  await (await slotWith('#station', /Coal$/)).click()
+  await press('#station', /Coal$/)
   await has('#cursor', /Coal$/)
-  await page.click('#own [data-slot]')
+  await press('#own [data-slot]')
   await has('#own', /Coal$/)
   await closed()
 
@@ -124,9 +86,9 @@ await play(MODE === 'creative' ? creative : async () => {
   // a log into the grid, and its planks out of it
   await ticks(10)
   await opened('Inventory', () => page.keyboard.press('KeyE'))
-  await (await slotWith('#own', /Log$/)).click()
+  await press('#own', /Log$/)
   await has('#cursor', /Log$/)
-  await page.click('#station [aria-label=Grid] [data-slot]', { button: 'right' })
+  await press('#station [aria-label=Grid] [data-slot]', undefined, 'right')
   await until('a result', '!document.getElementById(\'take-result\').disabled')
   await shot('inventory')
   await closed()

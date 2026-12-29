@@ -4,7 +4,7 @@ import { ActionError } from '../errors.ts'
 import { itemTest, type Match, type Place, type Stack } from '../state/inventory.ts'
 import { OWN, Screen } from './screen.ts'
 
-/** Any screen: a chest, a hopper, a horse. */
+/** Any screen: a chest, a hopper. */
 export class ContainerScreen extends Screen {
   /** What is in it, all or some of it, each with its slot. */
   items (match: Match = () => true): Stack[] {
@@ -22,9 +22,10 @@ export class ContainerScreen extends Screen {
     return this.inTurn(limit, wait => this.transfer(this.items(match), [...OWN], match, count, wait))
   }
 
-  private places (): Place[] {
-    const { window: { type }, client: { state: { inventory } } } = this
-    if (!isStore(type)) throw new ActionError('not_possible', `The slots of the screen ${type} are not all for the same`)
-    return Array.from({ length: inventory.size }, (_, slot) => this.slot(slot))
+  /** The slots that are for all items: what a horse wears has its own. */
+  protected places (): Place[] {
+    const { window: { type, equips }, client: { state: { inventory } } } = this
+    if (!isStore(type) && !equips) throw new ActionError('not_possible', `The slots of the screen ${type} are not all for the same`)
+    return Array.from({ length: inventory.size }, (_, slot) => this.slot(slot)).slice(equips?.length ?? 0)
   }
 }

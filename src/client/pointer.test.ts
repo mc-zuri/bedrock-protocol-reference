@@ -478,8 +478,8 @@ test('the screen of a lectern closes with its page, and the server does not answ
     assert.deepEqual([client.state.screen.window, connection.names().includes('container_close')], [undefined, false])
     return connection.sent.flatMap(p => p.name === 'lectern_update' ? [[p.params.page, p.params.page_count]] : [])
   }
-  const book = root({ page: int(2), totalPages: int(6) })
-  assert.deepEqual([await page(), await page(book), await page(book, 4)], [[[0, 0]], [[2, 6]], [[4, 6]]])
+  const book = root({ page: int(2), totalPages: int(6), book: compound({}) })
+  assert.deepEqual([await page(), await page(book), await page(book, 4)], [[[0, 0]], [[2, 6]], [[4, 6], [4, 6]]])
 })
 
 test('the screen of a structure block closes with what it shows', async () => {

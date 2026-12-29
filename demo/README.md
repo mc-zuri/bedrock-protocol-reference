@@ -76,10 +76,12 @@ cd demo
 npm run check                                    # types, lint and tests
 VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal npm run test:browser
 VERSION=1.26.70 npm run test:panels
+VERSION=1.26.70 npm run test:screens
+VERSION=1.26.70 npm run test:workstations
 VERSION=1.26.70 npm run test:forms
 SERVER=proxy VERSION=1.26.70 npm run test:servers   # or internal, or remote
 ```
 
-The last four play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
+The last six play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
 
 The camera, the colours of the map and the drawing between ticks follow those of bedrock-demo.

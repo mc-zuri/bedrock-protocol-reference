@@ -85,6 +85,18 @@ const anvil = await client.openBlock({ x: 1, y: 64, z: 2 }, 'anvil')
 const { place, item } = await anvil.combine({ item: 'iron_sword', name: 'Sting' })
 await anvil.close()
 
+const crafter = await client.openBlock({ x: 3, y: 64, z: 1 }, 'crafter')   // from 1.21
+await crafter.lay('bread', 4)                      // the items of 4, and shuts the cells that stay empty: or cell by cell with putCell and shutCell
+await crafter.crafted()                            // after the next pulse of redstone: what it has thrown out
+
+await player.putBook({ x: 3, y: 64, z: 2 })        // on a lectern; takeBook gets it back
+const lectern = await client.openBlock({ x: 3, y: 64, z: 2 }, 'lectern')
+await lectern.turnTo(3)                            // lectern.page, and lectern.book: { title, author, pages }
+
+const donkey = await client.openEntity(entities.nearest('donkey').id, 'horse')   // tame; also while the player rides it
+await donkey.putSaddle()                           // or putArmor, on a horse
+if (donkey.hasChest) await donkey.deposit('dirt')
+
 client.disconnect()
 ```
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { int, root } from '../../src/protocol/nbt.ts'
+import { compound, int, root, string } from '../../src/protocol/nbt.ts'
 import { joined } from '../../test/support/fake.ts'
 import { iconsOf, itemView } from '../server/items.ts'
 
@@ -24,6 +24,7 @@ test('an item says how worn it is, and that it is enchanted', () => {
   assert.equal(itemView(client, icons, undefined), null)
   assert.deepEqual(itemView(client, icons, { ...item, name: 'stick', count: 3 }), { name: 'stick', label: 'Stick', count: 3, icon: icons('stick') })
   assert.equal(itemView(client, icons, item)?.left, undefined)
+  assert.equal(itemView(client, icons, { ...item, nbt: root({ display: compound({ Name: string('Sting') }) }) })?.label, 'Sting')
   const worn = itemView(client, icons, { ...item, nbt: root({ Damage: int(most / 2), ench: { type: 'list', value: { type: 'compound', value: [] } } }) })
   assert.deepEqual([worn?.left, worn?.enchanted], [0.5, true])
 })

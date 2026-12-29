@@ -304,8 +304,8 @@ export class Client {
 
   /** The screen of a villager that is killed closes by itself. */
   private leaveTrader (entityId: bigint): void {
-    const { entities, screen: { window } } = this.state
-    if (window?.type === 'trading' && window.entityId === entities.get(entityId)?.uniqueId) this.pointer.leave()
+    const { window } = this.state.screen
+    if (window?.type === 'trading' && window.entityId === entityId) this.pointer.leave()
   }
 
   private takePackets (): void {

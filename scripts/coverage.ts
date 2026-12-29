@@ -10,7 +10,7 @@ mkdirSync(join(root, 'out/coverage'), { recursive: true })
 rmSync(report, { force: true })
 
 const { status, stdout } = spawnSync(process.execPath, [
-  '--test', '--experimental-test-coverage', ...SOURCES.map(files => `--test-coverage-include=${files}`), ...[...TESTS, '**/*.d.ts'].map(files => `--test-coverage-exclude=${files}`),
+  '--test', '--test-timeout=120000', '--experimental-test-coverage', ...SOURCES.map(files => `--test-coverage-include=${files}`), ...[...TESTS, '**/*.d.ts'].map(files => `--test-coverage-exclude=${files}`),
   '--test-coverage-lines=100', '--test-coverage-branches=100', '--test-coverage-functions=100',
   '--test-reporter=./scripts/results.ts', '--test-reporter-destination=stdout', '--test-reporter=lcov', `--test-reporter-destination=${report}`,
   ...TESTS, 'test/versions/*.test.ts'

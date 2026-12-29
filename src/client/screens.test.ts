@@ -4,7 +4,7 @@ import { settled } from './clock.ts'
 import { root } from '../protocol/nbt.ts'
 import { CURSOR, own } from '../state/inventory.ts'
 import { columnAt } from '../state/world.ts'
-import { EMPTY, joined, playing, stack } from '../../test/support/fake.ts'
+import { EMPTY, entityOf, joined, playing, stack } from '../../test/support/fake.ts'
 
 const BLOCK = { x: 1, y: 100, z: 2 }
 
@@ -141,4 +141,37 @@ test('closeScreen closes the container of a script too, and waits until the serv
   connection.receive('virtual_container_close', { session_id: 1n, kind: 'closed', cause: 'unknown' })
   await closed
   assert.equal(client.state.screen.virtual, undefined)
+})
+
+test('an entity that is not known is only clicked', async () => {
+  const { connection, client, clock } = joined()
+  const opening = assert.rejects(client.openEntity(77n, 'container', { ticks: 3 }), { code: 'timeout' })
+  await settled()
+  await clock.tick(4)
+  await opening
+  assert.deepEqual([client.state.input.held.sneak, connection.names().includes('inventory_transaction')], [false, true])
+})
+
+test('what can be ridden opens for who sneaks, or sits on it', async () => {
+  for (const [held, rides] of [[false, false], [true, false], [false, true]] as const) {
+    const { connection, client, clock } = joined(), { state } = client, id = 9n
+    state.entities.set(id, entityOf('donkey', 9n, { position: { x: 2, y: 100, z: 0.5 } }))
+    if (held) { state.input.held.sneak = true; state.player.flags.sneaking = true }
+    if (rides) state.player.riding = { entityId: id } as never
+    const opening = client.openEntity(id, 'horse')
+    await settled()
+    const clicked = () => connection.names().includes('inventory_transaction')
+    assert.deepEqual([state.input.held.sneak, clicked()], [!rides, held])
+    if (!held && !rides) {
+      state.player.flags.sneaking = true
+      await clock.tick()
+      await settled()
+      assert.equal(clicked(), true)
+    }
+    connection.receive('update_equipment', { window_id: 3, window_type: 'horse', entity_id: 9n, inventory: root({}) })
+    connection.receive('inventory_content', { window_id: 3, input: [EMPTY] })
+    assert.equal((await opening).window.type, 'horse')
+    assert.equal(state.input.held.sneak, held)
+    assert.equal(connection.sent.some(p => p.name === 'interact' && p.params.action_id === 'open_inventory'), rides)
+  }
 })

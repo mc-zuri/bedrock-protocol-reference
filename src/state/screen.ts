@@ -2,6 +2,8 @@
 import type { Tagged } from '../protocol/nbt.ts'
 import type { MCProtocol, Vec3, WindowId, WindowType } from '../protocol/packets.ts'
 
+export type Equip = 'saddle' | 'armor'
+
 /** An open screen. */
 export interface Window {
   id: WindowId
@@ -11,6 +13,8 @@ export interface Window {
   entityId?: bigint
   /** The numbers of container_set_data: the progress of a furnace or of a brewing stand. */
   data: Record<number, number>
+  /** What the first slots of a horse are for. */
+  equips?: Equip[]
   /** The server has sent what is in it. */
   filled: boolean
 }

@@ -10,14 +10,12 @@ import { draftOf, type ActionArgs, type ActionName } from '../actions/index.ts'
 import { LOOM_PATTERNS } from '../actions/loom.ts'
 import { CARTOGRAPHY, cellsOf, GRINDSTONE, isFurnace, isStore, lentTo, SMITHING, STONECUTTER, stationSlots, TRADE } from '../actions/slots.ts'
 import { offersOf, paid } from '../actions/trading.ts'
+import { leaveWindow, turnLectern } from './leaving.ts'
 import type { Client } from './client.ts'
 import type { Window } from '../state/screen.ts'
 import { SwingSource, swingArm } from '../protocol/codecs/animate.ts'
 import { anvilDamage } from '../protocol/codecs/anvil_damage.ts'
-import { containerClose } from '../protocol/codecs/container_close.ts'
 import { cursorDrag } from '../protocol/codecs/serverbound_cursor_item_drag.ts'
-import { lecternPage } from '../protocol/codecs/lectern_update.ts'
-import { structureBlock } from '../protocol/codecs/structure_block_update.ts'
 import { lockedCopy } from '../protocol/codecs/maps.ts'
 import { experienceOrb } from '../protocol/codecs/spawn_experience_orb.ts'
 import { toggleCrafterSlot } from '../protocol/codecs/toggle_crafter_slot_request.ts'
@@ -26,8 +24,8 @@ import { filterText } from '../protocol/codecs/filter_text.ts'
 import { chooseStone } from '../protocol/codecs/serverbound_stonecutter_set_recipe.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import { kindOfItem, type Item } from '../protocol/items.ts'
-import { longIn, numberIn } from '../protocol/nbt.ts'
-import type { Vec3 } from '../protocol/packets.ts'
+import { longIn } from '../protocol/nbt.ts'
+import { crafterAt } from '../state/crafter.ts'
 import { Draft, sameItem } from '../state/draft.ts'
 import { cellsFor, recipeInGrid } from '../state/grid.ts'
 import { CURSOR, isOwn, own, slotKey, type Place } from '../state/inventory.ts'
@@ -76,9 +74,11 @@ export class Pointer {
     client.internals.pointer = { lift: () => { this.lift() }, finish: () => { this.finish() }, tellStones: (input, byServer) => { this.tellStones(input, byServer) } }
   }
 
-  /** A slot of an open chest and the like. A barrel and a shulker box have names of their own, which only their blocks tell. */
+  /** A slot of an open chest and the like. A barrel and a shulker box have names of their own, which only their blocks tell, and so has what a horse wears. */
   open (slot: number): Place {
-    const { client } = this, at = client.state.screen.window?.position, block = (at && client.world.blockAt(at)?.name) ?? ''
+    const { client } = this, { window } = client.state.screen, at = window?.position,
+      block = (at && client.world.blockAt(at)?.name) ?? ''
+    if (window?.equips && slot < window.equips.length) return { container: 'horse_equip', slot }
     return { container: block === 'barrel' ? 'barrel' : block.includes('shulker_box') ? 'shulker' : 'container', slot }
   }
 
@@ -110,9 +110,8 @@ export class Pointer {
 
   /** An empty slot of a crafter is shut, or opened again. */
   private toggle (slot: number): void {
-    const { client } = this, at = client.state.screen.window!.position!
-    const shut = numberIn(client.world.blockEntityAt(at)?.value['disabled_slots']) ?? 0
-    client.send('toggle_crafter_slot_request', toggleCrafterSlot(at, slot, !(shut >> slot & 1)))
+    const { client, client: { state: { world, screen } } } = this, at = screen.window!.position!
+    client.send('toggle_crafter_slot_request', toggleCrafterSlot(at, slot, !crafterAt(world, at).shut.includes(slot)))
   }
 
   /** The mouse goes over a slot with the button down: right puts one there, left shares the stack among all of them. */
@@ -248,11 +247,12 @@ export class Pointer {
     if (version.protocol <= 486) this.client.send('filter_text_packet', filterText(text))
   }
 
-  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, an offer of a villager, or a page on a lectern. */
+  /** Chooses a recipe of the stonecutter, an index of `stoneRecipes`, a pattern of the loom, an offer of a villager, or two pages on a lectern. */
   choose (index: number): void {
     const { client, client: { state: { screen, globals } } } = this
     screen.chosen = index
     if (screen.window?.type === 'trading') this.payFor(index)
+    if (screen.window?.type === 'lectern') turnLectern(client, screen.window, index)
     if (globals.version.choosesStone && screen.window?.type === 'stonecutter') client.send('serverbound_stonecutter_set_recipe', chooseStone(screen.window, index))
   }
 
@@ -374,24 +374,8 @@ export class Pointer {
   /** The screen closes when the server knows what is in the hand. */
   private finish (): void {
     const { client, client: { state: { screen: { window } } } } = this
-    if (this.leaving && window?.type === 'lectern') this.leaveLectern(window.position!)
-    else if (this.leaving && window?.type === 'structure_editor') this.leaveStructure(window.position!)
-    else if (this.leaving && window) client.send('container_close', containerClose(window))
+    if (this.leaving && window) leaveWindow(client, window)
     this.leaving = false
-  }
-
-  /** The server does not say that this screen is closed. */
-  private leaveLectern (at: Vec3): void {
-    const { client, client: { state: { screen } } } = this, { page, totalPages } = client.world.blockEntityAt(at)?.value ?? {}
-    client.send('lectern_update', lecternPage(at, screen.chosen ?? numberIn(page) ?? 0, numberIn(totalPages) ?? 0))
-    screen.window = undefined
-  }
-
-  /** Nor is this one. */
-  private leaveStructure (at: Vec3): void {
-    const { client, client: { state: { screen, player, globals } } } = this
-    client.send('structure_block_update', structureBlock(at, client.world.blockEntityAt(at), player.uniqueId, globals.version.protocol))
-    screen.window = undefined
   }
 
   /** Puts what is in a slot back to the player: a request for each of the slots it goes to. */

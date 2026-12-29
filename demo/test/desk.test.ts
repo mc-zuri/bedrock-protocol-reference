@@ -3,8 +3,10 @@ import { test } from 'node:test'
 import { cellAt, ENCHANTING, FURNACE, furnaceInput, STONECUTTER } from '../../src/actions/slots.ts'
 import { own } from '../../src/index.ts'
 import { FurnaceProperty } from '../../src/protocol/enums.ts'
+import { compound, compounds, int, root, short, string } from '../../src/protocol/nbt.ts'
 import type { WindowType } from '../../src/protocol/packets.ts'
-import { playing, recipe } from '../../test/support/fake.ts'
+import { blockKey } from '../../src/state/world.ts'
+import { entityOf, playing, recipe } from '../../test/support/fake.ts'
 import { Desk } from '../server/desk.ts'
 
 /** A window with items, and the number of a slot by its group and its place in that. */
@@ -65,4 +67,48 @@ test('a furnace shows its fire, and an enchanting table its offers', () => {
   const { desk: table, client } = desk('enchantment', [[ENCHANTING.input, sticks(1)]])
   client.state.screen.enchantOptions = [{ cost: 7 }] as typeof client.state.screen.enchantOptions
   assert.match(table.view()!.choices[0]!.label, /level 7/)
+})
+
+test('a crafter shows its shut cells, and what it makes with the next pulse', () => {
+  const { desk: crafter, id, state, connection } = desk('crafter', [[{ container: 'container', slot: 0 }, { name: 'log', count: 1 }]], { recipes: [recipe(4, 'crafting_table', ['log'], [{ name: 'planks', count: 4 }])] }), at = { x: 1, y: 100, z: 2 }
+  state.screen.window!.position = at
+  state.world.blockEntities.set(blockKey(at), root({ disabled_slots: short(0b10) }))
+  const { groups: [grid], result } = crafter.view()!
+  assert.deepEqual([grid!.columns, grid!.slots.map(({ shut = false }) => shut).indexOf(true), result?.item?.name, result?.ready], [3, 1, 'planks', false])
+  crafter.click(id('Grid', 4), 'left')
+  assert.equal(connection.names().at(-1), 'toggle_crafter_slot_request')
+})
+
+test('a horse shows what it wears, and its chest', () => {
+  const { desk: donkey, state } = desk('horse', [[{ container: 'horse_equip', slot: 0 }, { name: 'saddle', count: 1 }], [{ container: 'container', slot: 1 }, sticks(3)]])
+  state.screen.window!.equips = ['saddle']
+  state.inventory.size = 16
+  assert.deepEqual(donkey.view()!.groups.slice(0, -2).map(({ label, columns, slots }) => [label, columns, slots.length, slots[0]!.item?.name]), [['Saddle', 1, 1, 'saddle'], ['Chest', 5, 15, 'stick']])
+  state.screen.window!.equips = ['saddle', 'armor']
+  state.inventory.size = 2
+  assert.deepEqual(donkey.view()!.groups.slice(0, -2).map(({ label }) => label), ['Saddle', 'Armor'])
+})
+
+test('a lectern shows two pages of its book', () => {
+  const { desk: lectern, state, connection } = desk('lectern'), at = { x: 1, y: 100, z: 2 }
+  state.screen.window!.position = at
+  assert.equal(lectern.view()!.book, undefined)
+  const pages = compounds(['one', 'two', 'three'].map(text => ({ text: string(text) })))
+  state.world.blockEntities.set(blockKey(at), root({ page: int(1), totalPages: int(3), book: compound({ tag: compound({ pages, author: string('A') }) }) }))
+  assert.deepEqual(lectern.view()!.book, { title: 'Book', author: 'A', pages: ['one', 'two', 'three'], page: 3 })
+  const turns = () => connection.sent.flatMap(p => p.name === 'lectern_update' ? [p.params.page] : [])
+  for (const opening of [0, 2, -1]) lectern.choose(opening)
+  assert.deepEqual(turns(), [0])
+})
+
+test('a container and an animal have their own names', () => {
+  const { desk: chest, state } = desk('container'), at = { x: 1, y: 100, z: 2 }, window = state.screen.window!
+  assert.equal(chest.view()!.title, 'Container')
+  window.position = at
+  assert.equal(chest.view()!.title, 'Container')
+  window.type = 'hopper'
+  assert.equal(chest.view()!.title, 'Hopper')
+  state.entities.set(5n, entityOf('donkey', 5n))
+  Object.assign(window, { type: 'horse', entityId: 5n })
+  assert.equal(chest.view()!.title, 'Donkey')
 })

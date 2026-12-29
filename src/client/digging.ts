@@ -67,6 +67,21 @@ export class Digger {
 
   stop (): void { this.stopped = true }
 
+  /** Hits a block until something is done, and does not break it. */
+  async hit (position: Vec3, face: BlockFace, done: () => boolean, what: string, wait: Wait): Promise<void> {
+    const { client, client: { state: { player } } } = this
+    await client.until(() => !player.digging, 'the last block to be let go', wait)
+    const ticks = this.time(position)
+    if (ticks <= 1 || ticks === Infinity) throw new ActionError('not_possible', `There is no block at ${blockKey(position)} that a hit would leave`)
+    client.internals.interaction.lookAt(add(position, middleOf(face)))
+    client.send('animate', swingArm(player.entityId, SwingSource.Mine))
+    player.digging = { position, face, stage: 'start' }
+    // the server has to hear of it
+    await client.until(() => player.digging?.stage !== 'start', 'the hit', wait)
+    player.digging = { position, face, stage: 'let go', progress: 0 }
+    await client.until(done, what, wait)
+  }
+
   async dig (position: Vec3, face: BlockFace, wait: Wait): Promise<void> {
     const { client } = this, { player, world: { breaking }, globals: { version: { protocol } } } = client.state, key = blockKey(position)
     if (player.digging && GOES_ON.has(player.digging.stage)) throw new ActionError('not_possible', `The player digs already, at ${blockKey(player.digging.position)}`)
