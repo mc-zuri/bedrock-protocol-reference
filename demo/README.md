@@ -59,6 +59,7 @@ errors are in the tooltip).
 - `server/session.ts` is one player on one server. `server/feed.ts` tells the page what the client has and what has changed after each tick:
   columns, blocks, entities and the player. `server/map.ts` finds the highest blocks, `server/walks.ts` goes to a click. `server/surroundings.ts` tells it which blocks stop the camera.
 - `server/panels.ts` tells the page what is over the view: `hud.ts`, the open screen in `desk.ts`, the last packets in `packets.ts`.
+  `server/forms.ts` has the forms of the server and what the page answers.
   `server/hands.ts` does what the mouse does in the world, and `server/tasks.ts` what the actions panel asks for.
 - `server/dedicated.ts`, `server/remote.ts` and `server/worlds/internal.ts` start or find a server; `server/worlds/proxy.ts` goes in front of one,
   and reads what passes with the handlers of `src/state`. `server/lan.ts` searches the local network.
@@ -75,9 +76,10 @@ cd demo
 npm run check                                    # types, lint and tests
 VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal npm run test:browser
 VERSION=1.26.70 npm run test:panels
+VERSION=1.26.70 npm run test:forms
 SERVER=proxy VERSION=1.26.70 npm run test:servers   # or internal, or remote
 ```
 
-The last three play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
+The last four play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
 
 The camera, the colours of the map and the drawing between ticks follow those of bedrock-demo.

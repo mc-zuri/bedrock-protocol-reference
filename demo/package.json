@@ -10,6 +10,7 @@
     "check": "tsc -p . && oxlint --type-aware -c oxlint.json . && node --test \"test/*.test.ts\"",
     "test:browser": "node test/browser/play.ts",
     "test:panels": "node test/browser/panels.ts",
+    "test:forms": "node test/browser/forms.ts",
     "test:servers": "node test/browser/servers.ts"
   },
   "dependencies": {

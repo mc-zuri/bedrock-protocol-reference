@@ -25,6 +25,7 @@ export async function startDedicated (version: string, hashes: boolean, { world,
   const nethernet = since(version, NETHERNET)
   const server = await startServer(found.build, found.port, nethernet ? 'nethernet' : 'raknet', {
     world: 'protocol-reference-demo',
+    pack: process.env['TEST_PACK'] === '1',
     properties: {
       'server-name': `TEST demo ${found.build}`,
       'level-type': world === 'flat' ? 'FLAT' : 'DEFAULT',
