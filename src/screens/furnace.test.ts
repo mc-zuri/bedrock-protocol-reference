@@ -20,8 +20,8 @@ test('waits until all is done', async () => {
 
 test('without fuel, and not longer than the limit', async () => {
   const { client, clock } = playing('smoker', [[own(0), { name: 'beef', count: 1 }]])
-  const failed = assert.rejects(client.screens.open('furnace').smelt({ item: 'beef', limit: 3 }), /Waited 3 ticks for the furnace/)
+  const failed = assert.rejects(client.screens.open('furnace').smelt({ item: 'beef', ticks: 9 }), /9 ticks/)
   await settled()
-  await clock.tick(3)
+  await clock.tick(9)
   await failed
 })

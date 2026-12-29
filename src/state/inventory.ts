@@ -1,4 +1,5 @@
 // What is in each slot.
+import { ActionError } from '../errors.ts'
 import { AREA_OF, type Area, type WindowArea } from '../protocol/containers.ts'
 import type { PlayerSlot } from '../protocol/enums.ts'
 import { shortName, type Item } from '../protocol/items.ts'
@@ -78,13 +79,13 @@ export class InventoryState {
   /** The slot of an item that the player has. */
   require (match: Match, count = 1): Place {
     const found = this.own(match).find(({ item }) => item.count >= count)
-    if (!found) throw new Error(`The player has no ${count} ${typeof match === 'string' ? match : 'such item'} in one stack`)
+    if (!found) throw new ActionError('not_possible', `The player has no ${count} ${typeof match === 'string' ? match : 'such item'} in one stack`)
     return found.place
   }
 
   requireEmpty (): Place {
     const [place] = this.empty()
-    if (!place) throw new Error('The inventory is full')
+    if (!place) throw new ActionError('not_possible', 'The inventory is full')
     return place
   }
 

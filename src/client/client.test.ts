@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { test, type TestContext } from 'node:test'
 import { Client, type ClientOptions } from './client.ts'
-import { ManualClock, TimeoutError } from './clock.ts'
+import { ManualClock } from './clock.ts'
+import { TimeoutError } from '../errors.ts'
 import type { PhysicsEngine } from '../physics/types.ts'
 import { columnAt, setBlock } from '../state/world.ts'
 import { FakeConnection } from '../../test/support/fake-connection.ts'
@@ -69,7 +70,7 @@ test('until: the value, or an error after so many ticks', async () => {
   const { clock, client } = joined()
   assert.equal(await client.until(() => 5, 'five'), 5)
   const errors: unknown[] = []
-  client.until(() => false, 'nothing', 3).catch((error: unknown) => { errors.push(error) })
+  client.until(() => false, 'nothing', { ticks: 3 }).catch((error: unknown) => { errors.push(error) })
   client.until(() => { if (client.state.player.entityId) throw new Error('a mistake') }, 'nothing').catch((error: unknown) => { errors.push(error) })
   await clock.tick(2)
   assert.deepEqual(errors.map(String), ['Error: a mistake'])

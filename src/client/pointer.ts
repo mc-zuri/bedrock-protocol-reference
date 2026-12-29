@@ -1,4 +1,5 @@
 // The mouse on the open screen: what it does is sent at once, as the vanilla client sends it.
+import { ActionError } from '../errors.ts'
 import { changesNothing, levelsFor, materialsUsed } from '../actions/anvil.ts'
 import { allocate } from '../actions/craft.ts'
 import { locksMap } from '../actions/cartography.ts'
@@ -301,7 +302,7 @@ export class Pointer {
         break
       // before 1.18.10 the server may not list these recipes
       case 'smithing_table': if (state.globals.version.protocol < 486 || this.makes('smithing_table', SMITHING.template, SMITHING.input, SMITHING.material)) this.act('smithItem', to); break
-      default: throw new Error(`The screen ${screen.window?.type} has no result to take`)
+      default: throw new ActionError('not_possible', `The screen ${screen.window?.type} has no result to take`)
     }
   }
 

@@ -65,6 +65,24 @@ await anvil.close()
 client.disconnect()
 ```
 
+What waits takes `{ ticks, signal }` last, or with its other options. `ticks` is the most that all of it may take, and a signal ends it
+early. The player does one thing at a time: what is asked for while another one goes on waits for its turn.
+
+```ts
+await client.world.dig(at, { signal: AbortSignal.timeout(30_000) })
+await furnace.smelt({ item: 'beef', fuel: 'coal', ticks: 400 })
+```
+
+A promise is resolved when the server has done it, and otherwise rejected with an `ActionError`. Its `code` says why:
+
+| `code` | |
+| --- | --- |
+| `not_possible` | It can not be done as things are: an item is missing, a screen is closed |
+| `refused` | The server has said no. A `RequestError` has its status, a `CommandError` its messages |
+| `timeout` | It has not happened in time: a `TimeoutError` |
+| `cancelled` | By the signal, or by `stopDigging` |
+| `disconnected` | The connection has ended |
+
 ## How it is made
 
 The packets of the server wait in a queue. A tick, every 50 ms, takes them into the state in the order they came, runs the

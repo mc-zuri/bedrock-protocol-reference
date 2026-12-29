@@ -26,13 +26,13 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
       const name = (x: number, up: number, z: number) => world.blockAt({ x, y: y + up, z })?.replace(/\[.*/, '')
       const has = async (item: string, count: number) => {
         command(`give ${PLAYER} ${item} ${count}`)
-        await client.until(() => inventory.count(item) === count, item, 200)
+        await client.until(() => inventory.count(item) === count, item, { ticks: 200 })
       }
       command('gamerule domobspawning false', 'gamerule dodaylightcycle false', `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
-      await client.until(() => Math.abs(player.position.x - 0.5) < 0.1 && name(0, 0, 0) !== undefined, 'the teleport', 400)
+      await client.until(() => Math.abs(player.position.x - 0.5) < 0.1 && name(0, 0, 0) !== undefined, 'the teleport', { ticks: 400 })
       await client.wait(20)
       command(`fill -6 ${y - 3} -6 6 ${y} 12 stone`, `fill -3 ${y - 2} 3 3 ${y} 10 water`, `fill -6 ${y + 1} -6 6 ${y + 5} 12 air`, `tp ${PLAYER} 0.5 ${y + 1} 0.5`)
-      await client.until(() => name(0, 0, 0) === 'stone' && name(0, 0, 5) === 'water', 'the pool', 200)
+      await client.until(() => name(0, 0, 0) === 'stone' && name(0, 0, 5) === 'water', 'the pool', { ticks: 200 })
 
       await t.test('equips and takes off', async () => {
         await has('iron_helmet', 1)
@@ -80,6 +80,20 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
         await world.dig(at)
         assert.equal(name(2, 1, 0), 'air')
       })
+      await t.test('lets go of a block when it is cancelled, and digs the next one', async () => {
+        const [obsidian, dirt] = [{ x: 2, y: y + 1, z: 0 }, { x: 2, y: y + 1, z: 1 }], stops = new AbortController()
+        command(`setblock 2 ${y + 1} 0 obsidian`, `setblock 2 ${y + 1} 1 dirt`)
+        await client.until(() => name(2, 1, 0) === 'obsidian' && name(2, 1, 1) === 'dirt', 'the blocks')
+        const cancelled = assert.rejects(world.dig(obsidian, { signal: stops.signal }), { code: 'cancelled' }), next = world.dig(dirt)
+        await client.wait(10)
+        stops.abort()
+        await cancelled
+        await next
+        assert.deepEqual([name(2, 1, 0), name(2, 1, 1)], ['obsidian', 'air'])
+        await assert.rejects(world.dig(obsidian, { ticks: 5 }), { code: 'timeout' })
+        command(`setblock 2 ${y + 1} 0 air`)
+        await client.until(() => name(2, 1, 0) === 'air', 'the air')
+      })
       await t.test('whispers', async () => {
         await client.chat.whisper(PLAYER, 'hello')
         await assert.rejects(client.chat.whisper('Nobody', 'hello'))
@@ -94,7 +108,7 @@ for (const { build, version, port } of servers) suite(build, { timeout: 240_000 
         const caught = await interaction.fish()
         assert.ok(caught, 'it got away')
         // with what the player picks up the server says which slot is selected, and may undo an equip that crosses it
-        await client.until(() => inventory.count(caught.name) > 0, 'the catch', 200)
+        await client.until(() => inventory.count(caught.name) > 0, 'the catch', { ticks: 200 })
       })
       await t.test('sleeps', async () => {
         await has('bed', 1)

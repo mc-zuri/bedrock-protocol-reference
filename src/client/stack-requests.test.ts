@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { settled, TimeoutError } from './clock.ts'
+import { settled } from './clock.ts'
+import { TimeoutError } from '../errors.ts'
 import { RequestError } from './stack-requests.ts'
 import { ANVIL } from '../actions/slots.ts'
 import { Draft } from '../state/draft.ts'
@@ -125,4 +126,15 @@ test('two requests for one slot that are both refused leave it as it was before 
   const ids = connection.requests().map(({ request_id: id }) => id)
   for (const id of ids) connection.answer(id, [], 'error')
   assert.deepEqual([ids.length, at(own(0)), at(ANVIL.input), at(ANVIL.material)], [2, undefined, '2 stick', '3 stick'])
+})
+
+test('a signal keeps a request from being sent, and not its answer from being taken', async () => {
+  const { client, connection, sent, at } = playing('container', [[own(0), { name: 'stick', count: 5 }]]), stops = new AbortController(), screen = client.screens.open('container')
+  connection.accepts = false
+  const first = screen.move(own(0), own(1), 2, { signal: stops.signal }), second = assert.rejects(screen.move(own(0), own(2), 2, { signal: stops.signal }), { code: 'cancelled' })
+  await settled()
+  stops.abort()
+  connection.answer(-1, [['hotbar', 0, 3, 100], ['hotbar', 1, 2, 101]])
+  await Promise.all([first, second])
+  assert.deepEqual([sent().length, at(own(0)), at(own(1))], [1, '3 stick', '2 stick'])
 })

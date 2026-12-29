@@ -40,8 +40,8 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
       const command = (...lines: string[]) => { for (const line of lines) server.command(line) }
       const goTo = async (x: number) => {
         command(`tp ${PLAYER} ${x + 0.5} ${y + 1} 0.5`)
-        await client.until(() => Math.abs(client.state.player.position.x - x - 0.5) < 0.1, `the teleport to ${x}`, 200)
-        await client.until(() => name({ x, y, z: 0 }) !== undefined, `the chunks at ${x}`, 400)
+        await client.until(() => Math.abs(client.state.player.position.x - x - 0.5) < 0.1, `the teleport to ${x}`, { ticks: 200 })
+        await client.until(() => name({ x, y, z: 0 }) !== undefined, `the chunks at ${x}`, { ticks: 400 })
       }
       command('gamerule domobspawning false', 'gamerule randomtickspeed 0')
       await goTo(0)
@@ -106,7 +106,7 @@ for (const { build, version, port } of servers) suite(build, { timeout: 180_000 
         await goTo(from)
         await client.until(() => name({ x: 0, y, z: 0 }) === undefined, 'the columns to go')
         await goTo(0)
-        await client.until(() => name({ x: 0, y, z: 0 }) === 'stone' && name({ x: -3, y, z: -4 }) === 'iron_block', 'the columns to come back', 400)
+        await client.until(() => name({ x: 0, y, z: 0 }) === 'stone' && name({ x: -3, y, z: -4 }) === 'iron_block', 'the columns to come back', { ticks: 400 })
         await client.wait(20) // the other sections
         const different = blocks().flatMap((is, i) => is === known[i] ? [] : [`${JSON.stringify(places[i])}: ${known[i]}, and then ${is}`])
         assert.deepEqual([different.length, different.slice(0, 5)], [0, []])

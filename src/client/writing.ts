@@ -1,4 +1,5 @@
 // What the player writes.
+import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
 import { addPage, deletePage, replacePage, signBook, swapPages } from '../protocol/codecs/book_edit.ts'
 import { changeBook } from '../protocol/codecs/inventory_transaction.ts'
@@ -17,7 +18,7 @@ export class Writing {
   /** Closes the screen of the sign that the server has opened, with a text of up to four lines or with what was there. */
   sign (text?: string): void {
     const { client, client: { state: { screen } } } = this, { sign } = screen, nbt = sign && client.world.blockEntityAt(sign.position)
-    if (!nbt) throw new Error('No sign is open')
+    if (!nbt) throw new ActionError('not_possible', 'No sign is open')
     const before = stringIn(compoundIn(nbt.value[sign.front ? 'FrontText' : 'BackText'])?.['Text']) ?? ''
     client.send('block_entity_data', signText(sign.position, nbt, sign.front, text ?? before))
     screen.sign = undefined
@@ -56,7 +57,7 @@ export class Writing {
 
   private book (): Item {
     const item = inHand(this.client.state)
-    if (item?.name !== 'writable_book') throw new Error('No book to write in is in the hand')
+    if (item?.name !== 'writable_book') throw new ActionError('not_possible', 'No book to write in is in the hand')
     return item
   }
 

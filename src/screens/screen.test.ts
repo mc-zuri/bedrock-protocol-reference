@@ -14,8 +14,7 @@ test('swap, drop, take and what does not fit', async () => {
 
 test('it closes only while it is the open one', async () => {
   const { client, connection } = playing('container', []), screen = client.screens.open('container')
-  await screen.close()
-  await screen.close()
+  await Promise.all([screen.close(), screen.close()])
   await assert.rejects(screen.move(own(0), own(1)), /The screen container is closed/)
   await assert.rejects(screen.put('stick', own(1)), /closed/)
   assert.deepEqual(connection.names(), ['container_close'])

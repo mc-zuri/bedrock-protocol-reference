@@ -154,17 +154,29 @@ test('dig: grass breaks at once, and a block that is let go says how much of it 
 })
 
 test('dig: nothing there, two at once, and until it is stopped', async () => {
-  const { clock, client: { world }, said, update } = digging('1.21.42')
+  const { clock, client: { world, state: { player } }, said, update } = digging('1.21.42')
   await assert.rejects(world.dig({ ...AT, y: 101 }), /no block at 1 101 2/)
   await assert.rejects(world.dig({ ...AT, x: 100 }), /no block at 100 100 2/)
   assert.equal(world.digTime({ ...AT, x: 100 }), Infinity)
-  const stopped = assert.rejects(world.dig(AT), /digging of stone has been stopped/)
-  await assert.rejects(world.dig(AT), /digs already, at 1 100 2/)
+  const stopped = assert.rejects(world.dig(AT), { code: 'cancelled', message: /digging of stone has been stopped/ }), stops = new AbortController(), next = assert.rejects(world.dig(AT, { signal: stops.signal }), { code: 'cancelled' })
   await clock.tick(3)
   world.stopDigging()
   await clock.tick(2)
   await stopped
   assert.equal(said().at(-1), 'abort_break')
+  // the next one has begun
+  await clock.tick(2)
+  assert.equal(player.digging?.stage, 'go on')
+  const late = assert.rejects(world.dig(AT, { ticks: 1 }), { code: 'timeout' })
+  await clock.tick()
+  await late
+  stops.abort()
+  await next
+  await clock.tick()
+  assert.equal(said().at(-1), 'abort_break')
+  player.digging = { position: AT, face: 1, stage: 'go on', progress: 0 }
+  await assert.rejects(world.dig(AT), { code: 'not_possible', message: /digs already, at 1 100 2/ })
+  player.digging = undefined
   update(AT, 'bedrock')
   await clock.tick()
   await assert.rejects(world.dig(AT), /Nothing breaks bedrock/)

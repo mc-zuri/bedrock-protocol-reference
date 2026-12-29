@@ -1,3 +1,4 @@
+import { ActionError } from '../errors.ts'
 import type { Build, To } from './action.ts'
 import { worn } from './result.ts'
 import { cellsOf } from './slots.ts'
@@ -34,7 +35,7 @@ export function allocate (stacks: Stack[], recipe: Recipe, times: number): Use[]
 export const craftFromBook: Build<To & { recipe: number, times?: number }> = (draft, { recipe: id, times = 1, to }) => {
   const recipe = recipeOf(draft.state, id)
   const uses = allocate(draft.own(), recipe, times)
-  if (!uses) throw new Error(`The ingredients for ${recipe.name} are missing`)
+  if (!uses) throw new ActionError('not_possible', `The ingredients for ${recipe.name} are missing`)
   // the items that are used, not the tag or alias of the recipe
   const metadataOf = ({ ingredient, item }: Use) => ingredient.type === 'item' ? ingredient.metadata : draft.state.globals.version.ingredientForm === 'name' ? item.metadata : undefined
   const ingredients = uses.flatMap(([use]): Ingredient[] => use

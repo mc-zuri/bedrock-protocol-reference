@@ -44,7 +44,8 @@ await chest.put('stick', { container: 'container', slot: 13 }, 5)
 
 - `client.inventory.equip`, `unequip` and `toss` use the screen that is open and leave it open, or open the player's own and close it.
   Armor and the off hand need the player's own screen or a crafting table: with another one open the server refuses them, so they throw.
-- They and what opens or closes a screen go one after the other. A screen that is closed throws when it is used.
+- All that takes more than one request goes one after the other, as does what opens or closes a screen. A screen that is closed throws
+  when it is used.
 - Requests go one at a time. Each waits for its answer, as the next one needs the stack ids in it. Their ids are
   negative and go down by 2, as the vanilla client's do.
 - A refused request throws a `RequestError` with the server's reason, and leaves the inventory as it was.
