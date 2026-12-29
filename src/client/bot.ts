@@ -41,6 +41,7 @@ export class Bot extends EventEmitter<PathEvents> {
   private readonly hands: Hands
   /** Whether it may glide. */
   glides = false
+  private isLate = false
   /** When it last used a rocket. */
   private fired: bigint | undefined
   /** The block that it digs. */
@@ -132,14 +133,16 @@ export class Bot extends EventEmitter<PathEvents> {
     if (!block || block.shapes?.length) this.hands.stop()
   }
 
-  /** The hands take it when they build. The plugin asks in each tick of a placement, and would begin another one: it gets no answer then. */
+  /** The hands take it when they build. The plugin asks again in the ticks that a placement takes, and would begin another one: that one is nothing. */
   equip ({ name }: Partial<Named>): Promise<void> {
-    if (this.hands.work) return new Promise(() => {})
+    this.isLate = this.hands.work !== undefined
+    if (this.hands.work) return this.hands.work.then(() => {})
     return name === undefined ? Promise.resolve() : this.hands.take(name)
   }
 
   placeBlock ({ position }: EngineBlock, side: Vec3): Promise<void> {
     const { x, y, z } = position as Vec3
+    if (this.isLate) return Promise.resolve()
     return this.hands.place({ x, y, z }, add({ x, y, z }, side))
   }
 

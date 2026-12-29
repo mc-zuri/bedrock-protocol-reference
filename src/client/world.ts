@@ -4,6 +4,7 @@ import { BlockLayer } from '../protocol/enums.ts'
 import type { NBT, Vec3 } from '../protocol/packets.ts'
 import { timeOf, type Difficulty, type SpawnPoint } from '../state/environment.ts'
 import { findBlocks, type BlockMatch } from '../state/find.ts'
+import { Structure } from '../build/structure.ts'
 import { feetOf } from '../state/player.ts'
 import { blockKey, blockKind, runtimeIdAt, type Block } from '../state/world.ts'
 import { blockOnRay, eyesOf, outlineOf } from './crosshair.ts'
@@ -43,6 +44,9 @@ export class World {
       return !hit || blockKey(hit.position) === key
     })
   }
+
+  /** What stands between two corners, to build it again elsewhere or to keep it as a file. */
+  copy (from: Vec3, to: Vec3): Structure { return Structure.of(this.client.state.world, from, to) }
 
   /** What a sign, a chest and so on has besides its states. */
   blockEntityAt (position: Vec3): NBT | undefined { return this.client.state.world.blockEntities.get(blockKey(position)) }

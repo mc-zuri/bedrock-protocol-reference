@@ -29,3 +29,10 @@ test('input updates keys, look, and frame/tick hooks without sending mid-tick pa
   stopFrame()
   stopTick()
 })
+
+test('looks from the eyes, which are lower while the player sneaks', () => {
+  const { client } = joined(), { input: { camera }, player } = client.state
+  player.sunk = 0.5
+  client.input.lookAt({ x: 0.5, y: player.position.y - 0.5, z: 9 })
+  assert.equal(Math.abs(camera.pitch), 0)
+})

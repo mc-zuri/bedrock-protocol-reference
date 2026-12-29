@@ -41,7 +41,8 @@ npm test
 ## Use
 
 ```ts
-import { Client, own } from 'bedrock-protocol-reference'
+import { readFileSync } from 'node:fs'
+import { Client, own, Structure } from 'bedrock-protocol-reference'
 
 const client = await Client.connect({ host: '127.0.0.1', port: 19132, version: '1.21.42', username: 'Tester' })
 
@@ -62,6 +63,8 @@ await player.goto(there, { openDoors: true })      // and trapdoors, and the gat
 await player.goto(there, { boats: true })          // over water in a boat that it has, or that floats there: it leaves it on the other side
 await player.goto(there, { fly: true })            // in creative, also to a place in the air
 await player.goto(there, { glide: true })          // with the elytra that it wears, and its firework rockets
+await player.build(Structure.read(readFileSync('house.mcstructure')), { at: { x: 8, y: -60, z: 0 }, chests: [chest] })
+await player.build(world.copy(corner, other), { at: there, turns: 1 })
 await player.follow(cow.id, { range: 3 })           // until it is gone, or `signal` ends it
 await player.equipBestTool({ x: 1, y: -60, z: 2 }) // the fastest that gets out what the block drops
 await player.dig({ x: 1, y: -60, z: 2 })           // with what is in the hand
@@ -112,6 +115,13 @@ goes around lava, fire and falls of more than 3 blocks, and looks for another wa
 blocks, but none beside water or lava, under sand, or that holds something. With `build` it places those
 blocks, and with `openDoors` it opens doors, trapdoors and gates, but none of iron. It does not climb ladders. A long way it goes in parts,
 and looks for the next one while it walks: also beyond the chunks that the server has sent, as long as that sends more. Where there is no way it says `not_possible`.
+
+`player.build` needs it too. It puts up what an `.mcstructure` file says, or what `world.copy` has kept (`write()` makes a file of that), as the
+game places it: stairs, doors and beds with their sides, signs with their text, and repeaters with their delay. It clears what is in the way, but not
+water, builds from the lowest layer up, stands on a scaffold of `dirt` (`scaffold: 'cobblestone'`), and takes that away in the end. `structure.materials()`
+says what it takes. What the player lacks comes from the `chests`; without them it begins only when it has all. What was stopped goes on when it is asked for again,
+with the scaffold that the `buildProgress` event said last as `left`. The result has what it did not place, and why: plants, liquids, banners,
+heads, and what takes more than one item or some power.
 
 `client.player` is how the player is and all that it does; `world`, `entities` and `inventory` only tell what there is. Names are
 without `minecraft:`. Where an item, a block or an entity is asked for, a name, a RegExp for the name or a function will do:

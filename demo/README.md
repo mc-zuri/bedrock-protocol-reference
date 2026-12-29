@@ -43,7 +43,8 @@ A click on a chest or a workstation opens its screen. There the mouse does what 
 right button half of it or one, Shift sends it to the other side, a second click gathers, 1 to 9 swap with the hotbar and Q drops. The
 creative inventory is beside that of a player in creative.
 
-**Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig, go to and follow the nearest entity of a type. **Eat when hungry** does that while nothing else is done. It shows the
+**Actions** calls the client's API: craft (`plan` tells the steps and what is missing), smelt, equip, toss, consume, dig, go to and follow the nearest entity of a type.
+**Build** puts up what **copy blocks** has kept, or an `.mcstructure` file, turned or as in a mirror, and says how far it is; when it was stopped, the same again goes on. **Eat when hungry** does that while nothing else is done. It shows the
 result, or the code and the message of the error. Below it is a line for the console of the server. **Debug** has the speed, what the client
 could not read, and the last packets.
 
@@ -76,12 +77,13 @@ cd demo
 npm run check                                    # types, lint and tests
 VERSION=1.26.70 HASHES=1 CACHE=1 WORLD=normal npm run test:browser
 VERSION=1.26.70 npm run test:panels
+VERSION=1.26.70 npm run test:build
 VERSION=1.26.70 npm run test:screens
 VERSION=1.26.70 npm run test:workstations
 VERSION=1.26.70 npm run test:forms
 SERVER=proxy VERSION=1.26.70 npm run test:servers   # or internal, or remote
 ```
 
-The last six play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
+The last seven play in a Chrome without a window, on a real server, and write pictures to `out/demo`.
 
 The camera, the colours of the map and the drawing between ticks follow those of bedrock-demo.

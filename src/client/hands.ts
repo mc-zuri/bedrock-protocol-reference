@@ -26,6 +26,7 @@ export const FALLS = /^((red_|suspicious_)?sand|(suspicious_)?gravel|.*concrete_
 /** A block that is there again, or gone again, after so many times stays so. */
 const TIMES = 3
 const TICK = 50
+const SNEAKS = 2
 
 export class Hands {
   /** What they do now, until that has ended. */
@@ -34,6 +35,7 @@ export class Hands {
   private wait: Wait = {}
   /** Whether an item is one to build with. */
   private builds: (item: Item) => boolean = itemTest('')
+  private built: ((at: Vec3) => void) | undefined
   /** How often each cell was changed on this way. */
   private readonly changed = new Map<string, number>()
   /** By runtime id, in ms. */
@@ -49,7 +51,8 @@ export class Hands {
   }
 
   /** A new way, which `wait` ends: `build` are the items to build with. */
-  begin (wait: Wait, build?: Match): void {
+  begin (wait: Wait, build?: Match, built?: (at: Vec3) => void): void {
+    this.built = built
     const { blocksByName } = this.client.state.globals.registry, test = itemTest(build ?? '')
     this.wait = wait
     this.builds = item => !!(item.blockId ?? blocksByName[item.name]) && !FALLS.test(item.name) && test(item)
@@ -170,7 +173,11 @@ export class Hands {
       this.changes(cell)
       await this.gear.wear(this.builds, 'mainhand', wait)
       // who sneaks builds on a chest, and does not open it
-      if (takesClick(state, against)) await client.until(() => !takesClick(state, against), 'the player to sneak', wait)
+      if (takesClick(state, against)) {
+        await client.until(() => !takesClick(state, against), 'the player to sneak', wait)
+        // the server has to know it too
+        await client.wait(SNEAKS, wait)
+      }
       const before = client.world.runtimeIdAt(cell), jumps = input.held.jump
       if (jumps) await client.until(() => feetOf(player).y >= cell.y + 1, `the player to be over ${key}`, wait)
       const { blockId } = inHand(state)!
@@ -178,6 +185,7 @@ export class Hands {
       // the player lands on it before the server has said that it is there
       if (jumps && blockId) changeBlock(world, cell, blockId)
       else await client.until(() => client.world.runtimeIdAt(cell) !== before, `a block at ${key}`, wait)
+      this.built?.(cell)
     })
   }
 }

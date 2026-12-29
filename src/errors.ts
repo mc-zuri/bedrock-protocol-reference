@@ -21,3 +21,6 @@ export class ActionError extends Error {
 export class TimeoutError extends ActionError {
   constructor (message: string, options?: ErrorOptions) { super('timeout', message, options) }
 }
+
+/** An action has not worked: something else may be tried. Not so when somebody has stopped it, or the connection has ended. */
+export const isFailure = (error: unknown): error is ActionError => error instanceof ActionError && error.code !== 'cancelled' && error.code !== 'disconnected'

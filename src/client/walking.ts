@@ -4,7 +4,7 @@ import { Bot } from './bot.ts'
 import type { Client } from './client.ts'
 import { Dangers } from './dangers.ts'
 import { ROCKET } from './glide.ts'
-import { awayFrom, goalAt, isIn } from './goals.ts'
+import { awayFrom, goalAmong, goalAt, isIn } from './goals.ts'
 import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
@@ -30,6 +30,8 @@ const LOOKS = 10
 const AHEAD = 24
 /** Who follows and finds no way tries again after so many ticks. */
 const LATER = 40
+/** Who has hopped stands after so many ticks. */
+const LANDS = 10
 /** So often it waits so long for more of the world, where that ends. */
 const WAITS = 3
 /** So many cells are searched in a tick: about 30 ms. By the clock the way would depend on how busy the computer is. */
@@ -64,6 +66,17 @@ export interface GotoOptions extends Nearby {
   glide?: boolean
 }
 
+/** For who walks to build something. */
+export interface BuildLimits {
+  /** Where it may put a block for its way. */
+  mayBuild?: (at: Vec3) => boolean
+  /** It has put one there. */
+  builds?: (at: Vec3) => void
+}
+
+/** More than the plugin lets a step cost. */
+const NEVER = 1000
+
 export class Walker {
   readonly bot: Bot
   private readonly hands: Hands
@@ -90,7 +103,10 @@ export class Walker {
     this.waterDrop = this.movements.waterDrop = new WaterDrop(client, this.bot, this.hands)
   }
 
-  walk (to: Vec3, options: GotoOptions): Promise<void> { return this.go(to, options) }
+  walk (to: Vec3, options: GotoOptions): Promise<void> { return this.go(goalAt(this.client, this.bot, to, options.range ?? 0), options) }
+
+  /** To the one of these cells that is the shortest way. */
+  walkToOne (cells: readonly Vec3[], options: GotoOptions, limits: BuildLimits): Promise<void> { return this.go(goalAmong(this.bot, cells), options, undefined, limits) }
 
   /** Where the entity is, as long as it is there. */
   async follow (entityId: bigint, options: GotoOptions): Promise<void> {
@@ -99,16 +115,17 @@ export class Walker {
       return entity && !entity.dying ? cellOf(entity.position) : undefined
     }, from = at()
     if (!from) throw new ActionError('not_possible', `There is no entity ${entityId}`)
-    await this.go(from, { range: 2, ...options }, at)
+    await this.go(goalAt(this.client, this.bot, from, options.range ?? 2, at), options, at)
   }
 
   /** With `now` it goes after what is there, and does not end while that gives a cell. */
-  private async go (to: Vec3, { range = 0, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, avoidMobs = false, pourWater = false, dig = false, build, openDoors = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions, now?: () => Vec3 | undefined): Promise<void> {
+  private async go (goal: Goal & Vec3, { range: _, sprint = true, jumpGaps = false, maxDrop = 3, avoidEntities = false, avoidMobs = false, pourWater = false, dig = false, build, openDoors = false, boats = false, fly = false, glide = false, ticks = Infinity, ...wait }: GotoOptions, now?: () => Vec3 | undefined, { mayBuild, builds }: BuildLimits = {}): Promise<void> {
     Object.assign(this.movements, { allowSprinting: sprint, allowParkour: jumpGaps, dangers: avoidMobs ? this.dangers : undefined, allowEntityDetection: avoidEntities, entityCost: AROUND, dig, build: build !== undefined, opens: openDoors, allowBoats: boats, pickUpBoat: false, allowFlying: fly && this.client.state.player.abilities.mayFly, allowGliding: glide && !this.client.state.player.abilities.mayFly && this.bot.wears() })
     this.waterDrop.begin(pourWater, maxDrop)
-    this.hands.begin(wait, build)
+    this.movements.exclusionAreasPlace = mayBuild ? [({ position }) => mayBuild(position) ? 0 : NEVER] : []
+    this.hands.begin(wait, build, builds)
     this.bot.glides = this.movements.allowGliding
-    const { client, bot, hands, dangers, waterDrop, planner, client: { state: { player } } } = this, name = blockKey(to), goal = goalAt(client, bot, to, range, now)
+    const { client, bot, hands, dangers, waterDrop, planner, client: { state: { player } } } = this, name = blockKey(goal)
     let way: Cell[] = [], aim: Goal = goal
     const set = () => {
       way = []
@@ -117,7 +134,7 @@ export class Walker {
     /** What the plugin has failed at: in the tick nobody would catch it. */
     let failure: { error: unknown } | undefined
     planner.isOutside = () => !bot.blockAt(goal)
-    let there = false, lost = false, stuck = 0, idle = 0, rest = 0, waits = 0, flees = false, from = player.position, problem = this.hindrance()
+    let there = false, lost = false, stuck = 0, idle = 0, rest = 0, waits = 0, flees = false, from = player.position, steps = 0, problem = this.hindrance()
     const reached = () => { if (!flees) there = true }
     /** Who follows tries again later, and so does who waits for more of the world. */
     const fails = (why: string) => {
@@ -194,14 +211,17 @@ export class Walker {
           again('stuck')
           set()
         }
-        const { x, y, z } = player.position, moves = Math.hypot(x - from.x, y - from.y, z - from.z) >= STILL
-        from = player.position
+        // who only hops does not get on
+        const { x, y, z } = player.position, moves = way.length !== steps || Math.hypot(x - from.x, (y - from.y) / 2, z - from.z) >= 1
+        if (moves) [from, steps] = [player.position, way.length]
         idle = moves || planner.isThinking || hands.work || flees || (now && isIn(client, goal)) ? 0 : idle + 1
         if (idle < IDLE) return
         // the plugin waits for what does not come: for the ground, or the edge of a block that is gone
         idle = 0
         again('stuck')
-        set()
+        // from the ground: who hops is in a cell over it
+        bot.pathfinder.setGoal(null)
+        rest = LANDS
       }),
       client.events.on('blockChange', ({ position }) => { bot.emit('blockUpdate', { type: -1, position }, { type: 0 }) })
     ]

@@ -7,6 +7,7 @@ import { FALLS, type Hands } from './hands.ts'
 import { jumpsFrom } from './jumps.ts'
 import type { WaterDrop } from './water-drop.ts'
 import { DOOR } from '../state/door.ts'
+import { TAKES_CLICKS } from '../state/use-item.ts'
 import type { WorldState } from '../state/world.ts'
 
 export const WATER = /water|^bubble_column$/
@@ -84,6 +85,8 @@ export class OnFoot extends pathfinding.Movements {
     if (stands && this.allowParkour && this.allowSprinting) moves.push(...this.jumps(from))
     if (this.atDoor) moves = moves.filter(move => getsPast(this, this.world, from, move))
     if (this.pours) moves = moves.filter(move => this.landsWell(from, move))
+    // nobody sneaks in a jump: a chest under a pillar would open
+    if (this.build && TAKES_CLICKS.test(this.getBlock(from, 0, -1, 0).name)) moves = moves.filter(({ toPlace }) => !toPlace.some(({ jump }) => jump))
     if (this.dangers) for (const move of moves) move.cost += this.dangers.cost(move)
     return stands ? moves : moves.filter(({ toPlace }) => !toPlace.length)
   }

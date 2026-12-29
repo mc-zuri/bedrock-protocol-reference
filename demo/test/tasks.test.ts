@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ActionError } from '../../src/index.ts'
+import { building } from '../../test/support/building.ts'
 import { entityOf, FakeServer, joined, playing, recipe } from '../../test/support/fake.ts'
 import type { TaskResult } from '../shared/messages.ts'
 import { Hands } from '../server/hands.ts'
@@ -43,6 +44,30 @@ test('it follows the nearest of a type, and eats by itself until that is switche
   assert.equal(eating, 1)
   tasks.eatWhenHungry(false)
   assert.equal(eating, 0)
+})
+
+test('it builds what was copied or opened, and goes on with the scaffold that a stopped building has left', async () => {
+  const { client, set } = building({ stone: 4 }), said: TaskResult[] = [], tasks = new Tasks(client, result => said.push(result)), corner = { x: 2, y: 101, z: 2 }
+  const build = { do: 'build', x: 5, y: 101, z: 5, turns: 1, mirror: false, chests: false } as const
+  await tasks.run(build)
+  assert.match(said.splice(0)[1]?.text ?? '', /Copy something first/)
+  set(corner, { name: 'stone', states: {} })
+  client.step()
+  await tasks.run({ do: 'copy', ...corner, toX: 2, toY: 101, toZ: 2 })
+  assert.equal(said.splice(0)[1]?.text, '1 × 1 × 1 blocks. It takes:\n1 stone')
+  tasks.open('stone.mcstructure', client.world.copy(corner, corner).write())
+  assert.equal(said.splice(0)[0]?.state, 'done')
+  const asked: unknown[] = [], scaffold = [{ x: 5, y: 101, z: 4 }]
+  client.player.build = (_structure, { at, turns, left, chests }) => {
+    asked.push([at, turns, left, chests])
+    client.internals.events.tell('buildProgress', { done: 1, total: 2, scaffold })
+    return Promise.resolve({ placed: 1, broken: 0, skipped: [{ block: 'water', position: corner, why: 'liquid' }] })
+  }
+  await tasks.run(build)
+  assert.deepEqual(said.splice(0).map(({ text }) => text), [undefined, '1 of 2', 'Placed 1 blocks\nNot water at 2 101 2: liquid'])
+  await tasks.run({ ...build, chests: true })
+  const at = { x: 5, y: 101, z: 5 }
+  assert.deepEqual(asked, [[at, 1, [], undefined], [at, 1, scaffold, []]])
 })
 
 test('the last packets, those of each tick on one line', () => {

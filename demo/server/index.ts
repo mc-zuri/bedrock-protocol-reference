@@ -100,6 +100,7 @@ io.on('connection', socket => {
   socket.on('answerForm', (key, answer) => { session.answerForm(key, answer) })
   socket.on('openSettings', () => { session.openSettings() })
   socket.on('run', task => { session.run(task) })
+  socket.on('openStructure', (name, file) => { session.openStructure(name, file) })
   socket.on('cancelTask', () => { session.cancelTask() })
   socket.on('eatWhenHungry', on => { session.eatWhenHungry(on) })
   socket.on('watchDebug', on => { session.watchDebug(on) })

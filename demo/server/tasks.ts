@@ -1,9 +1,12 @@
 // What the actions panel asks for: calls of the client's API, one at a time.
-import { ActionError, type Client, type CraftPlan } from '../../src/index.ts'
-import type { Task, TaskResult } from '../shared/messages.ts'
+import { ActionError, Structure, type Client, type CraftPlan } from '../../src/index.ts'
+import type { Task, TaskResult, Vec } from '../shared/messages.ts'
 
 /** As far as a block can be clicked. */
 const REACH = 5
+/** Chests so far from the player are its own for a building. */
+const AROUND = 16
+const CHEST = /^((trapped_)?chest|barrel)$/
 const FURNACE = /^(lit_)?(furnace|blast_furnace|smoker)$/
 
 const planned = ({ steps, missing, needsTable, count }: CraftPlan): string => [
@@ -12,11 +15,20 @@ const planned = ({ steps, missing, needsTable, count }: CraftPlan): string => [
   ...(missing.length ? [`Missing: ${missing.map(({ name, count: lacks }) => `${lacks} ${name}`).join(', ')}`] : [])
 ].join('\n')
 
+const listed = (structure: Structure): string => {
+  const { size: { x, y, z } } = structure
+  return [`${x} × ${y} × ${z} blocks. It takes:`, ...structure.materials().map(({ name, count }) => `${count} ${name}`)].join('\n')
+}
+
 export class Tasks {
   private readonly client: Client
   private readonly tell: (result: TaskResult) => void
   private running: AbortController | undefined
   private stopEating: (() => void) | undefined
+  /** What `build` builds. */
+  private structure: Structure | undefined
+  /** The scaffold of a building that was stopped, by where it is. */
+  private readonly left = new Map<string, Vec[]>()
 
   constructor (client: Client, tell: (result: TaskResult) => void) {
     this.client = client
@@ -24,6 +36,11 @@ export class Tasks {
   }
 
   cancel (): void { this.running?.abort() }
+
+  open (name: string, file: Uint8Array): void {
+    this.structure = Structure.read(file)
+    this.tell({ task: name, state: 'done', text: listed(this.structure) })
+  }
 
   eatWhenHungry (on: boolean): void {
     this.stopEating?.()
@@ -66,7 +83,27 @@ export class Tasks {
         await player.follow(found.id, { openDoors: true, signal })
         return `The ${task.entity} is gone`
       }
+      case 'copy':
+        this.structure = world.copy(task, { x: task.toX, y: task.toY, z: task.toZ })
+        return listed(this.structure)
+      case 'build': return this.build(task, signal)
       case 'consume': await player.consume({ signal }); return 'Used up'
     }
+  }
+
+  private async build ({ x, y, z, turns, mirror, chests }: Extract<Task, { do: 'build' }>, signal: AbortSignal): Promise<string> {
+    const { client: { player, world, events }, structure } = this, key = `${x} ${y} ${z} ${turns} ${mirror}`
+    if (!structure) throw new ActionError('not_possible', 'Copy something first, or open a file')
+    const stop = events.on('buildProgress', ({ done, total, scaffold }) => {
+      this.left.set(key, scaffold)
+      this.tell({ task: 'build', state: 'running', text: `${done} of ${total}` })
+    })
+    try {
+      const { placed, skipped } = await player.build(structure, {
+        at: { x, y, z }, turns: (turns & 3) as 0, mirror, signal, left: this.left.get(key) ?? [],
+        ...chests && { chests: world.findBlocks(CHEST, { distance: AROUND, count: 64 }).map(({ position }) => position) }
+      })
+      return [`Placed ${placed} blocks`, ...skipped.map(({ block, position, why }) => `Not ${block} at ${position.x} ${position.y} ${position.z}: ${why}`)].join('\n')
+    } finally { stop() }
   }
 }

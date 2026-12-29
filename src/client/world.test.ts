@@ -58,3 +58,10 @@ test('a block has its name, its states, and where it is', () => {
   setBlock(state.world, position, Number(id))
   assert.deepEqual(world.blockAt(position), { name: 'oak_log', states: { pillar_axis: 'x' }, position })
 })
+
+test('copies what stands between two corners', () => {
+  const { client, world } = playing(), { registry } = client.state.globals
+  columnAt(client.state.world, 0, 0)
+  setBlock(client.state.world, AT, registry.blocksByName['stone']!.defaultState!)
+  assert.deepEqual(world.copy(AT, AT).at({ x: 0, y: 0, z: 0 })?.block, { name: 'stone', states: {} })
+})

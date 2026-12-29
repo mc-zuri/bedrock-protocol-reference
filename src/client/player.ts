@@ -1,4 +1,6 @@
 // The player: how it is, and what it does. What gives a promise is done when that is resolved; the rest is only sent.
+import { Builder, type BuildOptions, type BuildResult } from '../build/builder.ts'
+import type { Structure } from '../build/structure.ts'
 import { ActionError } from '../errors.ts'
 import type { Client } from './client.ts'
 import { Digger } from './digging.ts'
@@ -125,6 +127,13 @@ export class Player {
   stopDigging (): void { this.digger.stop() }
   /** Places the block in the hand against a face of another one, and gives where it is. */
   place (against: Vec3, { face = BlockFace.Up, ...limit }: OnFace = {}): Promise<Vec3> { return this.client.internals.turns.take(wait => this.builds(against, face, wait), limit) }
+
+  /**
+   * Builds what a structure says, with what the player has and what lies in the `chests`: `build(Structure.read(file), { at })`. It clears what is
+   * in the way, puts each block as it is in the structure, and takes its scaffold away in the end. A build that has been stopped goes on when it is asked for again.
+   * Without chests it begins only when nothing is missing, else the `MissingItemsError` says what. Gives what it has left out, and why.
+   */
+  build (structure: Structure, options: BuildOptions): Promise<BuildResult> { return new Builder(this.client, this.walker ??= new Walker(this.client), structure, options).run() }
 
   private async builds (against: Vec3, face: BlockFace, wait: Wait): Promise<Vec3> {
     const { client, client: { world } } = this

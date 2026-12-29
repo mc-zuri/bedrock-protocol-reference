@@ -1,5 +1,6 @@
 // Hardware input facade: updates keys and camera orientation/deltas without sending out-of-band packets.
 import type { Client } from './client.ts'
+import { eyesOf } from './crosshair.ts'
 import { rotationTo } from './look.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import { clearKeys, setKey, setLook, turnBy, type ControlKey } from '../state/input.ts'
@@ -37,7 +38,7 @@ export class Input {
 
   /** Aims the camera at a world point without sending an extra mid-tick packet. */
   lookAt (point: Vec3): void {
-    const { pitch, yaw } = rotationTo(this.client.state.player.position, point)
+    const { pitch, yaw } = rotationTo(eyesOf(this.client.state), point)
     this.look(pitch, yaw)
   }
 

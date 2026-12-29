@@ -15,7 +15,7 @@ export interface SlotChange { readonly place: Place, readonly before: Item | und
 const WORN = [/_helmet$/, /_chestplate$|^elytra$/, /_leggings$/, /_boots$/]
 const THROWN = /^(ender_pearl|wind_charge|snowball|egg|experience_bottle|splash_potion|lingering_potion)$/
 /** They turn a click into something of their own, whatever is in the hand. */
-const TAKES_CLICKS = /crafting_table|furnace|smoker|chest|barrel|shulker_box|anvil|table$|grindstone|stonecutter|loom|lectern|jukebox|brewing_stand|beacon|hopper|dropper|dispenser|crafter|composter|cauldron|door$|gate$|button$|lever|bed$|bell|note_block|repeater|comparator|daylight_detector|_sign$|frame$|cake|candle|flower_pot|respawn_anchor|decorated_pot|compound_creator|material_reducer|element_constructor|structure_block|command_block|jigsaw/
+export const TAKES_CLICKS = /crafting_table|furnace|smoker|chest|barrel|shulker_box|anvil|table$|grindstone|stonecutter|loom|lectern|jukebox|brewing_stand|beacon|hopper|dropper|dispenser|crafter|composter|cauldron|door$|gate$|button$|lever|bed$|bell|note_block|repeater|comparator|daylight_detector|_sign$|frame$|cake|candle|flower_pot|respawn_anchor|decorated_pot|compound_creator|material_reducer|element_constructor|structure_block|command_block|jigsaw/
 /** The ticks after which a bow shoots. */
 const DRAWN = 3n
 /** The ticks after which a trident is ready to be thrown. */

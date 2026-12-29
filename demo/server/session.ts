@@ -100,6 +100,7 @@ export class Session {
   // The panels
 
   run (task: Task): void { void this.game?.tasks.run(task) }
+  openStructure (name: string, file: ArrayBuffer): void { this.act('Open', ({ tasks }) => { tasks.open(name, new Uint8Array(file)) }) }
   cancelTask (): void { this.game?.tasks.cancel() }
   eatWhenHungry (on: boolean): void {
     this.eats = on

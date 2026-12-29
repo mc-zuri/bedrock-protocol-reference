@@ -1,6 +1,9 @@
 // Public automation client API: high-level client, screens, inventory helpers, clock, errors, and domain enums.
 // For low-level protocol/wire tools import 'bedrock-protocol-reference/protocol'; for pure state/handlers import 'bedrock-protocol-reference/state'.
 export { Client, type ClientLimits, type ClientOptions, type ConnectOptions, type System } from './client/client.ts'
+export type { BuildOptions, BuildResult } from './build/builder.ts'
+export type { Placement } from './build/placement.ts'
+export { Structure, type Part } from './build/structure.ts'
 export type { Chat } from './client/chat.ts'
 export { ActionError, TimeoutError, type ActionErrorCode } from './errors.ts'
 export type { Wait } from './client/waiter.ts'

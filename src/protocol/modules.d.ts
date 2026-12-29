@@ -29,7 +29,7 @@ declare module 'minecraft-data/data.js' {
 declare module 'prismarine-registry' {
   import type { BlockShapes } from 'minecraft-data'
   export interface ItemState { name: string, runtime_id: number }
-  export interface BlockState { name: string, states: Record<string, { value: string | number }> }
+  export interface BlockState { name: string, states: Record<string, { value: string | number }>, version?: number }
 
   /** What the server has: minecraft-data with the ids of start_game and item_registry. */
   export interface Registry {

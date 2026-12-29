@@ -115,6 +115,10 @@ export type Task =
   | { do: 'consume' }
   /** The nearest one of that type. */
   | { do: 'follow', entity: string }
+  /** Keeps what stands between two corners for `build`. */
+  | { do: 'copy', x: number, y: number, z: number, toX: number, toY: number, toZ: number }
+  /** Builds what was copied, or the file that was opened: its lowest corner is at x y z. */
+  | { do: 'build', x: number, y: number, z: number, turns: number, mirror: boolean, /** Takes what it lacks out of the chests around. */ chests: boolean }
 export interface TaskResult { task: string, state: 'running' | 'done' | 'failed', text?: string, /** Of the `ActionError`. */ code?: string }
 
 export interface PacketSeen { tick: number, out: boolean, name: string, count: number }
@@ -223,6 +227,8 @@ export interface ToServer {
   openSettings: () => void
   run: (task: Task) => void
   cancelTask: () => void
+  /** An .mcstructure file to build. */
+  openStructure: (name: string, file: ArrayBuffer) => void
   /** Whether the player eats by itself. */
   eatWhenHungry: (on: boolean) => void
   /** Whether the panel is open. */
