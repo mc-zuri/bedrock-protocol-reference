@@ -1,6 +1,6 @@
 // The client as mineflayer-pathfinder knows a bot. It keeps nothing: what it reads comes from the client, and the keys go there.
 import { EventEmitter } from 'node:events'
-import pathfinding, { type Cell, type Move, type PathBlock, type PathEvents, type Pathfinder } from 'mineflayer-pathfinder'
+import pathfinding, { type Cell, type PathBlock, type PathEvents, type Pathfinder } from 'mineflayer-pathfinder'
 import { Vec3 as Vector3 } from 'vec3'
 import type { Client } from './client.ts'
 import type { EngineBlock } from '../physics/prismarine-block.d.ts'
@@ -16,13 +16,6 @@ const RADIANS = Math.PI / 180
 
 /** What a prediction does not take from the body as it is: it has its own, or gets a copy. */
 const OWN = new Set(['bedrockYaw', 'bedrockPitch'])
-
-/** Where a cell of the search is. When a tick ends before the search, the plugin moves those of its best way so far to the middle of the blocks, and goes on with them. */
-export function cellOf (cell: Cell | Move): Cell {
-  if (!('hash' in cell)) return cell
-  const [x = 0, y = 0, z = 0] = cell.hash.split(',').map(Number)
-  return { x, y, z }
-}
 
 /** On foot and through water. */
 export class OnFoot extends pathfinding.Movements {
@@ -43,10 +36,8 @@ export class OnFoot extends pathfinding.Movements {
     return block
   }
 
-  override getNeighbors (from: Move): Move[] { return super.getNeighbors(Object.assign(from, cellOf(from))) }
-
   /** Not across a corner where the floor hurts. */
-  override getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Move[]): void {
+  override getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Cell[]): void {
     if ([this.getBlock(from, to.x, -1, 0), this.getBlock(from, 0, -1, to.z)].some(({ name }) => HARMS.test(name))) return
     super.getMoveDiagonal(from, to, moves)
   }

@@ -4,13 +4,10 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 
 export interface Cell { x: number, y: number, z: number }
 
-/** A cell that the search has come to. Its hash, "x,y,z", stays as it was. */
-export interface Move extends Cell { readonly hash: string }
-
 export interface Goal {
   heuristic: (cell: Cell) => number
   /** Of a cell of the search, or of the one that the player is in. */
-  isEnd: (cell: Cell | Move) => boolean
+  isEnd: (cell: Cell) => boolean
   hasChanged: () => boolean
   isValid: () => boolean
 }
@@ -26,9 +23,8 @@ export class Movements {
   scafoldingBlocks: number[]
   climbables: Set<number>
   getBlock (at: Cell, dx: number, dy: number, dz: number): PathBlock
-  getNeighbors (from: Move): Move[]
   /** Adds the way to a neighbour over a corner, if there is one. */
-  getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Move[]): void
+  getMoveDiagonal (from: Cell, to: { x: number, z: number }, moves: Cell[]): void
 }
 
 export interface Pathfinder {
