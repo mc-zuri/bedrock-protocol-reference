@@ -2,6 +2,7 @@
 import type { Route, Status, Vec } from '../shared/messages.ts'
 import { orbit, turnOrbit, zoomOrbit, type Mode } from './camera.ts'
 import { look, turnBy, wrap } from './look.ts'
+import { closeForm, isFormOpen, whenFormOpened } from './forms.ts'
 import { scroll, select } from './hud.ts'
 import { listen } from './keys.ts'
 import { listenToLogin } from './login.ts'
@@ -153,21 +154,27 @@ function draw (now: number): void {
   requestAnimationFrame(draw)
 }
 
-whenOpened(() => {
+const freeMouse = () => {
   document.exitPointerLock()
   socket.emit('releaseKeys')
-})
+}
+whenOpened(freeMouse)
+whenFormOpened(freeMouse)
 
 const isMoving = listen($('view'), {
   isPlaying: () => status.stage === 'playing',
   locks: () => mode === 'first' || mode === 'third',
-  busy: isOpen,
+  busy: () => isOpen() || isFormOpen(),
   button: (button, pressed) => {
     if (button === 0) socket.emit('attack', pressed)
     if (button === 2) socket.emit('use', pressed)
   },
   scroll,
   press: (code, event) => {
+    if (isFormOpen()) {
+      if (code === 'Escape') closeForm()
+      return
+    }
     if (isOpen()) {
       screenKey(code)
       return

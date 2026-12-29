@@ -1,11 +1,12 @@
 // One player on one server: from the login to the logout.
 import { connect } from '../../src/client/connection.ts'
 import { BedrockPhysicsEngine, Client, type HotbarSlot } from '../../src/index.ts'
-import type { Key, Login, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
+import type { FormAnswer, Key, Login, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
 import { startDedicated } from './dedicated.ts'
 import { Feed, type Tell } from './feed.ts'
+import { answerForm } from './forms.ts'
 import { Hands } from './hands.ts'
-import { readIcons } from './items.ts'
+import { readIcons, readPictures } from './items.ts'
 import { Packets } from './packets.ts'
 import { Panels } from './panels.ts'
 import { lookUp } from './remote.ts'
@@ -85,6 +86,11 @@ export class Session {
   closeScreen (): void { this.act('Close', ({ client: { pointer, state } }) => { if (state.screen.window) pointer.leave() }) }
   desk (name: string, does: (desk: Panels['desk'], client: Client) => void): void { this.act(name, ({ client, panels }) => { if (client.state.screen.window) does(panels.desk, client) }) }
 
+  // The forms of the server
+
+  answerForm (key: string, answer: FormAnswer | null): void { this.act('Form', ({ client }) => { answerForm(client, key, answer) }) }
+  openSettings (): void { this.act('Settings', ({ client }) => { client.forms.openSettings() }) }
+
   // The panels
 
   run (task: Task): void { void this.game?.tasks.run(task) }
@@ -162,7 +168,7 @@ export class Session {
             feed: new Feed(client, this.tell, () => server.problems ?? []),
             walks: new Walks(client, this.tell),
             hands: new Hands(client),
-            panels: new Panels(client, this.tell, icons, packets),
+            panels: new Panels(client, this.tell, icons, packets, readPictures(version)),
             tasks: new Tasks(client, result => { this.tell('task', result) })
           }
           this.game.panels.debugs = this.debugs

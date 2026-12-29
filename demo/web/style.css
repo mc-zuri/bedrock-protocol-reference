@@ -115,5 +115,29 @@ button.slot[aria-pressed='true'] { background: #b4b8bd; border-color: #fff; outl
 .choice { display: flex; align-items: center; gap: 4px; }
 #creative { margin-top: 8px; }
 #creative input { width: 100%; }
+
+/* as the game draws them: a light frame, a dark body, light buttons that turn green */
+#form { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 45%); }
+#form section { width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; padding: 6px; border: 2px solid #1e1e1f; background: #c6c6c6; color: #1e1e1f; }
+#form header { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; background: none; border: 0; }
+#form h2 { flex: 1; margin: 0; padding-left: 28px; text-align: center; font-size: 15px; font-weight: 400; overflow-wrap: anywhere; }
+#form-close { padding: 0 8px; border: 0; background: none; }
+#form form { display: block; overflow: auto; padding: 10px; border: 0; border-radius: 0; background: #313233; color: #fff; }
+#form p, #form h3 { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#form h3 { font-size: 20px; }
+#form hr { margin: 8px 0; border: 0; border-top: 2px solid #5a5b5c; }
+#form .spacer { height: 12px; }
+#form-parts button, #form-submit { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 34px; margin-bottom: 4px; padding: 5px 10px; border: 2px solid #1e1e1f; border-radius: 0; background: #d0d1d4; color: #1e1e1f; white-space: pre-wrap; }
+#form-parts button:hover, #form-parts button:focus-visible, #form-submit:hover, #form-submit:focus-visible { background: #3c8527; color: #fff; }
+#form-parts img { width: 32px; height: 32px; margin-right: auto; object-fit: contain; image-rendering: pixelated; }
+#form-parts img + span { margin-right: auto; }
+#form .field { display: grid; gap: 4px; margin-bottom: 12px; }
+#form .field input, #form .field select { width: 100%; padding: 5px 8px; border: 2px solid #1e1e1f; border-radius: 0; background: #1e1e1f; color: #fff; }
+#form .field input[type='checkbox'] { justify-self: start; width: 20px; height: 20px; accent-color: #3c8527; }
+#form .slider { display: flex; align-items: center; gap: 10px; }
+#form .slider input { flex: 1; padding: 0; accent-color: #3c8527; }
+#form.npc #form-body { min-height: 90px; padding: 8px; background: #ede8e4; color: #1e1e1f; }
+#form.npc #form-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+
 #cursor { position: fixed; top: -20px; left: -20px; z-index: 2; pointer-events: none; }
 #cursor .slot { border: 0; background: none; }

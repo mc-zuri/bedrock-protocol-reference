@@ -16,6 +16,9 @@ export function textIn (raw: unknown, words: Words): string {
   return filled(words[translate] ?? translate, Array.isArray(parts) ? parts.map(part => textIn(part, words)) : [])
 }
 
+/** The same where parts come as JSON in a text. */
+export const writtenIn = (raw: string, words: Words): string => textIn(raw.startsWith('{"rawtext"') ? JSON.parse(raw) : raw, words)
+
 /** Puts the values where the text has %s, or %1$s or %1 for the first one. */
 function filled (text: string, values: readonly string[]): string {
   let next = 0

@@ -99,9 +99,13 @@ test('a button is pressed by its text or its number, and one that is not there i
 })
 
 test('a question has a text and two buttons', () => {
-  const { form } = asked({ type: 'modal', content: 'Sure?', button1: 'Yes', button2: 'No' })
+  const { form, said } = asked({ type: 'modal', content: 'Sure?', button1: 'Yes', button2: 'No' })
   assert.ok(form.kind === 'message')
   assert.deepEqual([form.title, form.content, form.button1, form.button2], ['T', 'Sure?', 'Yes', 'No'])
+  assert.throws(() => { form.choose('Maybe') }, /has no "Maybe", but Yes, No/)
+  form.choose('No')
+  form.choose('Yes')
+  assert.deepEqual(said(), ['false\n', 'true\n'])
 })
 
 test('a form is filled in by the texts of its fields, and the rest stays as it is', () => {
@@ -201,4 +205,33 @@ test('the server closes a script\'s screen by its id or whatever is open, and ta
   // 1.26.0 gives the screen no id
   connection.receive('clientbound_data_driven_ui_show_screen', { screen_id: 'minecraft:custom_form' })
   assert.equal(client.forms.script, undefined)
+})
+
+const TITLE = { key: 'title', value: { type: 'string', value: '{"rawtext":[{"translate":"gui.yes"}]}' } }
+test('a message box of a script has its texts and buttons, and is closed without one', () => {
+  const at = 'minecraft.message_box_data_12', change = (name: string, type: string, value: unknown) => ({ change_type: 'change', name: `${at}.${name}`, update_count: 1, new_value: { type, value } })
+  const { client, said } = scripted('1.26.70', 'message_box', [
+    change('title', 'string', 'Box'), change('body', 'string', 'Sure?'), change('button1.label', 'string', 'first'), change('button1.visible', 'bool', true), change('button1.onClick', 'double', 0),
+    change('button2.label', 'string', 'second'), change('button2.visible', 'bool', true), change('button3.label', 'string', ''), change('button3.visible', 'bool', false)])
+  const box = client.forms.script!
+  assert.deepEqual([box.id, box.kind, box.title, box.body, box.elements], [5, 'message_box', 'Box', 'Sure?', [{ type: 'button', text: 'first' }, { type: 'button', text: 'second' }]])
+  assert.throws(() => { box.select('third') }, /The form "Box" has no "third", but first, second/)
+  box.select('second')
+  assert.deepEqual(said(), [{ name: `${at}.button2.onClick`, data: { type: 'double', value: 1 }, update_count: 1 }, { form_id: 5, close_reason: 'clientcanceled' }])
+  const other = scripted('1.26.70', 'message_box', [])
+  other.client.forms.script!.close()
+  assert.deepEqual([other.said(), other.client.forms.script], [[{ form_id: 5, close_reason: 'clientcanceled' }], undefined])
+})
+
+test('a custom form of a script changes while it is open', () => {
+  const data = { name: 'minecraft', property: 'custom_form_data_12' }, map = (value: Record<string, unknown>): object => ({ type: 'map', value: Object.entries(value).map(([key, inner]) => ({ key, value: typeof inner === 'object' ? inner : { type: typeof inner, value: inner } })) })
+  const layout = map({ length: 2, 0: map({ label_visible: true, text: 'old' }), 1: map({ button_visible: true, label: 'Go' }) })
+  const { connection, client, said } = scripted('1.26.60', 'custom_form', [{ change_type: 'change', ...data, update_count: 1, new_value: { type: 'map', value: [TITLE, { key: 'layout', value: layout }] } }])
+  const form = client.forms.script!
+  assert.deepEqual([form.title, form.elements], ['Yes', [{ type: 'label', text: 'old' }, { type: 'button', text: 'Go' }]])
+  connection.receive('clientbound_data_store', { updates: [{ change_type: 'update', ...data, path: 'layout[0].text', data_type: 'string', data: 'new', update_count: 1, path_update_count: 1 }] })
+  assert.deepEqual(form.elements[0], { type: 'label', text: 'new' })
+  form.select(0)
+  form.close()
+  assert.deepEqual(said().map(params => 'path' in params ? params.path : params), ['layout[1].onClick', 'closeButton.onClick', { form_id: 5, close_reason: 'clientcanceled' }])
 })

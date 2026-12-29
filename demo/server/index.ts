@@ -97,6 +97,8 @@ io.on('connection', socket => {
   socket.on('takeCreative', (entry, shift) => { session.desk('Take', (_, { pointer }) => { pointer.takeCreative(entry, { shift }) }) })
   socket.on('confirmBeacon', (primary, secondary) => { session.desk('Confirm', desk => { desk.confirmBeacon(primary, secondary) }) })
   socket.on('rename', name => { session.desk('Name', (_, { pointer }) => { pointer.type(name) }) })
+  socket.on('answerForm', (key, answer) => { session.answerForm(key, answer) })
+  socket.on('openSettings', () => { session.openSettings() })
   socket.on('run', task => { session.run(task) })
   socket.on('cancelTask', () => { session.cancelTask() })
   socket.on('watchDebug', on => { session.watchDebug(on) })

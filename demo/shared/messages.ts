@@ -89,6 +89,20 @@ export interface ScreenView {
 }
 export type SlotClick = 'left' | 'right' | 'shift' | 'double' | 'drop' | number
 
+/** A part of a form, from the top. `off`: it only shows. */
+export type FormPart =
+  | { type: 'header' | 'label', text: string }
+  | { type: 'divider' | 'spacer' }
+  | { type: 'button', text: string, /** Its number, for the answer. */ press: number, /** The address of one. */ picture?: string }
+  | { text: string, tooltip?: string, off?: boolean } & (
+    | { type: 'toggle', value: boolean }
+    | { type: 'slider', value: number, min: number, max: number, step: number }
+    | { type: 'dropdown' | 'step_slider', value: number, options: string[] }
+    | { type: 'input', value: string, placeholder?: string })
+/** What the server asks the player, or an NPC says. */
+export interface FormView { /** The answer says for which form it is. */ key: string, kind: 'action' | 'message' | 'modal' | 'npc' | 'script', title: string, body: string, parts: FormPart[], /** On the button that sends the values. */ submit?: string }
+export type FormAnswer = { press: number } | { /** One for each part, null for those that ask nothing. */ values: Array<string | number | boolean | null> }
+
 /** What the actions panel asks of the client's API. */
 export type Task =
   | { do: 'plan' | 'craft', item: string, count: number }
@@ -151,6 +165,8 @@ export interface ToPage {
   hud: (hud: Hud) => void
   /** Null when it is closed. */
   screen: (screen: ScreenView | null) => void
+  /** Null when none is open. */
+  form: (form: FormView | null) => void
   /** What can be crafted, and what the player has: for the lists of the actions panel. */
   creative: (items: Array<{ entry: number, label: string, icon: Icon }>) => void
   names: (names: { crafts: string[], has: string[] }) => void
@@ -197,6 +213,10 @@ export interface ToServer {
   takeCreative: (entry: number, shift: boolean) => void
   confirmBeacon: (primary: number, secondary: number) => void
   rename: (name: string) => void
+  /** Null closes it. */
+  answerForm: (key: string, answer: FormAnswer | null) => void
+  /** The server may have a page for the settings: it comes as a form. */
+  openSettings: () => void
   run: (task: Task) => void
   cancelTask: () => void
   /** Whether the panel is open. */
