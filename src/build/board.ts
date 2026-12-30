@@ -81,8 +81,8 @@ export class Board {
     })
   }
 
-  /** Where the others are. */
-  cellsOf (who: object): Vec3[] { return this.others(who).map(({ client: { state: { player } } }) => { const { x, y, z } = feetOf(player); return { x: Math.floor(x), y: Math.floor(y + 0.01), z: Math.floor(z) } }) }
+  /** The others, and where they are. */
+  cellsOf (who: object): Array<{ client: Client, cell: Vec3 }> { return this.others(who).map(({ client }) => { const { x, y, z } = feetOf(client.state.player); return { client, cell: { x: Math.floor(x), y: Math.floor(y + 0.01), z: Math.floor(z) } } }) }
 
   /** How many of an item all of them have. */
   count (test: (item: Item) => boolean): number { return [...this.members.values()].reduce((sum, { client: { inventory } }) => sum + inventory.count(test), 0) }

@@ -166,7 +166,7 @@ export class Builder {
     const digs = of('dig').toReversed()
     if (digs.length) return this.work(digs, task => wait => this.dig(task.at, task.key, wait))
     const places = of('place', 'add').filter(task => clicks.isReady(task) && this.has(task))
-    if (places.length) return this.work(this.sorted(places), task => wait => this.place(task, wait), undefined, (task, cell) => [cell, ...this.board.cellsOf(this)].every(one => this.wayOut.isOpen(one, { closed: task.at })))
+    if (places.length) return this.work(this.sorted(places), task => wait => this.place(task, wait), undefined, (task, cell) => [{ cell, client: this.client }, ...this.board.cellsOf(this)].every(one => this.wayOut.isOpen(one.cell, { closed: task.at, climbs: one.client.inventory.count(this.options.scaffold ?? 'dirt') })))
     const turns = of('turn')
     if (turns.length) return this.work(turns, task => wait => this.turn(task, wait))
     const unknown = of('unknown')[0]

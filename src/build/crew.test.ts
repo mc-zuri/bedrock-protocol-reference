@@ -41,6 +41,20 @@ test('nobody closes a room from inside, and what stays in there is told', async 
   assert.ok(x < at.x || x > at.x + 8 || z < at.z || z > at.z + 5, `the player is out: ${x} ${z}`)
 })
 
+test('who has nothing for a pillar does not close the last wall around itself', async () => {
+  const { fill, take } = builderOf('1.21.42')
+  fill({ x: 0, y: 0, z: 0 }, { x: 2, y: 2, z: 2 }, 'stone')
+  fill({ x: 1, y: 0, z: 1 }, { x: 1, y: 1, z: 1 }, 'air')
+  const structure = take({ x: 3, y: 3, z: 3 }), game = building({ stone: 25 })
+  // all walls but one side, and no roof yet
+  for (const { at: cell, block } of new Site(structure, { at }).parts()) if (block.name !== 'air' && cell.y < at.y + 2 && (cell.x !== at.x + 1 || cell.z !== at.z)) game.set(cell, block)
+  game.connection.receive('move_player', { runtime_id: game.state.player.entityId, position: { x: 5.5, y: 102.62001, z: 5.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'teleport', on_ground: true, ridden_runtime_id: 0, tick: 0n } as never)
+  const { placed, skipped } = await game.build(structure, { at, ticks: 2000 }), { position } = game.client.player
+  // the roof takes a scaffold
+  assert.deepEqual([placed, skipped.length, skipped.every(({ position: { y } }) => y === at.y + 2)], [2, 9, true])
+  assert.ok(position.z < at.z, `the player is out: ${position.z}`)
+})
+
 test('together they have what it takes, and take it out of a chest one after the other', async () => {
   const structure = box(true), { count } = structure.materials()[0]!, half = Math.ceil(count / 2) + 6
   const poor = crew([{ stone: 10, dirt: 64 }, { stone: 10, dirt: 64 }])
@@ -69,7 +83,7 @@ test('the board: cells, chests and where the others are', () => {
   assert.equal(board.open(two, 'chest'), true)
   const feet = { x: 0, y: 101, z: 0 }
   assert.deepEqual([feet, { ...feet, y: 100 }, { ...feet, x: 1 }].map(cell => [board.isOccupied(one, cell), board.isOccupied(one, cell, true)]), [[true, false], [false, true], [false, false]])
-  assert.deepEqual([board.cellsOf(one), board.count(({ name }) => name === 'stone'), board.size, board.indexOf(two)], [[feet], 7, 2, 1])
+  assert.deepEqual([board.cellsOf(one).map(({ cell }) => cell), board.count(({ name }) => name === 'stone'), board.size, board.indexOf(two)], [[feet], 7, 2, 1])
   board.leave(one)
   assert.equal(board.size, 1)
 })
@@ -90,6 +104,7 @@ test('a way out goes through doors, over scaffold and up, and not through what i
   const put = (cell: typeof inside, name: string) => { world.columns.get('0 0')!.setBlockStateId({ ...cell, l: 0 } as never, world.registry.blocksByName[name]!.defaultState!) }
   put({ x: 5, y: 104, z: 5 }, 'air')
   assert.deepEqual([way.isOpen(inside, {}), way.isOpen(inside, { closed: hole })], [true, false])
+  assert.deepEqual([0, 1, 2, 3].map(climbs => way.isOpen(inside, { climbs })), [false, false, false, true])
   put({ x: 5, y: 104, z: 5 }, 'dirt')
   survey.scaffold.set('5 104 5', { x: 5, y: 104, z: 5 })
   assert.equal(way.isOpen(inside, {}), true)

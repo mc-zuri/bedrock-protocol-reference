@@ -28,14 +28,14 @@ export class WayOut {
     return x >= low.x && x <= high.x && y >= low.y && y <= high.y && z >= low.z && z <= high.z
   }
 
-  /** From a cell the player gets out of the building, up a pillar too, or to the cell `to`; also when there is a block in `closed`. */
-  isOpen (from: Vec3, { closed, to: goal }: { closed?: Vec3, to?: Vec3 }): boolean {
+  /** From a cell the player gets out of the building, or to the cell `to`; also when there is a block in `closed`. `climbs` is how high a pillar it can build: without one it only jumps up a step. */
+  isOpen (from: Vec3, { closed, to: goal, climbs = Infinity }: { closed?: Vec3, to?: Vec3, climbs?: number }): boolean {
     const shut = closed && blockKey(closed), end = goal && blockKey(goal), seen = new Set([blockKey(from)]), next = [from]
     for (let cell = next.pop(); cell; cell = next.pop()) {
       if (!this.isInside(cell) || blockKey(cell) === end) return true
       for (const way of WAYS) {
         const to = add(cell, way), key = blockKey(to)
-        if (seen.has(key)) continue
+        if (seen.has(key) || (way.y > 0 && to.y - from.y > climbs + 1 && this.isFree(add(cell, { x: 0, y: -1, z: 0 })))) continue
         seen.add(key)
         if ([to, { ...to, y: to.y + 1 }].every(at => blockKey(at) !== shut && this.isFree(at))) next.push(to)
       }
