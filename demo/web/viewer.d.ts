@@ -20,24 +20,43 @@ declare module 'prismarine-viewer/viewer' {
 }
 
 declare module 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js' {
-  import type { Object3D } from 'three'
-  export interface Motion { position: { x: number, y: number, z: number }, yaw: number, headYaw: number, pitch: number, onGround?: boolean }
+  import type { Object3D, Texture } from 'three'
+  export interface Motion { position: { x: number, y: number, z: number }, yaw: number, headYaw: number, pitch: number, bodyYaw?: number | undefined, onGround?: boolean, inWater?: boolean }
   /** The caller places its object and turns it; it faces -z. */
   export class BedrockEntity {
     readonly object: Object3D
-    setState (state: { metadata?: Record<string, unknown>, name?: string }): void
+    /** Where its effects show. */
+    particles: unknown
+    setState (state: { metadata?: Record<string, unknown>, equipment?: Record<string, string>, held?: string | undefined, offhand?: string | undefined, vehicle?: string | undefined, name?: string }): void
     setMotion (motion: Motion): void
     setCamera (position: { x: number, y: number, z: number }): void
     update (seconds: number): void
     dispose (): void
   }
   export interface EntityAssets {
+    /** By its path in the packs: null when there is none. */
+    texture (path: string): Texture | null
     has (identifier: string): boolean
     create (identifier: string): BedrockEntity
     player (): BedrockEntity
   }
   /** Null when the version has none. */
   export function loadEntityAssets (version: string): Promise<EntityAssets | null>
+}
+
+declare module 'prismarine-viewer/viewer/lib/bedrock/particles/system.js' {
+  import type { Camera, Scene, Texture } from 'three'
+  import type { EntityAssets } from 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js'
+  export class ParticleSystem {
+    constructor (scene: Scene, assets: EntityAssets, options?: { atlases?: Record<string, Texture> })
+    /** Does nothing for an effect that is not known. */
+    spawn (name: string, options: { position: { x: number, y: number, z: number } }): unknown
+    emit (name: string, position: { x: number, y: number, z: number }, options?: { count?: number }): boolean
+    update (seconds: number, camera: Camera): void
+    count (): number
+    clear (): void
+    dispose (): void
+  }
 }
 
 declare module 'prismarine-viewer/viewer/lib/version' {

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { Pose } from '../shared/messages.ts'
 import { Timeline } from '../web/timeline.ts'
 
-const pose = (tick: number, x = tick): Pose => ({ tick, position: { x, y: 0, z: 0 }, eyes: 1.62, yaw: 0, pitch: 0, sneaking: false, sprinting: false, onGround: true })
+const pose = (tick: number, x = tick): Pose => ({ tick, position: { x, y: 0, z: 0 }, eyes: 1.62, yaw: 0, pitch: 0, flags: [], inWater: false, onGround: true })
 
 test('it moves evenly, 2 ticks behind the newest one', () => {
   const line = new Timeline()

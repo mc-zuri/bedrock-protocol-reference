@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cellAt, ENCHANTING, FURNACE, furnaceInput, STONECUTTER } from '../../src/actions/slots.ts'
+import { ANVIL, cellAt, ENCHANTING, FURNACE, furnaceInput, GRINDSTONE, STONECUTTER } from '../../src/actions/slots.ts'
 import { own } from '../../src/index.ts'
 import { FurnaceProperty } from '../../src/protocol/enums.ts'
 import { compound, compounds, int, root, short, string } from '../../src/protocol/nbt.ts'
@@ -65,8 +65,10 @@ test('a furnace shows its fire, and an enchanting table its offers', () => {
   Object.assign(screen.window!.data, { [FurnaceProperty.LitTime]: 50, [FurnaceProperty.LitDuration]: 100, [FurnaceProperty.TickCount]: 20 })
   assert.deepEqual(furnace.view()!.progress, [{ label: 'Fire', value: 0.5 }, { label: 'Done', value: 0.1 }])
   const { desk: table, client } = desk('enchantment', [[ENCHANTING.input, sticks(1)]])
-  client.state.screen.enchantOptions = [{ cost: 7 }] as typeof client.state.screen.enchantOptions
-  assert.match(table.view()!.choices[0]!.label, /level 7/)
+  client.state.screen.enchantOptions = [{ cost: 7, held_enchants: [{ id: 9, level: 3 }], self_enchants: [{ id: 26, level: 1 }], equip_enchants: [] }] as unknown as typeof client.state.screen.enchantOptions
+  const [offer] = table.view()!.choices
+  assert.match(offer!.label, /level 7/)
+  assert.deepEqual([offer!.details, offer!.off], [['Sharpness III', 'Mending'], true])
 })
 
 test('a crafter shows its shut cells, and what it makes with the next pulse', () => {
@@ -111,4 +113,18 @@ test('a container and an animal have their own names', () => {
   state.entities.set(5n, entityOf('donkey', 5n))
   Object.assign(window, { type: 'horse', entityId: 5n })
   assert.equal(chest.view()!.title, 'Donkey')
+})
+
+test('the grindstone and the anvil show what they would make', () => {
+  const ench = compounds([{ id: short(9), lvl: short(5) }, { id: short(28), lvl: short(1) }])
+  const { desk: stone, state } = desk('grindstone', [[GRINDSTONE.input, { name: 'diamond_sword', count: 1, nbt: root({ ench }) }]])
+  const view = stone.view()!
+  assert.deepEqual(view.groups[0]!.slots[0]!.item?.enchantments, ['Sharpness V', 'Curse of Vanishing'])
+  assert.deepEqual([view.result?.ready, view.result?.item?.name, view.result?.item?.enchantments], [true, 'diamond_sword', ['Curse of Vanishing']])
+  state.inventory.slots.clear()
+  assert.deepEqual([stone.view()!.result?.ready, stone.view()!.result?.item], [false, null])
+  const { desk: anvil, state: { screen } } = desk('anvil', [[ANVIL.input, { name: 'diamond_sword', count: 1 }]])
+  screen.typed = 'Sting'
+  const { result } = anvil.view()!
+  assert.deepEqual([result?.item?.label, result?.note], ['Sting', 'Costs 1 level'])
 })

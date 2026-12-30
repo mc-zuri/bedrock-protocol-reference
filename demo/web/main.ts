@@ -9,6 +9,8 @@ import { listenToLogin } from './login.ts'
 import { WorldMap } from './map.ts'
 import { $, socket } from './page.ts'
 import './aim.ts'
+import { ROUTE_COLORS } from './route.ts'
+import { showTips } from './tip.ts'
 import { toggle } from './panels.ts'
 import { View } from './scene.ts'
 import { isOpen, screenKey, whenOpened } from './screen.ts'
@@ -66,6 +68,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')
   show(button.dataset['mode'] as Shown)
   button.blur()
 })
+
+showTips()
+for (const one of document.querySelectorAll<HTMLElement>('#colors [data-color]')) one.style.setProperty('--of', `#${ROUTE_COLORS[one.dataset['color'] as keyof typeof ROUTE_COLORS].toString(16).padStart(6, '0')}`)
 
 // Walking to a click
 

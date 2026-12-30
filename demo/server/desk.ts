@@ -1,10 +1,13 @@
 // The open screen: what the page shows of it, and what the mouse does there.
-import { changesNothing } from '../../src/actions/anvil.ts'
-import { grindsNothing } from '../../src/actions/grindstone.ts'
-import { LOOM_PATTERNS } from '../../src/actions/loom.ts'
+import { changesNothing, combineInAnvil, levelsFor, materialsUsed } from '../../src/actions/anvil.ts'
+import { drawMap } from '../../src/actions/cartography.ts'
+import { grind, grindsNothing } from '../../src/actions/grindstone.ts'
+import { applyPattern, LOOM_PATTERNS } from '../../src/actions/loom.ts'
+import { smithItem } from '../../src/actions/smithing.ts'
+import { enchantmentName } from './enchantments.ts'
 import { ANVIL, BEACON, BREWING, CARTOGRAPHY, cellsOf, ENCHANTING, FURNACE, furnaceInput, GRINDSTONE, isFurnace, isStore, LOOM, SMITHING, STONECUTTER, TRADE } from '../../src/actions/slots.ts'
 import { offersOf, paid } from '../../src/actions/trading.ts'
-import { BrewingProperty, FurnaceProperty, OFFHAND, own, type BeaconPrimaryEffect, type BeaconSecondaryEffect, type Client, type EnchantOffer, type Item, type Place, type PlayerSlot } from '../../src/index.ts'
+import { ActionError, BrewingProperty, CURSOR, FurnaceProperty, OFFHAND, own, type BeaconPrimaryEffect, type BeaconSecondaryEffect, type Client, type EnchantOffer, type Item, type Place, type PlayerSlot } from '../../src/index.ts'
 import { Draft, type Window } from '../../src/state/index.ts'
 import { crafterAt } from '../../src/state/crafter.ts'
 import { recipeInGrid } from '../../src/state/grid.ts'
@@ -123,6 +126,16 @@ export class Desk {
 
   private like (item: Partial<Item> & Pick<Item, 'name' | 'count'> | undefined): Slot { return itemView(this.client, this.icons, item && { metadata: 0, stackId: 0, ...item }) }
 
+  /** What a workstation would make of what lies in it: nothing where it does not fit. */
+  private makes (build: (draft: Draft) => void): Slot {
+    const draft = new Draft(this.client.state)
+    try { build(draft) } catch (error) {
+      if (error instanceof ActionError) return null
+      throw error
+    }
+    return this.like(draft.made[0])
+  }
+
   private result ({ type }: Window): ScreenView['result'] {
     const { state, state: { screen, inventory: { at } } } = this.client
     switch (type) {
@@ -139,20 +152,32 @@ export class Desk {
         const offer = offersOf(state)[screen.chosen ?? 0]
         return { ready: !!offer && paid(state, offer), item: this.like(offer?.sell) }
       }
-      case 'loom': return { ready: !!at(LOOM.input) && !!at(LOOM.dye) && LOOM_PATTERNS[screen.chosen ?? -1] !== undefined, item: null }
-      case 'anvil': return { ready: !!at(ANVIL.input) && !changesNothing(new Draft(state)), item: null }
-      case 'grindstone': return { ready: (!!at(GRINDSTONE.input) || !!at(GRINDSTONE.additional)) && !grindsNothing(new Draft(state)), item: null }
-      case 'cartography': return { ready: !!at(CARTOGRAPHY.input), item: null }
-      case 'smithing_table': return { ready: !!at(SMITHING.input) && !!at(SMITHING.material), item: null }
+      case 'loom': {
+        const pattern = LOOM_PATTERNS[screen.chosen ?? -1]
+        return { ready: !!at(LOOM.input) && !!at(LOOM.dye) && pattern !== undefined, item: pattern ? this.makes(draft => { applyPattern(draft, { pattern, to: CURSOR }) }) : null }
+      }
+      case 'anvil': {
+        if (!at(ANVIL.input) || changesNothing(new Draft(state))) return { ready: false, item: null }
+        const levels = levelsFor(new Draft(state), screen.typed !== undefined), adds = !!at(ANVIL.material)?.nbt?.value['ench']
+        const made = this.makes(draft => { combineInAnvil(draft, { count: materialsUsed(draft), name: screen.typed, to: CURSOR }) })
+        return { ready: true, item: made && screen.typed ? { ...made, label: screen.typed } : made, note: adds ? 'The server adds the enchantments of the second one' : `Costs ${levels} level${levels === 1 ? '' : 's'}` }
+      }
+      case 'grindstone': return { ready: (!!at(GRINDSTONE.input) || !!at(GRINDSTONE.additional)) && !grindsNothing(new Draft(state)), item: grindsNothing(new Draft(state)) ? null : this.makes(draft => { grind(draft, { to: CURSOR }) }), note: 'Takes the enchantments off, but not the curses, and gives experience' }
+      case 'cartography': return { ready: !!at(CARTOGRAPHY.input), item: this.makes(draft => { drawMap(draft, { to: CURSOR }) }) }
+      case 'smithing_table': return { ready: !!at(SMITHING.input) && !!at(SMITHING.material), item: this.makes(draft => { smithItem(draft, { to: CURSOR }) }) }
       default: return undefined
     }
   }
 
   private choices ({ type }: Window): Choice[] {
-    const { state, state: { screen, screen: { chosen }, inventory: { at } } } = this.client
+    const { state, state: { player, screen, screen: { chosen }, inventory: { at } } } = this.client
     const named = (item: Parameters<Desk['like']>[0]) => { const view = this.like(item)!; return { label: view.count > 1 ? `${view.count} ${view.label}` : view.label, icon: view.icon } }
     switch (type) {
-      case 'enchantment': return at(ENCHANTING.input) ? screen.enchantOptions.map(({ cost }, i) => ({ label: `Offer ${i + 1}: needs level ${cost}, takes ${i + 1} and as much lapis lazuli` })) : []
+      case 'enchantment': return at(ENCHANTING.input) ? screen.enchantOptions.map(({ cost, held_enchants: held, self_enchants: self, equip_enchants: worn }, i) => ({
+        label: `Offer ${i + 1}: needs level ${cost}, takes ${i + 1} level${i ? 's' : ''} and ${i + 1} lapis lazuli`,
+        details: [held, self, worn].flat().map(enchantmentName),
+        off: player.gameMode !== 'creative' && ((this.client.player.level ?? 0) < cost || (at(ENCHANTING.lapis)?.count ?? 0) <= i)
+      })) : []
       case 'stonecutter': return stoneRecipes(state, at(STONECUTTER.input)).map(({ results: [result] }, i) => ({ ...named(result), chosen: i === chosen }))
       case 'loom': return LOOM_PATTERNS.map((label, i) => ({ label, chosen: i === chosen }))
       case 'trading': return offersOf(state).map(({ sell, buy }, i) => ({ ...named(sell), cost: buy.map(({ name, count }) => named({ name, count })), chosen: i === (chosen ?? 0) }))

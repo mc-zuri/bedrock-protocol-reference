@@ -5,6 +5,8 @@ import type { View } from '../../web/scene.ts'
 import { errors, look, name, page, play, shot, ticks, WORLD } from './game.ts'
 
 await play(async () => {
+  // each walk switches on what it needs
+  await page.$$eval('#walking input[type=checkbox]', all => { for (const one of all) one.checked = one.id === 'sprint' })
   await shot('first')
   const before = await look(page), start = performance.now()
   await page.keyboard.down('KeyW')
@@ -121,7 +123,7 @@ await play(async () => {
     await page.click('#open-doors')
     await page.click('#boats')
     // who swims still has it
-    const hasBoat = () => page.$$eval('#hotbar .slot', all => all.some(slot => /Boat/.test(slot.getAttribute('title') ?? '')))
+    const hasBoat = () => page.$$eval('#hotbar .slot', all => all.some(slot => /Boat/.test(slot.getAttribute('data-tip') ?? '')))
     assert.ok(await hasBoat())
     await walked('boat', () => clickMap(590, 372))
     assert.ok(!await hasBoat(), 'the boat stays on the water')
@@ -169,7 +171,7 @@ await play(async () => {
     teleported = again
     await walked('pour', () => clickMap(540, 372))
     assert.ok((await look(page)).pose!.position.y < post[1] + 1, 'it is down')
-    await page.waitForFunction(() => [...document.querySelectorAll('#hotbar [title]')].some(slot => /Water Bucket/.test(slot.getAttribute('title')!)), { timeout: 5000 })
+    await page.waitForFunction(() => [...document.querySelectorAll('#hotbar [data-tip]')].some(slot => /Water Bucket/.test(slot.getAttribute('data-tip')!)), { timeout: 5000 })
     const end = await look(page)
     assert.deepEqual([Number(end.corrections), end.problems, errors], [teleported, '', []])
   } else {

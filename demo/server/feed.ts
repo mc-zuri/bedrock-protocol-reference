@@ -2,13 +2,17 @@
 import { eyesOf } from '../../src/client/crosshair.ts'
 import { BlockLayer, type Dimension, type Client, type Entity, type Vec3 } from '../../src/index.ts'
 import { columnKey, runtimeIdAt } from '../../src/state/index.ts'
-import type { EntityView, Pose, ToPage } from '../shared/messages.ts'
+import { hookOf } from '../../src/client/fishing.ts'
+import type { EntityView, ParticleView, Pose, ToPage } from '../shared/messages.ts'
 import { Aiming } from './aiming.ts'
+import { bodyOf, ownBody } from './bodies.ts'
 import { mapOf } from './map.ts'
 import { Surroundings } from './surroundings.ts'
 
 /** Columns in a tick: more of them would make the tick late. */
 const COLUMNS = 3
+/** Effects in a tick. */
+const PARTICLES = 50
 /** From the feet to the eyes. */
 const EYES = 1.62
 /** The numbers of states stay under this; a hash hardly ever does. */
@@ -26,6 +30,7 @@ export class Feed {
   private readonly maps = new Map<string, { x: number, z: number }>()
   private readonly entities = new Map<string, string>()
   private readonly stops: Array<() => void>
+  private particles: ParticleView[] = []
   private readonly surroundings: Surroundings
   private readonly aiming: Aiming
   private dimension: Dimension
@@ -54,6 +59,7 @@ export class Feed {
         this.maps.delete(columnKey(at.x, at.z))
         tell('columnGone', at)
       }),
+      events.on('particleSpawn', particle => { if (this.particles.length < PARTICLES) this.particles.push(particle) }),
       events.on('blockChange', ({ position }) => { this.block(position) }),
       events.on('moveCorrection', () => {
         this.corrections++
@@ -123,11 +129,12 @@ export class Feed {
     this.columns()
     this.surroundings.tick()
     this.moveEntities()
+    if (this.particles.length) this.tell('particles', this.particles.splice(0))
     if (problems.length + this.others().length !== this.problems) this.health()
   }
 
   private pose (): Pose {
-    const { state, state: { player, input: { held } }, player: { position: at } } = this.client
+    const { state, state: { player, entities }, player: { position: at } } = this.client, vehicle = player.riding && entities.get(player.riding.entityId)
     // the client tells the server where its boat is, and not who sits in it
     const eyes = eyesOf(state).y, position = player.steers ? { ...at, y: eyes - EYES } : at
     return {
@@ -136,9 +143,10 @@ export class Feed {
       eyes: eyes - position.y,
       yaw: player.rotation.yaw,
       pitch: player.rotation.pitch,
-      sneaking: held.sneak,
-      sprinting: player.flags.sprinting,
-      onGround: player.onGround
+      onGround: player.onGround,
+      inWater: player.inWater,
+      ...ownBody(this.client),
+      ...(vehicle && { vehicle: { type: vehicle.type, yaw: vehicle.rotation.yaw } })
     }
   }
 
@@ -162,9 +170,9 @@ export class Feed {
   }
 
   private moveEntities (): void {
-    const changed: EntityView[] = [], gone = new Set(this.entities.keys())
+    const changed: EntityView[] = [], gone = new Set(this.entities.keys()), hook = hookOf(this.client.state)?.[0]
     for (const [id, entity] of this.client.state.entities) {
-      const view = viewOf(id, entity), text = JSON.stringify(view)
+      const view = { ...viewOf(id, entity), ...(id === hook && { hooked: true }) }, text = JSON.stringify(view)
       gone.delete(view.id)
       if (this.entities.get(view.id) === text) continue
       this.entities.set(view.id, text)
@@ -175,7 +183,7 @@ export class Feed {
   }
 }
 
-function viewOf (id: bigint, { type, metadata, item, position: { x, y, z }, rotation: { yaw, headYaw, pitch } }: Entity): EntityView {
-  const name = metadata.get('nametag')
-  return { id: String(id), type, ...(typeof name === 'string' && name && { name }), ...(item && { item: item.name }), position: { x, y, z }, yaw, headYaw, pitch }
+function viewOf (id: bigint, entity: Entity): EntityView {
+  const { type, metadata, item, position: { x, y, z }, rotation: { yaw, headYaw, pitch } } = entity, name = metadata.get('nametag')
+  return { id: String(id), type, ...(typeof name === 'string' && name && { name }), ...(item && { item: item.name }), position: { x, y, z }, yaw, headYaw, pitch, ...bodyOf(entity) }
 }

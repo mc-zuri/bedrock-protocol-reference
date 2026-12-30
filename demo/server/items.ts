@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { customName } from '../../src/actions/result.ts'
 import type { Client, Item } from '../../src/index.ts'
 import type { Icon, ItemView, Slot } from '../shared/messages.ts'
+import { enchantmentsOf } from './enchantments.ts'
 import type { PictureOf } from './forms.ts'
 import { assetFile } from './viewer.ts'
 
@@ -57,6 +58,6 @@ export function itemView ({ state: { globals: { items } } }: Client, icons: Icon
     count,
     icon: icons(name, metadata || variant),
     ...(most && damage && { left: Math.max(0, 1 - damage / most) }),
-    ...(tags['ench'] && { enchanted: true })
+    ...(tags['ench'] && { enchanted: true, enchantments: enchantmentsOf(tags) })
   } satisfies ItemView
 }

@@ -45,15 +45,17 @@ export interface Status { stage: 'out' | 'server' | 'joining' | 'playing', messa
 /** The highest blocks of a column, from the north west: x first. */
 export interface MapColumn { x: number, z: number, names: string[], /** In `names`, or -1. */ tops: number[], heights: number[] }
 
+/** How the player gets to a step, and the blocks that it digs through, builds with and opens for that. */
+export interface RouteStep extends Vec { move: 'walk' | 'jump' | 'gap' | 'drop' | 'boat' | 'fly' | 'glide', breaks: Vec[], places: Vec[], opens: Vec[] }
 /** The way that the player goes: nothing when it has ended. Not `complete`: as near as the search has got. */
-export interface Route { path: Vec[], complete: boolean }
+export interface Route { path: RouteStep[], complete: boolean }
 export interface Walk { state: 'going' | 'there' | 'stopped' | 'failed', to: Vec, message?: string }
 /** Those of `goto`. */
 export interface WalkOptions { sprint: boolean, jumpGaps: boolean, avoidEntities: boolean, avoidMobs: boolean, pourWater: boolean, dig: boolean, build: boolean, openDoors: boolean, boats: boolean, fly: boolean, glide: boolean, maxDrop: number }
 
 /** One picture over the other, each in its colour. */
 export type Icon = Array<{ url: string, tint?: string }>
-export interface ItemView { name: string, label: string, count: number, icon: Icon, /** From 0 to 1; not for one that is new. */ left?: number, enchanted?: boolean }
+export interface ItemView { name: string, label: string, count: number, icon: Icon, /** From 0 to 1; not for one that is new. */ left?: number, enchanted?: boolean, /** "Sharpness V" */ enchantments?: string[] }
 export type Slot = ItemView | null
 
 /** What is over the hotbar, and in it. */
@@ -75,7 +77,7 @@ export interface Hud {
 }
 
 /** Something of a workstation to choose: an offer, a pattern, what a stone is cut into. */
-export interface Choice { label: string, icon?: Icon, cost?: Array<{ label: string, icon: Icon }>, chosen?: boolean, off?: boolean }
+export interface Choice { label: string, /** What it gives. */ details?: string[], icon?: Icon, cost?: Array<{ label: string, icon: Icon }>, chosen?: boolean, off?: boolean }
 export interface ScreenView {
   type: string
   title: string
@@ -131,8 +133,18 @@ export interface TaskResult { task: string, state: 'running' | 'done' | 'failed'
 export interface PacketSeen { tick: number, out: boolean, name: string, count: number }
 export interface Debug { tick: number, /** Blocks in a second. */ speed: number, rise: number, onGround: boolean, columns: number, entities: number, waiting: number, packets: PacketSeen[] }
 
+/** What the model of a player or a mob shows of it. */
+export interface Body {
+  /** Those of the protocol that are set: "swimming", "gliding", "riding". */
+  flags: string[]
+  /** The names of the items. */
+  held?: string
+  offhand?: string
+  armor?: Partial<Record<'head' | 'chest' | 'legs' | 'feet', string>>
+}
+
 /** The player after a tick. */
-export interface Pose {
+export interface Pose extends Body {
   tick: number
   /** Of the feet. */
   position: Vec
@@ -140,10 +152,13 @@ export interface Pose {
   eyes: number
   yaw: number
   pitch: number
-  sneaking: boolean
-  sprinting: boolean
   onGround: boolean
+  inWater: boolean
+  /** What it sits on, and how that is turned. */
+  vehicle?: { type: string, yaw: number }
 }
+
+export interface ParticleView { name: string, position: Vec, /** What is broken. */ block?: string }
 
 /** What the crosshair is on. */
 export interface Aim {
@@ -156,13 +171,15 @@ export interface Aim {
   takes?: number | null
 }
 
-export interface EntityView {
+export interface EntityView extends Body {
   id: string
   /** "cow" */
   type: string
   name?: string
   /** Of an item that lies there. */
   item?: string
+  /** The fishing hook of the player. */
+  hooked?: boolean
   position: Vec
   yaw: number
   headYaw: number
@@ -210,6 +227,7 @@ export interface ToPage {
   /** Something else than the page has turned the player: looks from before that are dropped. */
   turned: (look: { yaw: number, pitch: number, turn: number }) => void
   entities: (changed: EntityView[], gone: string[]) => void
+  particles: (particles: ParticleView[]) => void
   /** Of the session: how often the server has moved the player back, and the packets that could not be read. */
   health: (health: { corrections: number, problems: string[] }) => void
 }

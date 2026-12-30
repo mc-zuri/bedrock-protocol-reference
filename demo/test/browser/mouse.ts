@@ -20,7 +20,7 @@ await play(async () => {
   const wanted = SETUPS.filter(setup => process.env['SETUPS']?.split(' ').includes(setup)), last = wanted.at(-1)
   if (last) await until(`the setup ${last}`, `document.getElementById('cheat').textContent.startsWith('${last}: ')`, 45_000)
   if (wanted.includes('gear')) await has('#hotbar', /Netherite Pickaxe$/)
-  console.log(name, await text('#cheat'), await page.$$eval('#hotbar [title]', all => all.map(one => one.getAttribute('title'))))
+  console.log(name, await text('#cheat'), await page.$$eval('#hotbar [data-tip]', all => all.map(one => one.getAttribute('data-tip'))))
   await say('gamerule domobspawning false')
   // they walk in front of the block, and take the seats
   for (const type of ['cow', 'pig', 'sheep', 'villager', 'chicken']) await say(`kill @e[type=${type}]`)

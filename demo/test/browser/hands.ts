@@ -11,11 +11,11 @@ export const command = async (line: string) => {
   // the keys are for the game again
   await page.$eval('#command', input => { (input as HTMLInputElement).blur() })
 }
-export const has = (selector: string, item: RegExp) => until(`${String(item)} in ${selector}`, `[...document.querySelectorAll('${selector} [title]')].some(({ title }) => ${String(item)}.test(title))`)
+export const has = (selector: string, item: RegExp) => until(`${String(item)} in ${selector}`, `[...document.querySelectorAll('${selector} [data-tip]')].some(one => ${String(item)}.test(one.dataset.tip.split('\\n')[0]))`)
 /** Clicks on a slot, by what is in it. The page draws the slots again with each change, so the mouse goes to a place and not to an element. */
 export const press = async (selector: string, item?: RegExp, button: 'left' | 'right' = 'left') => {
   const { x, y } = await page.evaluate((where, source) => {
-    const one = [...document.querySelectorAll<HTMLElement>(source === undefined ? where : `${where} [title]`)].find(({ title }) => source === undefined || new RegExp(source).test(title))!
+    const one = [...document.querySelectorAll<HTMLElement>(source === undefined ? where : `${where} [data-tip]`)].find(one => source === undefined || new RegExp(source).test(one.dataset['tip']!.split('\n')[0]!))!
     one.scrollIntoView({ block: 'nearest' })
     const { left, top, width, height } = one.getBoundingClientRect()
     return { x: left + width / 2, y: top + height / 2 }

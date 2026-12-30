@@ -55,8 +55,9 @@ test('the page hears how it ends: of the last one only', async () => {
   ends.at(-1)!.reject(new Error('There is no way'))
   await fourth
   assert.deepEqual(said.splice(0).at(-1), ['walk', { state: 'failed', to, message: 'There is no way' }])
-  client.internals.events.tell('pathChange', { path: [to], isComplete: true })
+  const step = { ...to, move: 'jump' as const, breaks: [], places: [{ x: 3, y: 4, z: 0 }], opens: [] }
+  client.internals.events.tell('pathChange', { path: [step], isComplete: true })
   going.close()
   client.internals.events.tell('pathChange', { path: [], isComplete: false })
-  assert.deepEqual(said, [['route', { path: [to], complete: true }]])
+  assert.deepEqual(said, [['route', { path: [step], complete: true }]])
 })

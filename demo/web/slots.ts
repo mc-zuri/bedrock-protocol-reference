@@ -23,9 +23,9 @@ export function picture (icon: Icon): HTMLElement {
 export function slot<K extends 'div' | 'button'> (tag: K, item: Slot): HTMLElementTagNameMap[K] {
   const made = element(tag, 'slot')
   if (!item) return made
-  const { label, count, icon, left, enchanted } = item, text = count > 1 ? `${count} ${label}` : label
-  made.title = left === undefined ? text : `${text}, ${Math.round(left * 100)}% left`
-  made.setAttribute('aria-label', made.title)
+  const { label, count, icon, left, enchanted, enchantments = [] } = item, text = count > 1 ? `${count} ${label}` : label, name = left === undefined ? text : `${text}, ${Math.round(left * 100)}% left`
+  made.dataset['tip'] = [name, ...enchantments].join('\n')
+  made.setAttribute('aria-label', [name, ...enchantments].join(', '))
   made.classList.toggle('enchanted', !!enchanted)
   made.append(icon.length ? picture(icon) : element('span', 'name', label))
   if (count > 1) made.append(element('span', 'count', String(count)))

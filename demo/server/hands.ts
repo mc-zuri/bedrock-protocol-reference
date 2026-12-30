@@ -1,5 +1,5 @@
 // The mouse buttons in the world: what they do with what the player looks at.
-import { lookedAt } from '../../src/client/crosshair.ts'
+import { liquidLookedAt, lookedAt, USED_ON_WATER } from '../../src/client/crosshair.ts'
 import type { Client } from '../../src/index.ts'
 import { inHand, isDrink, isFood } from '../../src/state/using.ts'
 
@@ -23,12 +23,14 @@ export class Hands {
 
   async use (pressed: boolean): Promise<void> {
     const { client, client: { player, state } } = this, press = ++this.uses
-    if (!pressed) { if (state.player.using) player.releaseItem(); return }
+    if (!pressed) { player.stopUsing(); return }
     if (this.busy) return
-    const { block, entityId } = lookedAt(state), item = inHand(state)
+    const { block, entityId } = lookedAt(state), item = inHand(state), liquid = item && USED_ON_WATER.test(item.name) ? liquidLookedAt(state) : undefined
+    const held = item?.blockId !== undefined
+    if (liquid) { player.clickBlock(liquid.position, liquid.face); return }
     if (entityId !== undefined) { player.clickEntity(entityId); return }
-    if (!block) { player.useItem(); return }
-    player.clickBlock(block.position, block.face)
+    if (!block) { player.useItem({ held }); return }
+    player.clickBlock(block.position, block.face, { held })
     if (!item || !(isFood(item) || isDrink(item) || HELD.test(item.name))) return
     await client.wait(OPENS)
     if (press === this.uses && !this.busy && inHand(state)?.name === item.name) player.useItem()

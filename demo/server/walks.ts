@@ -21,7 +21,7 @@ export class Walks {
     this.client = client
     this.tell = tell
     this.Block = prismarineBlock(client.state.world.registry)
-    this.stopListening = client.events.on('pathChange', ({ path, isComplete }) => { tell('route', { path: path.map(({ x, y, z }) => ({ x, y, z })), complete: isComplete }) })
+    this.stopListening = client.events.on('pathChange', ({ path, isComplete }) => { tell('route', { path, complete: isComplete }) })
   }
 
   close (): void {

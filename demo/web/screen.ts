@@ -20,7 +20,7 @@ export function screenKey (code: string): void {
   else if (under !== undefined && code === 'KeyQ') socket.emit('clickSlot', under, 'drop')
 }
 
-function choice ({ label, icon, cost, chosen = false }: Choice, choose: (shift: boolean) => void): HTMLElement {
+function choice ({ label, details = [], icon, cost, chosen = false, off = false }: Choice, choose: (shift: boolean) => void): HTMLElement {
   const button = element('button', 'choice')
   button.type = 'button'
   button.setAttribute('aria-pressed', String(chosen))
@@ -28,6 +28,8 @@ function choice ({ label, icon, cost, chosen = false }: Choice, choose: (shift: 
   if (cost?.length) button.append(element('span', '', '→'))
   if (icon?.length) button.append(picture(icon))
   button.append(element('span', '', label))
+  if (details.length) button.append(element('small', '', details.join(', ')))
+  button.disabled = off
   button.addEventListener('click', ({ shiftKey }) => { choose(shiftKey) })
   return button
 }
@@ -60,7 +62,7 @@ function result ({ result: made }: ScreenView): HTMLElement[] {
   if (!made.item) button.append(element('span', 'name', 'Take'))
   button.addEventListener('click', ({ shiftKey }) => { socket.emit('takeResult', shiftKey) })
   group.append(element('h3', '', 'Result'), button)
-  if (made.note) button.title = made.item ? `${button.title}. ${made.note}` : made.note
+  if (made.note) button.dataset['tip'] = [...button.dataset['tip'] ? [button.dataset['tip']] : [], made.note].join('\n')
   return [group]
 }
 

@@ -86,18 +86,21 @@
         <fieldset id="walking">
           <legend>Walk to a click</legend>
           <label><input type="checkbox" id="sprint" checked> Sprint</label>
-          <label><input type="checkbox" id="jump-gaps"> Jump over gaps</label>
-          <label><input type="checkbox" id="avoid-entities"> Go around entities</label>
+          <label><input type="checkbox" id="jump-gaps" checked> Jump over gaps</label>
+          <label><input type="checkbox" id="avoid-entities" checked> Go around entities</label>
           <label title="It runs from a creeper that is about to blow up"><input type="checkbox" id="avoid-mobs"> Keep away from mobs</label>
           <label title="From any height, with a bucket of water"><input type="checkbox" id="pour-water"> Drop into its own water</label>
-          <label><input type="checkbox" id="dig"> Dig through blocks</label>
-          <label title="Pillars too: with dirt, stone, cobblestone, netherrack and planks"><input type="checkbox" id="build"> Build bridges</label>
-          <label><input type="checkbox" id="open-doors"> Open doors</label>
-          <label title="In one that floats at the bank, or one that the player has"><input type="checkbox" id="boats"> Cross water in a boat</label>
-          <label title="In creative"><input type="checkbox" id="fly"> Fly</label>
-          <label title="With the elytra that the player wears, and its rockets"><input type="checkbox" id="glide"> Glide</label>
+          <label><input type="checkbox" id="dig" checked> Dig through blocks</label>
+          <label title="Pillars too: with dirt, stone, cobblestone, netherrack and planks"><input type="checkbox" id="build" checked> Build bridges</label>
+          <label><input type="checkbox" id="open-doors" checked> Open doors</label>
+          <label title="In one that floats at the bank, or one that the player has"><input type="checkbox" id="boats" checked> Cross water in a boat</label>
+          <label title="In creative only"><input type="checkbox" id="fly" checked> Fly</label>
+          <label title="With the elytra that the player wears, and its rockets"><input type="checkbox" id="glide" checked> Glide</label>
           <label class="row">Highest drop <input type="number" id="max-drop" min="1" max="16" value="3"></label>
           <output id="walk"></output>
+          <ul id="colors" aria-label="Colours of the way">
+            <li data-color="walk">walk</li><li data-color="partial">as near as found</li><li data-color="air">in the air</li><li data-color="takeOff">jump</li><li data-color="landing">landing</li><li data-color="boat">boat</li><li data-color="fly">fly</li><li data-color="glide">glide</li><li data-color="breaks">break</li><li data-color="places">place</li><li data-color="opens">open</li>
+          </ul>
         </fieldset>
       </div>
       <div id="crosshair"></div>
@@ -193,5 +196,6 @@
     </div>
   </div>
   <script type="module" src="/main.js"></script>
+  <div id="tip" role="tooltip" popover="manual"></div>
 </body>
 </html>

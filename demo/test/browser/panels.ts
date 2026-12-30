@@ -16,15 +16,15 @@ const run = async (task: string, fields: Record<string, string>) => {
 async function creative (): Promise<void> {
   await opened('Inventory', () => page.keyboard.press('KeyE'))
   await page.type('#creative-search', 'cobblestone wall')
-  await page.waitForSelector('#creative-items [title]')
+  await page.waitForSelector('#creative-items [data-tip]')
   await shot('creative')
   await page.keyboard.down('Shift')
-  await page.click('#creative-items [title]')
+  await page.click('#creative-items [data-tip]')
   await page.keyboard.up('Shift')
   await has('#own', /Wall$/)
   await page.$eval('#creative-search', input => { (input as HTMLInputElement).blur() })
   await closed()
-  const slot = await page.$$eval('#hotbar .slot', all => all.findIndex(one => one.getAttribute('title')?.endsWith('Wall')))
+  const slot = await page.$$eval('#hotbar .slot', all => all.findIndex(one => one.getAttribute('data-tip')?.endsWith('Wall')))
   assert.ok(slot >= 0, 'it is in the hotbar')
   await page.keyboard.press(`Digit${slot + 1}` as 'Digit1')
   const [x, y, z] = await feet(), top = () => page.evaluate((at: number[]) => (globalThis as unknown as { demo: { map: { top: (x: number, z: number) => { name: string } | undefined } } }).demo.map.top(at[0]!, at[1]!)?.name, [x, z + 2])
@@ -81,7 +81,7 @@ await play(MODE === 'creative' ? creative : async () => {
   await has('#own', /Coal$/)
   await closed()
 
-  const count = String((where: string, item: string) => [...document.querySelectorAll<HTMLElement>(`${where} [title]`)].filter(({ title }) => new RegExp(item).test(title)).reduce((sum, { title }) => sum + (parseInt(title) || 1), 0))
+  const count = String((where: string, item: string) => [...document.querySelectorAll<HTMLElement>(`${where} [data-tip]`)].map(one => one.dataset['tip']!.split('\n')[0]!).filter(tip => new RegExp(item).test(tip)).reduce((sum, tip) => sum + (parseInt(tip) || 1), 0))
   const logs = Number(await page.evaluate(`(${count})('#hotbar', 'Log$')`))
   // a log into the grid, and its planks out of it
   await ticks(10)
@@ -123,7 +123,7 @@ await play(MODE === 'creative' ? creative : async () => {
   for (const line of ['difficulty easy', `give ${PLAYER} bread 1`]) await command(line)
   await has('#hotbar', /Bread$/)
   await command(`effect ${PLAYER} hunger 60 255 true`)
-  await until('the bread to be eaten', '![...document.querySelectorAll(\'#hotbar [title]\')].some(({ title }) => /Bread$/.test(title))')
+  await until('the bread to be eaten', '![...document.querySelectorAll(\'#hotbar [data-tip]\')].some(one => /Bread$/.test(one.dataset.tip))')
   await command(`effect ${PLAYER} clear`)
   await page.click('#eat')
 

@@ -9,7 +9,9 @@ import { Blocks, distanceOf, NEAR, orbit, placeOf, wayOf, type Mode } from './ca
 import { look } from './look.ts'
 import { Models } from './models.ts'
 import { Outline } from './outline.ts'
+import { Particles } from './particles.ts'
 import { socket } from './page.ts'
+import { shapesOf } from './route.ts'
 import { Timeline } from './timeline.ts'
 
 const SKIES = ['#8ab4f0', '#33100d', '#15101c']
@@ -24,10 +26,12 @@ export class View {
   private readonly models: Models
   private readonly blocks = new Blocks()
   private readonly outline: Outline
+  readonly particles: Particles
+  private last = performance.now()
   private version: string | undefined
-  private route: Route | undefined
+  route: Route | undefined
   /** What of it is in the picture: its line is not made again in each frame. */
-  private drawn: { route: Route | undefined, steps: number } = { route: undefined, steps: 0 }
+  private drawn: { route: Route | undefined, steps: number, shapes: Set<string> } = { route: undefined, steps: 0, shapes: new Set() }
   private readonly container: HTMLElement
 
   constructor (container: HTMLElement, say: (problem: string) => void) {
@@ -46,6 +50,8 @@ export class View {
     }
     this.models = new Models(viewer)
     this.outline = new Outline(viewer.scene)
+    this.particles = new Particles(viewer.scene)
+    socket.on('particles', all => { this.particles.show(all) })
     socket.on('aim', aim => { this.outline.show(aim) })
     new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = container
@@ -64,7 +70,8 @@ export class View {
       if (this.version === name) return
       this.version = name
       this.models.use(null)
-      void loadEntityAssets(name).then(assets => { if (this.version === name) this.models.use(assets) })
+      this.particles.use(null)
+      void loadEntityAssets(name).then(assets => { if (this.version === name) this.models.use(assets, this.particles.use(assets)) })
     })
     socket.on('column', ({ x, z, blocks }) => { viewer.addColumn(x * 16, z * 16, blocks) })
     socket.on('columnGone', ({ x, z }) => { viewer.removeColumn(x * 16, z * 16) })
@@ -97,22 +104,19 @@ export class View {
   }
 
   private drawRoute (): void {
-    const { viewer, route } = this, over = ({ x, y, z }: Vec) => ({ x, y: y + 0.15, z }), steps = route?.path.length ?? 0
+    const { viewer, route } = this, steps = route?.path.length ?? 0
     if (this.drawn.route === route && this.drawn.steps === steps) return
-    this.drawn = { route, steps }
-    if (!route?.path.length) {
-      for (const id of ['route', 'steps']) viewer.updatePrimitive({ id })
-      return
-    }
-    const color = route.complete ? 0x69f7ff : 0xffc14d
-    // from the next step on: a line from the feet would stay behind the player
-    viewer.updatePrimitive(steps > 1 ? { id: 'route', type: 'line', points: route.path.map(over), color } : { id: 'route' })
-    viewer.updatePrimitive({ id: 'steps', type: 'points', points: route.path.map(over), color, size: 6 })
+    const shapes = route ? shapesOf(route) : [], now = new Set(shapes.map(({ id }) => id))
+    for (const id of this.drawn.shapes) if (!now.has(id)) viewer.updatePrimitive({ id })
+    for (const shape of shapes) viewer.updatePrimitive(shape)
+    this.drawn = { route, steps, shapes: now }
   }
 
   private clear (): void {
-    this.route = this.drawn.route = undefined
+    this.route = undefined
+    this.drawn = { route: undefined, steps: 0, shapes: new Set() }
     this.viewer.resetAll()
+    this.particles.clear()
     this.timeline.clear()
     this.blocks.clear()
     this.models.clear()
@@ -131,6 +135,8 @@ export class View {
       this.outline.visible = this.mode !== 'walk'
       this.drawRoute()
     }
+    this.particles.update((now - this.last) / 1000, camera)
+    this.last = now
     this.renderer.render(viewer.scene, camera)
   }
 }
