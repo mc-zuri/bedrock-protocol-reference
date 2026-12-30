@@ -8,6 +8,7 @@ import type { Route, Vec } from '../shared/messages.ts'
 import { Blocks, distanceOf, NEAR, orbit, placeOf, wayOf, type Mode } from './camera.ts'
 import { look } from './look.ts'
 import { Models } from './models.ts'
+import { Outline } from './outline.ts'
 import { socket } from './page.ts'
 import { Timeline } from './timeline.ts'
 
@@ -22,6 +23,7 @@ export class View {
   private readonly renderer: THREE.WebGLRenderer
   private readonly models: Models
   private readonly blocks = new Blocks()
+  private readonly outline: Outline
   private version: string | undefined
   private route: Route | undefined
   /** What of it is in the picture: its line is not made again in each frame. */
@@ -43,6 +45,8 @@ export class View {
       worker.addEventListener('error', ({ message }) => { say(`The viewer: ${message}`) })
     }
     this.models = new Models(viewer)
+    this.outline = new Outline(viewer.scene)
+    socket.on('aim', aim => { this.outline.show(aim) })
     new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = container
       renderer.setSize(width, height)
@@ -112,6 +116,7 @@ export class View {
     this.timeline.clear()
     this.blocks.clear()
     this.models.clear()
+    this.outline.show(null)
   }
 
   private draw (): void {
@@ -123,6 +128,7 @@ export class View {
       camera.position.set(at.x, at.y, at.z)
       camera.lookAt(to.x, to.y, to.z)
       this.models.place(now, pose, look, distance > IN_HEAD)
+      this.outline.visible = this.mode !== 'walk'
       this.drawRoute()
     }
     this.renderer.render(viewer.scene, camera)

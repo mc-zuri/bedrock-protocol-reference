@@ -1,7 +1,7 @@
 // One player on one server: from the login to the logout.
 import { connectThrough } from '../../src/client/connection.ts'
 import { BedrockPhysicsEngine, Client, type HotbarSlot } from '../../src/index.ts'
-import type { FormAnswer, Key, Login, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
+import type { FormAnswer, GameMode, Key, Login, Setup, Status, Task, Vec, WalkOptions } from '../shared/messages.ts'
 import { startDedicated } from './dedicated.ts'
 import { Feed, type Tell } from './feed.ts'
 import { answerForm } from './forms.ts'
@@ -11,6 +11,7 @@ import { Packets } from './packets.ts'
 import { Panels } from './panels.ts'
 import { lookUp, realmOf } from './remote.ts'
 import type { Running } from './running.ts'
+import { Setups } from './setups.ts'
 import { Tasks } from './tasks.ts'
 import { Walks } from './walks.ts'
 import { startInternal } from './worlds/internal.ts'
@@ -23,7 +24,7 @@ const PLAYER = 'Player'
 const SIGN_IN = 15 * 60 * 20
 
 /** The parts of a game that listen to the page. */
-interface Game { client: Client, server: Running, feed: Feed, walks: Walks, hands: Hands, panels: Panels, tasks: Tasks }
+interface Game { client: Client, server: Running, feed: Feed, walks: Walks, hands: Hands, panels: Panels, tasks: Tasks, setups: Setups }
 
 export class Session {
   private readonly tell: Tell
@@ -110,6 +111,9 @@ export class Session {
     this.debugs = on
     if (this.game) this.game.panels.debugs = on
   }
+  setup (setup: Setup): void { void this.game?.setups.run(setup) }
+  give (item: string, count: number): void { this.act('Give', ({ setups }) => { setups.give(item, count) }) }
+  gameMode (mode: GameMode): void { this.act('Game mode', ({ setups }) => { setups.gameMode(mode) }) }
   command (line: string): void { this.act('Console', ({ server }) => { server.command(line.replace(/[\r\n]+/g, ' ').replace(/^\//, '')) }) }
 
   /** What can not be done is told, and the player plays on. */
@@ -180,10 +184,12 @@ export class Session {
             feed: new Feed(client, this.tell, () => server.problems ?? []),
             walks: new Walks(client, this.tell),
             hands: new Hands(client),
+            setups: new Setups(client, line => { server.command(line) }, result => { this.tell('task', result) }, signal, PLAYER),
             panels: new Panels(client, this.tell, icons, packets, readPictures(version)),
             tasks: new Tasks(client, result => { this.tell('task', result) }, signIn || save !== undefined ? undefined : async (username, stop) =>
               new Client(await connectThrough({ ...server.connection, username }, stop), version, { physics: new BedrockPhysicsEngine(), chunkCache: cache }).join({ signal: stop }))
           }
+          if (target.kind === 'dedicated') void this.game.setups.all(target.setups)
           this.game.panels.debugs = this.debugs
           this.game.tasks.eatWhenHungry(this.eats)
           message = await ended

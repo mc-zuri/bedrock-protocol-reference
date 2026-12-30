@@ -1,5 +1,5 @@
 // Beside the view: the calls of the client's API, and what goes on under it.
-import type { Task } from '../shared/messages.ts'
+import type { GameMode, Setup, Task } from '../shared/messages.ts'
 import { $, socket } from './page.ts'
 import { element } from './slots.ts'
 
@@ -36,12 +36,35 @@ $('command-form').addEventListener('submit', event => {
   input.value = ''
 })
 
+const GIVES = ['oak_boat', 'minecart', 'saddle', 'carrot_on_a_stick', 'elytra', 'firework_rocket', 'cobblestone', 'oak_planks', 'torch', 'water_bucket', 'lava_bucket', 'bucket', 'ender_pearl', 'golden_carrot', 'golden_apple', 'netherite_pickaxe', 'netherite_sword', 'bow', 'arrow', 'trident', 'shield', 'shears', 'flint_and_steel', 'bone_meal', 'lead', 'totem_of_undying']
+$('gives').replaceChildren(...GIVES.map(name => new Option(name)))
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-setup]')) button.addEventListener('click', () => {
+  socket.emit('setup', button.dataset['setup'] as Setup)
+  button.blur()
+})
+$('cheats').addEventListener('submit', event => {
+  event.preventDefault()
+  socket.emit('give', $<HTMLInputElement>('give-item').value, $<HTMLInputElement>('give-count').valueAsNumber || 1)
+})
+const gameMode = $<HTMLSelectElement>('game-mode')
+gameMode.addEventListener('change', () => {
+  socket.emit('gameMode', gameMode.value as GameMode)
+  gameMode.blur()
+})
+socket.on('hud', ({ gameMode: now }) => { if (document.activeElement !== gameMode) gameMode.value = now })
+
 const list = (id: string, names: string[]) => { $(id).replaceChildren(...names.map(name => new Option(name))) }
 socket.on('names', ({ crafts, has }) => {
   list('crafts', crafts)
   list('has', has)
 })
 socket.on('task', ({ task, state, text = '', code }) => {
+  // the setups have no Cancel
+  if (document.querySelector(`[data-setup="${task}"]`) || task === 'Give' || task === 'Game mode') {
+    $('cheat').className = state
+    $('cheat').textContent = state === 'running' ? `${task}…` : `${task}: ${text}`
+    return
+  }
   const running = state === 'running'
   $<HTMLButtonElement>('run').disabled = running
   $('cancel-task').hidden = !running

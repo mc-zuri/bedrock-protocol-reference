@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { launch, type Page } from 'puppeteer-core'
 import type { View } from '../../web/scene.ts'
 
-const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', MODE = 'survival', BROWSER, PORT = '3100' } = process.env
+const { VERSION = '1.26.70', HASHES, CACHE, WORLD = 'flat', MODE = 'survival', BROWSER, PORT = '3100', SETUPS = '' } = process.env
 export { CACHE, HASHES, MODE, VERSION, WORLD }
 const OUT = join(import.meta.dirname, '../../../out/demo')
 export const name = `${VERSION}${HASHES ? '-hashes' : ''}${CACHE ? '-cache' : ''}-${WORLD}${MODE === 'survival' ? '' : `-${MODE}`}`
@@ -54,6 +54,7 @@ async function dedicated (): Promise<void> {
   await page.select('[name=world]', WORLD)
   await page.select('[name=gameMode]', MODE)
   if (HASHES) await page.click('#hashes')
+  await page.$$eval('[name=setup]', (boxes, wanted) => { for (const box of boxes as HTMLInputElement[]) box.checked = wanted.includes(box.value) }, SETUPS.split(' '))
 }
 /** Logs in with what `fill` writes in the form, and waits for the world. */
 export async function enter (fill: () => Promise<void>): Promise<void> {

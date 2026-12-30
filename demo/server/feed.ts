@@ -3,11 +3,14 @@ import { eyesOf } from '../../src/client/crosshair.ts'
 import { BlockLayer, type Dimension, type Client, type Entity, type Vec3 } from '../../src/index.ts'
 import { columnKey, runtimeIdAt } from '../../src/state/index.ts'
 import type { EntityView, Pose, ToPage } from '../shared/messages.ts'
+import { Aiming } from './aiming.ts'
 import { mapOf } from './map.ts'
 import { Surroundings } from './surroundings.ts'
 
 /** Columns in a tick: more of them would make the tick late. */
 const COLUMNS = 3
+/** From the feet to the eyes. */
+const EYES = 1.62
 /** The numbers of states stay under this; a hash hardly ever does. */
 const STATES = 1 << 20
 
@@ -24,6 +27,7 @@ export class Feed {
   private readonly entities = new Map<string, string>()
   private readonly stops: Array<() => void>
   private readonly surroundings: Surroundings
+  private readonly aiming: Aiming
   private dimension: Dimension
   private corrections = 0
   private problems = 0
@@ -38,6 +42,7 @@ export class Feed {
     this.dimension = client.state.world.dimension
     this.look = { ...client.state.player.rotation }
     this.surroundings = new Surroundings(client, tell)
+    this.aiming = new Aiming(client, tell)
     const { events } = client
     this.stops = [
       events.on('columnLoad', at => {
@@ -70,6 +75,7 @@ export class Feed {
     for (const { x, z } of world.columns.values()) this.renew({ x, z })
     this.entities.clear()
     this.surroundings.forget()
+    this.aiming.forget()
     this.tell('turned', { ...this.look, turn: this.turn })
     this.health()
   }
@@ -113,6 +119,7 @@ export class Feed {
       this.tell('turned', { yaw, pitch, turn: ++this.turn })
     }
     this.tell('pose', this.pose())
+    this.aiming.tick()
     this.columns()
     this.surroundings.tick()
     this.moveEntities()
@@ -120,11 +127,13 @@ export class Feed {
   }
 
   private pose (): Pose {
-    const { state, state: { player, input: { held } }, player: { position } } = this.client
+    const { state, state: { player, input: { held } }, player: { position: at } } = this.client
+    // the client tells the server where its boat is, and not who sits in it
+    const eyes = eyesOf(state).y, position = player.steers ? { ...at, y: eyes - EYES } : at
     return {
       tick: Number(player.tick),
       position,
-      eyes: eyesOf(state).y - position.y,
+      eyes: eyes - position.y,
       yaw: player.rotation.yaw,
       pitch: player.rotation.pitch,
       sneaking: held.sneak,

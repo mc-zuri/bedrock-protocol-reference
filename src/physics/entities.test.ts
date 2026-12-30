@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { BedrockPhysicsEngine } from './bedrock.ts'
 import { Client } from '../client/client.ts'
 import { ManualClock } from '../client/clock.ts'
+import { eyesOf } from '../client/crosshair.ts'
 import { compounds, root, short } from '../protocol/nbt.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { Item } from '../protocol/items.ts'
@@ -381,6 +382,20 @@ test('before 1.21.30 who gets off a moving entity does so from where the last in
   }
   near(await leavesAt('1.21.20'), 0)
   assert.ok(await leavesAt('1.21.30') > 0.1)
+})
+
+test('who steers a boat looks from its seat, also where the input has the boat instead of its rider', async () => {
+  for (const version of ['1.20.30', '1.21.42', '1.26.70']) {
+    const { state, player, add, link, ticks } = await onFloor(version)
+    add('boat', { x: 4, y: 1.375, z: 4 })
+    player.seat = { x: 0, y: 1.0200101, z: 0 }
+    link(1)
+    await ticks(3)
+    near(eyesOf(state).y, 1.375 + 1.0200101)
+    link(0)
+    await ticks(2)
+    assert.equal(player.sunk, 0)
+  }
 })
 
 test('before 1.20.60 a boat is the client\'s own: the input only says where its rider was seen', async () => {

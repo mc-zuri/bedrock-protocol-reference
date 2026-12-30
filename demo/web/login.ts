@@ -1,5 +1,5 @@
 // The form before the game: which server, and how.
-import type { Choices, Found, Login, Status, Target } from '../shared/messages.ts'
+import { SETUPS, type Choices, type Found, type Login, type Status, type Target } from '../shared/messages.ts'
 import { $, socket } from './page.ts'
 
 type Kind = Target['kind']
@@ -53,7 +53,7 @@ function targetOf (data: FormData): Target {
   if (kind() === 'internal') return { kind: 'internal', ...(world.value && { world: world.value }) }
   if (kind() === 'remote') return { kind: 'remote', host: host.value.trim(), port: port.valueAsNumber || 19132, signIn: signIn.checked, ...(networkId && { networkId }), ...(socks.value.trim() && { proxy: socks.value.trim() }) }
   if (kind() === 'realm') return { kind: 'realm', ...(invite.value.trim() && { invite: invite.value.trim() }) }
-  return { kind: 'dedicated', world: data.get('world') === 'normal' ? 'normal' : 'flat', gameMode: data.get('gameMode') === 'creative' ? 'creative' : 'survival' }
+  return { kind: 'dedicated', world: data.get('world') === 'flat' ? 'flat' : 'normal', gameMode: data.get('gameMode') === 'creative' ? 'creative' : 'survival', setups: SETUPS.filter(setup => data.getAll('setup').includes(setup)) }
 }
 
 function add (found: Found): void {
@@ -69,7 +69,17 @@ function add (found: Found): void {
   list.append(item)
 }
 
+/** What was chosen for the player last time. */
+function remember (): void {
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('[name=setup]')], before = localStorage.getItem('setups')?.split(' ')
+  for (const box of boxes) {
+    if (before) box.checked = before.includes(box.value)
+    box.addEventListener('change', () => { localStorage.setItem('setups', boxes.filter(({ checked }) => checked).map(({ value }) => value).join(' ')) })
+  }
+}
+
 export function listenToLogin (begins: (version: string) => void): void {
+  remember()
   socket.on('choices', now => {
     const before = world.value
     choices = now

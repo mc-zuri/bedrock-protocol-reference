@@ -21,7 +21,9 @@ socket.on('turned', now => {
   turn = now.turn
   changed = false
 })
-setInterval(() => {
+/** A click is for what the player looks at now. */
+export function tellLook (): void {
   if (changed) socket.emit('look', { ...look, turn })
   changed = false
-}, EVERY)
+}
+setInterval(tellLook, EVERY)

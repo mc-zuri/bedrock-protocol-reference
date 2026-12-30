@@ -23,8 +23,13 @@ export interface Login {
   /** The world to save, with a proxy in front of the server. */
   save?: string
 }
+export const GAME_MODES = ['survival', 'creative', 'adventure', 'spectator'] as const
+export type GameMode = typeof GAME_MODES[number]
+/** Done with commands of the server: enchanted gear, an elytra with rockets, things to use and to ride, portals, full health. */
+export const SETUPS = ['gear', 'elytra', 'yard', 'portals', 'heal'] as const
+export type Setup = typeof SETUPS[number]
 export type Target =
-  | { kind: 'dedicated', world: 'flat' | 'normal', gameMode: 'survival' | 'creative' }
+  | { kind: 'dedicated', world: 'flat' | 'normal', gameMode: GameMode, /** What the player begins with. */ setups: Setup[] }
   /** Without a server of Minecraft: a grid of all blocks, or a saved world. */
   | { kind: 'internal', world?: string }
   | { kind: 'remote', host: string, port: number, /** Of a world that NetherNet has found. */ networkId?: string, /** With a Microsoft account. */ signIn: boolean, /** The address of a SOCKS5 proxy. */ proxy?: string }
@@ -140,6 +145,17 @@ export interface Pose {
   onGround: boolean
 }
 
+/** What the crosshair is on. */
+export interface Aim {
+  label: string
+  /** Of a block: where its boxes are, from and to within it. */
+  block?: { at: Vec, boxes: number[][] }
+  /** How much of the block is broken, from 0 to 1, while the button is held. */
+  broken?: number
+  /** How long that takes with what is in the hand, in seconds; null for never. */
+  takes?: number | null
+}
+
 export interface EntityView {
   id: string
   /** "cow" */
@@ -189,6 +205,8 @@ export interface ToPage {
   /** What stops the camera there, in sections: a section with nothing has no `cells`. */
   shapes: (section: Shapes) => void
   pose: (pose: Pose) => void
+  /** Null when nothing is within reach. */
+  aim: (aim: Aim | null) => void
   /** Something else than the page has turned the player: looks from before that are dropped. */
   turned: (look: { yaw: number, pitch: number, turn: number }) => void
   entities: (changed: EntityView[], gone: string[]) => void
@@ -235,6 +253,9 @@ export interface ToServer {
   eatWhenHungry: (on: boolean) => void
   /** Whether the panel is open. */
   watchDebug: (on: boolean) => void
+  setup: (setup: Setup) => void
+  give: (item: string, count: number) => void
+  gameMode: (mode: GameMode) => void
   /** For the console of the server. */
   command: (line: string) => void
   /** `turn` is that of the last `turned`. */

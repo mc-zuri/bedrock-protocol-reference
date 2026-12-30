@@ -51,9 +51,12 @@ form input:not([type='checkbox']) { padding: 5px 8px; border: 1px solid var(--li
 #walk { overflow-wrap: anywhere; color: var(--muted); }
 #crosshair { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; mix-blend-mode: difference;
   background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; pointer-events: none; }
-#problem:not(:empty), #keys { position: absolute; left: 8px; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #fff; pointer-events: none; }
+#problem:not(:empty), #mouse:not(:empty), #keys { position: absolute; left: 8px; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #fff; pointer-events: none; }
 #problem { top: 8px; }
 #keys { bottom: 8px; }
+#mouse { bottom: 76px; max-width: 280px; background: #8a3b12 !important; }
+#aim:not(:empty) { position: absolute; top: calc(50% + 18px); left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 4px; background: rgb(0 0 0 / 55%); color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+#give-count { width: 70px; flex: none !important; }
 
 .slot { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: #8b8f94; overflow: hidden; }
 .slot .icon { position: absolute; inset: 4px; }
@@ -81,14 +84,14 @@ button.slot[aria-pressed='true'] { background: #b4b8bd; border-color: #fff; outl
 #effects li { margin-bottom: 4px; padding: 2px 8px; border-radius: 4px; background: rgb(0 0 0 / 55%); }
 
 .side { position: absolute; top: 8px; right: 200px; width: 320px; max-height: calc(100% - 16px); overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-.side form { padding: 0; border: 0; gap: 8px; }
+.side form { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; gap: 8px; }
 .side form + form { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); border-radius: 0; }
 .side input, #screen input { min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--back); }
 .side .row input, .side .row select { flex: 0 1 200px; min-width: 0; }
 .side .at { display: flex; gap: 4px; }
 .side .at input { width: 66px; flex: none; }
-#task { white-space: pre-wrap; overflow-wrap: anywhere; }
-#task.failed { color: #d8483f; }
+#task, #cheat { white-space: pre-wrap; overflow-wrap: anywhere; }
+#task.failed, #cheat.failed { color: #d8483f; }
 #facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 #facts dt { color: var(--muted); }
 #facts dd { margin: 0; }

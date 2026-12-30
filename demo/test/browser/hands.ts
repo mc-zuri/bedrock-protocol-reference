@@ -4,7 +4,7 @@ import { page, ticks } from './game.ts'
 export const PLAYER = 'Player'
 export const text = (selector: string) => page.$eval(selector, one => one.textContent)
 /** Waits until something is so in the page. */
-export const until = (what: string, test: string) => page.waitForFunction(test, { timeout: 15_000 }).catch(() => { throw new Error(`Not in time: ${what}`) })
+export const until = (what: string, test: string, timeout = 15_000) => page.waitForFunction(test, { timeout }).catch(() => { throw new Error(`Not in time: ${what}`) })
 export const command = async (line: string) => {
   await page.type('#command', line)
   await page.keyboard.press('Enter')

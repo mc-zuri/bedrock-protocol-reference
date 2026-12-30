@@ -39,7 +39,7 @@ await play(async () => {
     await shot(what)
     await page.waitForFunction(() => !document.getElementById('walk')!.textContent!.startsWith('Going'), { timeout: 30_000 })
     const said = await page.$eval('#walk', output => output.textContent), { x, z } = (await look(page)).pose!.position
-    console.log(name, what, to, said, { x, z })
+    console.log(name, what, to, said, { x, z }, 'corrected', (await look(page)).corrections)
     assert.match(said, /^Got to/)
     assert.ok(Math.hypot(x - to.x - 0.5, z - to.z - 0.5) < 1.5, `${what}: at ${x} ${z}, not ${to.x} ${to.z}`)
   }
@@ -146,6 +146,9 @@ await play(async () => {
     for (let left = 50; (await look(page)).pose!.position.y < tower[1] + 24.9; left--) { assert.ok(left, 'the player is on the tower'); await ticks(2) }
     await ticks(20)
     await page.click('#glide')
+    // the server tells of a teleport as of a correction
+    let teleported = Number((await look(page)).corrections)
+    assert.ok(teleported <= 1, `corrected ${teleported} times`)
     await walked('glide', () => clickMap(540, 450))
     assert.ok((await look(page)).pose!.position.y < tower[1] + 2, 'it is down')
     // and from another one into water out of a bucket
@@ -161,11 +164,14 @@ await play(async () => {
     await ticks(20)
     await page.click('#avoid-mobs')
     await page.click('#pour-water')
+    const again = Number((await look(page)).corrections)
+    assert.ok(again <= teleported + 1, `corrected ${again - teleported} times`)
+    teleported = again
     await walked('pour', () => clickMap(540, 372))
     assert.ok((await look(page)).pose!.position.y < post[1] + 1, 'it is down')
     await page.waitForFunction(() => [...document.querySelectorAll('#hotbar [title]')].some(slot => /Water Bucket/.test(slot.getAttribute('title')!)), { timeout: 5000 })
     const end = await look(page)
-    assert.deepEqual([end.corrections, end.problems, errors], ['0', '', []])
+    assert.deepEqual([Number(end.corrections), end.problems, errors], [teleported, '', []])
   } else {
     await page.click('[data-mode=map]')
     await ticks(10)

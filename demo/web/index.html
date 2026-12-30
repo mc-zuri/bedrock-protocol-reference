@@ -15,8 +15,15 @@
       <label class="row">Server <select id="server"><option value="dedicated">Dedicated, started here</option><option value="internal">Internal, only to look and walk</option><option value="remote">Remote, by its address</option><option value="realm">Realm</option></select></label>
       <fieldset data-for="dedicated">
         <legend>Dedicated server</legend>
-        <label class="row">World <select name="world"><option value="flat">Flat</option><option value="normal">Normal</option></select></label>
+        <label class="row">World <select name="world"><option value="normal">Normal</option><option value="flat">Flat</option></select></label>
         <label class="row">Game mode <select name="gameMode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label>
+        <fieldset id="setups">
+          <legend>The player begins with</legend>
+          <label><input type="checkbox" name="setup" value="gear" checked> Gear <small>enchanted netherite armour and tools, blocks, food, a boat, a saddle</small></label>
+          <label><input type="checkbox" name="setup" value="yard" checked> Things to try <small>workstations, a boat, a minecart and animals around the player</small></label>
+          <label><input type="checkbox" name="setup" value="elytra"> Elytra <small>and 64 rockets</small></label>
+          <label><input type="checkbox" name="setup" value="portals"> Portals <small>to the nether and to the end</small></label>
+        </fieldset>
       </fieldset>
       <fieldset data-for="internal" hidden>
         <legend>Internal server</legend>
@@ -94,6 +101,7 @@
         </fieldset>
       </div>
       <div id="crosshair"></div>
+      <output id="aim"></output>
       <ul id="effects" aria-label="Effects"></ul>
       <div id="hud">
         <div id="bars"></div>
@@ -121,6 +129,19 @@
           <div class="actions"><button id="run" class="primary">Run</button><button type="button" id="cancel-task" hidden>Cancel</button></div>
           <output id="task"></output>
           <label title="While the player does nothing else"><input type="checkbox" id="eat"> Eat when hungry</label>
+        </form>
+        <form id="cheats">
+          <label class="row">Game mode <select id="game-mode"><option value="survival">Survival</option><option value="creative">Creative</option><option value="adventure">Adventure</option><option value="spectator">Spectator</option></select></label>
+          <div class="actions" role="group" aria-label="Set up the player">
+            <button type="button" data-setup="gear" title="Instead of all that the player has">Gear</button>
+            <button type="button" data-setup="elytra">Elytra</button>
+            <button type="button" data-setup="yard" title="Workstations, a boat, a minecart and animals around the player">Things to try</button>
+            <button type="button" data-setup="portals">Portals</button>
+            <button type="button" data-setup="heal">Heal</button>
+          </div>
+          <div class="row"><input id="give-item" list="gives" placeholder="oak_boat" aria-label="Item to give" autocomplete="off" spellcheck="false"><input id="give-count" type="number" min="1" max="2304" value="1" aria-label="How many"><button>Give</button></div>
+          <output id="cheat"></output>
+          <datalist id="gives"></datalist>
         </form>
         <form id="command-form">
           <label for="command">Command for the server</label>
@@ -167,6 +188,7 @@
       <div id="cursor"></div>
       <div id="dead" hidden><h2>The player has died</h2><button type="button" id="respawn" class="primary">Respawn</button></div>
       <div id="problem"></div>
+      <p id="mouse"></p>
       <p id="keys"></p>
     </div>
   </div>

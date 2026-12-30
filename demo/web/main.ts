@@ -8,14 +8,15 @@ import { listen } from './keys.ts'
 import { listenToLogin } from './login.ts'
 import { WorldMap } from './map.ts'
 import { $, socket } from './page.ts'
+import './aim.ts'
 import { toggle } from './panels.ts'
 import { View } from './scene.ts'
 import { isOpen, screenKey, whenOpened } from './screen.ts'
 
 type Shown = Mode | 'map'
 const HINTS: Record<Shown, string> = {
-  first: 'Click to look around, Esc frees the mouse. The buttons hit and use. WASD walks, E is the inventory, V changes the view.',
-  third: 'Click to look around, Esc frees the mouse. The buttons hit and use. WASD walks, E is the inventory, V changes the view.',
+  first: 'Click to look around, Esc frees the mouse. Hold left to break, right uses and mounts, Shift gets off. WASD walks, E: inventory, V: view.',
+  third: 'Click to look around, Esc frees the mouse. Hold left to break, right uses and mounts, Shift gets off. WASD walks, E: inventory, V: view.',
   walk: 'Click a block to walk there, X stops. Drag with the right button to turn, the wheel zooms. WASD walks away from the camera.',
   map: 'Click a place to walk there, X stops. Drag to move the map, the wheel zooms, C goes back to the player.'
 }
@@ -40,7 +41,7 @@ function show (next: Shown): void {
   miniCanvas.hidden = mode === 'map'
   $('keys').textContent = HINTS[mode]
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) button.setAttribute('aria-pressed', String(button.dataset['mode'] === mode))
-  $('crosshair').hidden = mode !== 'first'
+  for (const id of ['crosshair', 'aim']) $(id).hidden = mode !== 'first' && mode !== 'third'
 }
 
 socket.on('status', now => {
@@ -172,6 +173,7 @@ const isMoving = listen($('view'), {
     if (button === 2) socket.emit('use', pressed)
   },
   scroll,
+  mouse: taken => { $('mouse').textContent = typeof taken === 'string' ? `${taken}. The buttons work without it: move over the view to look around, a click asks for it again.` : '' },
   press: (code, event) => {
     if (isFormOpen()) {
       if (code === 'Escape') closeForm()

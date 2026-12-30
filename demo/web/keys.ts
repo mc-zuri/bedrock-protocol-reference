@@ -1,6 +1,6 @@
 // The keys and the mouse, while the player plays.
 import type { Key } from '../shared/messages.ts'
-import { turnBy } from './look.ts'
+import { tellLook, turnBy } from './look.ts'
 import { socket } from './page.ts'
 
 const KEYS: Record<string, Key> = {
@@ -28,13 +28,18 @@ interface Listening {
   /** The mouse in the world, while the view has it. */
   button: (button: number, pressed: boolean) => void
   scroll: (by: number) => void
+  /** The mouse was taken (true), given back (false), or the browser refuses it, and says why. */
+  mouse: (taken: boolean | string) => void
   /** The arrows, in degrees. */
   turns: (yaw: number, pitch: number) => void
 }
 
 /** `view` takes the mouse. It gives whether a key moves the player. */
-export function listen (view: HTMLElement, { isPlaying, locks, busy, press, button: click, scroll, turns }: Listening): () => boolean {
+export function listen (view: HTMLElement, { isPlaying, locks, busy, press, button: click, scroll, mouse, turns }: Listening): () => boolean {
   const held = new Set<string>()
+  /** The browser does not give the mouse: then it works over the view as it is. */
+  let refused = false, inView = false
+  const hasMouse = () => document.pointerLockElement === view || (refused && inView && isPlaying() && !busy() && locks())
   const release = () => {
     if (held.size) socket.emit('releaseKeys')
     held.clear()
@@ -59,17 +64,34 @@ export function listen (view: HTMLElement, { isPlaying, locks, busy, press, butt
     if (held.delete(code) && key && ![...held].some(other => KEYS[other] === key)) socket.emit('key', key, false)
   })
   addEventListener('blur', release)
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) release() })
-  view.addEventListener('pointerdown', ({ button, pointerType, target }) => {
-    if (button === 0 && pointerType === 'mouse' && target instanceof HTMLCanvasElement && isPlaying() && !busy() && locks() && !document.pointerLockElement) void lock(view)
+  document.addEventListener('pointerlockchange', () => {
+    const taken = document.pointerLockElement === view
+    if (taken) refused = false
+    else release()
+    mouse(taken)
   })
-  document.addEventListener('mousemove', ({ movementX: x, movementY: y }) => {
-    if (document.pointerLockElement === view && Math.max(Math.abs(x), Math.abs(y)) < JUMP) turnBy(x * MOUSE_SPEED, y * MOUSE_SPEED)
+  const refuse = (why: string) => {
+    refused = true
+    mouse(why)
+  }
+  // an older browser tells it so, and not with a promise
+  document.addEventListener('pointerlockerror', () => { refuse('The browser does not give the mouse') })
+  view.addEventListener('pointerdown', ({ button, pointerType, target }) => {
+    if (button === 0 && pointerType === 'mouse' && target instanceof HTMLCanvasElement && isPlaying() && !busy() && locks() && !document.pointerLockElement) lock(view).catch((error: unknown) => { refuse(error instanceof Error ? error.message : String(error)) })
+  })
+  document.addEventListener('mousemove', ({ movementX: x, movementY: y, target }) => {
+    inView = target instanceof HTMLCanvasElement && view.contains(target)
+    if (hasMouse() && Math.max(Math.abs(x), Math.abs(y)) < JUMP) turnBy(x * MOUSE_SPEED, y * MOUSE_SPEED)
   })
   for (const type of ['mousedown', 'mouseup'] as const) {
-    document.addEventListener(type, ({ button }) => { if (document.pointerLockElement === view) click(button, type === 'mousedown') })
+    document.addEventListener(type, ({ button }) => {
+      // what was pressed in the view is let go anywhere
+      if (!hasMouse() && (type === 'mousedown' || !refused)) return
+      tellLook()
+      click(button, type === 'mousedown')
+    })
   }
-  document.addEventListener('wheel', ({ deltaY }) => { if (document.pointerLockElement === view && deltaY) scroll(Math.sign(deltaY)) })
+  document.addEventListener('wheel', ({ deltaY }) => { if (hasMouse() && deltaY) scroll(Math.sign(deltaY)) })
   let last = performance.now()
   const turn = (now: number) => {
     const degrees = ARROW_SPEED * Math.min(100, now - last) / 1000
@@ -84,12 +106,13 @@ export function listen (view: HTMLElement, { isPlaying, locks, busy, press, butt
   return () => [...held].some(code => WALKS.has(KEYS[code]))
 }
 
-/** The browser refuses it for a moment after Escape: the next click asks again. */
+/** It fails when the browser refuses it, as for a moment after Escape: the next click asks again. */
 async function lock (view: HTMLElement): Promise<void> {
   try {
     await view.requestPointerLock({ unadjustedMovement: true })
   } catch (error) {
     // not every system has the movement of the mouse without its acceleration
-    if (error instanceof DOMException && error.name === 'NotSupportedError') await view.requestPointerLock()
+    if (!(error instanceof DOMException && error.name === 'NotSupportedError')) throw error
+    await view.requestPointerLock()
   }
 }

@@ -338,6 +338,8 @@ export class BedrockPhysicsEngine implements PhysicsEngine {
     state.player.middle = middleOf(this.body.bedrock!.aabb)
     // from 1.20.0 the eyes sink little by little
     state.player.sunk = this.body.bedrock!.swimming && state.globals.registry.version['<']('1.20.0') ? SWIMS_LOWER : this.body.bedrock!.eyeOffset
+    // the input has where the boat is that the player steers: who sits in it looks from its seat
+    if (vehicle?.predicted && !owned) state.player.sunk += fields.position.y - f(this.body.pos.y + physics.eyeHeight)
     state.player.enters = this.body.bedrock!.entrySpeed
     if (!startsDry(state)) return fields
     state.player.using = state.player.tapped = undefined

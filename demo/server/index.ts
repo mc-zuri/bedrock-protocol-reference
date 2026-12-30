@@ -104,6 +104,9 @@ io.on('connection', socket => {
   socket.on('cancelTask', () => { session.cancelTask() })
   socket.on('eatWhenHungry', on => { session.eatWhenHungry(on) })
   socket.on('watchDebug', on => { session.watchDebug(on) })
+  socket.on('setup', setup => { session.setup(setup) })
+  socket.on('give', (item, count) => { session.give(item, count) })
+  socket.on('gameMode', mode => { session.gameMode(mode) })
   socket.on('command', line => { session.command(line) })
   // nobody holds them any more
   socket.on('disconnect', () => { session.releaseKeys() })
