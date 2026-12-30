@@ -23,7 +23,7 @@ For Claude Desktop, in `claude_desktop_config.json`:
 | --- | --- |
 | Come and go | `connect` (more than one player too), `disconnect` |
 | Look | `status`, `inventory`, `entities`, `find_blocks`, `read_blocks` (a map of each layer), `read_signs`, `read_chat` |
-| Move | `goto`, `follow`, `look_at`, `sleep`, `wake`, `respawn` |
+| Move | `goto`, `follow`, `look_at`, `sleep`, `wake`, `respawn`, `leave_credits` |
 | Blocks | `dig`, `place`, `click_block`, `chest`, `place_sign` |
 | Items | `equip`, `unequip`, `equip_best_tool`, `toss`, `eat`, `eat_when_hungry`, `use_item`, `plan_craft`, `craft`, `smelt`, `fish`, `mend_elytras` |
 | Build | `design_building`, `copy_building`, `read_building` (an `.mcstructure` file), `build` |

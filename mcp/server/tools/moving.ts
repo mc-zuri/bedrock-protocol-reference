@@ -65,6 +65,11 @@ export const moving: Tool[] = [
   }),
   action('sleep', 'Lies down in a bed within reach, at night', cellOf, async ({ client }, bed, signal) => { await client.player.sleep(at(bed), { signal }); return 'It sleeps' }),
   quick('wake', 'Gets up', {}, ({ client }) => { client.player.wake(); return 'It gets up' }),
+  quick('leave_credits', 'Leaves the credits after the End: until then the server does not bring the player home', {}, async ({ client }, _, { signal }) => {
+    client.player.leaveCredits()
+    await client.until(() => client.state.player.credits === undefined && !client.state.player.travel, 'the way home', { signal })
+    return 'It is home'
+  }),
   quick('respawn', 'Comes back after death', {}, async ({ client }, _, { signal }) => {
     client.player.respawn()
     await client.until(() => !client.player.isDead, 'the respawn', { signal })

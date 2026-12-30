@@ -18,7 +18,7 @@ function statusText (played: Played): string {
   const worn = Object.entries(player.equipment).flatMap(([slot, item]) => item ? [`${slot}: ${itemText(item)}`] : [])
   return [
     `${name} is at ${place(player.position)} in the ${DIMENSIONS[state.world.dimension]}, ${state.player.gameMode}, version ${client.version}`,
-    player.isDead ? 'It is dead: use respawn' : `Health ${player.health ?? '?'} of 20, food ${player.food ?? '?'} of 20, level ${player.level ?? 0}`,
+    player.seesCredits ? 'The credits after the End are shown: use leave_credits' : player.isDead ? 'It is dead: use respawn' : `Health ${player.health ?? '?'} of 20, food ${player.food ?? '?'} of 20, level ${player.level ?? 0}`,
     `Now: ${played.action ?? (player.isSleeping ? 'sleeps' : 'nothing')}`,
     `Time ${time ?? '?'} of 24000 (${time === undefined ? '?' : time < 12542 || time > 23460 ? 'day' : 'night: beds can be used, and monsters come'})${world.isThundering ? ', thunder' : world.isRaining ? ', rain' : ''}`,
     `Holds and wears: ${worn.join('; ') || 'nothing'}`,
