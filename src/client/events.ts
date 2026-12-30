@@ -63,8 +63,8 @@ export interface ClientEvents {
   /** How far `player.build` is, in cells. `scaffold` is what it still has to take away: a build that goes on later wants it. */
   buildProgress: { done: number, total: number, scaffold: Vec3[] }
   soundPlay: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
-  /** `block` is what a block is broken into. */
-  particleSpawn: { name: string, position: Vec3, block?: string }
+  /** `block` is what a block is broken into, `entityId` the dragon that breathes. */
+  particleSpawn: { name: string, position: Vec3, block?: string, entityId?: bigint }
   /** The connection has ended: nothing comes after it. */
   disconnect: { error: ActionError }
 }

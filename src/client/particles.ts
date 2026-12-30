@@ -1,11 +1,11 @@
-// The particles that the server does not name: those of a broken block, of an explosion, and of a fish at the hook.
+// The particles that the server does not name: those of a broken block, of an explosion, of a fish at the hook, and what a dragon breathes.
 import { directionOf } from './look.ts'
 import { isBlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { PacketIn } from '../protocol/wire.ts'
 import type { ClientState } from '../state/state.ts'
 
-export interface Particle { name: string, position: Vec3, block?: string }
+export interface Particle { name: string, position: Vec3, block?: string, entityId?: bigint }
 
 const EXPLODES = 'minecraft:huge_explosion_emitter'
 const AT_HOOK: Readonly<Record<string, string>> = { fish_hook_bubble: 'minecraft:basic_bubble_particle_manual', fish_hook_tease: 'minecraft:basic_bubble_particle_manual', fish_hook_hook: 'minecraft:water_splash_particle_manual' }
@@ -14,7 +14,9 @@ const SIDE = 0.55
 
 export function particleOf ({ world, entities }: ClientState, { name, params }: PacketIn): Particle | undefined {
   if (name === 'entity_event') {
-    const particle = AT_HOOK[params.event_id], hook = particle ? entities.get(BigInt(params.runtime_entity_id)) : undefined
+    const entityId = BigInt(params.runtime_entity_id), dragon = params.event_id === 'dragon_puke' ? entities.get(entityId) : undefined
+    if (dragon) return { name: 'minecraft:dragon_breath_fire', position: { ...dragon.position }, entityId }
+    const particle = AT_HOOK[params.event_id], hook = particle ? entities.get(entityId) : undefined
     return particle && hook ? { name: particle, position: { ...hook.position } } : undefined
   }
   if (name !== 'level_event') return undefined

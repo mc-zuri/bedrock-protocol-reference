@@ -18,6 +18,7 @@ test('the pieces of a block, an explosion and what a fish does are told as parti
   assert.deepEqual(hook('fish_hook_hook'), [])
   entities.set(7n, entityOf('fishing_hook', 8n, { position }))
   assert.deepEqual([hook('fish_hook_hook'), hook('hurt_animation')], [[{ name: 'minecraft:water_splash_particle_manual', position }], []])
+  assert.deepEqual(hook('dragon_puke'), [{ name: 'minecraft:dragon_breath_fire', position, entityId: 7n }])
   assert.equal(particleOf(client.state, { name: 'set_time', params: { time: 1 } }), undefined)
   stop()
   assert.deepEqual(level('particle_destroy', stone), [])
