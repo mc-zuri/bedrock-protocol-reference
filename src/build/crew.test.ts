@@ -60,10 +60,10 @@ test('the board: cells, chests and where the others are', () => {
   const board = new Board(), game = building({ stone: 3 }), other = building({ stone: 4 }), [one, two] = [{}, {}]
   board.join(one, game.client)
   board.join(two, other.client)
-  for (const key of ['a', 'b', 'b', 'c', 'd']) board.claim(one, key)
-  assert.deepEqual([['a', 'b', 'c', 'd'].map(key => board.isTaken(two, key)), board.isTaken(one, 'd')], [[false, true, true, true], false])
+  for (const key of 'abbcdefghi'.split('')) board.claim(one, key)
+  assert.deepEqual([['a', 'b', 'c', 'i'].map(key => board.isTaken(two, key)), board.isTaken(one, 'i')], [[false, true, true, true], false])
   board.enter(one, 'finished')
-  assert.deepEqual([board.isTaken(two, 'd'), board.isEach(two, 'finished'), board.isEach(one, 'finished')], [false, true, false])
+  assert.deepEqual([board.isTaken(two, 'i'), board.isEach(two, 'finished'), board.isEach(one, 'finished')], [false, true, false])
   assert.deepEqual([board.open(one, 'chest'), board.open(two, 'chest')], [true, false])
   board.close(one)
   assert.equal(board.open(two, 'chest'), true)
@@ -142,4 +142,32 @@ test('players who get nowhere stop, and say what is missing', async t => {
   t.mock.method(Board.prototype, 'goesOn', () => false)
   const { skipped, left } = await building({ stone: 128, dirt: 64 }).build(structure, { at })
   assert.deepEqual([skipped.length, skipped[0]!.why, left], [stone, 'the players are in each other\'s way', []])
+})
+
+test('a player that is stuck right under a roof takes away the scaffold it stands on, and nobody waits for the cell that its head is in', async () => {
+  const { fill, take } = builderOf('1.21.42')
+  fill({ x: 0, y: 0, z: 0 }, { x: 11, y: 6, z: 5 }, 'stone')
+  for (const y of [0, 4]) fill({ x: 1, y, z: 1 }, { x: 10, y: y ? 5 : 2, z: 4 }, 'air')
+  for (const door of [{ x: 3, y: 0, z: 0 }, { x: 8, y: 0, z: 5 }, { x: 8, y: 4, z: 0 }]) fill(door, { ...door, y: door.y + 1 }, 'air')
+  // found with this delay, and this place of the second player
+  const structure = take({ x: 12, y: 7, z: 6 }), { players, build } = crew([{ stone: 209, dirt: 64 }, { stone: 209, dirt: 64 }], 2), { connection, state: { player } } = players[1]!
+  connection.receive('move_player', { runtime_id: player.entityId, position: { x: 9.5, y: 102.62001, z: 1.5 }, pitch: 0, yaw: 0, head_yaw: 0, mode: 'teleport', on_ground: true, ridden_runtime_id: 0, tick: 0n } as never)
+  const results = await build(structure, { at, ticks: 4000 })
+  assert.deepEqual([results.reduce((sum, { placed }) => sum + placed, 0), results.flatMap(({ skipped, left }) => [...skipped, ...left])], [298, []])
+  for (const one of players) assert.deepEqual(wrong(one, structure), [])
+})
+
+test('it waits for a cell of the scaffold that another player is busy with', async () => {
+  const { fill, take } = builderOf('1.21.42'), board = new Board(), other = {}, game = building({ stone: 2, dirt: 8 })
+  fill({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, 'stone')
+  board.join(other, building({}).client)
+  board.claim(other, blockKey(at))
+  board.enter(other, 'cleaning')
+  let before = -1
+  const result = await game.build(take({ x: 1, y: 2, z: 1 }), { at, board }, tick => {
+    if (tick !== 40) return
+    before = game.placed.length
+    board.leave(other)
+  })
+  assert.deepEqual([before, result], [0, { placed: 1, broken: 0, skipped: [], left: [] }])
 })

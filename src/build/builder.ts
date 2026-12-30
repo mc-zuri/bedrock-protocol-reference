@@ -220,7 +220,7 @@ export class Builder {
 
   /** Does what it can from here, else goes to where most can be done. */
   private work (tasks: readonly Task[], act: (task: Task) => (wait: Wait) => Promise<void>, sees = (from: Vec3, task: Task) => this.clicks.from(from, task), may = (_task: Task, _from: Vec3) => true): (wait: Wait) => Promise<void> {
-    const mine = tasks.filter(task => this.isMine(task)), all = mine.length ? mine : tasks
+    const free = tasks.filter(({ at }) => !this.board.isOccupied(this, at)), open = free.length ? free : tasks, mine = open.filter(task => this.isMine(task)), all = mine.length ? mine : open
     const lowest = all[0]!, layer = all.filter(({ at }) => at.y === lowest.at.y), can = (task: Task) => !this.isInTheWay(task) && this.bad.get(this.from(task.key)) !== this.done && sees(this.eyes, task) !== undefined && may(task, this.cell()), here = layer.find(can)
     if (here) {
       this.board.claim(this, here.key)
@@ -266,7 +266,14 @@ export class Builder {
       }
     }
     for (const cell of cells) this.bad.set(blockKey(cell), this.done)
+    await this.getsDown(wait)
     return false
+  }
+
+  /** On a scaffold right under a roof there is no step aside: it takes away what it stands on. */
+  private async getsDown (wait: Wait): Promise<void> {
+    const under = add(this.cell(), directionOf(0)), key = blockKey(under)
+    if (this.stands.isOnScaffold(this.cell()) && !this.board.isTaken(this, key) && [1, 2, 3].some(down => !this.survey.isFree({ ...under, y: under.y - down }))) await this.dig(under, key, wait)
   }
 
   private async approach ({ at, key }: Task, wait: Wait): Promise<void> {

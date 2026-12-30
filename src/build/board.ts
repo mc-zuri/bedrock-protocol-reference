@@ -10,7 +10,7 @@ export type Phase = 'building' | 'cleaning' | 'finished'
 interface Member { client: Client, /** The cells that it does, or has just done: the others see a block a little later. */ claims: string[], phase: Phase, /** It waits for the others. */ rests?: boolean, /** The chest that it uses. */ chest?: string | undefined }
 
 /** So many of its last cells stay the player's own. */
-const CLAIMS = 3
+const CLAIMS = 8
 /** After so many steps for nothing the players are in each other's way: one puts there what another one takes away. */
 const STEPS = 500
 
