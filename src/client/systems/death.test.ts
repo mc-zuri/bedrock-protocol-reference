@@ -66,8 +66,11 @@ test('who leaves the credits after the End is brought home as after a death, and
   const credits = (status: number) => { connection.receive('show_credits', { runtime_entity_id: 1n, status }) }
   credits(1)
   assert.throws(() => { client.player.leaveCredits() }, /No credits/)
+  assert.equal(client.player.seesCredits, false)
   credits(0)
+  assert.equal(client.player.seesCredits, true)
   client.player.leaveCredits()
+  assert.equal(client.player.seesCredits, false)
   assert.throws(() => { client.player.leaveCredits() }, /No credits/)
   connection.receive('respawn', { position: { x: 1, y: 2, z: 3 }, state: 1, runtime_entity_id: 0n })
   await clock.tick(2)

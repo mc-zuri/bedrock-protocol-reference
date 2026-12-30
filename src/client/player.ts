@@ -239,6 +239,9 @@ export class Player {
     client.send('respawn', askRespawn(state))
   }
 
+  /** The credits after the End are shown: until the player leaves them the server does not bring it home, and answers no screen. */
+  get seesCredits (): boolean { return this.client.state.player.credits === 'shown' }
+
   /** Leaves the credits that come after the End. */
   leaveCredits (): void {
     const { client, client: { state, state: { player } } } = this
