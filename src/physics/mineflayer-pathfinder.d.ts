@@ -5,7 +5,7 @@ import type { EngineBlock } from './prismarine-block.d.ts'
 export interface Cell { x: number, y: number, z: number }
 
 /** A step of the way, with what is to be dug and placed before it. */
-export interface Move extends Cell { hash: string, parkour: boolean, toBreak: Cell[], /** `useOne`: a door to click on; `jump`: under the player. */ toPlace: Array<Cell & { useOne?: boolean, jump?: boolean }>, remainingBlocks: number, cost: number, fly?: boolean, glide?: object, boat?: boolean }
+export interface Move extends Cell { hash: string, parkour: boolean, toBreak: Cell[], /** `useOne`: a door to click on; `jump`: under the player. */ toPlace: Array<Cell & { useOne?: boolean, jump?: boolean, dx?: number, dy?: number, dz?: number }>, remainingBlocks: number, cost: number, fly?: boolean, glide?: object, boat?: boolean }
 
 export interface Goal {
   heuristic: (cell: Cell) => number

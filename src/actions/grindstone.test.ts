@@ -19,6 +19,10 @@ test('curses stay, a book is a book again, and two items are repaired', () => {
   assert.deepEqual([grind(sword()).types[0], grind(sword(), undefined, '1.17.0').types[0]], ['craft_grindstone_request', 'non_implemented'])
 })
 
+test('the draft has what it makes, before it is asked for', () => {
+  assert.deepEqual(make('grind', {}, [[GRINDSTONE.input, sword({ ench: ench(9) })]]).draft.made.map(({ name }) => name), [sword().name])
+})
+
 test('the craft is named by the last request that has put an item in, or by the stack', () => {
   const name = (first: Partial<ItemLike>, second?: Partial<ItemLike>, version = '1.21.42') => {
     const action = make('grind', {}, [[GRINDSTONE.input, { ...sword(), ...first }], ...second ? [[GRINDSTONE.additional, { ...sword(), ...second }] as [Place, ItemLike]] : []], { version }).draft.actions[0]

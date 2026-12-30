@@ -3,6 +3,7 @@ import { directionOf } from './look.ts'
 import type { BlockFace } from '../protocol/enums.ts'
 import type { Vec3 } from '../protocol/packets.ts'
 import type { ClientState, Entity } from '../state/state.ts'
+import { isLiquid } from '../state/use-item.ts'
 import { blockKey, blockState, runtimeIdAt, type WorldState } from '../state/world.ts'
 
 /** How far the hand gets with a mouse: to where the ray meets an entity, and to the middle of a block. */
@@ -68,17 +69,27 @@ export function outlineOf (world: WorldState, runtimeId: number): Boxes {
 export const isBuiltOver = (world: WorldState, runtimeId: number): boolean => /^((.*_)?air|(flowing_)?(water|lava)|(soul_)?fire)$/.test(blockState(world, runtimeId).name.replace('minecraft:', ''))
 
 /** The first block on a ray, but for those with the keys `skip`; it ends after `reach`, and where the middle of the block is further away than `middle`. */
-export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: Pick<ReadonlySet<string>, 'has'>, reach = REACH, middle = world.registry.version['>=']('1.20.80') && world.registry.version['<'](MIDDLE_AGAIN) ? Infinity : REACH): Hit | undefined {
+export function blockOnRay (world: WorldState, from: Vec3, to: Vec3, skip?: Pick<ReadonlySet<string>, 'has'>, reach = REACH, middle = world.registry.version['>=']('1.20.80') && world.registry.version['<'](MIDDLE_AGAIN) ? Infinity : REACH, boxesAt = (id: number, _at: Vec3): Boxes => outlineOf(world, id)): Hit | undefined {
   const at = { x: Math.floor(from.x), y: Math.floor(from.y), z: Math.floor(from.z) }
   const border = (axis: 'x' | 'y' | 'z') => to[axis] ? (at[axis] + (to[axis] > 0 ? 1 : 0) - from[axis]) / to[axis] : Infinity
   for (let distance = 0; distance <= reach;) {
-    const id = skip?.has(blockKey(at)) ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, outlineOf(world, id))
+    const id = skip?.has(blockKey(at)) ? undefined : runtimeIdAt(world, at), hit = id === undefined ? undefined : enters(from, to, at, boxesAt(id, at))
     if (hit) return hit.distance <= reach && Math.hypot(...AXES.map(axis => at[axis] + 0.5 - from[axis])) <= middle ? { position: { ...at }, ...hit } : undefined
     const axis = AXES.reduce((a, b) => border(b) < border(a) ? b : a), step = directionOf(ENTERS[axis][to[axis] > 0 ? 1 : 0])
     distance = border(axis)
     for (const one of AXES) at[one] += step[one]
   }
   return undefined
+}
+
+/** What is used on water: a bucket, a bottle, a boat and what floats. */
+export const USED_ON_WATER = /^(bucket|glass_bottle|water_?lily|lily_pad|frog_spawn|(.*_)?(boat|raft))$/
+
+/** The water or lava that a bucket gets: a source before the first block. Undefined with an entity before it, too. */
+export function liquidLookedAt (state: ClientState): Hit | undefined {
+  const { input: { camera }, world } = state, from = eyesOf(state), to = directionTo(camera)
+  const hit = blockOnRay(world, from, to, undefined, undefined, undefined, (id, at) => isLiquid(state, at) ? CUBE : outlineOf(world, id))
+  return hit && isLiquid(state, hit.position) && hit.distance <= (entityOnRay(state, from, to)?.distance ?? Infinity) ? hit : undefined
 }
 
 /** Where the crosshair goes into a cell, whatever is in it. */

@@ -87,15 +87,21 @@ export class Player {
   lookAt (point: Vec3): void { this.client.input.lookAt(point) }
   /** Takes a hotbar slot into the hand. */
   select (slot: HotbarSlot): void { this.client.internals.interaction.select(slot) }
-  /** Clicks a block with what is in the hand. */
-  clickBlock (position: Vec3, face?: BlockFace): void { this.client.internals.interaction.clickBlock(position, face) }
+  /** Clicks a block with what is in the hand. With `held` the key stays down until `stopUsing`: it builds on, on the way that the player goes or looks. */
+  clickBlock (position: Vec3, face?: BlockFace, { held = false }: { held?: boolean } = {}): void { this.client.internals.interaction.clickBlock(position, face, { held }) }
   clickEntity (entityId: bigint): void { this.client.internals.interaction.clickEntity(entityId) }
   /** Hits an entity with what is in the hand. */
   attack (entityId: bigint): void { this.client.internals.interaction.attack(entityId) }
-  /** Uses the item in the hand in the air. */
-  useItem (): void { this.client.internals.interaction.useItem() }
+  /** Uses the item in the hand in the air. With `held` a block is built as soon as there is a place for it, until `stopUsing`. */
+  useItem ({ held = false }: { held?: boolean } = {}): void { this.client.internals.interaction.useItem({ held }) }
   /** Lets the item go that is in use: a bow shoots, and who eats stops. */
   releaseItem (): void { this.client.internals.interaction.releaseItem() }
+  /** Lets go of the key that `held` keeps down, and of the item that is in use. */
+  stopUsing (): void {
+    const { internals: { interaction }, state } = this.client
+    interaction.release()
+    if (state.player.using) interaction.releaseItem()
+  }
 
   // Ways
 

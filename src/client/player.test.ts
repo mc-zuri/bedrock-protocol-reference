@@ -35,8 +35,17 @@ test('what it does is what the hand does', () => {
   player.useItem()
   player.releaseItem()
   player.wake()
-  assert.deepEqual(done, [['lookAt', AT], ['select', 3], ['clickBlock', AT, 2], ['clickEntity', 5n], ['attack', 6n], ['useItem'], ['releaseItem'], ['wake']])
+  assert.deepEqual(done, [['lookAt', AT], ['select', 3], ['clickBlock', AT, 2, { held: false }], ['clickEntity', 5n], ['attack', 6n], ['useItem', { held: false }], ['releaseItem'], ['wake']])
   assert.deepEqual(client.problems, [])
+})
+
+test('stopUsing lets go of the key, and of the item when one is in use', () => {
+  const { client: { player, state, internals: { interaction } } } = joined(), done: string[] = []
+  for (const name of ['release', 'releaseItem'] as const) interaction[name] = () => { done.push(name) }
+  player.stopUsing()
+  state.player.using = { item: { name: 'bow', count: 1, metadata: 0, stackId: 1 }, since: 0n } as NonNullable<typeof state.player.using>
+  player.stopUsing()
+  assert.deepEqual(done, ['release', 'release', 'releaseItem'])
 })
 
 test('place: at the face that was clicked, or where grass gives way', async () => {

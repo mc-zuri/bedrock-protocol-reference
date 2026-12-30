@@ -123,7 +123,7 @@ test('around entities, when it is to, and it tells the way', async () => {
     client.events.on('pathChange', way => ways.push(way))
     await go(at(10, 0), { avoidEntities })
     assert.equal(ways[0]!.path.some(({ x, z }) => Math.floor(x) === 5 && Math.floor(z) === 0), !avoidEntities)
-    assert.deepEqual([ways[0]!.isComplete, ways[0]!.path.at(-1), ways.at(-1)], [true, { x: 10.5, y: FLOOR + 1, z: 0.5 }, { path: [], isComplete: false }])
+    assert.deepEqual([ways[0]!.isComplete, ways[0]!.path.at(-1), ways.at(-1)], [true, { x: 10.5, y: FLOOR + 1, z: 0.5, move: 'walk', breaks: [], places: [], opens: [] }, { path: [], isComplete: false }])
   }
 })
 

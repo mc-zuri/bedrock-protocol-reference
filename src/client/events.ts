@@ -13,6 +13,8 @@ import { feetOf } from '../state/player.ts'
 import type { Block } from '../state/world.ts'
 import type { OnlinePlayer } from './players.ts'
 import type { Wait } from './waiter.ts'
+import { particleOf } from './particles.ts'
+import type { PathStep } from './path-steps.ts'
 
 /** The player, where the event has found it: its feet. */
 interface Here { position: Vec3 }
@@ -57,11 +59,12 @@ export interface ClientEvents {
   /** The server has put the player elsewhere than the client had it: its feet. */
   moveCorrection: Here
   /** The way that `player.goto` takes, from where the player is: nothing when it has ended. Not complete: as near as the search has got so far. */
-  pathChange: { path: Vec3[], isComplete: boolean }
+  pathChange: { path: PathStep[], isComplete: boolean }
   /** How far `player.build` is, in cells. `scaffold` is what it still has to take away: a build that goes on later wants it. */
   buildProgress: { done: number, total: number, scaffold: Vec3[] }
   soundPlay: { name: string, position: Vec3, volume?: number, pitch?: number, entityType?: string }
-  particleSpawn: { name: string, position: Vec3 }
+  /** `block` is what a block is broken into. */
+  particleSpawn: { name: string, position: Vec3, block?: string }
   /** The connection has ended: nothing comes after it. */
   disconnect: { error: ActionError }
 }
@@ -202,6 +205,10 @@ export class Events {
       later('soundPlay', () => ({ name: sound, position: { x: x / EIGHTH, y: y / EIGHTH, z: z / EIGHTH }, volume, pitch }))
     } else if (name === 'level_sound_event') later('soundPlay', () => ({ name: String(params.sound_id), position: params.position, entityType: shortName(params.entity_type) }))
     else if (name === 'spawn_particle_effect') later('particleSpawn', () => ({ name: params.particle_name, position: params.position }))
+    else if (name === 'level_event' || name === 'entity_event') {
+      const particle = this.listeners.has('particleSpawn') && particleOf(this.client.state, { name, params } as PacketIn)
+      if (particle) later('particleSpawn', () => particle)
+    }
     else if (name === 'correct_player_move_prediction') {
       if (params.prediction_type !== 'vehicle' && params.prediction_type !== 1) later('moveCorrection', () => ({ position: feetOf(params) }))
     } else if (name === 'update_block' || name === 'update_block_synced') changed(params.position ?? params.coordinates)

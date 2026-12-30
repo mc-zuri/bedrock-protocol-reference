@@ -32,6 +32,9 @@ export class Draft {
     this.state = state
   }
 
+  /** What the craft makes. */
+  get made (): readonly ItemLike[] { return this.results }
+
   get request (): Request { return { id: this.id, actions: this.actions, names: this.names, cause: this.cause } }
 
   readonly at = (place: Place): Item | undefined => {

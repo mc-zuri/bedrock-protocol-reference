@@ -8,6 +8,7 @@ import { awayFrom, goalAmong, goalAt, isIn } from './goals.ts'
 import { BOAT, Hands } from './hands.ts'
 import { OnFoot } from './on-foot.ts'
 import type { Nearby } from './player.ts'
+import { stepsOf } from './path-steps.ts'
 import { Planner } from './planner.ts'
 import { WaterDrop } from './water-drop.ts'
 import { ActionError } from '../errors.ts'
@@ -147,7 +148,7 @@ export class Walker {
       } else problem ??= planner.isOutside() ? `${why} in the world that the server has sent` : why
     }
     const { tell } = client.internals.events
-    const showWay = (path: readonly Cell[], isComplete: boolean) => { tell('pathChange', { path: path.map(({ x, y, z }) => ({ x, y, z })), isComplete }) }
+    const showWay = (path: readonly Cell[], isComplete: boolean) => { tell('pathChange', { path: stepsOf(player.position, path), isComplete }) }
     const planned = ({ status, path }: { status: string, path: Array<Cell & { glide?: object }> }) => {
       showWay(path, status === 'success' && !planner.hasMore)
       way = path
