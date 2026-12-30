@@ -81,6 +81,7 @@ export class Session {
   select (slot: number): void { if (Number.isInteger(slot) && slot >= 0 && slot < 9) this.act('Select', ({ client: { player } }) => { player.select(slot as HotbarSlot) }) }
   dropHeld (all: boolean): void { this.act('Drop', ({ client: { player } }) => { const { mainhand } = player.equipment; return mainhand && player.toss(item => item === mainhand, all ? mainhand.count : 1) }) }
   respawn (): void { this.act('Respawn', ({ client: { player } }) => { player.respawn() }) }
+  leaveCredits (): void { this.act('Credits', ({ client: { player } }) => { player.leaveCredits() }) }
 
   // The open screen
 

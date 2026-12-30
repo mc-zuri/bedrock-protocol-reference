@@ -22,7 +22,7 @@ function bar (name: string, value: number | undefined, most: number, text: strin
 
 const time = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
-socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food, air, level = 0, experience, effects, bosses, gameMode, dead }: Hud) => {
+socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food, air, level = 0, experience, effects, bosses, gameMode, dead, credits }: Hud) => {
   selected = now
   $('hotbar').replaceChildren(...hotbar.map((item, i) => {
     const button = slot('button', item)
@@ -49,7 +49,9 @@ socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food
     return row
   }))
   $('dead').hidden = !dead
-  if (dead) document.exitPointerLock()
+  $('credits').hidden = !credits
+  if (dead || credits) document.exitPointerLock()
 })
 
 $('respawn').addEventListener('click', () => { socket.emit('respawn') })
+$('leave-credits').addEventListener('click', () => { socket.emit('leaveCredits') })

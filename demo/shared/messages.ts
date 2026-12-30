@@ -76,6 +76,8 @@ export interface Hud {
   bosses: Array<{ name: string, progress: number, color: string, parts: number }>
   gameMode: string
   dead: boolean
+  /** Those after the End: the server waits until the player leaves them. */
+  credits: boolean
 }
 
 /** Something of a workstation to choose: an offer, a pattern, what a stone is cut into. */
@@ -254,6 +256,7 @@ export interface ToServer {
   select: (slot: number) => void
   dropHeld: (all: boolean) => void
   respawn: () => void
+  leaveCredits: () => void
   openInventory: () => void
   closeScreen: () => void
   clickSlot: (id: number, click: SlotClick) => void

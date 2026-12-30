@@ -18,3 +18,18 @@ test('the bars of the bosses are in the HUD, by the names that a player reads', 
   bosses.clear()
   assert.deepEqual(said(), [])
 })
+
+test('the page is told of the credits until they are left', () => {
+  const { client, connection } = joined(), shown = () => hudOf(client, () => []).credits
+  assert.equal(shown(), false)
+  connection.receive('show_credits', { runtime_entity_id: 1n, status: 0 })
+  assert.equal(shown(), true)
+  client.player.leaveCredits()
+  assert.equal(shown(), false)
+})
+
+test('effects have the names of Bedrock', () => {
+  const { client } = joined()
+  for (const id of [11, 27, 99]) client.state.player.effects.set(id, { amplifier: 0, duration: 30 })
+  assert.deepEqual(hudOf(client, () => []).effects, [{ name: 'Resistance', level: 1, seconds: 2 }, { name: 'Slow Falling', level: 1, seconds: 2 }, { name: 'Effect 99', level: 1, seconds: 2 }])
+})

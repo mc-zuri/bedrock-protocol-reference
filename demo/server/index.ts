@@ -88,6 +88,7 @@ io.on('connection', socket => {
   socket.on('select', slot => { session.select(slot) })
   socket.on('dropHeld', all => { session.dropHeld(all) })
   socket.on('respawn', () => { session.respawn() })
+  socket.on('leaveCredits', () => { session.leaveCredits() })
   socket.on('openInventory', () => { session.openInventory() })
   socket.on('closeScreen', () => { session.closeScreen() })
   socket.on('clickSlot', (id, click) => { session.desk('Click', desk => { desk.click(id, click) }) })
