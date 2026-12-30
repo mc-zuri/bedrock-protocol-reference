@@ -27,7 +27,9 @@ npm test
 
 | Command | |
 | --- | --- |
-| `npm test` | All tests without a server, about 30 seconds. It first checks that the generated documentation is up to date |
+| `npm run test:changed` | While you work: only the tests of what has changed since the last commit, on the latest two versions. Some seconds |
+| `npm run test:fast` | Before a commit: all tests but the slow ones, on the latest two versions. About 20 seconds |
+| `npm test` | All tests without a server, on all versions, about 90 seconds. It first checks that the generated documentation is up to date |
 | `npm run coverage` | The same tests: fails when a line, a branch or a function of `src` is in none of them |
 | `npm run validate` | What a change of minecraft-data fixes and breaks: [how](docs/validate.md) |
 | `BEDROCK_SERVERS=<folder> npm run test:e2e` | Real servers: the folder has one for each build, such as `1.21.93.1` |

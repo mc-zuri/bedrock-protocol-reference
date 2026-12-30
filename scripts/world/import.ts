@@ -11,7 +11,7 @@ import { cover } from '../../test/support/cover.ts'
 import { toPrettyJson } from '../../test/support/json.ts'
 import { recording } from '../../test/support/recording.ts'
 import { versions } from '../../test/support/versions.ts'
-import { blocksOf, play, readable, setup, type CaseFile, type CasePacket, type ColumnCase } from '../../test/support/world-case.ts'
+import { blocksOf, formsOf, play, readable, setup, type CaseFile, type CasePacket, type ColumnCase } from '../../test/support/world-case.ts'
 
 const [recorded = '', exported = ''] = process.argv.slice(2)
 const FIXTURES = join(import.meta.dirname, '../../test/fixtures/world')
@@ -26,18 +26,6 @@ const about: Partial<Record<string, (params: Record<string, unknown>) => boolean
   player_action: ({ action }) => /break|destroy|block/.test(String(action)),
   player_auth_input: params => Array.isArray(params['block_action'])
 }
-/** Texts that are not one of a few names. */
-const FREE = /name|text|command|output|data_field|nbt|hash|string/
-
-/** The names, the yes and no, and the signs of numbers that a packet has. */
-function formsOf (value: unknown, path: string): string[] {
-  if (Buffer.isBuffer(value) || value === null) return []
-  if (Array.isArray(value)) return [`${path} ${value.length ? 'some' : 'none'}`, ...value.flatMap(v => formsOf(v, `${path}[]`))]
-  if (typeof value === 'object') return Object.entries(value).flatMap(([key, v]) => /nbt|input_data/.test(key) ? [] : formsOf(v, `${path}.${key}`))
-  if (typeof value === 'number' || typeof value === 'bigint') return [`${path} ${value < 0 ? '-' : value > 0 ? '+' : '0'}`]
-  return FREE.test(path.slice(path.lastIndexOf('.'))) && typeof value === 'string' ? [path] : [`${path} ${String(value as string | boolean | undefined)}`]
-}
-
 const packetOf = (hex: string, { name, params }: AnyPacket): CasePacket => ({ name, params: readable(params), hex })
 
 function alone (version: string): CasePacket[] {

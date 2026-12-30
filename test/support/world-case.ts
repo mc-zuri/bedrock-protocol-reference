@@ -43,6 +43,18 @@ export const readable = (value: unknown): unknown => {
   return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, readable(v)]))
 }
 
+/** Texts that are not one of a few names. */
+const FREE = /name|text|command|output|data_field|nbt|hash|string/
+
+/** The names, the yes and no, and the signs of numbers that a packet has. */
+export function formsOf (value: unknown, path: string): string[] {
+  if (Buffer.isBuffer(value) || value === null) return []
+  if (Array.isArray(value)) return [`${path} ${value.length ? 'some' : 'none'}`, ...value.flatMap(v => formsOf(v, `${path}[]`))]
+  if (typeof value === 'object') return Object.entries(value).flatMap(([key, v]) => /nbt|input_data/.test(key) ? [] : formsOf(v, `${path}.${key}`))
+  if (typeof value === 'number' || typeof value === 'bigint') return [`${path} ${value < 0 ? '-' : value > 0 ? '+' : '0'}`]
+  return FREE.test(path.slice(path.lastIndexOf('.'))) && typeof value === 'string' ? [path] : [`${path} ${String(value as string | boolean | undefined)}`]
+}
+
 export function setup (version: string, hashes: boolean): { wire: Wire, globals: Globals } {
   const globals = createGlobals(version)
   globals.registry.handleStartGame({ block_network_ids_are_hashes: hashes })

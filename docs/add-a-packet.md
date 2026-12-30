@@ -21,6 +21,9 @@ goes to the others of its kind.
 - Time is in ticks, from a `Clock`: `RealClock` ticks every 50 ms, a test uses `ManualClock`.
 - What differs between versions is read from the schema where it shows there, and named in one place. Only what does not
   show in the schema compares the protocol number.
+- A packet of the server with a handler has real samples in `test/fixtures/handled`: they are read, written back, and given to the handler.
+  `npm run import:handled -- <recordings> 1.26.70` makes them, without names of players.
+- The replay of all recordings and the tests on real servers are slow: they run before a release, or when much has changed. What they find gets a unit test.
 - Each file with code has its own unit test beside it, and `npm run coverage` stays at 100% of lines, branches and functions. Code that no test can
   reach is taken out. Only the code that starts real servers is left out of it.
 - A test of `test/versions` takes its versions from `test/support/versions.ts`, and has data for each in a file of its own.
