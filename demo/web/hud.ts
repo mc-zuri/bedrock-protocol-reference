@@ -22,7 +22,7 @@ function bar (name: string, value: number | undefined, most: number, text: strin
 
 const time = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
-socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food, air, level = 0, experience, effects, gameMode, dead }: Hud) => {
+socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food, air, level = 0, experience, effects, bosses, gameMode, dead }: Hud) => {
   selected = now
   $('hotbar').replaceChildren(...hotbar.map((item, i) => {
     const button = slot('button', item)
@@ -39,6 +39,15 @@ socket.on('hud', ({ hotbar, offhand, selected: now, health, absorption = 0, food
     ? [...bar('health', health, 20, `Health ${Math.ceil(health ?? 0)}${absorption ? ` + ${Math.ceil(absorption)}` : ''}`), ...bar('food', food, 20, `Food ${Math.ceil(food ?? 0)}`), ...bar('air', air, 1, 'Air')]
     : []), ...bar('experience', experience, 1, `Level ${level}`))
   $('effects').replaceChildren(...effects.map(({ name, level: strength, seconds }) => element('li', '', `${name} ${strength}  ${seconds < 0 ? '' : time(seconds)}`)))
+  $('bosses').replaceChildren(...bosses.map(({ name, progress, color, parts }) => {
+    const row = element('li', '', name), line = element('div', 'boss'), fill = element('span', 'fill')
+    line.dataset['color'] = color
+    line.style.setProperty('--parts', String(parts))
+    fill.style.width = `${Math.max(0, Math.min(1, progress)) * 100}%`
+    line.append(fill)
+    row.append(line)
+    return row
+  }))
   $('dead').hidden = !dead
   if (dead) document.exitPointerLock()
 })

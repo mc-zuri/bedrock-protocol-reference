@@ -2,11 +2,18 @@
 import * as THREE from 'three'
 import type { EntityAssets } from 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js'
 import { ParticleSystem } from 'prismarine-viewer/viewer/lib/bedrock/particles/system.js'
-import type { ParticleView } from '../shared/messages.ts'
+import type { Cloud, ParticleView, Vec } from '../shared/messages.ts'
 import { blockColor } from './colors.ts'
 
 /** Blocks whose pieces are kept ready. */
 const KEPT = 12
+/** The particles of a cloud live for some seconds: so often come new ones, and so many for a block of it. */
+const PUFF = 0.5
+const DENSITY = 1
+/** How long a dragon breathes out, in seconds, and how far its flames go to the side. */
+const BREATH = 1
+const SPREAD = 0.4
+export interface Around { clouds: Array<{ cloud: Cloud, position: Vec }>, headOf: (id: string) => { position: Vec, direction: Vec } | undefined }
 /** Those of an effect that the game itself puts there, one by one. */
 const MANUAL = /_manual$/
 
@@ -16,6 +23,10 @@ export class Particles {
   private system: ParticleSystem | undefined
   /** The pieces of a block have its texture, so each has a system of its own. */
   private readonly blocks = new Map<string, ParticleSystem>()
+
+  private puffed = 0
+  /** The dragons that breathe out, and for how long yet. */
+  private readonly breaths = new Map<string, number>()
 
   constructor (scene: THREE.Scene) { this.scene = scene }
 
@@ -31,19 +42,39 @@ export class Particles {
   get count (): number { return [this.system, ...this.blocks.values()].reduce((sum, system) => sum + (system?.count() ?? 0), 0) }
 
   show (all: ParticleView[]): void {
-    for (const { name, position, block } of all) {
-      if (block) this.of(block)?.spawn(name, { position })
+    for (const { name, position, block, entity } of all) {
+      if (entity) this.breaths.set(entity, BREATH)
+      else if (block) this.of(block)?.spawn(name, { position })
       else if (MANUAL.test(name)) this.system?.emit(name, position, { count: 4 })
       else this.system?.spawn(name, { position })
     }
   }
 
-  update (seconds: number, camera: THREE.Camera): void {
+  update (seconds: number, camera: THREE.Camera, { clouds, headOf }: Around): void {
+    this.breathe(seconds, headOf)
+    this.puffed += seconds
+    if (this.puffed >= PUFF) {
+      this.puffed = 0
+      for (const { cloud: { effect, radius, color: [r, g, b, a] }, position } of clouds) {
+        this.system?.spawn(effect, { position, variables: { cloud_radius: radius, cloud_lifetime: PUFF, particle_multiplier: DENSITY, 'color.r': r, 'color.g': g, 'color.b': b, 'color.a': a } })
+      }
+    }
     this.system?.update(seconds, camera)
     for (const system of this.blocks.values()) system.update(seconds, camera)
   }
 
+  private breathe (seconds: number, headOf: Around['headOf']): void {
+    for (const [id, left] of this.breaths) {
+      const head = headOf(id), aside = () => (Math.random() - 0.5) * SPREAD
+      if (left <= 0 || !head) { this.breaths.delete(id); continue }
+      this.breaths.set(id, left - seconds)
+      const { position, direction: { x, y, z } } = head
+      for (let i = 0; i < 2; i++) this.system?.spawn('minecraft:dragon_breath_fire', { position, direction: { x: x + aside(), y: y + aside(), z: z + aside() } })
+    }
+  }
+
   clear (): void {
+    this.breaths.clear()
     this.system?.clear()
     for (const system of this.blocks.values()) system.dispose()
     this.blocks.clear()

@@ -5,7 +5,7 @@ import { columnKey, runtimeIdAt } from '../../src/state/index.ts'
 import { hookOf } from '../../src/client/fishing.ts'
 import type { EntityView, ParticleView, Pose, ToPage } from '../shared/messages.ts'
 import { Aiming } from './aiming.ts'
-import { bodyOf, ownBody } from './bodies.ts'
+import { bodyOf, cloudOf, ownBody } from './bodies.ts'
 import { mapOf } from './map.ts'
 import { Surroundings } from './surroundings.ts'
 
@@ -59,7 +59,7 @@ export class Feed {
         this.maps.delete(columnKey(at.x, at.z))
         tell('columnGone', at)
       }),
-      events.on('particleSpawn', particle => { if (this.particles.length < PARTICLES) this.particles.push(particle) }),
+      events.on('particleSpawn', ({ entityId, ...particle }) => { if (this.particles.length < PARTICLES) this.particles.push({ ...particle, ...(entityId !== undefined && { entity: String(entityId) }) }) }),
       events.on('blockChange', ({ position }) => { this.block(position) }),
       events.on('moveCorrection', () => {
         this.corrections++
@@ -185,5 +185,5 @@ export class Feed {
 
 function viewOf (id: bigint, entity: Entity): EntityView {
   const { type, metadata, item, position: { x, y, z }, rotation: { yaw, headYaw, pitch } } = entity, name = metadata.get('nametag')
-  return { id: String(id), type, ...(typeof name === 'string' && name && { name }), ...(item && { item: item.name }), position: { x, y, z }, yaw, headYaw, pitch, ...bodyOf(entity) }
+  return { id: String(id), type, ...(typeof name === 'string' && name && { name }), ...(item && { item: item.name }), position: { x, y, z }, yaw, headYaw, pitch, ...bodyOf(entity), ...(type === 'area_effect_cloud' && { cloud: cloudOf(entity) }) }
 }

@@ -72,6 +72,8 @@ export interface Hud {
   level?: number | undefined
   experience?: number | undefined
   effects: Array<{ name: string, level: number, seconds: number }>
+  /** `parts` are how many the bar is cut into. */
+  bosses: Array<{ name: string, progress: number, color: string, parts: number }>
   gameMode: string
   dead: boolean
 }
@@ -158,7 +160,7 @@ export interface Pose extends Body {
   vehicle?: { type: string, yaw: number }
 }
 
-export interface ParticleView { name: string, position: Vec, /** What is broken. */ block?: string }
+export interface ParticleView { name: string, position: Vec, /** What is broken. */ block?: string, /** The dragon that breathes. */ entity?: string }
 
 /** What the crosshair is on. */
 export interface Aim {
@@ -171,6 +173,7 @@ export interface Aim {
   takes?: number | null
 }
 
+export interface Cloud { effect: string, radius: number, /** From 0 to 1 each. */ color: [number, number, number, number] }
 export interface EntityView extends Body {
   id: string
   /** "cow" */
@@ -180,6 +183,8 @@ export interface EntityView extends Body {
   item?: string
   /** The fishing hook of the player. */
   hooked?: boolean
+  /** What a dragon breathes or a lingering potion leaves: it has no model, only particles. */
+  cloud?: Cloud
   position: Vec
   yaw: number
   headYaw: number

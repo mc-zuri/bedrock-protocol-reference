@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { Viewer } from 'prismarine-viewer/viewer'
 import type { BedrockEntity, EntityAssets } from 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js'
-import type { Body, EntityView, Pose, Vec } from '../shared/messages.ts'
+import type { Body, Cloud, EntityView, Pose, Vec } from '../shared/messages.ts'
 import { turnOf } from './projectiles.ts'
 import { wrap } from './look.ts'
 
@@ -14,6 +14,9 @@ const BOAT = /(boat|raft)$/
 /** A boat is turned by so many degrees from the way it goes. */
 const BOAT_FRONT = -90
 const between = (a: number, b: number, t: number): number => a + (b - a) * t
+
+/** The game shows these without a model. */
+const BARE = new Set(['area_effect_cloud', 'lightning_bolt'])
 
 interface Entity { view: EntityView, from: EntityView, since: number, model?: BedrockEntity, box?: THREE.Object3D }
 
@@ -40,6 +43,17 @@ export class Models {
     this.dropPlayer()
     for (const entity of this.entities.values()) this.drop(entity)
     this.assets = assets
+  }
+
+  /** The clouds that are there now. */
+  clouds (): Array<{ cloud: Cloud, position: Vec }> { return [...this.entities.values()].flatMap(({ view: { cloud, position } }) => cloud ? [{ cloud, position }] : []) }
+
+  /** Where the head of an entity is, and where it points. */
+  headOf (id: string): { position: Vec, direction: Vec } | undefined {
+    const head = this.entities.get(id)?.model?.findBone('head')?.group
+    if (!head) return undefined
+    const position = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld)
+    return { position, direction: new THREE.Vector3(0, 0, -1).transformDirection(head.matrixWorld) }
   }
 
   clear (): void { this.change([], [...this.entities.keys()]) }
@@ -76,7 +90,7 @@ export class Models {
     }
     this.line.visible = false
     for (const entity of this.entities.values()) {
-      if (entity.view.item) continue
+      if (entity.view.item || BARE.has(entity.view.type)) continue
       const { type, position, yaw, headYaw, pitch } = viewAt(entity, now), name = `minecraft:${type}`
       if (!entity.model && !entity.box) {
         if (this.assets?.has(name)) entity.model = type === 'player' ? this.assets.player() : this.assets.create(name)

@@ -25,6 +25,7 @@ declare module 'prismarine-viewer/viewer/lib/bedrock/entity/assets.js' {
   /** The caller places its object and turns it; it faces -z. */
   export class BedrockEntity {
     readonly object: Object3D
+    findBone (name: string): { group: Object3D } | null
     /** Where its effects show. */
     particles: unknown
     setState (state: { metadata?: Record<string, unknown>, equipment?: Record<string, string>, held?: string | undefined, offhand?: string | undefined, vehicle?: string | undefined, name?: string }): void
@@ -50,7 +51,7 @@ declare module 'prismarine-viewer/viewer/lib/bedrock/particles/system.js' {
   export class ParticleSystem {
     constructor (scene: Scene, assets: EntityAssets, options?: { atlases?: Record<string, Texture> })
     /** Does nothing for an effect that is not known. */
-    spawn (name: string, options: { position: { x: number, y: number, z: number } }): unknown
+    spawn (name: string, options: { position: { x: number, y: number, z: number }, direction?: { x: number, y: number, z: number }, variables?: Record<string, number> }): unknown
     emit (name: string, position: { x: number, y: number, z: number }, options?: { count?: number }): boolean
     update (seconds: number, camera: Camera): void
     count (): number

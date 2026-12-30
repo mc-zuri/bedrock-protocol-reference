@@ -135,7 +135,7 @@ export class View {
       this.outline.visible = this.mode !== 'walk'
       this.drawRoute()
     }
-    this.particles.update((now - this.last) / 1000, camera)
+    this.particles.update((now - this.last) / 1000, camera, { clouds: this.models.clouds(), headOf: id => this.models.headOf(id) })
     this.last = now
     this.renderer.render(viewer.scene, camera)
   }
