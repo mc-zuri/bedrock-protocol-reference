@@ -58,7 +58,8 @@ await play(async () => {
   await fill('build', { x: x + 3, y, z: z - 9, turns: 0, helpers: 2 })
   await page.click('#chests')
   await page.click('#run')
-  await until('the helpers to build', '/([5-9]|1\\d) of 27/.test(document.getElementById(\'task\').textContent)')
+  // two players join first
+  await until('the helpers to build', '/([5-9]|[12]\\d) of 27/.test(document.getElementById(\'task\').textContent)', 45_000)
   await shot('helpers')
   assert.match(await ended(), /Placed 25 blocks$/)
   assert.deepEqual([await text('#problems'), errors], ['0', []])

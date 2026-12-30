@@ -24,6 +24,10 @@ export function installed (known: readonly string[], port: number): Array<{ buil
   }).filter(({ version }) => version && (!VERSION || version === VERSION)).sort((a, b) => a.build.localeCompare(b.build, 'en', { numeric: true }))
 }
 
+function isRunning (pid: number): boolean {
+  try { return process.kill(pid, 0) } catch { return false }
+}
+
 export interface Server { port: number, command: (line: string) => void, /** Waits for a line of the log. */ line: (pattern: RegExp, timeout?: number) => Promise<string>, stop: () => Promise<void> }
 
 export interface ServerOptions { /** The name of its world, which is new each time. */ world?: string, /** With the pack of the tests: its forms and dialogues. */ pack?: boolean, /** For server.properties, over those of the tests. */ properties?: Record<string, string | number | boolean> }
@@ -33,14 +37,18 @@ export async function startServer (build: string, port: number, transport: 'rakn
   const file = join(dir, 'server.properties')
   const backup = join(BACKUPS, `${build}.server.properties`)
   mkdirSync(BACKUPS, { recursive: true })
+  const owner = join(BACKUPS, `${build}.pid`)
+  if (existsSync(owner) && isRunning(Number(readFileSync(owner, 'utf8')))) throw new Error(`The server of ${build} is in use by another run`)
   const forget = () => { rmSync(join(dir, 'worlds', world), { recursive: true, force: true }) }
   const restore = () => {
     copyFileSync(backup, file)
     rmSync(backup)
     forget()
+    rmSync(owner, { force: true })
   }
   if (existsSync(backup)) restore() // the last run was interrupted
   forget()
+  writeFileSync(owner, String(process.pid))
   copyFileSync(file, backup)
   if (pack) addPack(join(dir, 'worlds', world), build)
   const set: Record<string, string | number | boolean> = {
