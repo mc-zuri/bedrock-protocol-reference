@@ -9,6 +9,7 @@ Tools for validating `minecraft-data` protocol schemas and `bedrock-protocol-ref
   npm run observer:replay -- 1.26.60                       # every scenario of a build
   npm run observer:replay -- 1.26.60/java_ --movement      # some scenarios, player_auth_input only
   npm run observer:replay -- 1.26.60/java_flight --case=f_fly_up   # all that differs in a case
+  npm run observer:replay -- 1.26.60/java_flight --ticks           # each input beside ours, in out/ticks
   ```
   One `Client` with physics gets what the server sent, and what the user did, from the login to the end, and nothing is put right between the cases. Each packet of the client has to be the vanilla client's: the same bytes, on the same tick, in the same order. The failed cases are grouped by what differs first, so that a group is mostly one thing to fix. All results are in `out/replay.json`.
   - **What the user did** is only the keys and the look so far, from `player_auth_input`, with the camera's fields, which depend on the frames. The clicks, item uses and screens of the `step` and `input` records are not played yet: their packets are `missing`.

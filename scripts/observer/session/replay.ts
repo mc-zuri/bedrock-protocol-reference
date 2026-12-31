@@ -312,20 +312,27 @@ function nearly (input: PacketOut, other: Record<string, unknown>, by = NEAR): P
 }
 
 /** Chance makes some waves under a boat big ones. Until 1.26.10 a recording does not say which: the heights of the boat do. */
-export function replay (session: Session): SessionResult {
-  const { rides, frames, ...plain } = play(session, new Set())
-  if (!rides.length && !frames.size) return plain
+export function replay (session: Session, onTicks?: (rows: TickRow[]) => void): SessionResult {
+  const { rides, frames, rows, ...plain } = play(session, new Set())
+  if (!rides.length && !frames.size) {
+    onTicks?.(rows)
+    return plain
+  }
   const solved = rides.map(bigWaves)
-  const { rides: _, frames: __, ...result } = play(session, new Set(solved.flatMap(({ big }) => big)), frames)
+  const { rides: _, frames: __, rows: last, ...result } = play(session, new Set(solved.flatMap(({ big }) => big)), frames)
+  onTicks?.(last)
   return result
 }
 
+/** An input of the vanilla client, and ours of the same tick. */
+export interface TickRow { tick: number, case: string, vanilla: Record<string, unknown>, ours: Record<string, unknown>, differs: string[], /** The body of our physics. No packet says it of the vanilla client: see its flag `vertical_collision`. */ onGround: boolean }
+
 /** What a play finds out for the next one: the ways of the boats, and where the frames were in the ticks. */
-interface Found { rides: Ride[], frames: Map<number, number> }
+interface Found { rides: Ride[], frames: Map<number, number>, rows: TickRow[] }
 
 function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMap<number, number>): SessionResult & Found {
   const { file } = session, unread: Record<string, number> = {}, unplayed: Record<string, number> = {}
-  const result: SessionResult & Found = { ...session, rides: [], frames: new Map(), time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
+  const result: SessionResult & Found = { ...session, rides: [], frames: new Map(), rows: [], time: statSync(file).mtimeMs, cases: [], unread, unplayed, missingBlobs: 0 }
   const first = recording(file).find(({ serverbound }) => serverbound)?.id
   const version = first === 1 || first === 193 ? versionOf(file) : undefined
   if (!version) return { ...result, skipped: 'it has no login' }
@@ -694,6 +701,10 @@ function play (session: Session, waves: ReadonlySet<number>, frames?: ReadonlyMa
     for (const { name: by, params: said } of sent) {
       const { requests = [], item_stack_request: worn } = said as { requests?: Asks, item_stack_request?: Asks[number] }
       for (const { request_id: id } of by === 'item_stack_request' ? requests : worn ? [worn] : []) if (!asked.has(id) || answered.has(id)) unanswered.push(id)
+    }
+    if (sent[at]) {
+      const mine = bytesOf(sent[at]), ours = wire.read(mine.bytes).params as unknown as Record<string, unknown>
+      result.rows.push({ tick: Number(params.tick), case: open?.name ?? '', vanilla, ours, differs: mine.bytes.equals(bytes) ? [] : inputDifferences(vanilla, ours), onGround: physics['body'].onGround === true })
     }
     const problems = client.problems.splice(0).map(({ message }) => message), now = open ?? last
     if (now) {
